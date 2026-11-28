@@ -7,9 +7,11 @@ from pathlib import Path
 from PIL import Image, ImageChops, ImageDraw
 
 
-def read_frame(path):
+def read_frame(path, *, keep_alpha=False):
     with Image.open(path) as image:
         rgba = image.convert("RGBA")
+        if keep_alpha:
+            return rgba
         if rgba.getchannel("A").getextrema()[0] < 255:
             raise ValueError(f"Composite {path} over the viewer background before comparing.")
         return rgba.convert("RGB")
