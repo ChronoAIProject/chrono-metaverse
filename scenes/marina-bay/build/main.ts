@@ -442,7 +442,7 @@ export default function build(base: BuildBase, kit: Kit) {
   const ground: EntityBody[] = environment
     ? []
     : JSON.parse(readFileSync(new URL('./ground.json', import.meta.url), 'utf8'));
-  const placement: Placement = JSON.parse(
+  const placement: Placement & { headingDegrees: number } = JSON.parse(
     readFileSync(new URL('./placement.json', import.meta.url), 'utf8'),
   );
   // Landmark positions and framing bounds use the final member coordinates.
@@ -480,9 +480,6 @@ export default function build(base: BuildBase, kit: Kit) {
     entities.push(JSON.parse(
       readFileSync(new URL('./esplanade-east-quay.json', import.meta.url), 'utf8'),
     ));
-    entities.push(JSON.parse(
-      readFileSync(new URL('./promontory-canopy.json', import.meta.url), 'utf8'),
-    ));
     // These surveyed towers are already aligned to the same final member coordinates as the census tiles.
     const marinaCentre: EntityBody[] = JSON.parse(
       readFileSync(new URL('./marina-centre-towers.json', import.meta.url), 'utf8'),
@@ -494,13 +491,16 @@ export default function build(base: BuildBase, kit: Kit) {
     const gardenCanopy: EntityBody[] = JSON.parse(
       readFileSync(new URL('./garden-lake-canopy.json', import.meta.url), 'utf8'),
     );
-    entities.push(...gardenCanopy);
-    entities.push(JSON.parse(
-      readFileSync(new URL('./dragonfly-lake-understorey.json', import.meta.url), 'utf8'),
-    ));
-    entities.push(JSON.parse(
-      readFileSync(new URL('./dragonfly-palms.json', import.meta.url), 'utf8'),
-    ));
+    // These surveyed stands contain only ground-rooted vegetation. The member-space
+    // heading follows the same geographic convention as the reservoir's ripples.
+    const { rippleWind } = JSON.parse(readFileSync(new URL('../references/marina-reservoir-water.json', import.meta.url), 'utf8'));
+    const windHeading = 180 - rippleWind.fromDegrees + placement.headingDegrees;
+    for (const file of ['dragonfly-lake-understorey', 'dragonfly-palms', 'promontory-canopy']) {
+      gardenCanopy.push(JSON.parse(readFileSync(new URL(`./${file}.json`, import.meta.url), 'utf8')));
+    }
+    entities.push(...gardenCanopy.map(entity => ({
+      ...entity, props: { ...entity.props, canopyWindHeading: windHeading },
+    })));
     entities.push(JSON.parse(
       readFileSync(new URL('./dragonfly-bridge.json', import.meta.url), 'utf8'),
     ));
