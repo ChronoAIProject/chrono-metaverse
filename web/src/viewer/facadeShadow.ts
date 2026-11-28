@@ -3,7 +3,7 @@ const coarseSun =
 
 /** Compare each neighbouring shadow depth at its own point on the receiver plane. */
 export function facadeShadow(shader: { vertexShader: string; fragmentShader: string }) {
-  const varying = `#if ${coarseSun}\nvarying float coarseSunShadow;\n#endif\n`;
+  const varying = `#if ${coarseSun}\nvarying vec2 cityShadowScale;\n#endif\n`;
   shader.vertexShader =
     varying +
     shader.vertexShader.replace(
@@ -15,8 +15,9 @@ export function facadeShadow(shader: { vertexShader: string; fragmentShader: str
       // The orthographic matrix maps metres to UV. Use plane filtering
       // once a texel spans at least half a metre across a building.
       float texelsPerMeter = length(uAxis) * directionalLightShadows[0].shadowMapSize.x;
-      coarseSunShadow = step(texelsPerMeter, 2.0);
-      if (coarseSunShadow > 0.5) {
+      vec3 depthAxis = vec3(sunMatrix[0].z, sunMatrix[1].z, sunMatrix[2].z);
+      cityShadowScale = vec2(texelsPerMeter, length(depthAxis));
+      if (texelsPerMeter <= 2.0) {
         vec3 offset = shadowWorldNormal * (0.3 * directionalLightShadows[0].shadowNormalBias);
         vDirectionalShadowCoord[0] = sunMatrix * (worldPosition + vec4(offset, 0.0));
       }
@@ -34,8 +35,26 @@ export function facadeShadow(shader: { vertexShader: string; fragmentShader: str
       }
       float facadeSunShadow(sampler2DShadow map, vec2 size, float intensity, float bias,
                             float radius, vec4 coord) {
-        if (coarseSunShadow < 0.5) return getShadow(map, size, intensity, bias, radius, coord);
         vec3 p = coord.xyz / coord.w;
+        if (cityShadowScale.x > 2.0) {
+          // A clear sun spans 0.53 degrees. Only probe blockers when a canopy
+          // up to 17 m from the receiver can widen the existing PCF footprint.
+          float sunRadius = 0.00465 * cityShadowScale.x;
+          if (17.0 * sunRadius > radius && radius > 0.0 && radius < 1.25
+              && all(greaterThanEqual(p, vec3(0.0))) && all(lessThanEqual(p, vec3(1.0)))) {
+            vec2 offset = 1.25 / size;
+            float depth = p.z + bias - 6.0 * cityShadowScale.y;
+            float clear = 0.25 * (
+              texture(map, vec3(p.xy + offset, depth)) +
+              texture(map, vec3(p.xy - offset, depth)) +
+              texture(map, vec3(p.xy + vec2(offset.x, -offset.y), depth)) +
+              texture(map, vec3(p.xy + vec2(-offset.x, offset.y), depth)));
+            // The four comparisons estimate how much of the footprint is
+            // occluded at least six metres toward the sun.
+            radius = clamp(mix(17.0, 3.0, clear) * sunRadius, radius, 1.25);
+          }
+          return getShadow(map, size, intensity, bias, radius, coord);
+        }
         vec2 texel = p.xy * size - 0.5;
         vec3 dx = dFdx(vec3(texel, p.z)), dy = dFdy(vec3(texel, p.z));
         float determinant = dx.x * dy.y - dx.y * dy.x;
