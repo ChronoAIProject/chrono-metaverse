@@ -89,12 +89,18 @@ function bladeMesh(
         vec3 random = jitter(cell+floor(corner.xz));
         vec2 uv = (cell+random.xy)/cells;
         vec3 root = corner+east*uv.x+south*uv.y;
+        vec4 base = modelViewMatrix*vec4(root,1.0);
+        const float fadeEnd = 27.0;
+        // Every vertex of this tuft shares a root and collapses at the fade limit.
+        if (dot(base.xyz, base.xyz) >= fadeEnd * fadeEnd) {
+          gl_Position = vec4(2.0, 2.0, 2.0, 1.0);
+          return;
+        }
         vec3 photo = textureLod(imagery,vec2(uv.x,1.0-uv.y),0.0).rgb;
         float lum = max(0.035,dot(photo,vec3(0.2126,0.7152,0.0722)));
         float turf = smoothstep(0.18,0.47,(photo.g-photo.b)/lum)
                    * smoothstep(-0.13,0.05,(photo.g-photo.r)/lum);
-        vec4 base = modelViewMatrix*vec4(root,1.0);
-        float scale = (1.0-smoothstep(12.0,27.0,length(base.xyz)))*turf*(0.65+random.z);
+        float scale = (1.0-smoothstep(12.0,fadeEnd,length(base.xyz)))*turf*(0.65+random.z);
         // Thinner patches interrupt the tile lattice without moving roots off the imagery.
         float cover = surfaceField(root.xz*.39);
         scale *= smoothstep(.17,.56,cover+.28*random.x)*mix(.80,1.16,cover);
