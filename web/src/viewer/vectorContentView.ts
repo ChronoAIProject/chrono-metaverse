@@ -1,3 +1,4 @@
+import { VectorTileService } from './vectorTileService';
 import type { MemberSurfaces } from './environmentView';
 import { applyTurfSurvey, surfaceRasterTransform } from './turfSurvey';
 import { MapReflection, CITY_REFLECTION_LAYER } from './mapReflection';
@@ -24,7 +25,6 @@ import {
   detailedTileDistance,
   maxVisibleVectorTiles,
   surfaceZoom,
-  vectorGeometry,
   visibleVectorTiles,
 } from './vectorGeometry';
 
@@ -59,6 +59,7 @@ export class VectorContentItem {
   private readonly roadMaterial?: THREE.LineBasicMaterial;
   private readonly groundMaterials = new Map<GroundLayer['material'], THREE.MeshStandardMaterial>();
   private readonly nodes = new Map<string, Node>();
+  private readonly tileService: VectorTileService;
   private readonly pending = new Map<string, AbortController>();
   private readonly failed = new Map<string, number>();
   private readonly abort = new AbortController();
@@ -89,6 +90,7 @@ export class VectorContentItem {
     private readonly surfaces?: MemberSurfaces,
   ) {
     this.reference = new GeoReference(config.reference);
+    this.tileService = new VectorTileService(config.reference, this.reference);
     this.material = new THREE.MeshLambertMaterial({
       color: config.extrusion.color,
       side: THREE.DoubleSide,
@@ -416,10 +418,10 @@ export class VectorContentItem {
     );
     const bytes = new Uint8Array(await response.arrayBuffer());
     signal.throwIfAborted();
-    const { geometry, features, roads, water, ground } = vectorGeometry(
+    const { geometry, features, roads, water, ground } = await this.tileService.build(
+      signal,
       bytes,
       tile,
-      this.reference,
       this.config.extrusion,
       this.roadMaterial ? (this.config.roads ?? true) : false,
       this.config.waterLayer,
@@ -437,6 +439,7 @@ export class VectorContentItem {
       this.waterBodyColor?.source === source.url ? this.waterBodyColor.featureId : undefined,
       this.surfaces?.waterReflectanceStation?.source === source.url ? this.stationIds : undefined,
     );
+    signal.throwIfAborted();
     const size =
       Object.values(geometry.attributes).reduce((n, a) => n + a.array.byteLength, 0) +
       (geometry.index?.array.byteLength ?? 0) +
@@ -545,6 +548,7 @@ export class VectorContentItem {
   dispose(): void {
     this.disposed = true;
     this.abort.abort();
+    this.tileService.dispose();
     for (const node of this.nodes.values()) {
       node.roads?.dispose();
       node.water?.dispose();
