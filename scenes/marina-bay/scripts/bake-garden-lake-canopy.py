@@ -1,6 +1,7 @@
 """Build the planted area around Dragonfly Lake from the two Poly Haven tree scans."""
 
 import argparse
+import hashlib
 import json
 from collections import defaultdict
 from pathlib import Path
@@ -33,6 +34,19 @@ def bake_species(folder, species, group, survey, median):
                            out=np.ones_like(unshaded), where=unshaded > 0)
     occlusion = Image.fromarray(np.uint8(np.rint(255 * np.clip(visibility, 0, 1))))
     occlusion.format = "PNG"
+    if species == "island_tree_01":
+        # Reproject each atlas texel into 320 px scan silhouettes, at twelve
+        # azimuths and elevations of -12, 18 and 50 degrees. Smooth coverage
+        # at one pixel, then weight opacity by smoothstep(.43, .67, mean coverage).
+        # The stored matte belongs to the UV layout of this exact scan bake.
+        opacity_hash = hashlib.sha256(atlas.getchannel("A").tobytes()).hexdigest()
+        if opacity_hash != "2892bc04bb78f811916c05346e17a0bc5162669b062f928de778236949bffb15":
+            raise ValueError("Reproject the garden crown matte for this scan atlas")
+        with Image.open(ROOT / "references/garden-lake-canopy-island-opacity.png") as matte:
+            if matte.size != atlas.size:
+                raise ValueError("Garden canopy matte and scanned atlas dimensions differ")
+            atlas.putalpha(matte)
+
     paint = PBRMaterial(name=f"{species} garden crown", baseColorTexture=atlas,
                         occlusionTexture=occlusion,
                         roughnessFactor=.97, metallicFactor=0, alphaMode="MASK", alphaCutoff=.4)
