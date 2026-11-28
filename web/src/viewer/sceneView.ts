@@ -1,5 +1,11 @@
 import { type PavingAtlas, pavingAtlas } from './groundScan';
 import { outdoorSurfaceVariation, varyShapeTextureOrigin } from './surfaceVariation';
+import {
+  MAX_CANOPY_BEND,
+  applyCanopyWind,
+  canopyWindField,
+  expandCanopyBounds,
+} from './canopyWind';
 import { prepareTreeWind, updateTreeWind } from './treeWind';
 import { PriorityQueue } from '3d-tiles-renderer/core';
 import {
@@ -346,6 +352,8 @@ function polylineAt(points: readonly THREE.Vector3[], fraction: number): THREE.V
 export class SceneView {
   private readonly windMeshes: THREE.Mesh[] = [];
   private readonly reducedMotion = window.matchMedia('(prefers-reduced-motion: reduce)');
+  private readonly canopyClock = { value: new THREE.Vector2() };
+  private readonly canopyBounds: THREE.Box3[] = [];
   private windTime = 0;
   private lastWindFrame = 0;
   readonly renderer: THREE.WebGLRenderer;
@@ -669,15 +677,24 @@ export class SceneView {
     this.environment.update(this.camera, globe);
     this.externalContent.update(this.camera);
     this.updateBackgroundViews();
-    if (this.windMeshes.length) {
+    const animateCanopy = this.canopyBounds.length > 0 && !globe && !this.reducedMotion.matches;
+    if (this.windMeshes.length || this.canopyBounds.length) {
       const now = performance.now();
       if (this.lastWindFrame && !globe && !this.reducedMotion.matches) {
         this.windTime += Math.min(0.1, (now - this.lastWindFrame) / 1000);
         updateTreeWind(this.windMeshes, this.windTime);
       }
+      // Both harmonics complete whole cycles in sixty seconds.
+      this.canopyClock.value.set(((this.windTime % 60) * Math.PI) / 3, Number(animateCanopy));
       this.lastWindFrame = now;
     }
-    this.citySun.update(this.renderer, this.camera.position, this.controls.target, globe);
+    this.citySun.update(
+      this.renderer,
+      this.camera.position,
+      this.controls.target,
+      globe,
+      animateCanopy ? this.canopyBounds : undefined,
+    );
     this.renderer.render(this.scene, this.camera);
     if (now !== undefined && this.daylightCity && this.modelsReady && !globe)
       this.externalContent.prepareTurn(this.renderer, this.camera);
@@ -839,14 +856,25 @@ export class SceneView {
     background = false,
     styleLook?: StyleLook,
     kind: 'structure' | 'object' = 'object',
+    placement?: Placement,
   ): THREE.Object3D {
+    const field =
+      placement &&
+      background &&
+      entity?.bounds &&
+      entity.props?.surfaceRole === 'landscape' &&
+      this.daylightCity &&
+      !styleLook?.hologram
+        ? canopyWindField(entity.props.canopyWindHeading, entity.bounds.min[1], placement)
+        : undefined;
+    let hasWind = false;
     const look = entity?.material;
     const roof = entity && modelRoofReflectance(entity);
     const occlusion = entity && modelOcclusion(entity);
     const scans = entity?.props?.groundScanMaterials;
     const panes = entity?.props?.thinGlassMaterials;
     const reflectors = entity?.props?.skyReflectionMaterials;
-    const applyMaterial = (m: THREE.Material) =>
+    const applyMaterial = (m: THREE.Material, wind?: THREE.Vector3) =>
       this.modelMaterial(
         m,
         look,
@@ -861,6 +889,7 @@ export class SceneView {
         entity?.props?.surfaceRole === 'landscape',
         crownSpecularIntensity(entity?.props?.crownSpecular, m.name),
         Array.isArray(reflectors) && reflectors.includes(m.name),
+        wind,
       );
     const clone = model.clone(true);
     clone.traverse((object) => {
@@ -880,11 +909,42 @@ export class SceneView {
         mesh.castShadow = true;
         mesh.receiveShadow = look?.shading === 'albedo';
       }
-      mesh.material = Array.isArray(mesh.material)
-        ? mesh.material.map(applyMaterial)
-        : applyMaterial(mesh.material);
+      const wind =
+        (mesh as THREE.SkinnedMesh).isSkinnedMesh ||
+        (mesh as THREE.InstancedMesh).isInstancedMesh ||
+        mesh.morphTargetInfluences?.length ||
+        Array.isArray(mesh.material)
+          ? undefined
+          : field;
+      if (Array.isArray(mesh.material)) mesh.material = mesh.material.map((m) => applyMaterial(m));
+      else {
+        mesh.material = applyMaterial(mesh.material, wind);
+        if (wind) {
+          const source = mesh.material;
+          for (const pass of ['customDepthMaterial', 'customDistanceMaterial'] as const) {
+            const key = source.uuid + pass;
+            let shadow = this.materialCache.get(key);
+            if (!shadow) {
+              shadow =
+                pass === 'customDepthMaterial'
+                  ? new THREE.MeshDepthMaterial({ depthPacking: THREE.RGBADepthPacking })
+                  : new THREE.MeshDistanceMaterial();
+              applyCanopyWind(shadow, wind, this.canopyClock);
+              this.materialCache.set(key, shadow);
+            }
+            mesh[pass] = shadow;
+          }
+          expandCanopyBounds(mesh);
+          hasWind = true;
+        }
+      }
       if (background && this.daylightCity && this.multisampleCutouts) matchCutoutShadow(mesh);
     });
+    if (hasWind && placement && entity?.bounds) {
+      this.canopyBounds.push(
+        placedBox(placement, entity.bounds.min, entity.bounds.max).expandByScalar(MAX_CANOPY_BEND),
+      );
+    }
     return clone;
   }
 
@@ -902,6 +962,7 @@ export class SceneView {
     landscape = false,
     crownSpecular?: number,
     reflectSky = false,
+    wind?: THREE.Vector3,
   ): THREE.Material {
     const lookKey = modelMaterialKey(source, look, styleLook);
     if (lookKey === null && !background) return source;
@@ -926,7 +987,7 @@ export class SceneView {
       !source.transparent
         ? roof?.scale
         : undefined;
-    const key = `${lookKey ?? source.uuid}|${background}|${styleLookKey(styleLook)}|${kind}|${air}|${coverage}|${foliage}|${ao ?? ''}|${roofScale ?? ''}|${scatter}|${paving ? JSON.stringify(paving) : ''}|${thinGlass}|${crownSpecular ?? ''}|${reflectSky}`;
+    const key = `${lookKey ?? source.uuid}|${background}|${styleLookKey(styleLook)}|${kind}|${air}|${coverage}|${foliage}|${ao ?? ''}|${roofScale ?? ''}|${scatter}|${paving ? JSON.stringify(paving) : ''}|${thinGlass}|${crownSpecular ?? ''}|${reflectSky}|${wind?.toArray().join(',') ?? ''}`;
     let material = this.materialCache.get(key);
     if (material === undefined) {
       material = createModelMaterial(
@@ -956,6 +1017,7 @@ export class SceneView {
           .catch(() => undefined);
       }
       if (coverage) cityCutout(material, this.renderer.capabilities.getMaxAnisotropy(), foliage);
+      if (wind) applyCanopyWind(material, wind, this.canopyClock);
       this.materialCache.set(key, material);
     }
     return material;
@@ -1206,6 +1268,7 @@ export class SceneView {
     this.broadcast = null;
     this.liveScreens.clear();
     this.windMeshes.length = 0;
+    this.canopyBounds.length = 0;
     this.lastWindFrame = 0;
     disposeObject(this.content);
     disposeObject(this.overlay);
@@ -1439,6 +1502,7 @@ export class SceneView {
                 background,
                 surfaceLook(member.view.styleLook ?? member.styleLook, entity, background),
                 entity.kind === 'structure' ? 'structure' : 'object',
+                member.placement,
               );
               placeRotatedModel(clone, entity.transform, box ?? undefined);
               holder.add(fitModelInto(clone, fit));

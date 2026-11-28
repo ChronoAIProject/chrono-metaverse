@@ -37,7 +37,13 @@ export class CitySun {
     shadow.autoUpdate = false;
   }
 
-  update(renderer: THREE.WebGLRenderer, eye: THREE.Vector3, focus: THREE.Vector3, globe: boolean) {
+  update(
+    renderer: THREE.WebGLRenderer,
+    eye: THREE.Vector3,
+    focus: THREE.Vector3,
+    globe: boolean,
+    movingCanopies?: readonly THREE.Box3[],
+  ) {
     const light = this.light;
     renderer.shadowMap.enabled = !!light && !globe;
     if (!light || globe) return;
@@ -75,8 +81,16 @@ export class CitySun {
     const y = this.center.dot(this.up);
     this.center.addScaledVector(this.right, Math.round(x / texelX) * texelX - x);
     this.center.addScaledVector(this.up, Math.round(y / texelY) * texelY - y);
-    if (previous === radius && now - this.last < 1000 && this.center.equals(light.target.position))
-      return;
+    if (previous === radius && this.center.equals(light.target.position)) {
+      const age = now - this.last;
+      if (age < 100) return;
+      // The last drawn frustum still applies while the snapped light and its extent stay put.
+      if (
+        age < 1000 &&
+        (radius > 112 || !movingCanopies?.some((box) => shadow.getFrustum().intersectsBox(box)))
+      )
+        return;
+    }
     this.last = now;
     if (previous !== radius) {
       Object.assign(shadow.camera, { left: -radius, right: radius, top: radius, bottom: -radius });
