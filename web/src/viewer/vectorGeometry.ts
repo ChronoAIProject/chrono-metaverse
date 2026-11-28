@@ -13,6 +13,7 @@ import { GeoReference, tileBounds, tileCoordinates, tileKey, type Tile } from '.
 import { continueStackedFacades, type FacadeSection } from './stackedFacades';
 
 export const surfaceZoom = 14;
+export const maxVisibleVectorTiles = 32;
 export const detailedTileDistance = 4200;
 
 type Point = { x: number; y: number };
@@ -606,6 +607,6 @@ export function visibleVectorTiles(
   }
   return leaves
     .sort((a, b) => a.distance - b.distance)
-    .slice(0, 32)
+    .slice(0, maxVisibleVectorTiles)
     .map((item) => item.tile);
 }
