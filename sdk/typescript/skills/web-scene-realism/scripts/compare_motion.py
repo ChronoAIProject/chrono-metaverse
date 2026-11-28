@@ -23,6 +23,11 @@ def numbered_frames(folder):
     return frames
 
 
+def display_blocks(values, size, scale):
+    width, height = size
+    return values.reshape(height, scale, width, scale)
+
+
 def compare(args):
     folders = [args.before, args.after, args.reference, *args.repeat, *args.repeat_reference]
     sequences = [numbered_frames(folder) for folder in folders]
@@ -40,19 +45,26 @@ def compare(args):
         paths = [frames[number] for frames in sequences]
         images = [read_frame(path, keep_alpha=args.opaque_only) for path in paths]
         size = size or images[0].size
-        for image, path in zip(images, paths):
-            check_size(image, size, path)
+        reference_size = tuple(length * args.reference_scale for length in size)
+        reference_indices = {2, *range(3 + len(args.repeat), len(images))}
+        for i, (image, path) in enumerate(zip(images, paths)):
+            check_size(image, reference_size if i in reference_indices else size, path)
         stable = np.ones((size[1], size[0]), dtype=bool)
         if args.opaque_only:
-            for image in images:
-                stable &= np.asarray(image.getchannel("A")) == 255
+            for i, image in enumerate(images):
+                opaque = np.asarray(image.getchannel("A")) == 255
+                if i in reference_indices:
+                    opaque = display_blocks(opaque, size, args.reference_scale).all(axis=(1, 3))
+                stable &= opaque
             images = [image.convert("RGB") for image in images]
         before, after, reference, *repeats = images
         for repeat in repeats[:len(args.repeat)]:
             stable &= np.asarray(difference(before, repeat)) <= args.noise
         for repeat in repeats[len(args.repeat):]:
-            stable &= np.asarray(difference(reference, repeat)) <= args.noise
-        target = linear_luminance(reference, table)
+            same = np.asarray(difference(reference, repeat)) <= args.noise
+            stable &= display_blocks(same, size, args.reference_scale).all(axis=(1, 3))
+        target = display_blocks(linear_luminance(reference, table), size, args.reference_scale)
+        target = target.mean(axis=(1, 3))
         # Differencing signed residuals gives the error in the inter-frame change,
         # including changes that go the wrong way at the correct amplitude.
         residuals = [linear_luminance(image, table) - target for image in (before, after)]
@@ -72,6 +84,8 @@ def compare(args):
         previous = residuals, stable
 
     result = {"size": size, "reference": str(args.reference), "frames": rows}
+    if args.reference_scale != 1:
+        result["reference_scale"] = args.reference_scale
     for kind, sums in totals.items():
         count = samples[kind]
         before, after = sums / count if count else (None, None)
@@ -84,6 +98,9 @@ def main():
     parser.add_argument("before", type=Path)
     parser.add_argument("after", type=Path)
     parser.add_argument("--reference", required=True, type=Path)
+    parser.add_argument("--reference-scale", default=1, type=int, metavar="N",
+                        help="Reference pixels per display pixel on each axis. "
+                             "Area-average reference luminance in linear light.")
     parser.add_argument("--repeat", action="append", default=[], type=Path,
                         help="Repeated or restored baseline route. May be repeated.")
     parser.add_argument("--repeat-reference", action="append", default=[], type=Path,
@@ -93,6 +110,8 @@ def main():
     parser.add_argument("--noise", default=0, type=threshold,
                         help="Maximum per-channel 8-bit difference between repeated renders.")
     args = parser.parse_args()
+    if args.reference_scale < 1:
+        parser.error("--reference-scale must be a positive integer.")
     try:
         print(json.dumps(compare(args), indent=2, allow_nan=False))
     except (ValueError, OSError) as error:

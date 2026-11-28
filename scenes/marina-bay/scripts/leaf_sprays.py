@@ -7,7 +7,13 @@ from scipy.ndimage import distance_transform_edt
 def spray_atlas(folder, name):
     textures = folder / 'textures'
     colour = Image.open(textures / f'{name}_leaves_diff_1k.jpg').convert('RGBA')
-    colour.putalpha(Image.open(textures / f'{name}_leaves_alpha_1k.png').convert('L'))
+    with Image.open(textures / f'{name}_leaves_alpha_1k.png') as source:
+        if source.mode.startswith('I;16'):
+            # Converting a 16-bit matte directly to L clamps any value above 255.
+            alpha = Image.fromarray(np.rint(np.asarray(source) / 257).astype(np.uint8))
+        else:
+            alpha = source.convert('L')
+        colour.putalpha(alpha)
     # The first scan contains compound fronds. The second contains individual blades.
     compound = name == 'jacaranda_tree'
     boxes = ([(.155, .00, 1., .44), (.245, .58, 1., 1.)] if compound else
