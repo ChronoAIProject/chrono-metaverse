@@ -1,5 +1,5 @@
 import * as THREE from 'three';
-import { expect, it } from 'vitest';
+import { expect, it, vi } from 'vitest';
 import { CitySun } from './citySun';
 
 it('keeps the theatre and its cast shadow inside the map from the lawn overlook', () => {
@@ -83,4 +83,33 @@ it('keeps hysteresis while walking and reframes a distant camera cut like a fres
   expect(pose(900, 265)).toBe(360);
   sun.setLight(key);
   expect(pose(900, 265)).toBe(360);
+});
+
+it('refreshes a stationary near canopy shadow while retaining the distant shadow cadence', () => {
+  const clock = vi.spyOn(performance, 'now');
+  try {
+    for (const [distance, animated, redraw] of [
+      [30, true, true],
+      [30, false, false],
+      [800, true, false],
+    ] as const) {
+      const sun = new CitySun();
+      const light = new THREE.DirectionalLight();
+      sun.setLight(light);
+      const renderer = { shadowMap: {} } as THREE.WebGLRenderer;
+      const eye = new THREE.Vector3(0, 0, distance),
+        focus = new THREE.Vector3();
+      clock.mockReturnValue(1000);
+      sun.update(renderer, eye, focus, false, animated);
+      light.shadow.needsUpdate = false;
+      clock.mockReturnValue(1099);
+      sun.update(renderer, eye, focus, false, animated);
+      expect(light.shadow.needsUpdate).toBe(false);
+      clock.mockReturnValue(1100);
+      sun.update(renderer, eye, focus, false, animated);
+      expect(light.shadow.needsUpdate).toBe(redraw);
+    }
+  } finally {
+    clock.mockRestore();
+  }
 });

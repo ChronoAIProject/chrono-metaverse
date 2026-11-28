@@ -37,7 +37,13 @@ export class CitySun {
     shadow.autoUpdate = false;
   }
 
-  update(renderer: THREE.WebGLRenderer, eye: THREE.Vector3, focus: THREE.Vector3, globe: boolean) {
+  update(
+    renderer: THREE.WebGLRenderer,
+    eye: THREE.Vector3,
+    focus: THREE.Vector3,
+    globe: boolean,
+    animatedCanopy = false,
+  ) {
     const light = this.light;
     renderer.shadowMap.enabled = !!light && !globe;
     if (!light || globe) return;
@@ -75,7 +81,12 @@ export class CitySun {
     const y = this.center.dot(this.up);
     this.center.addScaledVector(this.right, Math.round(x / texelX) * texelX - x);
     this.center.addScaledVector(this.up, Math.round(y / texelY) * texelY - y);
-    if (previous === radius && now - this.last < 1000 && this.center.equals(light.target.position))
+    const interval = animatedCanopy && radius <= 112 ? 100 : 1000;
+    if (
+      previous === radius &&
+      now - this.last < interval &&
+      this.center.equals(light.target.position)
+    )
       return;
     this.last = now;
     if (previous !== radius) {
