@@ -24,7 +24,7 @@ def numbered_frames(folder):
 
 
 def compare(args):
-    folders = [args.before, args.after, args.reference, *args.repeat]
+    folders = [args.before, args.after, args.reference, *args.repeat, *args.repeat_reference]
     sequences = [numbered_frames(folder) for folder in folders]
     for folder, frames in zip(folders[1:], sequences[1:]):
         if frames.keys() != sequences[0].keys():
@@ -38,14 +38,20 @@ def compare(args):
     rows = []
     for number in sorted(sequences[0]):
         paths = [frames[number] for frames in sequences]
-        images = [read_frame(path) for path in paths]
+        images = [read_frame(path, keep_alpha=args.opaque_only) for path in paths]
         size = size or images[0].size
         for image, path in zip(images, paths):
             check_size(image, size, path)
-        before, after, reference, *repeats = images
         stable = np.ones((size[1], size[0]), dtype=bool)
-        for repeat in repeats:
+        if args.opaque_only:
+            for image in images:
+                stable &= np.asarray(image.getchannel("A")) == 255
+            images = [image.convert("RGB") for image in images]
+        before, after, reference, *repeats = images
+        for repeat in repeats[:len(args.repeat)]:
             stable &= np.asarray(difference(before, repeat)) <= args.noise
+        for repeat in repeats[len(args.repeat):]:
+            stable &= np.asarray(difference(reference, repeat)) <= args.noise
         target = linear_luminance(reference, table)
         # Differencing signed residuals gives the error in the inter-frame change,
         # including changes that go the wrong way at the correct amplitude.
@@ -80,8 +86,12 @@ def main():
     parser.add_argument("--reference", required=True, type=Path)
     parser.add_argument("--repeat", action="append", default=[], type=Path,
                         help="Repeated or restored baseline route. May be repeated.")
+    parser.add_argument("--repeat-reference", action="append", default=[], type=Path,
+                        help="Repeat of the same reference render. May be repeated.")
+    parser.add_argument("--opaque-only", action="store_true",
+                        help="Measure only pixels fully opaque in every input for that frame.")
     parser.add_argument("--noise", default=0, type=threshold,
-                        help="Maximum 8-bit RGB difference in a repeated baseline pixel.")
+                        help="Maximum per-channel 8-bit difference between repeated renders.")
     args = parser.parse_args()
     try:
         print(json.dumps(compare(args), indent=2, allow_nan=False))
