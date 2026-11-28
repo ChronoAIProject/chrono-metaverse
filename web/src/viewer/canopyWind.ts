@@ -1,6 +1,8 @@
 import * as THREE from 'three';
 import { placePoint, type Placement } from '../core/scene';
 
+export const MAX_CANOPY_BEND = 25 * 0.0085;
+
 // XZ is the direction of travel in world coordinates, Y is the root plane.
 export function canopyWindField(heading: unknown, rootY: number, placement: Placement) {
   if (typeof heading !== 'number' || !Number.isFinite(heading)) return undefined;
@@ -50,7 +52,7 @@ export function expandCanopyBounds(mesh: THREE.Mesh) {
     computeBoundingSphere(this: THREE.Mesh & { boundingSphere: THREE.Sphere }) {
       this.boundingSphere = this.geometry.boundingSphere!.clone();
       const inverse = new THREE.Matrix4().copy(this.matrixWorld).invert();
-      this.boundingSphere.radius += 0.2125 * inverse.getMaxScaleOnAxis();
+      this.boundingSphere.radius += MAX_CANOPY_BEND * inverse.getMaxScaleOnAxis();
     },
   });
 }

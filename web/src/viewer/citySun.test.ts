@@ -88,10 +88,11 @@ it('keeps hysteresis while walking and reframes a distant camera cut like a fres
 it('refreshes a stationary near canopy shadow while retaining the distant shadow cadence', () => {
   const clock = vi.spyOn(performance, 'now');
   try {
-    for (const [distance, animated, redraw] of [
-      [30, true, true],
-      [30, false, false],
-      [800, true, false],
+    for (const [distance, canopyX, redraw] of [
+      [30, 0, true],
+      [30, 1000, false],
+      [30, undefined, false],
+      [800, 0, false],
     ] as const) {
       const sun = new CitySun();
       const light = new THREE.DirectionalLight();
@@ -99,8 +100,19 @@ it('refreshes a stationary near canopy shadow while retaining the distant shadow
       const renderer = { shadowMap: {} } as THREE.WebGLRenderer;
       const eye = new THREE.Vector3(0, 0, distance),
         focus = new THREE.Vector3();
+      const animated =
+        canopyX === undefined
+          ? undefined
+          : [
+              new THREE.Box3(
+                new THREE.Vector3(canopyX - 2, 0, -2),
+                new THREE.Vector3(canopyX + 2, 10, 2),
+              ),
+            ];
       clock.mockReturnValue(1000);
       sun.update(renderer, eye, focus, false, animated);
+      light.updateMatrixWorld();
+      light.shadow.updateMatrices(light);
       light.shadow.needsUpdate = false;
       clock.mockReturnValue(1099);
       sun.update(renderer, eye, focus, false, animated);

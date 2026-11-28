@@ -1,6 +1,11 @@
 import { type PavingAtlas, pavingAtlas } from './groundScan';
 import { outdoorSurfaceVariation, varyShapeTextureOrigin } from './surfaceVariation';
-import { applyCanopyWind, canopyWindField, expandCanopyBounds } from './canopyWind';
+import {
+  MAX_CANOPY_BEND,
+  applyCanopyWind,
+  canopyWindField,
+  expandCanopyBounds,
+} from './canopyWind';
 import { prepareTreeWind, updateTreeWind } from './treeWind';
 import { PriorityQueue } from '3d-tiles-renderer/core';
 import {
@@ -348,7 +353,7 @@ export class SceneView {
   private readonly windMeshes: THREE.Mesh[] = [];
   private readonly reducedMotion = window.matchMedia('(prefers-reduced-motion: reduce)');
   private readonly canopyClock = { value: new THREE.Vector2() };
-  private hasMovingCanopy = false;
+  private readonly canopyBounds: THREE.Box3[] = [];
   private windTime = 0;
   private lastWindFrame = 0;
   readonly renderer: THREE.WebGLRenderer;
@@ -672,8 +677,8 @@ export class SceneView {
     this.environment.update(this.camera, globe);
     this.externalContent.update(this.camera);
     this.updateBackgroundViews();
-    const animateCanopy = this.hasMovingCanopy && !globe && !this.reducedMotion.matches;
-    if (this.windMeshes.length || this.hasMovingCanopy) {
+    const animateCanopy = this.canopyBounds.length > 0 && !globe && !this.reducedMotion.matches;
+    if (this.windMeshes.length || this.canopyBounds.length) {
       const now = performance.now();
       if (this.lastWindFrame && !globe && !this.reducedMotion.matches) {
         this.windTime += Math.min(0.1, (now - this.lastWindFrame) / 1000);
@@ -688,7 +693,7 @@ export class SceneView {
       this.camera.position,
       this.controls.target,
       globe,
-      animateCanopy,
+      animateCanopy ? this.canopyBounds : undefined,
     );
     this.renderer.render(this.scene, this.camera);
     if (now !== undefined && this.daylightCity && this.modelsReady && !globe)
@@ -851,8 +856,18 @@ export class SceneView {
     background = false,
     styleLook?: StyleLook,
     kind: 'structure' | 'object' = 'object',
-    field?: THREE.Vector3,
+    placement?: Placement,
   ): THREE.Object3D {
+    const field =
+      placement &&
+      background &&
+      entity?.bounds &&
+      entity.props?.surfaceRole === 'landscape' &&
+      this.daylightCity &&
+      !styleLook?.hologram
+        ? canopyWindField(entity.props.canopyWindHeading, entity.bounds.min[1], placement)
+        : undefined;
+    let hasWind = false;
     const look = entity?.material;
     const roof = entity && modelRoofReflectance(entity);
     const occlusion = entity && modelOcclusion(entity);
@@ -920,11 +935,16 @@ export class SceneView {
             mesh[pass] = shadow;
           }
           expandCanopyBounds(mesh);
-          this.hasMovingCanopy = true;
+          hasWind = true;
         }
       }
       if (background && this.daylightCity && this.multisampleCutouts) matchCutoutShadow(mesh);
     });
+    if (hasWind && placement && entity?.bounds) {
+      this.canopyBounds.push(
+        placedBox(placement, entity.bounds.min, entity.bounds.max).expandByScalar(MAX_CANOPY_BEND),
+      );
+    }
     return clone;
   }
 
@@ -1248,7 +1268,7 @@ export class SceneView {
     this.broadcast = null;
     this.liveScreens.clear();
     this.windMeshes.length = 0;
-    this.hasMovingCanopy = false;
+    this.canopyBounds.length = 0;
     this.lastWindFrame = 0;
     disposeObject(this.content);
     disposeObject(this.overlay);
@@ -1482,16 +1502,7 @@ export class SceneView {
                 background,
                 surfaceLook(member.view.styleLook ?? member.styleLook, entity, background),
                 entity.kind === 'structure' ? 'structure' : 'object',
-                background &&
-                  bounds &&
-                  entity.props?.surfaceRole === 'landscape' &&
-                  this.daylightCity
-                  ? canopyWindField(
-                      entity.props?.canopyWindHeading,
-                      bounds.min[1],
-                      member.placement,
-                    )
-                  : undefined,
+                member.placement,
               );
               placeRotatedModel(clone, entity.transform, box ?? undefined);
               holder.add(fitModelInto(clone, fit));
