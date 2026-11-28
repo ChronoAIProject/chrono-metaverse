@@ -1,0 +1,75 @@
+{
+  "source": "© OpenStreetMap contributors, ODbL 1.0. https://www.openstreetmap.org/copyright",
+  "imagery": "Map Data © Singapore Land Authority / OneMap, OrthoJPG z20",
+  "method": "Interior strip estimated 1.35 m on each side of the mapped centreline in SVY21. Flat ends, 0.4 m outline simplification, WGS84 coordinates to six decimal places.",
+  "paths": [
+    {
+      "name": "Queen Elizabeth Walk",
+      "source": "https://www.openstreetmap.org/way/256153683/history/8",
+      "footprint": [
+        [
+          [
+            103.854252,
+            1.290417
+          ],
+          [
+            103.854482,
+            1.291172
+          ],
+          [
+            103.854523,
+            1.291218
+          ],
+          [
+            103.854524,
+            1.291232
+          ],
+          [
+            103.854512,
+            1.291253
+          ],
+          [
+            103.854418,
+            1.291323
+          ],
+          [
+            103.85448,
+            1.291451
+          ],
+          [
+            103.854502,
+            1.29144
+          ],
+          [
+            103.854448,
+            1.29133
+          ],
+          [
+            103.85453,
+            1.291269
+          ],
+          [
+            103.854549,
+            1.291238
+          ],
+          [
+            103.854547,
+            1.291208
+          ],
+          [
+            103.854504,
+            1.29116
+          ],
+          [
+            103.854275,
+            1.290409
+          ],
+          [
+            103.854252,
+            1.290417
+          ]
+        ]
+      ]
+    }
+  ]
+}

@@ -279,12 +279,15 @@ function surveyedGrassCoverage(environment: EntityBody | null, hasSurveyedCover:
   const beachRoad = JSON.parse(readFileSync(new URL('../references/beach-road-carriageways.json', import.meta.url), 'utf8')) as {
     grassExclusions: number[][][][];
   };
+  const civicPaving = JSON.parse(readFileSync(new URL('../references/civic-path-paving.json', import.meta.url), 'utf8')) as {
+    paths: { footprint: number[][][] }[];
+  };
   const existing = settings.map.grassExclusions ?? [];
   // Equivalent longitude/latitude coordinates can differ at double precision after a draft roundtrip.
   const ringKey = (rings: unknown) => JSON.stringify(rings, (_, item: unknown) =>
     typeof item === 'number' ? Number(item.toFixed(9)) : item);
   const known = new Set(existing.map(ringKey));
-  const additional = [...survey.concrete, ...playingFields, ...museumPaving, ...streetPaving, ...beachRoad.grassExclusions].filter(
+  const additional = [...survey.concrete, ...playingFields, ...museumPaving, ...streetPaving, ...beachRoad.grassExclusions, ...civicPaving.paths.map(path => path.footprint)].filter(
     polygon => !known.has(ringKey(polygon)),
   );
   const turf = JSON.parse(readFileSync(new URL('../references/promontory-turf.json', import.meta.url), 'utf8')) as {
