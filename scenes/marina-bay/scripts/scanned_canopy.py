@@ -156,6 +156,21 @@ def fit_slice_opacity(pixels, surface, axes, scan):
     pixels[y, x, 3] = np.rint(pixels[y, x, 3] * opacity).astype(np.uint8)
 
 
+def apply_island_tree_opacity(atlas):
+    """Apply the multiview scan silhouette fit for the three-layer Island Tree 01 atlas."""
+    # The matte uses the UVs of the three 2x2 depth grids per axis. Its alpha signature
+    # distinguishes that layout from the photographed sprays and the distant two-layer bake.
+    source_alpha = hashlib.sha256(atlas.getchannel("A").tobytes()).hexdigest()
+    if source_alpha != "2892bc04bb78f811916c05346e17a0bc5162669b062f928de778236949bffb15":
+        raise ValueError("Reproject the Island Tree 01 matte for this scan atlas")
+    # Twelve azimuths at three elevations, smoothed over one pixel of a 320 px silhouette.
+    # The matte stores source alpha weighted by smoothstep(.43, .67, mean coverage).
+    with Image.open(ROOT / "references/garden-lake-canopy-island-opacity.png") as matte:
+        if matte.size != atlas.size:
+            raise ValueError("Island Tree 01 matte and scanned atlas dimensions differ")
+        atlas.putalpha(matte)
+
+
 def slices(points, colors, canopy, fit_opacity=False, *, layer_count=LAYERS, cells=3):
     atlas = Image.new("RGBA", (TILE*layer_count, TILE*3))
     vertices, uv, normals, faces = [], [], [], []

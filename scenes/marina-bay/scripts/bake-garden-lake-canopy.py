@@ -1,7 +1,6 @@
 """Build the planted area around Dragonfly Lake from the two Poly Haven tree scans."""
 
 import argparse
-import hashlib
 import json
 from collections import defaultdict
 from pathlib import Path
@@ -13,7 +12,7 @@ from trimesh.visual.material import PBRMaterial
 from trimesh.visual.texture import TextureVisuals
 
 from fullerton_shrubs import combined
-from scanned_canopy import ROOT, scan_reflectance, slices, write_tree_asset
+from scanned_canopy import ROOT, apply_island_tree_opacity, scan_reflectance, slices, write_tree_asset
 
 
 def bake_species(folder, species, group, survey, median):
@@ -35,17 +34,7 @@ def bake_species(folder, species, group, survey, median):
     occlusion = Image.fromarray(np.uint8(np.rint(255 * np.clip(visibility, 0, 1))))
     occlusion.format = "PNG"
     if species == "island_tree_01":
-        # Reproject each atlas texel into 320 px scan silhouettes, at twelve
-        # azimuths and elevations of -12, 18 and 50 degrees. Smooth coverage
-        # at one pixel, then weight opacity by smoothstep(.43, .67, mean coverage).
-        # The stored matte belongs to the UV layout of this exact scan bake.
-        opacity_hash = hashlib.sha256(atlas.getchannel("A").tobytes()).hexdigest()
-        if opacity_hash != "2892bc04bb78f811916c05346e17a0bc5162669b062f928de778236949bffb15":
-            raise ValueError("Reproject the garden crown matte for this scan atlas")
-        with Image.open(ROOT / "references/garden-lake-canopy-island-opacity.png") as matte:
-            if matte.size != atlas.size:
-                raise ValueError("Garden canopy matte and scanned atlas dimensions differ")
-            atlas.putalpha(matte)
+        apply_island_tree_opacity(atlas)
 
     paint = PBRMaterial(name=f"{species} garden crown", baseColorTexture=atlas,
                         occlusionTexture=occlusion,

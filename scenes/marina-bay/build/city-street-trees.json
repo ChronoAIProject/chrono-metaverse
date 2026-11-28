@@ -5,7 +5,7 @@
     "layer": "ext",
     "regionId": "marina-bay-exterior",
     "label": "滨海湾 · 街道与滨水树冠",
-    "assetHash": "29b141f35f7db73b37afdc1fb682f8cffdcf5e1f2ffff4e4aa0c5f1b2e3b8019",
+    "assetHash": "81f3617d4dbe74d2ad4b7fbc1ff2c07f25fc121c24f4bc60ed0f2db19afda4cb",
     "bounds": {
       "min": [
         -552.9628710954948,
@@ -38,7 +38,7 @@
     "layer": "ext",
     "regionId": "marina-bay-exterior",
     "label": "滨海湾 · 纪念公园与滨海路行道树",
-    "assetHash": "59b63b409c66907e4c14f740a148a5326afe5e6d0b6859a665008d597b6d4759",
+    "assetHash": "a28d9ff32c8ef59f030e1c52a5697e1a3f0c16c206c8b6defd0c063b1f488963",
     "bounds": {
       "min": [
         287.19569774489656,
@@ -71,7 +71,7 @@
     "layer": "ext",
     "regionId": "marina-bay-exterior",
     "label": "滨海湾 · 街道与滨水树冠",
-    "assetHash": "5dfdc1963f26377a9993a9e8e13265cec455d4adf721267590a83a85e14b8b9f",
+    "assetHash": "df02cd69b19c40e82908b887f80f1c9040f1ace426f9ea8d9eaba215c8393375",
     "bounds": {
       "min": [
         -556.8071910523012,
@@ -104,7 +104,7 @@
     "layer": "ext",
     "regionId": "marina-bay-exterior",
     "label": "滨海湾 · 街道与滨水树冠",
-    "assetHash": "50def8f51aad1b104200065dcb3da940ed68a3ae833d11c8b6b60e756ee920a7",
+    "assetHash": "31397ba99856735254b9de142491d00af642f41adc99a509e67f39eda7243b53",
     "bounds": {
       "min": [
         -554.738545772497,
@@ -170,7 +170,7 @@
     "layer": "ext",
     "regionId": "marina-bay-exterior",
     "label": "滨海湾 · 街道与滨水树冠",
-    "assetHash": "3e46231319494ce1066d1df19a7daea22f9f30b23e56dd1665d08569d59fac36",
+    "assetHash": "505a1027314adcecc47f43ce326e02943f3db370014ca4fcc6c45d6ca737b403",
     "bounds": {
       "min": [
         -1105.6141918307167,
@@ -203,7 +203,7 @@
     "layer": "ext",
     "regionId": "marina-bay-exterior",
     "label": "滨海湾 · 街道与滨水树冠",
-    "assetHash": "64698c9943f4b4b4bdfc7115c3a7a65bf437ee2f15ed9164f61d0f66c0638a9f",
+    "assetHash": "d39669793dacaa90b65c9c2b92152fe087d59479b577644a17ca16e23590a565",
     "bounds": {
       "min": [
         -659.3709317483385,
@@ -236,7 +236,7 @@
     "layer": "ext",
     "regionId": "marina-bay-exterior",
     "label": "滨海湾 · 街道与滨水树冠",
-    "assetHash": "fcf2f7b511d307966767a05d9ad9e54ade93c95de646bc42c17dc5f19603d530",
+    "assetHash": "c140eec83c8bac73bb3fc13306fb7aa3ca8adeb3c00acaec692be13a2019d997",
     "bounds": {
       "min": [
         -613.5861725450931,
@@ -269,7 +269,7 @@
     "layer": "ext",
     "regionId": "marina-bay-exterior",
     "label": "滨海湾 · 街道与滨水树冠",
-    "assetHash": "bf143c53f27c1025de908de9cf48f50e596f5a9679ee6a3ffdf0715298e8843a",
+    "assetHash": "80d7ddc96790cee7cddfaef8366fc46caad4fc80b01f6a730338c526d90e33d6",
     "bounds": {
       "min": [
         -1170.653622910662,
@@ -302,7 +302,7 @@
     "layer": "ext",
     "regionId": "marina-bay-exterior",
     "label": "滨海湾 · 街道与滨水树冠",
-    "assetHash": "3530ef63201a2500fe0c1d4bb1496795962f89b63bb31353e22b2fe96e703139",
+    "assetHash": "3936ae94b6595dae1f5e271bc1ca453d7b6aa736782810f01dac867a722278e9",
     "bounds": {
       "min": [
         -1.725346582742541,
@@ -336,7 +336,7 @@
     "layer": "ext",
     "regionId": "marina-bay-exterior",
     "label": "滨海湾 · 街道与滨水树冠",
-    "assetHash": "31dbbf7d8c7bdb3512af90027517aff0a0c10ac012015c9e4dc233e01f3122c3",
+    "assetHash": "eb7c6ab2fb27c1ebfd3ae5fae94660f52c27e2c86ea02189deebaac0f28b08c0",
     "bounds": {
       "min": [
         33.830532604743034,
@@ -370,7 +370,7 @@
     "layer": "ext",
     "regionId": "marina-bay-exterior",
     "label": "滨海湾 · 街道与滨水树冠",
-    "assetHash": "79c941722dcea00ed14ca94be7b38beff09493c2727287cd6cb9784d78d2c006",
+    "assetHash": "4720d7a0b950d01e07c53b0583a432da344811b37700ba4fd42b8ef39bf40e0e",
     "bounds": {
       "min": [
         286.0409405901775,
@@ -404,7 +404,7 @@
     "layer": "ext",
     "regionId": "marina-bay-exterior",
     "label": "滨海湾 · 街道与滨水树冠",
-    "assetHash": "d72029f19e0007a754c29d63f4a44365111f68f0a535038dd600b70207ea255e",
+    "assetHash": "28d2b1b6d576a7e4dfb47f228d56479d6eaf06850b1ba317e71309fdf2a91b16",
     "bounds": {
       "min": [
         77.16905239032563,
@@ -437,7 +437,7 @@
     "layer": "ext",
     "regionId": "marina-bay-exterior",
     "label": "滨海湾 · 街道与滨水树冠",
-    "assetHash": "d7f1785010e1ad44ed2c644e1b81888bd92e8f03a95b3861598ed959ce04e434",
+    "assetHash": "b88c81f5b9ff54c4f5d33470471d8ca39b56eeed4312ef147c8ea7b4d8cde3fd",
     "bounds": {
       "min": [
         640.1753808984984,
@@ -470,7 +470,7 @@
     "layer": "ext",
     "regionId": "marina-bay-exterior",
     "label": "滨海湾 · 街道与滨水树冠",
-    "assetHash": "9c3016a8e87ea6a0f52b5959cf15b004024c8f3999a22548c9a91f6cfd92f3d5",
+    "assetHash": "f204295641c2c20a37eaffecf78adfd1d5487daa89102f118d97305609ca222d",
     "bounds": {
       "min": [
         566.1294091187913,
@@ -503,7 +503,7 @@
     "layer": "ext",
     "regionId": "marina-bay-exterior",
     "label": "滨海湾 · 街道与滨水树冠",
-    "assetHash": "befaf263d0ecf6ed68b7aebfad139e86cc64d146bb92733ffc06ef90014bbe23",
+    "assetHash": "568c174580fbf2ad686a0acbc6be8166ff6e3f3795fb7362c387ec77bd19cd4c",
     "bounds": {
       "min": [
         283.8584064445226,
@@ -536,7 +536,7 @@
     "layer": "ext",
     "regionId": "marina-bay-exterior",
     "label": "滨海湾 · 街道与滨水树冠",
-    "assetHash": "139a0ee29b193d441c29a36311d5094d08806752dccfeda4df89e1bfc7d31fc0",
+    "assetHash": "88e2bccba6d241978cd8837b8a98a0fd1e65cb1e82ccadf62be38ba75e6fba36",
     "bounds": {
       "min": [
         376.93252982218416,
@@ -569,7 +569,7 @@
     "layer": "ext",
     "regionId": "marina-bay-exterior",
     "label": "滨海湾 · 街道与滨水树冠",
-    "assetHash": "49fc2a72dfb168ef1f4b018be6cb4f1e6030b7a88dc1a1c0d87bf7a0ed5d027e",
+    "assetHash": "064383fb1c011df0ab93d4b0436c5cf1750c8300354fbfca6206d6ab2672364e",
     "bounds": {
       "min": [
         637.2404818504125,
@@ -668,7 +668,7 @@
     "layer": "ext",
     "regionId": "marina-bay-exterior",
     "label": "滨海步道 · 河岸公园树带",
-    "assetHash": "5b7354dec439be3befc9954fd3b922445578db78bd03a9c8848e4e93853b0291",
+    "assetHash": "762b28939487197834437b64710c57c7b3bebb1f14e12e871612a7038c20e8a6",
     "bounds": {
       "min": [
         -548.347695379949,

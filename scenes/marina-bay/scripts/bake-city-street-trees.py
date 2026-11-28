@@ -14,7 +14,7 @@ from trimesh.visual.material import PBRMaterial
 from trimesh.visual.texture import TextureVisuals
 
 from fullerton_shrubs import combined
-from scanned_canopy import ROOT, sample_scan, slices, write_tree_asset
+from scanned_canopy import ROOT, apply_island_tree_opacity, sample_scan, slices, write_tree_asset
 from street_foliage import branch_sprays
 from leaf_sprays import photographed_sprays
 
@@ -39,6 +39,8 @@ def broadleaf(folder, name, sprays=False, distant=False, photographed=False):
         (xyz, uv, normals, faces), atlas = branch_sprays(points, colours, leaves)
     else:
         xyz, uv, normals, faces, atlas = slices(points, colours, leaves, fit_opacity=True, layer_count=3, cells=2)
+        if name == "island_tree_01":
+            apply_island_tree_opacity(atlas)
     crown_paint = PBRMaterial(name=name + " street foliage", baseColorTexture=atlas, metallicFactor=0,
                               roughnessFactor=.95, alphaMode="MASK", alphaCutoff=.27 if photographed else .36)
     foliage = trimesh.Trimesh(vertices=xyz, faces=faces, vertex_normals=normals,
