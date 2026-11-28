@@ -11,9 +11,13 @@ export class AdaptivePixelRatio {
   private retryAt = 0;
 
   configure(enabled: boolean, native: number, width: number, height: number): number | undefined {
-    // The 1.5× route was measured at 1390×747. Bound additional framebuffer storage on larger displays.
-    const canBoost = enabled && native === 1 && width * height * 2.25 <= 2_400_000;
-    const target = canBoost ? 1.5 : native;
+    let target = native;
+    if (enabled && native === 1) {
+      const pixels = width * height;
+      const budget = 2_400_000;
+      if (pixels * 1.5 ** 2 <= budget) target = 1.5;
+      else if (pixels * 1.25 ** 2 <= budget) target = 1.25;
+    }
     if (this.native === native && this.target === target) return;
     const old = this.boosted ? this.target : this.native;
     this.native = native;
