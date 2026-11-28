@@ -513,8 +513,8 @@ export default function build(base: BuildBase, kit: Kit) {
     entities.push(surroundings);
   }
   // Sky visibility belongs to each facade at its surveyed location and to the sampled mesh revision.
-  const facadeFinishes = ['district-skylight/survey', 'financial-facade-exposure', 'waterfront-facade-daylight', 'sands-daylight/survey'].map((name) => {
-    const survey: { buildings: { entityId: string; source: string; output: string }[] } = JSON.parse(
+  const facadeFinishes = ['district-skylight/survey', 'financial-facade-exposure', 'waterfront-facade-daylight', 'sands-daylight/survey', 'sands-daylight/garden-balconies'].map((name) => {
+    const survey: { buildings: { entityId: string; source: string; output: string; previousOutputs?: string[] }[] } = JSON.parse(
       readFileSync(new URL(`../references/${name}.json`, import.meta.url), 'utf8'),
     );
     return new Map(survey.buildings.map((row) => [row.entityId, row]));
@@ -536,7 +536,9 @@ export default function build(base: BuildBase, kit: Kit) {
         if (config.quay && assetHash) {
           for (const finishes of facadeFinishes) {
             const finish = finishes.get(entity.entityId);
-            if (finish && finish.source === assetHash) assetHash = finish.output;
+            if (finish && (finish.source === assetHash || finish.previousOutputs?.includes(assetHash))) {
+              assetHash = finish.output;
+            }
           }
         }
         const reflectors = config.quay && skyReflectionMaterials[entity.entityId];
