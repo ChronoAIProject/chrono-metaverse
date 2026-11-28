@@ -166,3 +166,9 @@
 python3 scripts/compare_frames.py before.png after.png \
   --repeat restored.png --reference reference-a.png --reference reference-b.png
 ```
+
+运动回放可用下面的命令比较。各目录保存同一段相机轨迹连续编号的无损 PNG，编号对应同一动画时刻。每次传入一套参考网格，换第二套网格再运行一次。输出中的 `static` 按单帧有效像素汇总，`motion` 按相邻两帧共同有效的像素汇总。两者都报告修改前后相对参考的平均绝对误差。[漫游对照脚本](../scripts/compare_motion.py)
+
+```sh
+python3 scripts/compare_motion.py before/ after/ --repeat restored/ --reference reference-a/
+```

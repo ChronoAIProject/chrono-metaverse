@@ -44,27 +44,34 @@ def measurements(region, stable, changed):
     }
 
 
+def linear_luminance(frame, linear):
+    import numpy as np
+
+    red, green, blue = np.asarray(frame).transpose(2, 0, 1)
+    return 0.2126 * linear[red] + 0.7152 * linear[green] + 0.0722 * linear[blue]
+
+
+def srgb_table():
+    import numpy as np
+
+    srgb = np.arange(256, dtype=np.float64) / 255
+    return np.where(srgb <= 0.04045, srgb / 12.92, ((srgb + 0.055) / 1.055) ** 2.4)
+
+
 def reference_errors(before, after, references, regions):
-    # Load this optional dependency only for linear-light reference comparisons.
     try:
         import numpy as np
     except ImportError as error:
         raise ValueError("Install NumPy to compare against reference frames.") from error
 
-    srgb = np.arange(256, dtype=np.float64) / 255
-    linear = np.where(srgb <= 0.04045, srgb / 12.92, ((srgb + 0.055) / 1.055) ** 2.4)
-
-    def luminance(frame):
-        red, green, blue = np.asarray(frame).transpose(2, 0, 1)
-        return 0.2126 * linear[red] + 0.7152 * linear[green] + 0.0722 * linear[blue]
-
-    baseline, candidate = luminance(before), luminance(after)
+    linear = srgb_table()
+    baseline, candidate = linear_luminance(before, linear), linear_luminance(after, linear)
     masks = {name: np.asarray(mask) != 0 for name, mask in regions.items()}
     results = []
     for path in references:
         reference = read_frame(path)
         check_size(reference, before.size, path)
-        target = luminance(reference)
+        target = linear_luminance(reference, linear)
         errors = {"path": str(path)}
         for name, mask in masks.items():
             count = int(np.count_nonzero(mask))
