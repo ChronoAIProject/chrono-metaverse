@@ -22,6 +22,7 @@ import { sourceResponse } from './externalResource';
 import { sourceCredit } from './sourceCredit';
 import {
   detailedTileDistance,
+  maxVisibleVectorTiles,
   surfaceZoom,
   vectorGeometry,
   visibleVectorTiles,
@@ -454,7 +455,8 @@ export class VectorContentItem {
     for (const [oldKey, node] of [...this.nodes]
       .filter(([k]) => !this.wanted.has(k))
       .sort((a, b) => a[1].used - b[1].used)) {
-      if (this.nodes.size < 48 && total() + size <= 96 * 1024 * 1024) break;
+      // Retain up to two viewing directions for a return turn within the byte budget.
+      if (this.nodes.size < 2 * maxVisibleVectorTiles && total() + size <= 96 * 1024 * 1024) break;
       node.roads?.dispose();
       node.water?.dispose();
       node.ground.forEach((g) => g.dispose());
