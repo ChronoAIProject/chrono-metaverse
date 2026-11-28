@@ -434,8 +434,11 @@ export function vectorGeometry(
       }
       if (
         style.excludeBounds?.some(
-          ([x0, z0, x1, z1]) =>
-            box.min.x < x1 && box.max.x > x0 && box.min.z < z1 && box.max.z > z0,
+          (bounds) =>
+            box.min.x < bounds[2] &&
+            box.max.x > bounds[0] &&
+            box.min.z < bounds[3] &&
+            box.max.z > bounds[1],
         ) ||
         style.excludeBuildingParts?.some((part) =>
           matchesBuildingPart(part, feature.id, minHeight, height, box),
