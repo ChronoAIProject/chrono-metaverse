@@ -53,4 +53,17 @@ describe('optional supersampling', () => {
     expect(fast.changes).toEqual([1.5]);
     expect(run(scale, fast.time, 1000 / 90, 120).changes).toEqual([1]);
   });
+
+  it('fits moderate desktop viewports in the same framebuffer budget', () => {
+    const scale = new AdaptivePixelRatio();
+    scale.configure(true, 1, 1390, 747);
+    const small = run(scale, 0, 1000 / 60, 180);
+    expect(small.changes).toEqual([1.5]);
+    expect(scale.configure(true, 1, 1536, 801)).toBe(1);
+    const stable = run(scale, small.time, 1000 / 60, 180);
+    expect(stable.changes).toEqual([1.25]);
+    expect(run(scale, stable.time, 25, 60).changes).toEqual([1]);
+    expect(scale.configure(true, 1, 1920, 1017)).toBeUndefined();
+    expect(run(scale, 8000, 1000 / 60, 180).changes).toEqual([]);
+  });
 });

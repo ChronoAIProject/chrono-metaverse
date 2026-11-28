@@ -614,11 +614,21 @@ export class SceneView {
     if (ratio !== undefined) this.renderer.setPixelRatio(ratio);
   }
 
+  private alignSupersampledViewport(): void {
+    if (!this.adaptiveSupersampling || window.devicePixelRatio !== 1) return;
+    const ratio = this.renderer.getPixelRatio();
+    if (ratio === 1) return;
+    // three.js floors the canvas size but rounds its default viewport on resize.
+    const { width, height } = this.renderer.domElement;
+    this.renderer.setViewport(0, 0, width / ratio, height / ratio);
+  }
+
   private fit(): void {
     const width = Math.max(1, this.host.clientWidth);
     const height = Math.max(1, this.host.clientHeight);
     this.configureDrawScale(width, height);
     this.renderer.setSize(width, height, false);
+    this.alignSupersampledViewport();
     this.liveScreens.resize(width, height);
     this.labels.setSize(width, height);
     this.camera.aspect = width / height;
@@ -632,7 +642,10 @@ export class SceneView {
     if (this.disposed) return;
     if (now !== undefined && this.adaptiveSupersampling) {
       const ratio = this.drawScale.frame(now, !document.hidden);
-      if (ratio !== undefined) this.renderer.setPixelRatio(ratio);
+      if (ratio !== undefined) {
+        this.renderer.setPixelRatio(ratio);
+        this.alignSupersampledViewport();
+      }
     }
     const flight = this.flight;
     if (flight) {
