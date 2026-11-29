@@ -246,6 +246,12 @@
     ],
     "method": "Use the reservoir east arm between 103.866\u2013103.873\u00b0 E and 1.279\u20131.291\u00b0 N, 40 m inside the bank. Aggregate visible light to the native 20 m SWIR grid. Keep water-classified cells after a one-cell erosion. June, August and October provided five usable dates. Subtract each SWIR fit from the same-day red, green and blue medians and average the two estimates. The centre is the component-wise median of cells classified as water on at least four dates. Fade over the outer fifth of the radius.",
     "photoCheck": "Two rooftop photographs and two directions from the barrage supplied 135, 61, 1509 and 1857 comparable water blocks. Both barrage views were taken seconds apart under the same overcast sky. With the August sample all four blue/green ratio errors improved. The red/green error increased in one rooftop view. Relative luminance error increased by 0.025 stops in the second barrage direction. A third rooftop view supplied no comparable blocks.",
+    "channelCoverage": {
+      "displayCenterWGS84": [103.8677308, 1.2852738],
+      "displayRadiusMetres": 740,
+      "method": "Move the display centre 100 m towards the main basin and extend its radius by the same distance. The original station above records the sampling footprint. Both coverage settings use the same measured RGB and water feature.",
+      "validation": "Project 20 m Sentinel-2 cells into the cross-bay camera. Exclude land, cells within 50 m of shore and occluded water. For 89 visible affected cells on the representative August 22 date, median absolute errors in R, G and B changed from 0.100, 0.236 and 0.474 stops to 0.061, 0.089 and 0.077. October 31 improved green while red and blue errors increased. An eye-level turn towards the conservatories shows the difference. A geometrically corrected spherical panorama from the Helix Bridge does not see the adjusted water."
+    },
     "barragePhotographs": [
       "https://commons.wikimedia.org/?curid=196603533",
       "https://commons.wikimedia.org/?curid=196603583"
