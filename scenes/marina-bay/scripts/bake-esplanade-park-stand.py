@@ -78,6 +78,7 @@ def bake_stands(folder, spreading_tree, stands):
         use_occlusion_uv(doc)
         for material in doc["materials"]:
             if material["name"] in reflectance["materials"]:
+                material["occlusionTexture"]["strength"] = reflectance["occlusionStrength"]
                 surface = material["pbrMetallicRoughness"]
                 rgba = surface.get("baseColorFactor", [1, 1, 1, 1])
                 surface["baseColorFactor"] = [

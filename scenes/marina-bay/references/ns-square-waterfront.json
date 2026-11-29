@@ -158,5 +158,92 @@
         1414
       ]
     ]
+  },
+  "groundMaterialReview": {
+    "linearBaseColorFactor": [
+      0.75,
+      0.75,
+      0.75,
+      1
+    ],
+    "method": "At the cross-bay camera, mask the drawn hardstand, match its pixel response against 15 neutral materials under the same lighting, then project samples back onto 10 m Sentinel-2 L2A pixels. Compare one value per dry, unclouded cell inside the surveyed perimeter. The apparent neutral reflectance and the satellite measurement include different viewing directions and illumination.",
+    "observations": {
+      "20260926": {
+        "cells": 83,
+        "observedMedian": 0.1692,
+        "effectiveMedian": {
+          "base": 0.2205,
+          "pigment90": 0.2011,
+          "pigment75": 0.1746
+        },
+        "biasEV": {
+          "base": 0.378,
+          "pigment90": 0.248,
+          "pigment75": 0.039
+        },
+        "medianAbsEV": {
+          "base": 0.378,
+          "pigment90": 0.248,
+          "pigment75": 0.101
+        }
+      },
+      "20261006": {
+        "cells": 13,
+        "observedMedian": 0.1634,
+        "effectiveMedian": {
+          "base": 0.312,
+          "pigment90": 0.2854,
+          "pigment75": 0.2622
+        },
+        "biasEV": {
+          "base": 0.997,
+          "pigment90": 0.869,
+          "pigment75": 0.656
+        },
+        "medianAbsEV": {
+          "base": 0.997,
+          "pigment90": 0.869,
+          "pigment75": 0.656
+        }
+      },
+      "20261001": {
+        "cells": 49,
+        "observedMedian": 0.1137,
+        "effectiveMedian": {
+          "base": 0.2149,
+          "pigment90": 0.1956,
+          "pigment75": 0.1666
+        },
+        "biasEV": {
+          "base": 0.774,
+          "pigment90": 0.638,
+          "pigment75": 0.432
+        },
+        "medianAbsEV": {
+          "base": 0.78,
+          "pigment90": 0.694,
+          "pigment75": 0.52
+        }
+      },
+      "20261031": {
+        "cells": 79,
+        "observedMedian": 0.1275,
+        "effectiveMedian": {
+          "base": 0.2335,
+          "pigment90": 0.2145,
+          "pigment75": 0.1844
+        },
+        "biasEV": {
+          "base": 0.827,
+          "pigment90": 0.704,
+          "pigment75": 0.487
+        },
+        "medianAbsEV": {
+          "base": 0.827,
+          "pigment90": 0.704,
+          "pigment75": 0.487
+        }
+      }
+    }
   }
 }

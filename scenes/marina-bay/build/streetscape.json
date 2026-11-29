@@ -1049,7 +1049,7 @@
     "layer": "ext",
     "kind": "structure",
     "label": "滨海公园 · 步道与康乐通道林冠",
-    "assetHash": "81db99e6be45db1cb3ca5aae32ebe0c91fca7e9642d06a864367ee82f7bc32bd",
+    "assetHash": "b8b18a590a6db9195d88b91976eaa9307798fc708b01042c24dbceefe1964806",
     "bounds": {
       "min": [
         476.00759487527444,
@@ -1115,7 +1115,7 @@
     "layer": "ext",
     "kind": "structure",
     "label": "滨海公园 · 东侧林带",
-    "assetHash": "4c4cf4527fca121f8ffe091faa5d04e5c919eb798355f15eedb4e81290b09e66",
+    "assetHash": "7c0b210fdad959353964a184e0c1af309b706e1ef57b4046eb57e244de1d1d8e",
     "bounds": {
       "min": [
         435.0129761168245,
@@ -1590,7 +1590,7 @@
     "kind": "structure",
     "layer": "ext",
     "regionId": "marina-bay-exterior",
-    "assetHash": "f20e7169a4ae88480a34e279b53591284bfe19058be416819246930b1a41fe8c",
+    "assetHash": "055077ded165f7b94bd2225d8048fbf170dfb210aa54553d90b6d41542d14487",
     "material": {
       "shading": "albedo"
     },
