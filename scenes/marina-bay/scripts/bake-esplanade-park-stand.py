@@ -5,6 +5,7 @@ from pathlib import Path
 
 import numpy as np
 import trimesh
+from scipy.spatial import ConvexHull
 from PIL import Image
 from trimesh.visual.material import PBRMaterial
 from trimesh.visual.texture import TextureVisuals
@@ -40,6 +41,35 @@ def canopy_material(compact, spreading, east_grove):
     return paint
 
 
+def fit_trunk_girth(trunk, ground_y, height, lean, girth):
+    """Fit the stem at breast height. Upper branches keep their scanned connection to the crown."""
+    breast = ground_y + 1.3
+    segments = trimesh.intersections.mesh_plane(trunk, [0, 1, 0], [0, breast, 0])
+    section = segments.reshape(-1, 3)[:, [0, 2]]
+    hull = ConvexHull(section)
+    ring = section[hull.vertices]
+    following = np.roll(ring, -1, axis=0)
+    cross = ring[:, 0] * following[:, 1] - following[:, 0] * ring[:, 1]
+    centre = ((ring + following) * cross[:, None]).sum(axis=0) / (3 * cross.sum())
+    # SciPy uses .area for the perimeter of a 2D hull.
+    scale = girth / hull.area
+    vertices = trunk.vertices.copy()
+    normals = trunk.vertex_normals.copy()
+    dy = vertices[:, 1] - breast
+    span = max(.5, .55 * height - 1.3)
+    t = np.clip(dy / span, 0, 1)
+    factor = scale + (1 - scale) * t**2 * (3 - 2 * t)
+    slope = (1 - scale) * 6 * t * (1 - t) / span
+    axis = centre + dy[:, None] * lean
+    offset = vertices[:, [0, 2]] - axis
+    vertices[:, [0, 2]] = axis + factor[:, None] * offset
+    normals[:, [0, 2]] /= factor[:, None]
+    horizontal_derivative = slope[:, None] * offset + (1 - factor[:, None]) * lean
+    normals[:, 1] -= (normals[:, [0, 2]] * horizontal_derivative).sum(axis=1)
+    trunk.vertices = vertices
+    trunk.vertex_normals = normals / np.linalg.norm(normals, axis=1)[:, None]
+
+
 def bake_stands(folder, spreading_tree, stands):
     ref = json.loads((ROOT / "references/esplanade-park-stand.json").read_text())
     reflectance = json.loads((ROOT / "references/esplanade-crown-reflectance.json").read_text())
@@ -55,8 +85,12 @@ def bake_stands(folder, spreading_tree, stands):
                 ] + [rgba[3]]
 
     points, colors, canopy, compact_bark_mesh = sample_scan(folder, "island_tree_01")
+    girth_survey = ROOT / "references/esplanade-trunk-girth.json"
+    girths = json.loads(girth_survey.read_text())["girth"]
+    measured_compact = sample_scan(folder, "island_tree_01", bark_triangles=760, bark_error=.085)[3]
     compact_xyz, uv, compact_normals, faces, compact = slices(points, colors, canopy, fit_opacity=True)
     points, colors, canopy, spreading_bark_mesh = sample_scan(spreading_tree, "jacaranda_tree")
+    measured_spreading = sample_scan(spreading_tree, "jacaranda_tree", bark_triangles=760, bark_error=.085)[3]
     spreading_xyz, _, spreading_normals, _, spreading = slices(points, colors, canopy, fit_opacity=True)
     widths = {"Samanea saman":1.38,"Tabebuia rosea":.69,"Pterocarpus indicus":1.05,
               "Peltophorum pterocarpum":1.12}
@@ -107,10 +141,16 @@ def bake_stands(folder, spreading_tree, stands):
         mapped = (xyz - [.5, 0, .5]) @ transform.T + ground
         n = normals @ normal_transform
         vertices.append(mapped)
+        girth = girths.get(tree["treeId"])
+        if girth is not None:
+            bark = measured_spreading if spreading_form else measured_compact
         trunk = bark.copy()
         trunk.vertices = (bark.vertices - [.5, 0, .5]) @ transform.T + ground
         trunk_normals = bark.vertex_normals @ normal_transform
         trunk.vertex_normals = trunk_normals / np.linalg.norm(trunk_normals, axis=1)[:, None]
+        if girth is not None:
+            fit_trunk_girth(trunk, ground[1], height, transform[[0, 2], 1] / height, girth)
+        trunk.visual.vertex_attributes["color"] = bark.visual.vertex_attributes["color"].copy()
         bark_tiles.append(atlas_offset)
         trunks.append(trunk)
         shading.append(n/np.linalg.norm(n,axis=1)[:,None])
@@ -138,22 +178,35 @@ def bake_stands(folder, spreading_tree, stands):
             if silhouette.mode != "L" or silhouette.size != atlas.size:
                 raise ValueError("Expected the stacked Esplanade Park crown opacity atlas")
             atlas.putalpha(silhouette)
-        visual = TextureVisuals(uv=np.vstack(texcoords[group]), material=paint)
-        visual.vertex_attributes["color"] = np.vstack(tones[group])
-        tree_count = len(vertices[group])
-        mesh = trimesh.Trimesh(vertices=np.vstack(vertices[group]),
-                               faces=np.vstack([faces + i * len(uv) for i in range(tree_count)]),
-                               vertex_normals=np.vstack(shading[group]), visual=visual, process=False)
-        assign_occlusion(mesh, np.concatenate([leaf for leaf, _ in visibility[group]]))
-        scene = trimesh.Scene(mesh)
-        for tile, source in enumerate([spreading_bark_mesh, compact_bark_mesh]):
-            indices = [i for i in range(*group.indices(len(trees))) if bark_tiles[i] == tile]
-            trunk_mesh = combined([trunks[i] for i in indices])
-            if east_grove:
-                trunk_mesh.visual.material.name = source.visual.material.name.replace("park bark", "Esplanade Drive bark")
-            assign_occlusion(trunk_mesh, np.concatenate([visibility[i][1] for i in indices]))
-            trunk_mesh.visual.vertex_attributes["color"] = np.tile(source.visual.vertex_attributes["color"], (len(indices), 1))
-            scene.add_geometry(trunk_mesh, geom_name=trunk_mesh.visual.material.name)
+        scene = trimesh.Scene()
+        indices = list(range(*group.indices(len(trees))))
+        tree_count = len(indices)
+        # Keep a strip of park behind the camera out of the main view and its reflections.
+        sections = {}
+        for i in indices:
+            section = int(np.floor(trees[i]["localXZ"][1] / 80))
+            sections.setdefault(section, []).append(i)
+        for section, members in sorted(sections.items()):
+            visual = TextureVisuals(uv=np.vstack([texcoords[i] for i in members]), material=paint)
+            visual.vertex_attributes["color"] = np.vstack([tones[i] for i in members])
+            canopy = trimesh.Trimesh(
+                vertices=np.vstack([vertices[i] for i in members]),
+                faces=np.vstack([faces + j * len(xyz) for j in range(len(members))]),
+                vertex_normals=np.vstack([shading[i] for i in members]),
+                visual=visual, process=False,
+            )
+            assign_occlusion(canopy, np.concatenate([visibility[i][0] for i in members]))
+            scene.add_geometry(canopy, geom_name=f"{paint.name} {section}")
+            for tile, source in enumerate([spreading_bark_mesh, compact_bark_mesh]):
+                stems = [i for i in members if bark_tiles[i] == tile]
+                if not stems:
+                    continue
+                trunk_mesh = combined([trunks[i] for i in stems])
+                if east_grove:
+                    trunk_mesh.visual.material.name = source.visual.material.name.replace("park bark", "Esplanade Drive bark")
+                assign_occlusion(trunk_mesh, np.concatenate([visibility[i][1] for i in stems]))
+                trunk_mesh.visual.vertex_attributes["color"] = np.concatenate([trunks[i].visual.vertex_attributes["color"] for i in stems])
+                scene.add_geometry(trunk_mesh, geom_name=f"{trunk_mesh.visual.material.name} {section}")
         digest, bounds = write_tree_asset(scene, finish_materials)
         entries.append(stand_entry(east_grove, tree_count, digest, bounds, ref, avenue))
     return entries
