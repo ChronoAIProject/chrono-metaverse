@@ -132,6 +132,12 @@ def bake_stands(folder, spreading_tree, stands):
     for east_grove in stands:
         group = slice(len(park), None) if east_grove else slice(0, len(park))
         paint = canopy_material(compact, spreading, True) if east_grove else park_paint
+        # Both park stands use the same original branch and leaf silhouettes.
+        with Image.open(ROOT / "references/esplanade-layered-crown-opacity.png") as silhouette:
+            atlas = paint.baseColorTexture
+            if silhouette.mode != "L" or silhouette.size != atlas.size:
+                raise ValueError("Expected the stacked Esplanade Park crown opacity atlas")
+            atlas.putalpha(silhouette)
         visual = TextureVisuals(uv=np.vstack(texcoords[group]), material=paint)
         visual.vertex_attributes["color"] = np.vstack(tones[group])
         tree_count = len(vertices[group])
