@@ -281,39 +281,56 @@ function surveyedGrassCoverage(environment: EntityBody | null, hasSurveyedCover:
     grassExclusions: number[][][][];
   };
   const civicPaving = JSON.parse(readFileSync(new URL('../references/civic-path-paving.json', import.meta.url), 'utf8')) as {
-    paths: { footprint: number[][][] }[];
+    paths: { footprint: number[][][]; previousFootprint?: number[][][] }[];
   };
   const existing = settings.map.grassExclusions ?? [];
   // Equivalent longitude/latitude coordinates can differ at double precision after a draft roundtrip.
   const ringKey = (rings: unknown) => JSON.stringify(rings, (_, item: unknown) =>
     typeof item === 'number' ? Number(item.toFixed(9)) : item);
-  const surveyed = [...playingFields, ...museumPaving];
-  const canonical = new Map(surveyed.map(polygon => [ringKey(polygon), polygon]));
-  const concrete = (survey.concrete as number[][][][]).map(polygon => {
-    const open = polygon.map(ring =>
-      ring.length > 3 && ringKey(ring[0]) === ringKey(ring[ring.length - 1]) ? ring.slice(0, -1) : ring,
-    );
-    canonical.set(ringKey(polygon), open);
-    return open;
-  });
-  // Only coordinates from a known survey are rewritten. GrassFootprints closes each ring on the canvas.
-  const compactExisting = existing.map(polygon => canonical.get(ringKey(polygon)) ?? polygon);
-  const known = new Set(compactExisting.map(ringKey));
-  const additional = [...concrete, ...surveyed, ...streetPaving, ...beachRoad.grassExclusions, ...civicPaving.paths.map(path => path.footprint)].filter(
-    polygon => !known.has(ringKey(polygon)),
+  const polygons: number[][][][] = [
+    ...survey.concrete, ...playingFields, ...museumPaving, ...streetPaving,
+    ...beachRoad.grassExclusions, ...civicPaving.paths.map(path => path.footprint),
+  ];
+  // GrassFootprints closes each ring. Seven decimal places locate its edge within a centimetre.
+  // Match only the published survey shapes so independent edits can coexist with later surveys.
+  const replacements = new Map<string, number[][][]>();
+  const openRings = (polygon: number[][][]) => polygon.map(ring =>
+    ring.length > 3 && ringKey(ring[0]) === ringKey(ring[ring.length - 1]) ? ring.slice(0, -1) : ring,
   );
+  const compact = polygons.map(polygon => {
+    const open = openRings(polygon);
+    const reduced = open.map(ring => ring.map(([lon, lat]) => [
+      Number(lon!.toFixed(7)), Number(lat!.toFixed(7)),
+    ]));
+    replacements.set(ringKey(polygon), reduced);
+    replacements.set(ringKey(open), reduced);
+    return reduced;
+  });
+  for (const path of civicPaving.paths) {
+    if (path.previousFootprint) {
+      replacements.set(ringKey(path.previousFootprint), replacements.get(ringKey(path.footprint))!);
+    }
+  }
+  const compactExisting = existing.map(polygon => replacements.get(ringKey(polygon)) ?? polygon);
+  const known = new Set(compactExisting.map(ringKey));
+  const additional = compact.filter(polygon => !known.has(ringKey(polygon)));
+  const updatedFootprint = JSON.stringify(existing) !== JSON.stringify(compactExisting);
   const turf = JSON.parse(readFileSync(new URL('../references/promontory-turf.json', import.meta.url), 'utf8')) as {
     features: { rings: number[][][] }[]; surfaceOffset: number;
   };
   const lawns = settings.map.mownLawns ?? [];
-  const knownLawns = new Set(lawns.map(ringKey));
-  const newLawns = turf.features.map(feature => feature.rings).filter(rings => !knownLawns.has(ringKey(rings)));
-  const surveyedRings = new Set(turf.features.map(feature => ringKey(feature.rings)));
+  const surveyedLawns = new Map(turf.features.map(({ rings }) => [
+    ringKey(rings), openRings(rings).map(ring => ring.map(point => point.map(value => Number(value.toFixed(9))))),
+  ]));
+  const compactLawns = lawns.map(rings => surveyedLawns.get(ringKey(rings)) ?? rings);
+  const knownLawns = new Set(compactLawns.map(ringKey));
+  const newLawns = [...surveyedLawns.values()].filter(rings => !knownLawns.has(ringKey(rings)));
+  const surveyedRings = new Set([...surveyedLawns.keys(), ...[...surveyedLawns.values()].map(ringKey)]);
   const addSurfaceOffset = hasSurveyedCover && settings.map.mownLawnSurfaceOffset === undefined &&
     lawns.every(rings => surveyedRings.has(ringKey(rings)));
-  if (!additional.length && !newLawns.length && !addSurfaceOffset) return environment;
+  if (!updatedFootprint && JSON.stringify(compactLawns) === JSON.stringify(lawns) && !additional.length && !newLawns.length && !addSurfaceOffset) return environment;
   return { ...environment, props: { ...environment.props, environment: {
-    ...settings, map: { ...settings.map, grassExclusions: [...compactExisting, ...additional], mownLawns: [...lawns, ...newLawns],
+    ...settings, map: { ...settings.map, grassExclusions: [...compactExisting, ...additional], mownLawns: [...compactLawns, ...newLawns],
       ...(addSurfaceOffset && { mownLawnSurfaceOffset: turf.surfaceOffset }) },
   } } };
 }
@@ -520,6 +537,9 @@ export default function build(base: BuildBase, kit: Kit) {
       readFileSync(new URL('./marina-centre-towers.json', import.meta.url), 'utf8'),
     );
     entities.push(...marinaCentre);
+    entities.push(JSON.parse(
+      readFileSync(new URL('./queen-elizabeth-park-path.json', import.meta.url), 'utf8'),
+    ));
     entities.push(JSON.parse(
       readFileSync(new URL('./esplanade-park-river-court.json', import.meta.url), 'utf8'),
     ));
