@@ -1590,7 +1590,7 @@
     "kind": "structure",
     "layer": "ext",
     "regionId": "marina-bay-exterior",
-    "assetHash": "055077ded165f7b94bd2225d8048fbf170dfb210aa54553d90b6d41542d14487",
+    "assetHash": "8374295a89bb846c051f1ad437384729487ebf16dcd9fb82efc30bbb21910297",
     "material": {
       "shading": "albedo"
     },
