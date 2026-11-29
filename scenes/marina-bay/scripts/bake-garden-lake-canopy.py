@@ -16,7 +16,7 @@ from fullerton_shrubs import combined
 from scanned_canopy import ROOT, scan_reflectance, slices, write_tree_asset
 
 
-def bake_species(folder, species, group, survey, median):
+def bake_species(folder, species, group, survey, median, omitted=()):
     points, colors, shade, leaves, bark = scan_reflectance(folder, species, bark_triangles=90)
     sampling = dict(fit_opacity=True, layer_count=3, cells=2)
     positions, uv, normals, faces, atlas = slices(points, colors, leaves, **sampling)
@@ -58,11 +58,12 @@ def bake_species(folder, species, group, survey, median):
     colors_by_batch = defaultdict(list)
     for i in range(group, len(survey["trees"]), 2):
         tree = survey["trees"][i]
-        if tree.get("palmId"):
+        if tree.get("palmId") or i in omitted:
             continue
         x, z = tree["localXZ"]
         diameter = tree["radius"] * 2
         height = tree["height"]
+        ground = tree.get("groundY", survey["groundY"])
         angle = i * 2.399963 + .012 * height
         rotation = trimesh.transformations.rotation_matrix(angle, [0, 1, 0])[:3, :3]
         basis = rotation @ np.diag([diameter, height, diameter])
@@ -72,7 +73,7 @@ def bake_species(folder, species, group, survey, median):
         tint = 228 * np.clip((np.asarray(tree["rgb"]) / median) ** .68, .72, 1.10)
         for name, source, color in [("crown", crown, tint), ("bark", bark, [225, 225, 225])]:
             mesh = source.copy()
-            mesh.vertices = (source.vertices - foot) @ basis.T + [x, survey["groundY"], z]
+            mesh.vertices = (source.vertices - foot) @ basis.T + [x, ground, z]
             n = source.vertex_normals @ inverse
             mesh.vertex_normals = n / np.linalg.norm(n, axis=1)[:, None]
             key = (*sector, name)
