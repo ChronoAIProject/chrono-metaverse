@@ -261,11 +261,13 @@ def stand_entry(east_grove, tree_count, digest, bounds, ref, avenue):
                     kind="structure", label="滨海公园 · 东侧林带", assetHash=digest, bounds=bounds,
                     material={"shading": "albedo"}, props={
                         "background": True, "surfaceRole": "landscape", "树木名录": ref["source"],
+                        "crownSkylightMaterial": "Esplanade Drive layered crowns",
                         "树木依据": f"靠 Esplanade Drive 的 {tree_count} 株双翼豆与洋红风铃木。树位、树种和高度档取自 NParks 2021 名录，根部按地面定位，冠幅与偏向按 OneMap 航拍估读。",
                         "树形素材": "Poly Haven · CC0。双翼豆借用 Jacaranda Tree 的分枝，洋红风铃木借用 Island Tree 01。"})
     return dict(entityId="bay.esplanade-park-stand",regionId="marina-bay-exterior",layer="ext",kind="structure",
                 label="滨海公园 · 步道与康乐通道林冠",assetHash=digest,bounds=bounds,
                 material={"shading":"albedo"},props={"background":True,"surfaceRole":"landscape","树木名录":ref["source"],
+                "crownSkylightMaterial":"Esplanade Park layered broadleaf canopy",
                 "树木依据":"树位、树种与树高档来自 NParks 2021 名录。航拍参考树冠色差。各树枝形、冠径与档内高度为估值。",
                 "林荫道":"康乐通道两侧额外 41 株雨树，树根高度取自浏览器地表。33 株树冠按 OneMap 航拍估读纵横冠幅及偏向。",
                 "南侧草坪":"另有六株雨树与一株印度紫檀，树位及高度档取自名录。树冠相接的部分按航拍估读。",
