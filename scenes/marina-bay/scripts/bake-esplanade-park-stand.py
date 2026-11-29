@@ -5,6 +5,7 @@ from pathlib import Path
 
 import numpy as np
 import trimesh
+import shapely
 from scipy.spatial import ConvexHull
 from PIL import Image
 from trimesh.visual.material import PBRMaterial
@@ -70,6 +71,35 @@ def fit_trunk_girth(trunk, ground_y, height, lean, girth):
     trunk.vertex_normals = normals / np.linalg.norm(normals, axis=1)[:, None]
 
 
+def lift_walkway_foliage(vertices, normals, ground_y, path):
+    """Lift low crown slices inside the surveyed paving, fading into adjacent verges."""
+    clearance, transition_height, verge = 2.6, 7.0, 2.0
+    xmin, zmin, xmax, zmax = path.bounds
+    x, y, z = vertices.T
+    nearby = ((y < ground_y + transition_height) & (x > xmin - verge) &
+              (x < xmax + verge) & (z > zmin - verge) & (z < zmax + verge))
+    if not nearby.any():
+        return
+    xz = vertices[nearby][:, [0, 2]]
+
+    def path_weight(points):
+        distance = shapely.distance(shapely.points(points), path)
+        t = np.clip(distance / verge, 0, 1)
+        return 1 - t * t * (3 - 2 * t)
+
+    height = np.clip((y[nearby] - ground_y) / transition_height, 0, 1)
+    lift = clearance * (1 - height**2 * (3 - 2 * height))
+    weight = path_weight(xz)
+    vertices[nearby, 1] += lift * weight
+    # Inverse transpose of the vertical displacement, including the verge gradient.
+    slope = -6 * clearance * height * (1 - height) / transition_height
+    ny = normals[nearby, 1] / (1 + weight * slope)
+    normals[nearby, 1] = ny
+    for axis, direction in [(0, np.array([.02, 0])), (2, np.array([0, .02]))]:
+        gradient = (path_weight(xz + direction) - path_weight(xz - direction)) / .04
+        normals[nearby, axis] -= ny * lift * gradient
+
+
 def bake_stands(folder, spreading_tree, stands):
     ref = json.loads((ROOT / "references/esplanade-park-stand.json").read_text())
     reflectance = json.loads((ROOT / "references/esplanade-crown-reflectance.json").read_text())
@@ -111,6 +141,8 @@ def bake_stands(folder, spreading_tree, stands):
     road_axes = np.array([along, [-along[1], along[0]]])
     park = ref["trees"] + avenue["trees"] + ref["southernTrees"]
     east = json.loads((ROOT / "references/esplanade-drive-grove.json").read_text())["trees"]
+    path_ref = json.loads((ROOT / "references/connaught-pedestrian-area.json").read_text())
+    path = shapely.Polygon(path_ref["localXZMetres"])
     trees = park + east
     vertices, shading, texcoords, tones, trunks, bark_tiles = [], [], [], [], [], []
     for i, tree in enumerate(trees):
@@ -150,6 +182,8 @@ def bake_stands(folder, spreading_tree, stands):
         normal_transform = np.linalg.inv(transform)
         mapped = (xyz - [.5, 0, .5]) @ transform.T + ground
         n = normals @ normal_transform
+        if i < len(park):
+            lift_walkway_foliage(mapped, n, ground[1], path)
         vertices.append(mapped)
         girth = girths.get(tree["treeId"])
         if girth is not None:
