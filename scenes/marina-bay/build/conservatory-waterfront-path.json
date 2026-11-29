@@ -76,19 +76,19 @@
     "bounds": {
       "min": [
         -972.1544723139169,
-        -60.36742622507832,
+        -60.367491470278594,
         840.7033101706554
       ],
       "max": [
         -723.7615992025027,
         -60.3335164938149,
-        870.2267247060317
+        872.5681092981945
       ]
     },
     "material": {
       "shading": "albedo"
     },
-    "assetHash": "26b8e086fa46bc6c0437bf1c35d63b804c3350ddda8b2824f3df36b98d49d62e",
+    "assetHash": "78f23bcfdec7d6c2073b2c4a5338bfc71f68ba2ce0190c4307f1c2b33dd52c1a",
     "props": {
       "background": true,
       "surfaceRole": "landscape",
