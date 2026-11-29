@@ -156,7 +156,44 @@ def fit_slice_opacity(pixels, surface, axes, scan):
     pixels[y, x, 3] = np.rint(pixels[y, x, 3] * opacity).astype(np.uint8)
 
 
-def slices(points, colors, canopy, fit_opacity=False, *, layer_count=LAYERS, cells=3):
+def fit_visible_depth(surface, samples, axes, opacity):
+    """Fit the existing triangles to scanned leaves, weighted by visible texels."""
+    cells = len(surface) - 1
+    fine = 2 * cells
+    u, v, depth = axes
+    grid = np.indices((fine + 1, fine + 1), dtype=float) * (cells / fine)
+    fallback = map_coordinates(surface, grid, order=1, mode="nearest")
+    bins = 128
+    uv = np.clip(np.rint(samples[:, [u, v]] * fine).astype(int), 0, fine)
+    z = np.clip((samples[:, depth] * bins).astype(int), 0, bins - 1)
+    histogram = np.zeros((fine + 1, fine + 1, bins))
+    np.add.at(histogram, (uv[:, 0], uv[:, 1], z), 1)
+    cumulative = gaussian_filter(histogram, (.62, .62, 0)).cumsum(axis=2)
+    count = cumulative[:, :, -1]
+    median = (np.argmax(cumulative > count[:, :, None] * .5, axis=2) + .5) / bins
+    target = fallback + (median - fallback) * np.clip((count - 1) / 10, 0, 1)
+
+    # A sample's depth interpolates the three vertices of its actual UV triangle.
+    count_per_axis = 4 * fine + 1
+    uv = np.indices((count_per_axis, count_per_axis)).reshape(2, -1) / (count_per_axis - 1)
+    cell = np.minimum((uv * cells).astype(int), cells - 1)
+    x, y = uv * cells - cell
+    first = cell[0] * (cells + 1) + cell[1]
+    weights = np.zeros((len(x), surface.size))
+    rows = np.arange(len(x))
+    weights[rows, first] = 1 - np.maximum(x, y)
+    weights[rows, first + cells + 2] = np.minimum(x, y)
+    weights[rows, first + cells + 1] = np.maximum(x - y, 0)
+    weights[rows, first + 1] = np.maximum(y - x, 0)
+    alpha = gaussian_filter(opacity.T[:, ::-1].astype(float) / 255, 3)
+    confidence = np.sqrt(.025 + map_coordinates(alpha, uv * (len(alpha) - 1), order=1, mode="nearest"))
+    observed = map_coordinates(target, uv * fine, order=1, mode="nearest")
+    fitted = np.linalg.lstsq(weights * confidence[:, None], observed * confidence, rcond=None)[0]
+    return np.clip(fitted.reshape(surface.shape), 0, 1)
+
+
+def slices(points, colors, canopy, fit_opacity=False, *, layer_count=LAYERS, cells=3,
+           depth_opacity=None):
     atlas = Image.new("RGBA", (TILE*layer_count, TILE*3))
     vertices, uv, normals, faces = [], [], [], []
     scan = cKDTree(points[canopy]) if fit_opacity else None
@@ -180,6 +217,9 @@ def slices(points, colors, canopy, fit_opacity=False, *, layer_count=LAYERS, cel
             atlas.paste(Image.fromarray(pixels), (k*TILE,row*TILE))
             base = len(vertices)
             surface = surfaces[k]
+            if depth_opacity is not None:
+                mask = depth_opacity[row*TILE:(row+1)*TILE, k*TILE:(k+1)*TILE]
+                surface = fit_visible_depth(surface, points[where], (u, v, depth), mask)
             steps = len(surface) - 1
             for ix, iy in np.ndindex(surface.shape):
                 a, b = ix / steps, iy / steps

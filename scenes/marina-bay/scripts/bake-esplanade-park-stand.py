@@ -85,14 +85,23 @@ def bake_stands(folder, spreading_tree, stands):
                     value * reflectance["linearReflectanceScale"] for value in rgba[:3]
                 ] + [rgba[3]]
 
+    with Image.open(ROOT / "references/esplanade-layered-crown-opacity.png") as source:
+        silhouette = source.copy()
+    if silhouette.mode != "L" or silhouette.height % 2:
+        raise ValueError("Expected the stacked Esplanade Park crown opacity atlas")
+    compact_alpha, spreading_alpha = np.split(np.asarray(silhouette), 2)
     points, colors, canopy, compact_bark_mesh = sample_scan(folder, "island_tree_01")
     girth_survey = ROOT / "references/esplanade-trunk-girth.json"
     girths = json.loads(girth_survey.read_text())["girth"]
     measured_compact = sample_scan(folder, "island_tree_01", bark_triangles=760, bark_error=.085)[3]
-    compact_xyz, uv, compact_normals, faces, compact = slices(points, colors, canopy, fit_opacity=True)
+    compact_xyz, uv, compact_normals, faces, compact = slices(
+        points, colors, canopy, fit_opacity=True, depth_opacity=compact_alpha,
+    )
     points, colors, canopy, spreading_bark_mesh = sample_scan(spreading_tree, "jacaranda_tree")
     measured_spreading = sample_scan(spreading_tree, "jacaranda_tree", bark_triangles=760, bark_error=.085)[3]
-    spreading_xyz, _, spreading_normals, _, spreading = slices(points, colors, canopy, fit_opacity=True)
+    spreading_xyz, _, spreading_normals, _, spreading = slices(
+        points, colors, canopy, fit_opacity=True, depth_opacity=spreading_alpha,
+    )
     widths = {"Samanea saman":1.38,"Tabebuia rosea":.69,"Pterocarpus indicus":1.05,
               "Peltophorum pterocarpum":1.12}
     aerial_median = np.median([t["aerialRGB"] for t in ref["trees"]],axis=0)
@@ -174,11 +183,10 @@ def bake_stands(folder, spreading_tree, stands):
         group = slice(len(park), None) if east_grove else slice(0, len(park))
         paint = canopy_material(compact, spreading, True) if east_grove else park_paint
         # Both park stands use the same original branch and leaf silhouettes.
-        with Image.open(ROOT / "references/esplanade-layered-crown-opacity.png") as silhouette:
-            atlas = paint.baseColorTexture
-            if silhouette.mode != "L" or silhouette.size != atlas.size:
-                raise ValueError("Expected the stacked Esplanade Park crown opacity atlas")
-            atlas.putalpha(silhouette)
+        atlas = paint.baseColorTexture
+        if silhouette.size != atlas.size:
+            raise ValueError("Crown opacity and colour atlases must have the same size")
+        atlas.putalpha(silhouette)
         scene = trimesh.Scene()
         indices = list(range(*group.indices(len(trees))))
         tree_count = len(indices)
