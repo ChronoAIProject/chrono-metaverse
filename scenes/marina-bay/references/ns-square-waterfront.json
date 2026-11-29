@@ -245,5 +245,21 @@
         }
       }
     }
+  },
+  "surfaceGrain": {
+    "sourceSha256": "055077ded165f7b94bd2225d8048fbf170dfb210aa54553d90b6d41542d14487",
+    "assetSha256": "8374295a89bb846c051f1ad437384729487ebf16dcd9fb82efc30bbb21910297",
+    "periodMetres": 31,
+    "uvDisplacementScale": 0.045,
+    "walkPairs": 1717,
+    "walkCorrelationBefore": [
+      0.534,
+      0.537
+    ],
+    "walkCorrelationAfter": [
+      -0.004,
+      0.011
+    ],
+    "note": "Along the surveyed waterfront route, samples one former map period apart were projected into the same image. Correlations refer to high-pass display luminance in the visible ground. The lower eye-level view supplied only 127 pairs and showed no reduction in lit-surface correlation."
   }
 }
