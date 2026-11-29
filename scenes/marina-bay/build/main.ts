@@ -262,7 +262,8 @@ function surveyedGrassCoverage(environment: EntityBody | null, hasSurveyedCover:
     return pixels.map(([x, y]) => {
       const longitude = (origin[0] + x) * 360 / worldPixels - 180;
       const latitude = Math.atan(Math.sinh(Math.PI * (1 - 2 * (origin[1] + y) / worldPixels))) * 180 / Math.PI;
-      return [longitude, latitude];
+      // Nine decimal places keep sub-millimetre precision and bound the serialized map size.
+      return [Number(longitude.toFixed(9)), Number(latitude.toFixed(9))];
     });
   };
   const playingFields = padang.fields.map(({ corners }) => [geographicRing(corners, padang.tilePixelOrigin, padang.zoom)]);
@@ -300,8 +301,11 @@ function surveyedGrassCoverage(environment: EntityBody | null, hasSurveyedCover:
   const addSurfaceOffset = hasSurveyedCover && settings.map.mownLawnSurfaceOffset === undefined &&
     lawns.every(rings => surveyedRings.has(ringKey(rings)));
   if (!additional.length && !newLawns.length && !addSurfaceOffset) return environment;
+  // A previously published survey can contain the full double-precision projection.
+  const projected = new Map([...playingFields, ...museumPaving].map(polygon => [ringKey(polygon), polygon]));
+  const compactExisting = existing.map(polygon => projected.get(ringKey(polygon)) ?? polygon);
   return { ...environment, props: { ...environment.props, environment: {
-    ...settings, map: { ...settings.map, grassExclusions: [...existing, ...additional], mownLawns: [...lawns, ...newLawns],
+    ...settings, map: { ...settings.map, grassExclusions: [...compactExisting, ...additional], mownLawns: [...lawns, ...newLawns],
       ...(addSurfaceOffset && { mownLawnSurfaceOffset: turf.surfaceOffset }) },
   } } };
 }

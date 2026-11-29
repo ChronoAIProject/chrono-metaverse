@@ -1,7 +1,7 @@
 {
   "source": "© OpenStreetMap contributors, ODbL 1.0. https://www.openstreetmap.org/copyright",
-  "imagery": "Map Data © Singapore Land Authority / OneMap, OrthoJPG z20",
-  "method": "Interior strip estimated 1.35 m on each side of the mapped centreline in SVY21. Flat ends, 0.4 m outline simplification, WGS84 coordinates to six decimal places.",
+  "imagery": "Map Data © Singapore Land Authority / OneMap, OrthoJPG z19–20",
+  "method": "Interior strips follow the mapped centrelines in SVY21. The first strip is 2.7 m wide. Later entries give their estimated interior width in metres. Flat ends, outline simplification up to 0.4 m, WGS84 coordinates to six decimals.",
   "paths": [
     {
       "name": "Queen Elizabeth Walk",
@@ -67,6 +67,80 @@
           [
             103.854252,
             1.290417
+          ]
+        ]
+      ]
+    },
+    {
+      "name": "Queen Elizabeth Walk",
+      "source": "https://www.openstreetmap.org/way/256153689/history/8",
+      "interiorWidthM": 3.1,
+      "footprint": [
+        [
+          [
+            103.853869,
+            1.289349
+          ],
+          [
+            103.85362,
+            1.288922
+          ],
+          [
+            103.853596,
+            1.288936
+          ],
+          [
+            103.853845,
+            1.289363
+          ],
+          [
+            103.853869,
+            1.289349
+          ]
+        ]
+      ]
+    },
+    {
+      "name": "Esplanade Park paved cross-path",
+      "source": "https://www.openstreetmap.org/way/465146572/history/7",
+      "interiorWidthM": 2.6,
+      "footprint": [
+        [
+          [
+            103.853488,
+            1.288866
+          ],
+          [
+            103.852985,
+            1.288793
+          ],
+          [
+            103.853076,
+            1.288596
+          ],
+          [
+            103.853055,
+            1.288586
+          ],
+          [
+            103.852951,
+            1.288812
+          ],
+          [
+            103.853482,
+            1.288889
+          ],
+          [
+            103.853603,
+            1.28894
+          ],
+          [
+            103.853612,
+            1.288918
+          ],
+          [
+            103.853488,
+            1.288866
           ]
         ]
       ]
