@@ -12,6 +12,8 @@
 
 跨湾画面里的业务大屏可能由 DOM 和 WebGL 共同显示。若要评估整张最终画面，用浏览器的合成截图。若要评估 WebGL 的阴影，在独立的二维画布上以 `globalCompositeOperation = 'copy'` 复制每帧。默认的叠加模式会将上一帧留在半透明区域。保留 PNG 的透明通道，用 `--opaque-only` 取各版本都完全不透明的像素；用 `--repeat-reference` 剔除参考自身重放时漂移的像素。重复参考须使用同一渲染参数，第二套采样网格应独立评分。
 
+把实拍机位和同名步行路线加入同一个回放时，给两者独立编号并检查编号唯一。把实际相机矩阵、投影和画布大小随帧保存。同名查找曾让 854×480 的近岸照片机位替代了 1536×801 的正常河口机位，将岸边一片树冠的全幅影响从约 0.17% 误记成 6.55%。录制水纹或风动时，用输出帧的展示时长推进场景时钟。以每秒 30 帧导出时，可以在每帧之间按每秒 60 次实际推进两步，保持正常动画速度和自适应渲染行为。对照直播屏时保留 CSS3D 层，隐藏画布旁的所有元素会让透明屏面在成片里成为黑块。
+
 ```sh
 python3 scripts/compare_motion.py stock/ candidate/ --reference every-frame/ \
   --repeat-reference every-frame-again/ --repeat-reference restored/ --opaque-only
