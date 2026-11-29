@@ -312,6 +312,9 @@ function surveyedGrassCoverage(environment: EntityBody | null, hasSurveyedCover:
   const addSurfaceOffset = hasSurveyedCover && settings.map.mownLawnSurfaceOffset === undefined &&
     lawns.every(rings => surveyedRings.has(ringKey(rings)));
   if (!additional.length && !newLawns.length && !addSurfaceOffset) return environment;
+  // A previously published survey can contain the full double-precision projection.
+  const projected = new Map([...playingFields, ...museumPaving].map(polygon => [ringKey(polygon), polygon]));
+  const compactExisting = existing.map(polygon => projected.get(ringKey(polygon)) ?? polygon);
   return { ...environment, props: { ...environment.props, environment: {
     ...settings, map: { ...settings.map, grassExclusions: [...compactExisting, ...additional], mownLawns: [...lawns, ...newLawns],
       ...(addSurfaceOffset && { mownLawnSurfaceOffset: turf.surfaceOffset }) },
