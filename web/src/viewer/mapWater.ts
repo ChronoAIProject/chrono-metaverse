@@ -539,9 +539,22 @@ export function mapWaterMaterial(
             }
             if (seaCoverage > 0.0) {
               offshoreRay /= offshoreDistance;
+              // Resolve long swells in metres. slope() removes each band as its projected
+              // footprint becomes subpixel, leaving the distant sky response in the LUT.
+              mat2 seaWind = mat2(0.8,-0.6,0.6,0.8);
+              vec2 seaMeters = seaWind * surfacePosition.xz;
+              float resolved;
+              vec2 longSlope = slope(seaMeters/vec2(46.0,25.0) - time*vec2(0.03,0.06),resolved);
+              vec2 crossSlope = slope(seaMeters.yx/vec2(20.0,34.0) + time*vec2(0.08,0.03),resolved).yx;
+              float rmsSlope = 6.0 * oceanRoughness * oceanRoughness * oceanRoughness;
+              vec2 tilt = 0.54 * rmsSlope * (longSlope + 0.5*crossSlope) * seaWind;
+              vec3 seaNormal = normalize(vec3(tilt.x,1.0,tilt.y));
+              float cosine = clamp(dot(-offshoreRay,seaNormal),0.0,1.0);
+              vec3 reflected = reflect(offshoreRay,seaNormal);
+              reflected.y = abs(reflected.y);
               float cs = cos(skyYaw), sn = sin(skyYaw);
-              offshoreRay.xz = mat2(cs,sn,-sn,cs) * offshoreRay.xz;
-              gl_FragColor.rgb = mix(gl_FragColor.rgb,openSeaRadiance(offshoreRay,deep),seaCoverage);
+              reflected.xz = mat2(cs,sn,-sn,cs) * reflected.xz;
+              gl_FragColor.rgb = mix(gl_FragColor.rgb,openSeaRadiance(reflected,cosine,deep),seaCoverage);
             }
           }
         #endif

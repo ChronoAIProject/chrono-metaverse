@@ -82,8 +82,7 @@ export const offshoreSamplers = /* glsl */ `
 `;
 
 export const offshoreRadiance = /* glsl */ `
-  vec3 openSeaRadiance(vec3 ray, vec3 body) {
-    float cosine = clamp(-ray.y,0.0,1.0);
+  vec3 openSeaRadiance(vec3 reflected, float cosine, vec3 body) {
     vec2 size = vec2(textureSize(oceanReflectance,0));
     vec2 entry = vec2(sqrt(cosine),oceanRoughness);
     vec3 lookup = texture2D(oceanReflectance,(entry*(size-1.0)+0.5)/size).rgb;
@@ -91,7 +90,7 @@ export const offshoreRadiance = /* glsl */ `
     // Visible wave faces reflect sky above the geometric horizon at grazing angles.
     // The LUT stores the displacement in units of pi, directly in panorama V.
     float elevationShift = (dot(lookup.gb,vec2(65280.0,255.0))-32768.0)/32767.0;
-    vec2 skyUv = equirectUv(vec3(ray.x,cosine,ray.z));
+    vec2 skyUv = equirectUv(reflected);
     skyUv.y = clamp(skyUv.y + elevationShift,0.5,1.0);
     vec3 sky = textureLod(oceanSky,skyUv,oceanSkyLod).rgb;
     return mix(body,sky,fresnel);
@@ -103,7 +102,8 @@ export const offshoreLight = /* glsl */ `
       all(lessThanEqual(oceanUv,vec2(1)))) {
     float coverage = texture2D(oceanMask,oceanUv).r * smoothstep(1800.0,4000.0,path) * groundAirStrength;
     if (coverage > 0.0) {
-      vec3 sea = openSeaRadiance(ray, vec3(0.03190,0.09084,0.08650));
+      float cosine = clamp(-ray.y,0.0,1.0);
+      vec3 sea = openSeaRadiance(vec3(ray.x,cosine,ray.z),cosine,vec3(0.03190,0.09084,0.08650));
       #ifdef USE_MAP
         // Transfer the photograph's local luminance contrast to the reflected sky.
         // At grazing angles an additive residual loses dark hulls against the bright sea.
