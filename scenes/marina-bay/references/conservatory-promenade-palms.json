@@ -1,0 +1,171 @@
+{
+  "method": "Radial crowns and spread read from OneMap. A two-height geometry survey excludes crowns already represented in the scene. Heights and species are estimates from crown spread. Stem width is estimated per specimen at 1.3 m above ground. Mature royal-palm diameter provides a size reference for the source model.",
+  "sources": {
+    "imagery": "https://www.onemap.gov.sg/",
+    "models": "Royal palm meshes and textures adapted from 0 A.D., Wildfire Games (https://wildfiregames.com/), CC BY-SA 3.0 (https://creativecommons.org/licenses/by-sa/3.0/). Scaled, rotated, tinted and batched. OneMap orthophotography, Singapore Land Authority.",
+    "revision": "61a3b9507d974084e6badb88a0826bd89a6d5b8b",
+    "stemSizeReference": "https://en.wikipedia.org/wiki/Roystonea_regia#Description"
+  },
+  "trees": [
+    {
+      "treeId": "conservatory-palm-1",
+      "localXZ": [
+        -696.693,
+        879.21
+      ],
+      "latitude": 1.2857919,
+      "longitude": 103.862783,
+      "groundY": -60.359,
+      "crownDiameterMetres": 5.61,
+      "estimatedHeightMetres": 8.44,
+      "yawDegrees": 137.51,
+      "variant": "b",
+      "linearTint": [
+        216,
+        222,
+        211
+      ],
+      "trunkWidthFactor": 0.50588
+    },
+    {
+      "treeId": "conservatory-palm-2",
+      "localXZ": [
+        -782.655,
+        872.95
+      ],
+      "latitude": 1.2854921,
+      "longitude": 103.8634979,
+      "groundY": -60.368,
+      "crownDiameterMetres": 7.31,
+      "estimatedHeightMetres": 11.04,
+      "yawDegrees": 275.02,
+      "variant": "c",
+      "linearTint": [
+        216,
+        222,
+        211
+      ],
+      "trunkWidthFactor": 0.50316
+    },
+    {
+      "treeId": "conservatory-palm-3",
+      "localXZ": [
+        -792.655,
+        870.91
+      ],
+      "latitude": 1.285446,
+      "longitude": 103.8635773,
+      "groundY": -60.369,
+      "crownDiameterMetres": 8.16,
+      "estimatedHeightMetres": 11.7,
+      "yawDegrees": 52.53,
+      "variant": "d",
+      "linearTint": [
+        216,
+        222,
+        211
+      ],
+      "trunkWidthFactor": 0.3564
+    },
+    {
+      "treeId": "conservatory-palm-4",
+      "localXZ": [
+        -797.978,
+        866.773
+      ],
+      "latitude": 1.2853952,
+      "longitude": 103.8636109,
+      "groundY": -60.369,
+      "crownDiameterMetres": 6.46,
+      "estimatedHeightMetres": 8.68,
+      "yawDegrees": 190.04,
+      "variant": "a",
+      "linearTint": [
+        216,
+        222,
+        211
+      ],
+      "trunkWidthFactor": 0.65774
+    },
+    {
+      "treeId": "conservatory-palm-5",
+      "localXZ": [
+        -800.343,
+        870.429
+      ],
+      "latitude": 1.2854198,
+      "longitude": 103.8636415,
+      "groundY": -60.37,
+      "crownDiameterMetres": 5.78,
+      "estimatedHeightMetres": 7.65,
+      "yawDegrees": 327.55,
+      "variant": "b",
+      "linearTint": [
+        216,
+        222,
+        211
+      ],
+      "trunkWidthFactor": 0.50054
+    },
+    {
+      "treeId": "conservatory-palm-7",
+      "localXZ": [
+        -809.054,
+        864.196
+      ],
+      "latitude": 1.2853414,
+      "longitude": 103.863698,
+      "groundY": -60.37,
+      "crownDiameterMetres": 5.61,
+      "estimatedHeightMetres": 8.33,
+      "yawDegrees": 242.57,
+      "variant": "d",
+      "linearTint": [
+        216,
+        222,
+        211
+      ],
+      "trunkWidthFactor": 0.44914
+    },
+    {
+      "treeId": "conservatory-palm-8",
+      "localXZ": [
+        -812.493,
+        868.39
+      ],
+      "latitude": 1.2853675,
+      "longitude": 103.8637393,
+      "groundY": -60.371,
+      "crownDiameterMetres": 7.14,
+      "estimatedHeightMetres": 10.85,
+      "yawDegrees": 20.08,
+      "variant": "a",
+      "linearTint": [
+        216,
+        222,
+        211
+      ],
+      "trunkWidthFactor": 0.61837
+    },
+    {
+      "treeId": "conservatory-palm-9",
+      "localXZ": [
+        -819.212,
+        869.199
+      ],
+      "latitude": 1.2853552,
+      "longitude": 103.8637988,
+      "groundY": -60.372,
+      "crownDiameterMetres": 8.67,
+      "estimatedHeightMetres": 12.67,
+      "yawDegrees": 157.59,
+      "variant": "b",
+      "linearTint": [
+        216,
+        222,
+        211
+      ],
+      "trunkWidthFactor": 0.37699
+    }
+  ]
+}
