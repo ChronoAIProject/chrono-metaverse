@@ -192,6 +192,7 @@ export class VectorContentItem {
               reflectance: new THREE.Color().fromArray(station.reflectance),
             }
           : undefined,
+        this.waterBodyColor?.ripples,
       );
       const shelter = surfaces?.rippleShelter;
       if (

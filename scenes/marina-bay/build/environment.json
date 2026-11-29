@@ -135,7 +135,7 @@
         ],
         "vegetationExposure": {"texture": "4c838144dd96db7606ae10bb178a1b950eea59ca1f3d880145d382018c2dd9cf", "rect": [0.7884980458201676, 0.4964270008638193, 0.7885291874166837, 0.4964557469529111], "stops": -0.75},
         "waterReflectanceStation": {"source": "https://tiles.openfreemap.org/planet", "layer": "water", "featureIds": [95421463], "center": [103.8677308, 1.2852738], "radius": 740, "reflectance": [0.022933, 0.054399, 0.038646]},
-        "waterBodyColor": {"source": "https://tiles.openfreemap.org/planet", "layer": "water", "featureId": 22958103, "linearRGB": [0.079, 0.099, 0.038]},
+        "waterBodyColor": {"source": "https://tiles.openfreemap.org/planet", "layer": "water", "featureId": 22958103, "linearRGB": [0.079, 0.099, 0.038], "ripples": {"patchMeters": 4, "rmsSlope": 0.03098}},
         "rippleShelter": {"texture": "23369957d48967d6a5b7ad3636db95dde38cf61005564f1e66f2ce6ef24d2be1", "windFrom": 106.6, "corners": [[103.8823359836, 1.3072998398], [103.8426509961, 1.3206291297], [103.8715043741, 1.2746327179]]},
         "turfColorSurvey": {
           "reflectanceScale": [0.867054, 0.785275, 2.672289],
@@ -158,7 +158,7 @@
         }
       }
     },
-    "说明": "按地理参考持续加载海陆影像，天空采用渲染器背景，无球壳边界",
+    "说明": "流式海陆影像，无界天空背景。",
     "版权": "天空使用 Poly Haven 的三幅 CC0 全景。Qwantani Mid Morning、Kloofendal 48d Partly Cloudy 和 Kloofendal 38d Partly Cloudy 的拍摄与处理来自 Greg Zaal、Jarod Guest。https://polyhaven.com/a/qwantani_mid_morning_puresky https://polyhaven.com/a/kloofendal_48d_partly_cloudy_puresky https://polyhaven.com/a/kloofendal_38d_partly_cloudy_puresky 。地图来源在查看器常驻署名。",
     "source": {
       "library": "polyhaven",
