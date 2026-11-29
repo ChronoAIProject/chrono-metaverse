@@ -456,10 +456,14 @@ export default function build(base: BuildBase, kit: Kit) {
       map.waterBodyColor = { ...map.waterBodyColor, ripples: authoredMap.waterBodyColor.ripples };
     }
     const station = authoredMap.waterReflectanceStation;
-    if (station && (map.waterReflectanceStation === undefined || isDeepStrictEqual(
-      map.waterReflectanceStation, { ...station, center: [103.8686293, 1.2852784], radius: 640 },
-    ))) {
-      map.waterReflectanceStation = station;
+    if (station) {
+      const sampledStation = { ...station, reflectance: [0.022933, 0.054399, 0.038646] };
+      const originalFootprint = { ...sampledStation, center: [103.8686293, 1.2852784], radius: 640 };
+      if (map.waterReflectanceStation === undefined ||
+          isDeepStrictEqual(map.waterReflectanceStation, sampledStation) ||
+          isDeepStrictEqual(map.waterReflectanceStation, originalFootprint)) {
+        map.waterReflectanceStation = station;
+      }
     }
     const textures = new Set(currentEnvironment.textures);
     const oldTurfColor = '8db5c83ef94f65039b1528b6d55c5980c4aaaf2060c72e89d26b3adc82edabcb';
