@@ -1,0 +1,277 @@
+{
+  "paving": {
+    "source": "© OpenStreetMap contributors (ODbL), mapped asphalt cycleway with pedestrian access. Width estimated from SLA / OneMap aerial cross sections. Ground plane fitted to the rendered map along the route.",
+    "ways": [
+      {
+        "id": 687958755,
+        "lonLat": [
+          [
+            103.8629611,
+            1.2855455
+          ],
+          [
+            103.8630601,
+            1.2855268
+          ],
+          [
+            103.8631706,
+            1.285497
+          ],
+          [
+            103.8633074,
+            1.2854528
+          ],
+          [
+            103.8635303,
+            1.2852986
+          ],
+          [
+            103.8636584,
+            1.2851967
+          ],
+          [
+            103.8637442,
+            1.2851491
+          ],
+          [
+            103.8639119,
+            1.2850701
+          ],
+          [
+            103.8640687,
+            1.2850345
+          ],
+          [
+            103.8643625,
+            1.2850673
+          ],
+          [
+            103.8644876,
+            1.2850654
+          ],
+          [
+            103.8646461,
+            1.2850399
+          ],
+          [
+            103.8646903,
+            1.2850301
+          ]
+        ]
+      },
+      {
+        "id": 687958756,
+        "lonLat": [
+          [
+            103.8646903,
+            1.2850301
+          ],
+          [
+            103.8647872,
+            1.2850088
+          ],
+          [
+            103.8649463,
+            1.2849404
+          ],
+          [
+            103.8650768,
+            1.2848578
+          ]
+        ]
+      }
+    ],
+    "width": 5.2,
+    "groundPlane": [
+      0.0001320121692389168,
+      -0.00016150631840194653,
+      -60.1244561975475
+    ],
+    "surfaceOffset": 0.025,
+    "sourceAsset": "e11d3de45219b3fc0af4efb42cc8b6df8866e812f4cfbef24d332dde80b3648a",
+    "sourceMaterial": "Straits Boulevard asphalt"
+  },
+  "canopy": {
+    "sources": {
+      "OneMap": "Singapore Land Authority, OneMap aerial imagery, https://www.onemap.gov.sg/",
+      "canopyHeight": "Meta and World Resources Institute, High Resolution Canopy Height Maps, https://registry.opendata.aws/dataforgood-fb-forests/",
+      "landCover": "ESA WorldCover 2021 v200, CC BY 4.0, https://doi.org/10.5281/zenodo.7254221",
+      "regionalHeight": "Lang, Jetz, Schindler & Wegner (2023), A high-resolution canopy height model of the Earth, CC BY 4.0, https://doi.org/10.3929/ethz-b-000609802 and https://doi.org/10.1038/s41559-023-02206-6",
+      "scans": "Poly Haven, Tree Small 02 and Island Tree 01, CC0, https://polyhaven.com/a/tree_small_02 and https://polyhaven.com/a/island_tree_01"
+    },
+    "method": "Matched OneMap visible vegetation, canopy height and rendered depth within 32 m of two mapped coastal ways. Heights with weak evidence are omitted.",
+    "groundY": -60.36,
+    "trees": [
+      {
+        "xy": [
+          503,
+          159
+        ],
+        "localXZ": [
+          -723.82,
+          839.7
+        ],
+        "height": 14.0,
+        "radius": 6.0,
+        "rgb": [
+          92,
+          102,
+          93
+        ]
+      },
+      {
+        "xy": [
+          518,
+          163
+        ],
+        "localXZ": [
+          -739.314,
+          840.654
+        ],
+        "height": 9.9,
+        "radius": 3.4,
+        "rgb": [
+          98,
+          109,
+          95
+        ]
+      },
+      {
+        "xy": [
+          536,
+          167
+        ],
+        "localXZ": [
+          -757.655,
+          842.558
+        ],
+        "height": 8.0,
+        "radius": 3.4,
+        "rgb": [
+          88,
+          98,
+          86
+        ]
+      },
+      {
+        "xy": [
+          547,
+          167
+        ],
+        "localXZ": [
+          -768.089,
+          846.04
+        ],
+        "height": 5.6,
+        "radius": 2.5,
+        "rgb": [
+          95,
+          115,
+          81
+        ]
+      },
+      {
+        "xy": [
+          507,
+          132
+        ],
+        "localXZ": [
+          -719.067,
+          866.578
+        ],
+        "height": 4.9,
+        "radius": 2.2,
+        "rgb": [
+          117,
+          126,
+          109
+        ]
+      },
+      {
+        "xy": [
+          602,
+          172
+        ],
+        "localXZ": [
+          -821.844,
+          858.708
+        ],
+        "height": 4.7,
+        "radius": 2.1,
+        "rgb": [
+          102,
+          108,
+          93
+        ]
+      },
+      {
+        "xy": [
+          587,
+          161
+        ],
+        "localXZ": [
+          -804.133,
+          864.394
+        ],
+        "height": 4.3,
+        "radius": 1.9,
+        "rgb": [
+          107,
+          115,
+          97
+        ]
+      },
+      {
+        "xy": [
+          585,
+          167
+        ],
+        "localXZ": [
+          -804.135,
+          858.069
+        ],
+        "height": 4.5,
+        "radius": 2.0,
+        "rgb": [
+          104,
+          110,
+          99
+        ]
+      },
+      {
+        "xy": [
+          525,
+          170
+        ],
+        "localXZ": [
+          -748.17,
+          836.23
+        ],
+        "height": 3.8,
+        "radius": 1.7,
+        "rgb": [
+          94,
+          107,
+          89
+        ]
+      },
+      {
+        "xy": [
+          583,
+          193
+        ],
+        "localXZ": [
+          -810.468,
+          832.773
+        ],
+        "height": 4.0,
+        "radius": 1.8,
+        "rgb": [
+          98,
+          105,
+          95
+        ]
+      }
+    ]
+  }
+}
