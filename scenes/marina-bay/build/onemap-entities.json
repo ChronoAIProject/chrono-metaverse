@@ -1908,7 +1908,7 @@
     "kind": "object",
     "label": "REPUBLIC PLAZA",
     "regionId": "marina-bay-exterior",
-    "assetHash": "2dcea3d7e077475031a5ba69ec168039d59ce855aa1bbc048fe08cbd2ac9feac",
+    "assetHash": "67735d11374fea59d0bf19159e8adabb165f17417cc1be5f5c2a551d6af452eb",
     "bounds": {
       "min": [
         438.667192,
@@ -1933,7 +1933,7 @@
       "modelOcclusion": {
         "material": "dc2400812",
         "texture": "6200aa383adf9930cccb8bc9b7d08ebaa8d9a893e995173a7ebf75afaa6bcb14",
-        "sourceAsset": "2dcea3d7e077475031a5ba69ec168039d59ce855aa1bbc048fe08cbd2ac9feac"
+        "sourceAsset": "67735d11374fea59d0bf19159e8adabb165f17417cc1be5f5c2a551d6af452eb"
       },
       "跨湾立面亮度": "按两处临水实拍中立面相对天空的亮度估计曝光，在测绘外墙图集上校准。窗格与遮阳构件的局部明暗以相邻框材为参照。"
     },
@@ -6334,7 +6334,7 @@
     "kind": "object",
     "label": "THE FULLERTON HOTEL",
     "regionId": "marina-bay-exterior",
-    "assetHash": "085910d20bc63cd29d264987c92a5d53454884efe07d88bcfb38412f1cdfa75d",
+    "assetHash": "38fcd947672d82fadac8ade69270ff005d0961d013b020443a1d6bdb29fa0973",
     "bounds": {
       "min": [
         358.72023,
@@ -6357,7 +6357,7 @@
       "官方测量高度（米）": 50.69,
       "三角形数": 11964,
       "modelOcclusion": {
-        "sourceAsset": "085910d20bc63cd29d264987c92a5d53454884efe07d88bcfb38412f1cdfa75d",
+        "sourceAsset": "38fcd947672d82fadac8ade69270ff005d0961d013b020443a1d6bdb29fa0973",
         "material": "dc2400281",
         "texture": "5c29936c7b79d88696f21d9dd2d94e210efaad9dcc2508064692ec2bcb5491fb"
       },
