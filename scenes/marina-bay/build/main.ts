@@ -4,6 +4,19 @@ import type { BuildBase, EntityBody, Kit } from '@chrono-metaverse/sdk';
 import { placeExterior, type Placement } from './placement.ts';
 import { waterfront } from './waterfront.ts';
 
+/** Upgrade the published fleet survey while retaining independently configured tile sources. */
+function waterfrontAnchorage(configured: EntityBody, saved?: EntityBody): EntityBody {
+  if (!saved) return configured;
+  const content = saved.props?.externalContent as { sources?: { url?: string }[] } | undefined;
+  const target = configured.props?.externalContent as { sources: { url: string }[] };
+  const previous = 'https://raw.githubusercontent.com/ChronoAIProject/chrono-metaverse/b8c5a8e4a8323f6869d8970cbbc0b8536688d0bf/scenes/marina-bay/references/eastern-anchorage/tiles/tileset.json';
+  if (!Array.isArray(content?.sources) || !content.sources.some(source => source?.url === previous)) return saved;
+  const sources = content.sources.map(source =>
+    source?.url === previous ? { ...source, url: target.sources[0]!.url } : source,
+  );
+  return { ...saved, props: { ...saved.props, externalContent: { ...content, sources } } };
+}
+
 /** Keep the saved tile source and suppress the footprints replaced by the quay model. */
 export function withBoatQuay(surroundings: EntityBody): EntityBody {
   const content = surroundings.props?.externalContent;
@@ -509,7 +522,7 @@ export default function build(base: BuildBase, kit: Kit) {
     .concat(placement.hostEntities, environment ? [environment] : []);
   if (config.quay) {
     const anchorage: EntityBody = JSON.parse(readFileSync(new URL('./eastern-anchorage.json', import.meta.url), 'utf8'));
-    entities.push(base.entities.find(entity => entity.entityId === anchorage.entityId) ?? anchorage);
+    entities.push(waterfrontAnchorage(anchorage, base.entities.find(entity => entity.entityId === anchorage.entityId)));
     const finishes = JSON.parse(readFileSync(new URL('../references/waterfront-finishes.json', import.meta.url), 'utf8'));
     entities.push(...waterfront(kit, config.quay, placement, finishes, buildings[0]?.regionId));
     const streetscape: EntityBody[] = JSON.parse(
