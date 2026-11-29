@@ -1,0 +1,102 @@
+[
+  {
+    "entityId": "bay.conservatory-coastal-stand-1",
+    "kind": "structure",
+    "layer": "ext",
+    "regionId": "marina-bay-exterior",
+    "label": "滨海湾花园 · 滨水慢行道树群 1",
+    "assetHash": "b3bad9168da273cb512cd646e11a984878c4cd7a7c9230bd7b24c379a38b3d85",
+    "bounds": {
+      "min": [
+        -805.9657220036704,
+        -60.36548120663733,
+        834.4802128238615
+      ],
+      "max": [
+        -716.0215540744036,
+        -46.36548120663733,
+        868.5460669543351
+      ]
+    },
+    "material": {
+      "shading": "albedo"
+    },
+    "props": {
+      "background": true,
+      "surfaceRole": "landscape",
+      "survey": "Gardens by the Bay canopy reconstructed from aerial and satellite data. Individual trees are estimated.",
+      "attribution": "Singapore Land Authority, OneMap aerial imagery, https://www.onemap.gov.sg/ | Meta and World Resources Institute, High Resolution Canopy Height Maps, https://registry.opendata.aws/dataforgood-fb-forests/ | ESA WorldCover 2021 v200, CC BY 4.0, https://doi.org/10.5281/zenodo.7254221 | Lang, Jetz, Schindler & Wegner (2023), A high-resolution canopy height model of the Earth, CC BY 4.0, https://doi.org/10.3929/ethz-b-000609802 and https://doi.org/10.1038/s41559-023-02206-6 | Poly Haven, Tree Small 02 and Island Tree 01, CC0, https://polyhaven.com/a/tree_small_02 and https://polyhaven.com/a/island_tree_01",
+      "树冠高光": "根据步行与跨湖全景估算整簇叶片的镜面反射，给受光树冠保留柔和亮部。",
+      "crownSpecular": {
+        "material": "tree_small_02 garden crown",
+        "intensity": 0.3
+      }
+    }
+  },
+  {
+    "entityId": "bay.conservatory-coastal-stand-2",
+    "kind": "structure",
+    "layer": "ext",
+    "regionId": "marina-bay-exterior",
+    "label": "滨海湾花园 · 滨水慢行道树群 2",
+    "assetHash": "9afa8363a37b81ba160cc1314cfebb5527e9473d13c6070cdbae5804f5bcafe4",
+    "bounds": {
+      "min": [
+        -824.5274497893797,
+        -60.366601983493375,
+        830.4762105665337
+      ],
+      "max": [
+        -734.845552067493,
+        -50.466601983493376,
+        861.5904090719954
+      ]
+    },
+    "material": {
+      "shading": "albedo"
+    },
+    "props": {
+      "background": true,
+      "surfaceRole": "landscape",
+      "survey": "Gardens by the Bay canopy reconstructed from aerial and satellite data. Individual trees are estimated.",
+      "attribution": "Singapore Land Authority, OneMap aerial imagery, https://www.onemap.gov.sg/ | Meta and World Resources Institute, High Resolution Canopy Height Maps, https://registry.opendata.aws/dataforgood-fb-forests/ | ESA WorldCover 2021 v200, CC BY 4.0, https://doi.org/10.5281/zenodo.7254221 | Lang, Jetz, Schindler & Wegner (2023), A high-resolution canopy height model of the Earth, CC BY 4.0, https://doi.org/10.3929/ethz-b-000609802 and https://doi.org/10.1038/s41559-023-02206-6 | Poly Haven, Tree Small 02 and Island Tree 01, CC0, https://polyhaven.com/a/tree_small_02 and https://polyhaven.com/a/island_tree_01",
+      "树冠高光": "根据步行与跨湖全景估算整簇叶片的镜面反射，给受光树冠保留柔和亮部。",
+      "crownSpecular": {
+        "material": "island_tree_01 garden crown",
+        "intensity": 0.3
+      }
+    }
+  },
+  {
+    "entityId": "bay.conservatory-waterfront-path",
+    "kind": "structure",
+    "layer": "ext",
+    "regionId": "marina-bay-exterior",
+    "label": "滨海湾花园 · 滨水慢行道",
+    "bounds": {
+      "min": [
+        -972.1544723139169,
+        -60.36742622507832,
+        840.7033101706554
+      ],
+      "max": [
+        -723.7615992025027,
+        -60.3335164938149,
+        870.2267247060317
+      ]
+    },
+    "material": {
+      "shading": "albedo"
+    },
+    "assetHash": "26b8e086fa46bc6c0437bf1c35d63b804c3350ddda8b2824f3df36b98d49d62e",
+    "props": {
+      "background": true,
+      "surfaceRole": "landscape",
+      "groundScanMaterials": [
+        "Conservatory waterfront asphalt"
+      ],
+      "依据": "OpenStreetMap contributors, ODbL. Ways 687958755 and 687958756. Width estimated from SLA / OneMap aerial imagery.",
+      "材质": "Poly Haven Asphalt 01 (CC0), reused from Straits Boulevard."
+    }
+  }
+]
