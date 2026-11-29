@@ -695,11 +695,20 @@ export class SceneView {
       globe,
       animateCanopy ? this.canopyBounds : undefined,
     );
-    this.renderer.render(this.scene, this.camera);
-    if (now !== undefined && this.daylightCity && this.modelsReady && !globe)
-      this.externalContent.prepareTurn(this.renderer, this.camera);
-    this.liveScreens.render(this.scene, this.camera);
-    this.updateLabels();
+    // All renderers consume the same world transforms for this frame, including
+    // the reflection pass nested inside the WebGL draw and the two DOM overlays.
+    const autoUpdate = this.scene.matrixWorldAutoUpdate;
+    if (autoUpdate) this.scene.updateMatrixWorld();
+    this.scene.matrixWorldAutoUpdate = false;
+    try {
+      this.renderer.render(this.scene, this.camera);
+      if (now !== undefined && this.daylightCity && this.modelsReady && !globe)
+        this.externalContent.prepareTurn(this.renderer, this.camera);
+      this.liveScreens.render(this.scene, this.camera);
+      this.updateLabels();
+    } finally {
+      this.scene.matrixWorldAutoUpdate = autoUpdate;
+    }
   }
 
   // ---------------------------------------------------------------------------

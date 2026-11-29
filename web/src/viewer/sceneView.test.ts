@@ -98,6 +98,39 @@ function setup() {
   return { view, service, generate, meshes };
 }
 
+it('updates world transforms once for the visible passes and restores scene updates on failure', () => {
+  const { view } = setup();
+  const scene = Reflect.get(view, 'scene') as THREE.Scene;
+  const parent = new THREE.Group();
+  const child = new THREE.Object3D();
+  parent.add(child);
+  scene.add(parent);
+  parent.position.x = 7;
+  child.position.x = 2;
+
+  const updates = vi.spyOn(scene, 'updateMatrixWorld');
+  const draw = vi.spyOn(view.renderer, 'render').mockImplementation(() => {
+    expect(scene.matrixWorldAutoUpdate).toBe(false);
+    expect(child.matrixWorld.elements[12]).toBe(9);
+  });
+  const frame = () => Reflect.get(view, 'frame').call(view);
+  frame();
+  expect(updates).toHaveBeenCalledTimes(1);
+  expect(scene.matrixWorldAutoUpdate).toBe(true);
+
+  draw.mockImplementationOnce(() => {
+    throw new Error('interrupted draw');
+  });
+  expect(frame).toThrow('interrupted draw');
+  expect(scene.matrixWorldAutoUpdate).toBe(true);
+
+  scene.matrixWorldAutoUpdate = false;
+  parent.position.x = 10;
+  frame();
+  expect(updates).toHaveBeenCalledTimes(2);
+  expect(scene.matrixWorldAutoUpdate).toBe(false);
+});
+
 function shapeContent(
   look: StyleLook = {},
   ids: readonly ('boxA' | 'boxB')[] = ['boxA'],
