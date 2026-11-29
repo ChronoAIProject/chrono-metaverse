@@ -35,6 +35,39 @@ export function softenCrownSpecular(material: THREE.Material, intensity: number)
   };
 }
 
+/** Diffuse skylight transmitted through a cutout atlas of overlapping broad leaves. */
+export function applyCrownSkylight(material: THREE.Material) {
+  if (
+    !(material instanceof THREE.MeshStandardMaterial) ||
+    !material.map ||
+    material.alphaTest <= 0 ||
+    material.transparent ||
+    material.metalness !== 0
+  )
+    return;
+  const compile = material.onBeforeCompile;
+  const key = material.customProgramCacheKey();
+  material.customProgramCacheKey = () => key + '|crown-skylight';
+  material.onBeforeCompile = function (shader, renderer) {
+    compile.call(this, shader, renderer);
+    shader.fragmentShader = shader.fragmentShader.replace(
+      '#include <lights_fragment_begin>',
+      `#include <lights_fragment_begin>
+       #if defined(USE_LIGHT_PROBES) && defined(RE_IndirectDiffuse)
+         vec3 facing = faceforward(geometryNormal, -geometryViewDir, geometryNormal);
+         vec3 backSky = max(vec3(0.0), getLightProbeIrradiance(lightProbe, -facing));
+         // Conditional single-layer probability under random leaf overlap.
+         float coverage = clamp(textureLod(map, vMapUv, 3.0).a, 0.001, 0.999);
+         float singleLayer = -log(1.0 - coverage) * (1.0 - coverage) / coverage;
+         vec3 reflectance = material.diffuseColor;
+         // Mature broadleaf transmission relative to reflectance in linear sRGB.
+         vec3 transmission = min(reflectance * vec3(1.04, 0.953, 0.0), max(vec3(0.0), 1.0 - reflectance));
+         reflectedLight.indirectDiffuse += backSky * BRDF_Lambert(transmission) * singleLayer;
+       #endif`,
+    );
+  };
+}
+
 /** 多重采样的像素用原图遮罩控制覆盖率，已绘制的天空保持不透明。 */
 export function cityCutout(material: THREE.Material, anisotropy: number, foliage = false) {
   if (

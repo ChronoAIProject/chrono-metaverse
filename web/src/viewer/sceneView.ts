@@ -9,6 +9,7 @@ import {
 import { prepareTreeWind, updateTreeWind } from './treeWind';
 import { PriorityQueue } from '3d-tiles-renderer/core';
 import {
+  applyCrownSkylight,
   cityCutout,
   crownSpecularIntensity,
   matchCutoutShadow,
@@ -897,6 +898,7 @@ export class SceneView {
         Array.isArray(panes) && panes.includes(m.name),
         entity?.props?.surfaceRole === 'landscape',
         crownSpecularIntensity(entity?.props?.crownSpecular, m.name),
+        entity?.props?.crownSkylightMaterial === m.name,
         Array.isArray(reflectors) && reflectors.includes(m.name),
         wind,
       );
@@ -970,6 +972,7 @@ export class SceneView {
     thinGlass = false,
     landscape = false,
     crownSpecular?: number,
+    crownSkylight = false,
     reflectSky = false,
     wind?: THREE.Vector3,
   ): THREE.Material {
@@ -996,7 +999,7 @@ export class SceneView {
       !source.transparent
         ? roof?.scale
         : undefined;
-    const key = `${lookKey ?? source.uuid}|${background}|${styleLookKey(styleLook)}|${kind}|${air}|${coverage}|${foliage}|${ao ?? ''}|${roofScale ?? ''}|${scatter}|${paving ? JSON.stringify(paving) : ''}|${thinGlass}|${crownSpecular ?? ''}|${reflectSky}|${wind?.toArray().join(',') ?? ''}`;
+    const key = `${lookKey ?? source.uuid}|${background}|${styleLookKey(styleLook)}|${kind}|${air}|${coverage}|${foliage}|${ao ?? ''}|${roofScale ?? ''}|${scatter}|${paving ? JSON.stringify(paving) : ''}|${thinGlass}|${crownSpecular ?? ''}|${crownSkylight}|${reflectSky}|${wind?.toArray().join(',') ?? ''}`;
     let material = this.materialCache.get(key);
     if (material === undefined) {
       material = createModelMaterial(
@@ -1014,6 +1017,7 @@ export class SceneView {
           this.environment.addModelSkyReflection(material);
         if (landscape && crownSpecular !== undefined && look?.shading === 'albedo')
           softenCrownSpecular(material, crownSpecular);
+        if (landscape && crownSkylight && look?.shading === 'albedo') applyCrownSkylight(material);
       }
       if (ao && material instanceof THREE.MeshStandardMaterial) {
         const target = material;
