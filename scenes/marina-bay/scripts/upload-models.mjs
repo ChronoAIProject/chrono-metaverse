@@ -54,6 +54,14 @@ if (!probe && !hostOnly) {
     purpose: 'texture',
     format: 'png',
   });
+  const shelter = environment.props.environment.map?.rippleShelter;
+  if (shelter) assets.push({
+    entityId: environment.entityId,
+    label: '滨海湾水面风程',
+    assetHash: shelter.texture,
+    purpose: 'texture',
+    format: 'png',
+  });
   const radiance = environment.props.environment.sky.radiance;
   if (radiance) assets.push({
     entityId: environment.entityId,
