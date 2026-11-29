@@ -429,7 +429,7 @@ export default function build(base: BuildBase, kit: Kit) {
     ? withPromontoryLawns(withBoatQuay(surroundings), daylight)
     : [];
   let currentEnvironment = surveyedGrassCoverage(daylight, registered.length > 1);
-  type SurfaceMap = { waterReflectanceStation?: Record<string, unknown>; waterBodyColor?: unknown; longitude?: number; latitude?: number; offshore?: { texture: string }; turfColorSurvey?: { texture: string; reflectanceScale?: readonly number[] }; vegetationExposure?: { texture: string }; rippleShelter?: { texture: string } };
+  type SurfaceMap = { waterReflectanceStation?: Record<string, unknown>; waterBodyColor?: { source: string; layer: string; featureId: number; ripples?: { patchMeters: number; rmsSlope: number } }; longitude?: number; latitude?: number; offshore?: { texture: string }; turfColorSurvey?: { texture: string; reflectanceScale?: readonly number[] }; vegetationExposure?: { texture: string }; rippleShelter?: { texture: string } };
   const authoredMap = (configured?.props?.environment as { map?: SurfaceMap } | undefined)?.map;
   const savedEnvironment = currentEnvironment?.props?.environment as { map?: SurfaceMap } | undefined;
   // Published coordinates can differ by a few floating-point units after a JSON round trip.
@@ -441,6 +441,11 @@ export default function build(base: BuildBase, kit: Kit) {
     const map = { ...savedEnvironment.map };
     if (map.waterBodyColor === undefined && authoredMap.waterBodyColor !== undefined) {
       map.waterBodyColor = authoredMap.waterBodyColor;
+    } else if (map.waterBodyColor && !map.waterBodyColor.ripples && authoredMap.waterBodyColor?.ripples &&
+        map.waterBodyColor.source === authoredMap.waterBodyColor.source &&
+        map.waterBodyColor.layer === authoredMap.waterBodyColor.layer &&
+        map.waterBodyColor.featureId === authoredMap.waterBodyColor.featureId) {
+      map.waterBodyColor = { ...map.waterBodyColor, ripples: authoredMap.waterBodyColor.ripples };
     }
     const station = authoredMap.waterReflectanceStation;
     if (station && (map.waterReflectanceStation === undefined || isDeepStrictEqual(
@@ -476,7 +481,12 @@ export default function build(base: BuildBase, kit: Kit) {
       }
     }
     currentEnvironment = { ...currentEnvironment, textures: [...textures],
-      props: { ...currentEnvironment.props, environment: { ...savedEnvironment, map } }
+      props: {
+        ...currentEnvironment.props,
+        ...(currentEnvironment.props?.说明 === '按地理参考持续加载海陆影像，天空采用渲染器背景，无球壳边界' &&
+          map.waterBodyColor?.ripples ? { 说明: configured?.props?.说明 } : {}),
+        environment: { ...savedEnvironment, map },
+      }
     };
   }
   const authoredSettings = configured?.props?.environment as Record<string, unknown> | undefined;

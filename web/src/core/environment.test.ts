@@ -108,6 +108,11 @@ describe('通用环境配置', () => {
         },
       })?.map;
     expect(parse(color)?.waterBodyColor).toEqual(color);
+    const ripples = { patchMeters: 4, rmsSlope: 0.03 };
+    expect(parse({ ...color, ripples })?.waterBodyColor?.ripples).toEqual(ripples);
+    expect(parse({ ...color, ripples: { ...ripples, patchMeters: 0 } })?.waterBodyColor).toEqual(
+      color,
+    );
     for (const bad of [
       { linearRGB: [1, 2, 0] },
       { featureId: -2 },

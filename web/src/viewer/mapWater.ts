@@ -22,6 +22,7 @@ export function mapWaterMaterial(
   offshore?: OffshoreWater['uniforms'],
   bodyColor?: THREE.Color,
   station?: { center: THREE.Vector3; reflectance: THREE.Color },
+  bodyRipples?: { patchMeters: number; rmsSlope: number },
 ) {
   // The wave field's +Y axis in the water plane points along world (-0.60, 0.80).
   const rotation = downwindHeading === undefined ? 0 : -Math.atan2(0.6, 0.8) - downwindHeading;
@@ -38,6 +39,7 @@ export function mapWaterMaterial(
     defines: {
       ...(offshore ? { OFFSHORE_WATER: 1 } : {}),
       ...(bodyColor ? { LOCAL_WATER_COLOR: 1 } : {}),
+      ...(bodyColor && bodyRipples && measuredRipples !== undefined ? { LOCAL_RIPPLES: 1 } : {}),
       ...(station ? { REGIONAL_WATER_SAMPLE: 1 } : {}),
       ...(reflection ? { WATER_SHORE_SHADOW: 1 } : {}),
       ...(sample ? { WATER_SAMPLE: 1 } : {}),
@@ -55,6 +57,12 @@ export function mapWaterMaterial(
           }
         : {}),
       ...(bodyColor ? { localBodyColor: { value: bodyColor } } : {}),
+      ...(bodyRipples
+        ? {
+            bodyRipplePatch: { value: bodyRipples.patchMeters },
+            bodyRippleRms: { value: bodyRipples.rmsSlope },
+          }
+        : {}),
       ...(reflection ? THREE.UniformsUtils.clone(THREE.UniformsLib.lights) : {}),
       ...(sample
         ? {
@@ -159,6 +167,9 @@ export function mapWaterMaterial(
       #ifdef LOCAL_WATER_COLOR
         uniform vec3 localBodyColor;
         varying float bodyWeight;
+      #endif
+      #ifdef LOCAL_RIPPLES
+        uniform float bodyRipplePatch, bodyRippleRms;
       #endif
       uniform float directFraction;
       uniform float time;
@@ -299,6 +310,7 @@ export function mapWaterMaterial(
         vec2 normalXZ = (gravitySlope + gust*(rippleSlope + 0.034*(fine*crosswind))) * wind;
         #ifdef WATER_SPECTRUM
           float spectrumWeight = spectrumReady ? samplePosition.z : 0.0;
+          float waveWeight = spectrumWeight;
           vec3 spectralVariance = vec3(0);
           if (spectrumReady) {
             mat2 direction = mat2(rippleDownwind.y, rippleDownwind.x, -rippleDownwind.x, rippleDownwind.y);
@@ -308,7 +320,14 @@ export function mapWaterMaterial(
             const vec2 gravityVelocity = vec2(0.1911, 1.8816);
             const vec2 rippleVelocity = vec2(0.135, 1.05);
             vec4 longWaves = texture2D(gravityField, (meters + 7.2*drift - gravityVelocity * time) / 32.0);
-            vec4 shortWaves = texture2D(rippleField, (direction * meters + 2.6*drift.yx - rippleVelocity * time) / 8.0);
+            float shortPatch = 8.0;
+            #ifdef LOCAL_RIPPLES
+              shortPatch = mix(shortPatch, bodyRipplePatch, bodyWeight);
+              waveWeight = max(waveWeight, bodyWeight);
+            #endif
+            // The phase speed of gravity waves scales with the square root of wavelength.
+            vec2 shortCoord = direction * meters + 2.6*drift.yx - rippleVelocity * time * sqrt(shortPatch / 8.0);
+            vec4 shortWaves = texture2D(rippleField, shortCoord / shortPatch);
             vec2 longMean = meanSlope(longWaves), shortMean = meanSlope(shortWaves);
             // Keep wind-aligned variation continuous. The slope variance squares this amplitude
             // before the grazing-angle reflectance lookup, magnifying contrast across the bay.
@@ -321,8 +340,11 @@ export function mapWaterMaterial(
               vec2 uv = (shelterTransform * vec3(samplePosition.x, -samplePosition.y, 1.0)).xy;
               shortRms *= texture2D(rippleShelter, uv).r;
             #endif
+            #ifdef LOCAL_RIPPLES
+              shortRms = mix(shortRms, gust * bodyRippleRms, bodyWeight);
+            #endif
             vec2 reservoirSlope = longRms * longMean + shortRms * (shortMean * direction);
-            normalXZ = mix(normalXZ, reservoirSlope * wind, spectrumWeight);
+            normalXZ = mix(normalXZ, reservoirSlope * wind, waveWeight);
             vec2 longVariance = slopeVariance(longWaves, longMean) * longRms * longRms;
             vec2 shortVariance = slopeVariance(shortWaves, shortMean) * shortRms * shortRms;
             spectralVariance = vec3(longVariance.x, 0.0, longVariance.y)
@@ -412,7 +434,7 @@ export function mapWaterMaterial(
                       + 0.034*0.034*gust*gust*(1.0-fineFilter*fineFilter));
           variance.xz += noise;
           #ifdef WATER_SPECTRUM
-            variance = mix(variance, spectralVariance, spectrumWeight);
+            variance = mix(variance, spectralVariance, waveWeight);
           #endif
           float sx = sqrt(max(variance.x,0.0));
           float shear = variance.y/max(sx,1e-8);
@@ -423,7 +445,7 @@ export function mapWaterMaterial(
           #ifdef WATER_SPECTRUM
             // The sampled moments already include normal variation within the pixel.
             vec4 plane = reflectionMatrix * vec4(point, 1.0);
-            footprintUv = mix(uv, plane.xy / max(plane.w, 0.001), spectrumWeight);
+            footprintUv = mix(uv, plane.xy / max(plane.w, 0.001), waveWeight);
           #endif
           vec3 footprint = secondMoment(dFdx(footprintUv)) + secondMoment(dFdy(footprintUv))
                          + 12.0*(secondMoment(spreadX)+secondMoment(spreadY));

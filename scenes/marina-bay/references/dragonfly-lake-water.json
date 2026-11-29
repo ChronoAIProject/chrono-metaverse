@@ -74,5 +74,16 @@
         0.773
       ]
     }
-  ]
+  ],
+  "ripples": {
+    "patchMeters": 4,
+    "rmsSlope": 0.03098,
+    "method": "Fit surface texture scale in common open-water patches after aligning photographic and rendered cameras at 720 px wide. Detrend each 32 px luma patch, apply a Hann window, and compare relative high-frequency power, directional concentration and local contrast. Two evening photos share one date. Check separately against an afternoon image from 2019. These are appearance estimates under different weather and camera processing.",
+    "photos": [
+      {"commonsPageId": 20457961, "patches": 242, "finePowerErrorBeforeAfter": [0.340, 0.272], "directionalityErrorBeforeAfter": [0.465, 0.417]},
+      {"commonsPageId": 20457987, "patches": 199, "finePowerErrorBeforeAfter": [0.296, 0.245], "directionalityErrorBeforeAfter": [0.362, 0.340]},
+      {"commonsPageId": 85563664, "patches": 102, "finePowerErrorBeforeAfter": [0.316, 0.241], "directionalityErrorBeforeAfter": [0.231, 0.211]}
+    ],
+    "limitation": "The afternoon reference has higher local water contrast. Its mean absolute log2 contrast error rises from 0.493 to 0.634."
+  }
 }

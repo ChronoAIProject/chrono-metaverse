@@ -54,6 +54,7 @@ export interface GeographicMap extends GeographicReference {
     readonly layer: string;
     readonly featureId: number;
     readonly linearRGB: readonly [number, number, number];
+    readonly ripples?: { readonly patchMeters: number; readonly rmsSlope: number };
   };
   readonly waterReflectanceStation?: Pick<
     WaterSample,
@@ -331,6 +332,11 @@ export function environmentOf(entity: EntityBody): Environment | null {
         : undefined;
     const body = record(value.waterBodyColor);
     const rgb = body?.linearRGB;
+    const waves = record(body?.ripples);
+    const ripples =
+      waves && finite(waves.patchMeters, 0.25, 128) && finite(waves.rmsSlope, 0.001, 1)
+        ? { patchMeters: waves.patchMeters, rmsSlope: waves.rmsSlope }
+        : undefined;
     const waterBodyColor =
       body &&
       publicHttps(body.source) &&
@@ -347,6 +353,7 @@ export function environmentOf(entity: EntityBody): Environment | null {
             layer: body.layer,
             featureId: body.featureId,
             linearRGB: [rgb[0], rgb[1], rgb[2]] as const,
+            ...(ripples ? { ripples } : {}),
           }
         : undefined;
     const station = record(value.waterReflectanceStation);
