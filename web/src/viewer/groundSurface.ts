@@ -83,7 +83,9 @@ export function groundSurfaceMaterial(kind: GroundLayer['material']) {
       vec4 props=textureGrad(normalMap,uvA+offset,dx,dy);
       float retention=clamp((props.a*255.0-128.0)/124.0,0.0,1.0);
       float moisture=surfaceField(pavingMeters*0.13)*0.72+surfaceField(pavingMeters*0.38)*0.28;
-      float damp=smoothstep(0.40,0.82,retention*0.60+moisture*0.68);
+      // A joint holds more water only within a damp stretch of paving.
+      float wetArea=smoothstep(0.42,0.77,moisture);
+      float damp=wetArea*mix(0.68,1.0,retention);
       float film=damp*smoothstep(0.28,0.84,retention);
       vec2 slope=(props.rg*2.0-1.0)*(1.0-0.65*film);
       // 斜视时一个像素覆盖更多细纹，扩大湿石高光以减少闪点。
