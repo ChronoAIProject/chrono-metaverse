@@ -500,6 +500,9 @@ export default function build(base: BuildBase, kit: Kit) {
     entities.push(JSON.parse(
       readFileSync(new URL('./sheares-bridge.json', import.meta.url), 'utf8'),
     ));
+    entities.push(JSON.parse(
+      readFileSync(new URL('./reservoir-crossing.json', import.meta.url), 'utf8'),
+    ));
     entities.push(...JSON.parse(
       readFileSync(new URL('./east-reservoir-canopy.json', import.meta.url), 'utf8'),
     ));
