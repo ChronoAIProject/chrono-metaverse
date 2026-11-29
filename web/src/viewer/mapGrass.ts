@@ -55,7 +55,10 @@ function bladeMesh(
     side: THREE.DoubleSide,
     toneMapped: false,
     defines: { ...(sparse ? { SPARSE_GRASS: 1 } : {}), ...(mown ? { MOWN_GRASS: 1 } : {}) },
+    lights: true,
     uniforms: {
+      ...THREE.UniformsUtils.clone(THREE.UniformsLib.lights),
+      directFraction: { value: 0 },
       time: { value: 0 },
       imagery: { value: image },
       corner: { value: origin },
@@ -67,6 +70,7 @@ function bladeMesh(
       ${surfaceNoise}
       #include <common>
       #include <logdepthbuf_pars_vertex>
+      #include <shadowmap_pars_vertex>
       #ifdef SPARSE_GRASS
       attribute float grassCell;
       #endif
@@ -117,6 +121,9 @@ function bladeMesh(
         float tipLight=clamp(position.y*8.0,0.0,1.0);
         #endif
         blade.xz+=wind*scale*height*height*sin(time*1.7+root.x*0.38+root.z*0.24);
+        vec4 worldPosition = modelMatrix * vec4(root + blade, 1.0);
+        vec3 transformedNormal = mat3(viewMatrix) * vec3(0.0, 1.0, 0.0);
+        #include <shadowmap_vertex>
         gl_Position = projectionMatrix*(base + modelViewMatrix*vec4(blade,0.0));
         bladeColor = photo * mix(0.60,1.26,tipLight) * (0.88+random.x*0.24)*mix(vec3(1.08,.99,.82),vec3(.93,1.03,1.02),cover);
         #include <logdepthbuf_vertex>
@@ -124,15 +131,31 @@ function bladeMesh(
     fragmentShader: /* glsl */ `
       #include <common>
       #include <logdepthbuf_pars_fragment>
+      #include <packing>
+      #include <shadowmap_pars_fragment>
+      uniform float directFraction;
       varying vec3 bladeColor;
       void main(){
         #include <logdepthbuf_fragment>
-        gl_FragColor=vec4(bladeColor,1.0);
+        float light = 1.0;
+        #if defined(USE_SHADOWMAP) && NUM_DIR_LIGHT_SHADOWS > 0
+          DirectionalLightShadow sun = directionalLightShadows[0];
+          float visibility = getShadow(directionalShadowMap[0], sun.shadowMapSize, sun.shadowIntensity,
+                                       sun.shadowBias, sun.shadowRadius, vDirectionalShadowCoord[0]);
+          light = mix(1.0 - directFraction, 1.0, visibility);
+        #endif
+        gl_FragColor = vec4(bladeColor * light, 1.0);
         #include <colorspace_fragment>
       }`,
   });
   const mesh = new THREE.Mesh(geometry, material);
-  mesh.onBeforeRender = () => {
+  mesh.receiveShadow = true;
+  mesh.onBeforeRender = (_renderer, scene) => {
+    const key = scene.children.find((object) => object.name === 'light:key');
+    material.uniforms.directFraction!.value =
+      key instanceof THREE.DirectionalLight && key.castShadow
+        ? (key.userData.directFraction ?? 0)
+        : 0;
     material.uniforms.time!.value = performance.now() * 0.001;
   };
   mesh.name = mown ? 'map-mown-grass' : 'map-grass';
