@@ -1,4 +1,4 @@
-"""Balance registered facade scans against the two surveyed cross-bay views."""
+"""Balance registered facade scans against surveyed cross-bay views."""
 import argparse
 import hashlib
 import io
@@ -105,8 +105,11 @@ if __name__ == "__main__":
     parser = argparse.ArgumentParser(description=__doc__)
     parser.add_argument("--assets", type=Path, default=ROOT / "assets",
                         help="Model directory containing the original scans and generated outputs")
-    assets = parser.parse_args().assets
-    survey = json.loads((ROOT / "references/financial-facade-exposure.json").read_text())
+    parser.add_argument("--survey", type=Path, default=ROOT / "references/financial-facade-exposure.json",
+                        help="Calibrated facade exposures and source/output model hashes")
+    args = parser.parse_args()
+    assets = args.assets
+    survey = json.loads(args.survey.read_text())
     for record in survey["buildings"]:
         result = bake((assets / (record["source"] + ".glb")).read_bytes(), record)
         digest = hashlib.sha256(result).hexdigest()

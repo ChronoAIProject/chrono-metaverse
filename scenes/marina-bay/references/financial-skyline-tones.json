@@ -1,0 +1,322 @@
+{
+  "method": "Exposure differences are measured in opaque, eroded building silhouettes relative to neighbouring buildings in each registered photograph. Correct repeated same-sign differences conservatively in linear light. Bright cladding rolls off to the original scan.",
+  "photos": [
+    {
+      "id": "8324827",
+      "url": "https://commons.wikimedia.org/?curid=8324827"
+    },
+    {
+      "id": "32263050",
+      "url": "https://commons.wikimedia.org/?curid=32263050"
+    },
+    {
+      "id": "157871412",
+      "url": "https://commons.wikimedia.org/?curid=157871412"
+    },
+    {
+      "id": "137548517",
+      "url": "https://commons.wikimedia.org/?curid=137548517"
+    }
+  ],
+  "buildings": [
+    {
+      "entityId": "bay.0bcae51e-7b9c-4013-beca-761cbaaa8805",
+      "label": "CHEVRON HOUSE",
+      "source": "89cf3eeb59d079980138e1c03a58c9113c7de38cb4db89592a7dc4f48347c41b",
+      "stops": 0.399,
+      "materials": [
+        "dc2400572"
+      ],
+      "observations": [
+        {
+          "photo": "8324827",
+          "pixels": 3468,
+          "relativeErrorEV": -2.497,
+          "response": 1.074
+        },
+        {
+          "photo": "32263050",
+          "pixels": 512,
+          "relativeErrorEV": -3.95,
+          "response": 1.123
+        },
+        {
+          "photo": "157871412",
+          "pixels": 1415,
+          "relativeErrorEV": -0.207,
+          "response": 1.13
+        },
+        {
+          "photo": "137548517",
+          "pixels": 1406,
+          "relativeErrorEV": -0.625,
+          "response": 1.121
+        }
+      ],
+      "output": "5a6c49d8a332b589c191ecbe981ed587f7181bf5bf0178a9682e744c815b2227"
+    },
+    {
+      "entityId": "bay.0d72385e-b91b-46ec-b5c3-9c815e4c5364",
+      "label": "OCBC CENTRE",
+      "source": "c9a435ad0aaf9f74e3f03450ff398caeb551a8a454f5544b123ac029eb7a0b15",
+      "stops": 0.55,
+      "materials": [
+        "OCBC CENTRE concrete and roof",
+        "OCBC CENTRE recessed window bands"
+      ],
+      "observations": [
+        {
+          "photo": "8324827",
+          "pixels": 4496,
+          "relativeErrorEV": -0.305,
+          "response": 0.8
+        },
+        {
+          "photo": "157871412",
+          "pixels": 1720,
+          "relativeErrorEV": -1.127,
+          "response": 0.827
+        },
+        {
+          "photo": "137548517",
+          "pixels": 3705,
+          "relativeErrorEV": -1.263,
+          "response": 0.833
+        }
+      ],
+      "output": "8af5ac67718350fb79e4beb50f68ebd9332b2380f0d28632542280474edd571a"
+    },
+    {
+      "entityId": "bay.293a603d-a48e-4903-9a86-539d82fe969a",
+      "label": "REPUBLIC PLAZA",
+      "source": "67735d11374fea59d0bf19159e8adabb165f17417cc1be5f5c2a551d6af452eb",
+      "stops": 0.199,
+      "materials": [
+        "dc2400812"
+      ],
+      "observations": [
+        {
+          "photo": "8324827",
+          "pixels": 7353,
+          "relativeErrorEV": -0.146,
+          "response": 1.211
+        },
+        {
+          "photo": "32263050",
+          "pixels": 763,
+          "relativeErrorEV": -2.39,
+          "response": 1.202
+        },
+        {
+          "photo": "157871412",
+          "pixels": 3551,
+          "relativeErrorEV": -0.381,
+          "response": 1.238
+        },
+        {
+          "photo": "137548517",
+          "pixels": 4192,
+          "relativeErrorEV": -0.342,
+          "response": 1.233
+        }
+      ],
+      "output": "99adf6d5d4592b9c91a91f7ea62246be26a9b3454e7df74271922ca08f99c531"
+    },
+    {
+      "entityId": "bay.2f3a8c3d-2a3b-44da-b3b5-0083572ffce5",
+      "label": "CUSTOMS HOUSE",
+      "source": "2e2bff4ff28c72fe698e357f47d8f62ce90f832863ec240b5963758034748e9b",
+      "stops": -0.179,
+      "materials": [
+        "dc2400621"
+      ],
+      "observations": [
+        {
+          "photo": "8324827",
+          "pixels": 2248,
+          "relativeErrorEV": 0.512,
+          "response": 0.949
+        },
+        {
+          "photo": "32263050",
+          "pixels": 625,
+          "relativeErrorEV": 0.314,
+          "response": 1.009
+        },
+        {
+          "photo": "137548517",
+          "pixels": 845,
+          "relativeErrorEV": 0.123,
+          "response": 0.953
+        }
+      ],
+      "output": "b7f4848dec928f6239dde9d360a2136293e94f425a6f4dd4150a8c9a3476b3fd"
+    },
+    {
+      "entityId": "bay.647494f3-6637-490c-9a05-88bf0478efb3",
+      "label": "THE ARCADE",
+      "source": "8fd95c1373f6afadbd8e0d0cd2cc5ce149ee72d6cff55793b47960f1cefed6e0",
+      "stops": 0.487,
+      "materials": [
+        "dc2400425"
+      ],
+      "observations": [
+        {
+          "photo": "8324827",
+          "pixels": 7197,
+          "relativeErrorEV": -1.064,
+          "response": 1.257
+        },
+        {
+          "photo": "157871412",
+          "pixels": 3181,
+          "relativeErrorEV": -0.822,
+          "response": 1.29
+        },
+        {
+          "photo": "137548517",
+          "pixels": 3263,
+          "relativeErrorEV": -0.896,
+          "response": 1.287
+        }
+      ],
+      "output": "369be6d1237976f642c3c2917380bc6bc600150cf4a5ab10f616caf25f2ceeb0"
+    },
+    {
+      "entityId": "bay.6e5e6a36-a02d-4ff1-8661-ff9619e42b42",
+      "label": "MARINA BAY FINANCIAL CENTRE",
+      "source": "074d2bb68cdc74a23004df0f529bf2501a17a55ab24fd72cacb740d775c3055a",
+      "stops": 0.414,
+      "materials": [
+        "dc2400821",
+        "Surveyed office curtain wall"
+      ],
+      "observations": [
+        {
+          "photo": "157871412",
+          "pixels": 19994,
+          "relativeErrorEV": -0.165,
+          "response": 0.681
+        },
+        {
+          "photo": "137548517",
+          "pixels": 19422,
+          "relativeErrorEV": -0.824,
+          "response": 0.66
+        }
+      ],
+      "output": "7300a298882add4f26ae5902b46b9bb3356af0986cc3749bb73ae116118c0726"
+    },
+    {
+      "entityId": "bay.b407a4f0-0247-4fd3-bbef-1f94f29ccef8",
+      "label": "HITACHI TOWER",
+      "source": "fc8d14b09381f74ee2ac03897c138a8a4235caa21772380e4c8fa24ec5e5d2dc",
+      "stops": -0.194,
+      "materials": [
+        "dc2400431",
+        "HITACHI TOWER glazing and frames"
+      ],
+      "observations": [
+        {
+          "photo": "8324827",
+          "pixels": 16651,
+          "relativeErrorEV": 0.43,
+          "response": 0.817
+        },
+        {
+          "photo": "32263050",
+          "pixels": 2232,
+          "relativeErrorEV": 0.061,
+          "response": 0.79
+        },
+        {
+          "photo": "157871412",
+          "pixels": 8083,
+          "relativeErrorEV": 0.794,
+          "response": 0.902
+        },
+        {
+          "photo": "137548517",
+          "pixels": 8345,
+          "relativeErrorEV": 0.242,
+          "response": 0.894
+        }
+      ],
+      "output": "12ff467a42892257f8dfb0ce74d2822535b130734e5d5d5a7e43d4c58e8f932f"
+    },
+    {
+      "entityId": "bay.cb2ee51a-5128-416d-92dd-193db140cc02",
+      "label": "MARINA BAY FINANCIAL CENTRE",
+      "source": "547983c3a354c7a816d000ec3007a748b4cd7d8df99074a7e202275ecb7210b6",
+      "stops": -0.544,
+      "materials": [
+        "dc2400292",
+        "Surveyed office curtain wall"
+      ],
+      "observations": [
+        {
+          "photo": "157871412",
+          "pixels": 4919,
+          "relativeErrorEV": 0.624,
+          "response": 0.521
+        },
+        {
+          "photo": "137548517",
+          "pixels": 5433,
+          "relativeErrorEV": 0.281,
+          "response": 0.523
+        }
+      ],
+      "output": "a3f393dd6989ac9e91d0e95cd049b90d510dcbb8e8f6275c0212141a1bfeba97"
+    },
+    {
+      "entityId": "bay.cc194fd8-80d6-401f-9ed8-bab8a00991d4",
+      "label": "THE SAIL @ MARINA BAY",
+      "source": "ebce167a9cde32357b4d3ea6d47638406d652e89ac258d08f4d3895b5b140a3e",
+      "stops": -0.525,
+      "materials": [
+        "dc2400603",
+        "dc2400603 upper glazing"
+      ],
+      "observations": [
+        {
+          "photo": "8324827",
+          "pixels": 2581,
+          "relativeErrorEV": 1.055,
+          "response": 0.986
+        },
+        {
+          "photo": "32263050",
+          "pixels": 5839,
+          "relativeErrorEV": 0.561,
+          "response": 1.0
+        }
+      ],
+      "output": "101cbfb272cc05d7407661f64a1f9d3ecae924e1126a372ad3f6cf49d2345687"
+    },
+    {
+      "entityId": "bay.d22d5a6f-c5c5-4979-9e78-39502269b04f",
+      "label": "MARINA BAY RESIDENCES",
+      "source": "f3e01f77f29182359bb2cd1cd55ad4ecb2e5a75eae9048ad97350edc7a3883b7",
+      "stops": 0.55,
+      "materials": [
+        "dc2400285"
+      ],
+      "observations": [
+        {
+          "photo": "157871412",
+          "pixels": 24089,
+          "relativeErrorEV": -0.766,
+          "response": 0.974
+        },
+        {
+          "photo": "137548517",
+          "pixels": 23319,
+          "relativeErrorEV": -1.471,
+          "response": 0.962
+        }
+      ],
+      "output": "8cb8ad8fcc4f8255d1d17638101332498b8189a947856382f87f3ea424abc9d5"
+    }
+  ]
+}
