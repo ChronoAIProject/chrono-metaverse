@@ -304,8 +304,11 @@ export function mapWaterMaterial(
             mat2 direction = mat2(rippleDownwind.y, rippleDownwind.x, -rippleDownwind.x, rippleDownwind.y);
             // Long, smooth phase offsets break the repeat of the wave scans while retaining wind direction.
             vec2 drift=vec2(surfaceField(meters*.013),surfaceField(meters*.019+37.0))-.5;
-            vec4 longWaves = texture2D(gravityField, (meters + 7.2*drift - vec2(0.13,1.28) * time) / 32.0);
-            vec4 shortWaves = texture2D(rippleField, (direction * meters + 2.6*drift.yx - vec2(0.09,0.70) * time) / 8.0);
+            // Phase velocities in the two slope maps' wind-aligned frames, in metres per second.
+            const vec2 gravityVelocity = vec2(0.1911, 1.8816);
+            const vec2 rippleVelocity = vec2(0.135, 1.05);
+            vec4 longWaves = texture2D(gravityField, (meters + 7.2*drift - gravityVelocity * time) / 32.0);
+            vec4 shortWaves = texture2D(rippleField, (direction * meters + 2.6*drift.yx - rippleVelocity * time) / 8.0);
             vec2 longMean = meanSlope(longWaves), shortMean = meanSlope(shortWaves);
             // Keep wind-aligned variation continuous. The slope variance squares this amplitude
             // before the grazing-angle reflectance lookup, magnifying contrast across the bay.
