@@ -1,4 +1,11 @@
 {
+  "occlusionStrength": 0.7,
+  "occlusionReview": {
+    "photoPages": [1033215, 1359561, 1359571, 1306852, 177638898],
+    "method": "Compare the median shaded crown against a patch of paving in each photograph. The first three pages share a photographer and month. The 2006 and 2021 views have different weather and eye positions. Check the original, 0.85 and 0.70 strengths on the same walking poses, while keeping the overhead reflectance calibration.",
+    "underCanopyMedianEVRelativeToPaving": [-4.87, -4.63, -4.40],
+    "overheadMeanLuminanceRatioAtSelectedStrength": 1.019
+  },
   "linearReflectanceScale": 0.628,
   "materials": [
     "Esplanade Park layered broadleaf canopy",

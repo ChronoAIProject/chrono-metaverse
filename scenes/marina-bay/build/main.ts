@@ -287,8 +287,19 @@ function surveyedGrassCoverage(environment: EntityBody | null, hasSurveyedCover:
   // Equivalent longitude/latitude coordinates can differ at double precision after a draft roundtrip.
   const ringKey = (rings: unknown) => JSON.stringify(rings, (_, item: unknown) =>
     typeof item === 'number' ? Number(item.toFixed(9)) : item);
-  const known = new Set(existing.map(ringKey));
-  const additional = [...survey.concrete, ...playingFields, ...museumPaving, ...streetPaving, ...beachRoad.grassExclusions, ...civicPaving.paths.map(path => path.footprint)].filter(
+  const surveyed = [...playingFields, ...museumPaving];
+  const canonical = new Map(surveyed.map(polygon => [ringKey(polygon), polygon]));
+  const concrete = (survey.concrete as number[][][][]).map(polygon => {
+    const open = polygon.map(ring =>
+      ring.length > 3 && ringKey(ring[0]) === ringKey(ring[ring.length - 1]) ? ring.slice(0, -1) : ring,
+    );
+    canonical.set(ringKey(polygon), open);
+    return open;
+  });
+  // Only coordinates from a known survey are rewritten. GrassFootprints closes each ring on the canvas.
+  const compactExisting = existing.map(polygon => canonical.get(ringKey(polygon)) ?? polygon);
+  const known = new Set(compactExisting.map(ringKey));
+  const additional = [...concrete, ...surveyed, ...streetPaving, ...beachRoad.grassExclusions, ...civicPaving.paths.map(path => path.footprint)].filter(
     polygon => !known.has(ringKey(polygon)),
   );
   const turf = JSON.parse(readFileSync(new URL('../references/promontory-turf.json', import.meta.url), 'utf8')) as {
@@ -301,9 +312,6 @@ function surveyedGrassCoverage(environment: EntityBody | null, hasSurveyedCover:
   const addSurfaceOffset = hasSurveyedCover && settings.map.mownLawnSurfaceOffset === undefined &&
     lawns.every(rings => surveyedRings.has(ringKey(rings)));
   if (!additional.length && !newLawns.length && !addSurfaceOffset) return environment;
-  // A previously published survey can contain the full double-precision projection.
-  const projected = new Map([...playingFields, ...museumPaving].map(polygon => [ringKey(polygon), polygon]));
-  const compactExisting = existing.map(polygon => projected.get(ringKey(polygon)) ?? polygon);
   return { ...environment, props: { ...environment.props, environment: {
     ...settings, map: { ...settings.map, grassExclusions: [...compactExisting, ...additional], mownLawns: [...lawns, ...newLawns],
       ...(addSurfaceOffset && { mownLawnSurfaceOffset: turf.surfaceOffset }) },
@@ -390,7 +398,7 @@ export default function build(base: BuildBase, kit: Kit) {
     ? withPromontoryLawns(withBoatQuay(surroundings), daylight)
     : [];
   let currentEnvironment = surveyedGrassCoverage(daylight, registered.length > 1);
-  type SurfaceMap = { waterReflectanceStation?: unknown; waterBodyColor?: unknown; longitude?: number; latitude?: number; offshore?: { texture: string }; turfColorSurvey?: { texture: string; reflectanceScale?: readonly number[] }; vegetationExposure?: { texture: string }; rippleShelter?: { texture: string } };
+  type SurfaceMap = { waterReflectanceStation?: Record<string, unknown>; waterBodyColor?: unknown; longitude?: number; latitude?: number; offshore?: { texture: string }; turfColorSurvey?: { texture: string; reflectanceScale?: readonly number[] }; vegetationExposure?: { texture: string }; rippleShelter?: { texture: string } };
   const authoredMap = (configured?.props?.environment as { map?: SurfaceMap } | undefined)?.map;
   const savedEnvironment = currentEnvironment?.props?.environment as { map?: SurfaceMap } | undefined;
   // Published coordinates can differ by a few floating-point units after a JSON round trip.
@@ -403,8 +411,11 @@ export default function build(base: BuildBase, kit: Kit) {
     if (map.waterBodyColor === undefined && authoredMap.waterBodyColor !== undefined) {
       map.waterBodyColor = authoredMap.waterBodyColor;
     }
-    if (map.waterReflectanceStation === undefined && authoredMap.waterReflectanceStation !== undefined) {
-      map.waterReflectanceStation = authoredMap.waterReflectanceStation;
+    const station = authoredMap.waterReflectanceStation;
+    if (station && (map.waterReflectanceStation === undefined || isDeepStrictEqual(
+      map.waterReflectanceStation, { ...station, center: [103.8686293, 1.2852784], radius: 640 },
+    ))) {
+      map.waterReflectanceStation = station;
     }
     const textures = new Set(currentEnvironment.textures);
     const oldTurfColor = '8db5c83ef94f65039b1528b6d55c5980c4aaaf2060c72e89d26b3adc82edabcb';
@@ -492,6 +503,9 @@ export default function build(base: BuildBase, kit: Kit) {
       readFileSync(new URL('./marina-centre-towers.json', import.meta.url), 'utf8'),
     );
     entities.push(...marinaCentre);
+    entities.push(JSON.parse(
+      readFileSync(new URL('./esplanade-park-river-court.json', import.meta.url), 'utf8'),
+    ));
     entities.push(JSON.parse(
       readFileSync(new URL('./garden-conservatories.json', import.meta.url), 'utf8'),
     ));

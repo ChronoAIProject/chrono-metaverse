@@ -1,7 +1,7 @@
 {
   "source": "© OpenStreetMap contributors, ODbL 1.0. https://www.openstreetmap.org/copyright",
   "imagery": "Map Data © Singapore Land Authority / OneMap, OrthoJPG z19–20",
-  "method": "Interior strips follow the mapped centrelines in SVY21. The first strip is 2.7 m wide. Later entries give their estimated interior width in metres. Flat ends, outline simplification up to 0.4 m, WGS84 coordinates to six decimals.",
+  "method": "Interior strips follow the mapped centrelines in SVY21. The first strip is 2.7 m wide. Later entries give their estimated interior width in metres. Flat ends, outline simplification up to 0.4 m, WGS84 coordinates to six decimals. The river court follows the visible hardscape perimeter in the referenced survey.",
   "paths": [
     {
       "name": "Queen Elizabeth Walk",
@@ -141,6 +141,82 @@
           [
             103.853488,
             1.288866
+          ]
+        ]
+      ]
+    },
+    {
+      "name": "Esplanade Park river court",
+      "source": "esplanade-park-river-court.geojson",
+      "footprint": [
+        [
+          [
+            103.853473,
+            1.288788
+          ],
+          [
+            103.853529,
+            1.288884
+          ],
+          [
+            103.853588,
+            1.288935
+          ],
+          [
+            103.853651,
+            1.289048
+          ],
+          [
+            103.853674,
+            1.289067
+          ],
+          [
+            103.853734,
+            1.289063
+          ],
+          [
+            103.853742,
+            1.289028
+          ],
+          [
+            103.853852,
+            1.289047
+          ],
+          [
+            103.853868,
+            1.289086
+          ],
+          [
+            103.853901,
+            1.289106
+          ],
+          [
+            103.85391,
+            1.28906
+          ],
+          [
+            103.854064,
+            1.28909
+          ],
+          [
+            103.854044,
+            1.288938
+          ],
+          [
+            103.853721,
+            1.288874
+          ],
+          [
+            103.853679,
+            1.288864
+          ],
+          [
+            103.853662,
+            1.288836
+          ],
+          [
+            103.853538,
+            1.288801
           ]
         ]
       ]

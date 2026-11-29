@@ -1,0 +1,120 @@
+{
+  "type": "Feature",
+  "properties": {
+    "name": "滨海公园 · 临河铺装与林下步道",
+    "sources": [
+      "Map Data © Singapore Land Authority / OneMap, OrthoJPG z20",
+      "© OpenStreetMap contributors, ODbL 1.0, way 256153689 revision 8"
+    ],
+    "survey": "Waterfront edge, steps and raised beds traced on the orthophoto. In the tree-covered section the OSM centreline supplies an estimated 3.1 m paved interior.",
+    "memberSpaceGrade": {
+      "equation": "groundY = xSlope * x + zSlope * z + intercept",
+      "xSlope": -5.7611468517017874e-05,
+      "zSlope": -0.00014601676539084029,
+      "intercept": -60.180104605639556,
+      "surfaceOffsetMeters": 0.016
+    },
+    "materialSource": "Poly Haven · Granite Tile 04 · CC0 · https://polyhaven.com/a/granite_tile_04",
+    "materialAsset": "460b451cd6e6ca8d1b916e81083c4d3c82370260eef0f8b1f8368e4679733688",
+    "pavingRepeatMeters": 2
+  },
+  "geometry": {
+    "type": "Polygon",
+    "coordinates": [
+      [
+        [
+          103.853651136,
+          1.289048065
+        ],
+        [
+          103.853588104,
+          1.288935441
+        ],
+        [
+          103.853529096,
+          1.288884492
+        ],
+        [
+          103.853472769,
+          1.288787957
+        ],
+        [
+          103.853538483,
+          1.288801364
+        ],
+        [
+          103.853661865,
+          1.288836224
+        ],
+        [
+          103.853679299,
+          1.28886438
+        ],
+        [
+          103.853720874,
+          1.288873766
+        ],
+        [
+          103.85404408,
+          1.288938122
+        ],
+        [
+          103.854064196,
+          1.289089629
+        ],
+        [
+          103.853909969,
+          1.289060132
+        ],
+        [
+          103.853900582,
+          1.289105718
+        ],
+        [
+          103.853868395,
+          1.289085607
+        ],
+        [
+          103.853852302,
+          1.289046724
+        ],
+        [
+          103.853742331,
+          1.289027954
+        ],
+        [
+          103.853734285,
+          1.289062814
+        ],
+        [
+          103.853704009,
+          1.289064831
+        ],
+        [
+          103.853795112,
+          1.289219285
+        ],
+        [
+          103.853869165,
+          1.289349379
+        ],
+        [
+          103.853844835,
+          1.289363221
+        ],
+        [
+          103.853770888,
+          1.289233315
+        ],
+        [
+          103.853671519,
+          1.289064847
+        ],
+        [
+          103.853651136,
+          1.289048065
+        ]
+      ]
+    ]
+  }
+}
