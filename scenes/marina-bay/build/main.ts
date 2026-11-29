@@ -530,6 +530,9 @@ export default function build(base: BuildBase, kit: Kit) {
       readFileSync(new URL('./conservatory-planted-shore.json', import.meta.url), 'utf8'),
     ));
     entities.push(JSON.parse(
+      readFileSync(new URL('./conservatory-promenade-palms.json', import.meta.url), 'utf8'),
+    ));
+    entities.push(JSON.parse(
       readFileSync(new URL('./esplanade-promenade-trees.json', import.meta.url), 'utf8'),
     ));
     entities.push(JSON.parse(
