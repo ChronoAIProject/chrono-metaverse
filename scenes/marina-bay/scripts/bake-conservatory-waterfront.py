@@ -8,7 +8,7 @@ from pathlib import Path
 
 import numpy as np
 from pyproj import Transformer
-from shapely.geometry import LineString
+from shapely.geometry import LineString, Polygon
 
 from facade_atlas import glb_blocks, pack_glb
 
@@ -33,28 +33,58 @@ def paving_vertices(survey, reference):
     angle = np.deg2rad(reference["heading"])
     basis = np.array([[-np.cos(angle), np.sin(angle)], [np.sin(angle), np.cos(angle)]])
     origin = np.array(reference["origin"])[[0, 2]]
-    positions, uv, faces = [], [], []
+    stations, bayward_offsets = np.array(survey["baywardEdgeMetres"]).T
+    mark_stations, mark_offsets = np.array(survey["dividerMetres"]).T
+    positions, uv, colors, faces = [], [], [], []
+    left_edge, right_edge = [], []
+    asphalt = np.array([230, 230, 230])
+    paint = np.array([255, 228, 130])
     for i, metres in enumerate(np.r_[np.arange(0, line.length, 3), line.length]):
-        center = np.array(line.interpolate(metres).coords[0]) @ basis + origin
+        center_en = np.array(line.interpolate(metres).coords[0])
+        center = center_en @ basis + origin
         tangent = (np.array(line.interpolate(min(line.length, metres + 1)).coords[0]) -
                    line.interpolate(max(0, metres - 1)).coords[0])
         tangent /= np.linalg.norm(tangent)
         normal = np.array([-tangent[1], tangent[0]]) @ basis
-        for side in (-0.5, 0.5):
-            cross = side * survey["width"]
+        bayward = np.interp(metres, stations, bayward_offsets)
+        inland = -survey["width"] / 2
+        divider = np.interp(metres, mark_stations, mark_offsets)
+        # The stripe is about one aerial pixel wide. Fade it into the source asphalt at the junctions.
+        fade = np.interp(metres, [30, 42, 250, line.length], [0, 1, 1, 0])
+        stripe = np.rint(asphalt + (paint - asphalt) * fade)
+        gutter = np.rint(asphalt * (1 - 0.30 * fade))
+        section = [(inland, asphalt), (divider - 0.10, asphalt), (divider - 0.055, stripe),
+                   (divider + 0.055, stripe), (divider + 0.10, asphalt),
+                   (bayward - 0.16, asphalt), (bayward - 0.09, gutter), (bayward, gutter)]
+        for cross, color in section:
             x, z = center + cross * normal
             y = float(np.array([x, z, 1]) @ survey["groundPlane"]) + survey["surfaceOffset"]
             positions.append([x, y, z])
             uv.append([cross / 3, metres / 3])
+            colors.append(color)
+        normal_en = normal @ basis
+        left_edge.append(center_en + inland * normal_en)
+        right_edge.append(center_en + bayward * normal_en)
         if i:
-            left = 2 * i - 2
-            faces.extend([(left, left + 2, left + 3), (left, left + 3, left + 1)])
+            stride = len(section)
+            for col in range(stride - 1):
+                left = (i - 1) * stride + col
+                faces.extend([(left, left + stride, left + stride + 1),
+                              (left, left + stride + 1, left + 1)])
     positions = np.array(positions)
     faces = np.array(faces)
     a, b, c = positions[faces[0]]
     if np.cross(b - a, c - a)[1] < 0:
         faces = faces[:, ::-1]
-    return positions, np.array(uv), faces
+    # Give the grass mask room for blade overhang and round its coordinates within the map props budget.
+    pavement = Polygon(left_edge + right_edge[::-1])
+    polygon = pavement.buffer(0.34, join_style="mitre").simplify(0.30)
+    if not polygon.is_valid:
+        raise ValueError("Invalid waterfront pavement footprint")
+    unproject = Transformer.from_crs(projection, 4326, always_xy=True)
+    ring = [[round(v, 6) for v in unproject.transform(e, n)]
+            for e, n in list(polygon.exterior.coords)[:-1]]
+    return positions, np.array(uv), np.array(colors), faces, [ring]
 
 
 def bake_paving(survey, reference):
@@ -74,7 +104,7 @@ def bake_paving(survey, reference):
         textures.append({"source": index})
         slot["index"] = index
 
-    world, uv, faces = paving_vertices(survey, reference)
+    world, uv, colors, faces, footprint = paving_vertices(survey, reference)
     low, high = world.min(axis=0), world.max(axis=0)
     pivot = (low + high) / 2
     pivot[1] = low[1]
@@ -83,11 +113,13 @@ def bake_paving(survey, reference):
     for array, shape, component in [((world - pivot).astype("<f4"), "VEC3", 5126),
                                     (uv.astype("<f4"), "VEC2", 5126),
                                     (normals.astype("<f4"), "VEC3", 5126),
-                                    (faces.reshape(-1, 1).astype("<u2"), "SCALAR", 5123)]:
+                                    (faces.reshape(-1, 1).astype("<u2"), "SCALAR", 5123),
+                                    (np.column_stack((colors, np.full(len(colors), 255))).astype("u1"), "VEC4", 5121)]:
         accessors.append({"bufferView": len(blocks), "componentType": component, "type": shape,
                           "count": len(array), "min": array.min(0).tolist(), "max": array.max(0).tolist()})
         blocks.append(array.tobytes())
-    primitive = {"attributes": {"POSITION": 0, "TEXCOORD_0": 1, "NORMAL": 2}, "indices": 3, "material": 0}
+    accessors[4]["normalized"] = True
+    primitive = {"attributes": {"POSITION": 0, "TEXCOORD_0": 1, "NORMAL": 2, "COLOR_0": 4}, "indices": 3, "material": 0}
     doc = {"asset": {"version": "2.0"}, "scene": 0, "scenes": [{"nodes": [0]}], "nodes": [{"mesh": 0}],
            "meshes": [{"name": TITLE, "primitives": [primitive]}], "materials": [material],
            "textures": textures, "images": images, "accessors": accessors,
@@ -95,6 +127,8 @@ def bake_paving(survey, reference):
     data = pack_glb(doc, blocks)
     digest = hashlib.sha256(data).hexdigest()
     (ROOT / "assets" / (digest + ".glb")).write_bytes(data)
+    footprint_path = ROOT / "build/conservatory-path-footprint.json"
+    footprint_path.write_text(json.dumps(footprint, separators=(",", ":")) + "\n")
     return digest, {"min": low.tolist(), "max": high.tolist()}
 
 

@@ -287,7 +287,11 @@ function surveyedGrassCoverage(environment: EntityBody | null, hasSurveyedCover:
   // Equivalent longitude/latitude coordinates can differ at double precision after a draft roundtrip.
   const ringKey = (rings: unknown) => JSON.stringify(rings, (_, item: unknown) =>
     typeof item === 'number' ? Number(item.toFixed(9)) : item);
+  const conservatoryPath: number[][][] = JSON.parse(
+    readFileSync(new URL('./conservatory-path-footprint.json', import.meta.url), 'utf8'),
+  );
   const polygons: number[][][][] = [
+    conservatoryPath,
     ...survey.concrete, ...playingFields, ...museumPaving, ...streetPaving,
     ...beachRoad.grassExclusions, ...civicPaving.paths.map(path => path.footprint),
   ];
@@ -297,11 +301,19 @@ function surveyedGrassCoverage(environment: EntityBody | null, hasSurveyedCover:
   const openRings = (polygon: number[][][]) => polygon.map(ring =>
     ring.length > 3 && ringKey(ring[0]) === ringKey(ring[ring.length - 1]) ? ring.slice(0, -1) : ring,
   );
+  // This surveyed promenade has long straight runs. Its mask omits intermediate vertices
+  // within 1.5 cm of the measured edge so a full rebuild fits the environment props budget.
+  const straight = survey.grassMaskSimplification as { polygon: number; ring: number; vertices: number[] };
   const compact = polygons.map(polygon => {
     const open = openRings(polygon);
     const reduced = open.map(ring => ring.map(([lon, lat]) => [
       Number(lon!.toFixed(7)), Number(lat!.toFixed(7)),
     ]));
+    if (polygon === survey.concrete[straight.polygon]) {
+      replacements.set(ringKey(reduced), reduced);
+      const source = reduced[straight.ring]!;
+      reduced[straight.ring] = straight.vertices.map(index => source[index]!);
+    }
     replacements.set(ringKey(polygon), reduced);
     replacements.set(ringKey(open), reduced);
     return reduced;
