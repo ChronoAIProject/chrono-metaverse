@@ -1,0 +1,31 @@
+{
+  "entityId": "bay.conservatory-waterfront-groundcover",
+  "kind": "structure",
+  "layer": "ext",
+  "regionId": "marina-bay-exterior",
+  "label": "滨海湾花园 · 滨水绿地",
+  "bounds": {
+    "min": [
+      -1002.7217376425212,
+      -60.37486469630853,
+      843.803044031151
+    ],
+    "max": [
+      -692.5084953850617,
+      -60.331212202684476,
+      886.2493135068985
+    ]
+  },
+  "assetHash": "d8fb58dc16d15042513f0ae1920b4a576bcf54a6f485b4dc7b97757d8a685783",
+  "material": {
+    "shading": "albedo"
+  },
+  "props": {
+    "background": true,
+    "surfaceRole": "landscape",
+    "groundScanMaterials": [
+      "Conservatory bank turf"
+    ],
+    "attribution": "SLA / OneMap orthophotography, existing park survey · Meta/WRI canopy height, existing park survey · © OpenStreetMap contributors, mapped access paths and Marina Reservoir shoreline · Poly Haven Grass Ground (CC0), existing Promontory lawn material"
+  }
+}

@@ -1,0 +1,28 @@
+{
+  "raster": "conservatory-bank-turf.png",
+  "cornerEastNorth": [
+    941,
+    616
+  ],
+  "metresPerPixel": 1,
+  "heading": 18.4545867,
+  "originXZ": [
+    12.69895756,
+    -12.78599736
+  ],
+  "groundPlane": [
+    0.0001281196939539588,
+    -0.00013903915640002394,
+    -60.14662249534705
+  ],
+  "surfaceOffset": 0.022,
+  "sourceAsset": "591d95650de57e339b3f62a23d23c087ad3eff0d89e557c86d9763e03602f15c",
+  "surfaceAreaM2": 2270,
+  "sources": [
+    "SLA / OneMap orthophotography, existing park survey",
+    "Meta/WRI canopy height, existing park survey",
+    "© OpenStreetMap contributors, mapped access paths and Marina Reservoir shoreline",
+    "Poly Haven Grass Ground (CC0), existing Promontory lawn material"
+  ],
+  "method": "One-metre grid of open low vegetation between the coastal path and the shore. Access paths and a two-metre shoreline margin excluded. RGB encodes linear tint, alpha the feathered coverage. Low vegetation treated as managed turf."
+}

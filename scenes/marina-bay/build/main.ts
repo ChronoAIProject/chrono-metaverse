@@ -498,6 +498,9 @@ export default function build(base: BuildBase, kit: Kit) {
     );
     entities.push(...coastalPath);
     entities.push(JSON.parse(
+      readFileSync(new URL('./conservatory-bank-turf.json', import.meta.url), 'utf8'),
+    ));
+    entities.push(JSON.parse(
       readFileSync(new URL('./esplanade-promenade-trees.json', import.meta.url), 'utf8'),
     ));
     entities.push(JSON.parse(
