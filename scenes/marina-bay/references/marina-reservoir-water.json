@@ -13,9 +13,9 @@
     "rmsGravitySlope": 0.04,
     "rmsRippleSlope": 0.207,
     "reflectance": [
-      0.012014,
-      0.031722,
-      0.019442
+      0.018754,
+      0.029575,
+      0.012333
     ]
   },
   "rippleWind": {
@@ -196,7 +196,7 @@
     ]
   ],
   "uncertainty": "Intercepts of separate SWIR1/SWIR2 fits, averaged across the two estimates. Seasonal water and aerosol variability remain in these estimates.",
-  "daylightWater": "For the morning display, use the 2026-08-22 observation. Subtract each fitted SWIR slope times its corresponding SWIR band from the same-date RGB medians, then average the two corrected estimates. This is a representative darker water state within the eight observed dates.",
+  "daylightWater": "For the morning display, use the 2026-08-22 observation. Subtract each fitted SWIR slope times its corresponding SWIR band from the same-date RGB medians, then average the two corrected estimates. This is a representative darker water state within the eight observed dates. Convert the corrected Sentinel-2B bands to scene-linear sRGB before passing the local sample to the renderer.",
   "multiDateReflectance": [
     0.016729,
     0.038256,
@@ -257,5 +257,30 @@
       "https://commons.wikimedia.org/?curid=196603583"
     ],
     "photoCredit": "RFNirmala, CC BY 4.0. Recorded positions and true bearings, equivalent focal length and the mapped opposite shore were used for registration. Mean residuals on held-out bank points were 1.77 and 1.75 pixels at 960\u00d7540."
+  },
+  "daylightColorimetry": {
+    "measurementDate": "2026-08-22",
+    "sensor": "Sentinel-2B MSI",
+    "sourceBandOrder": [
+      "B4",
+      "B3",
+      "B2"
+    ],
+    "sourceBandReflectance": [
+      0.012014,
+      0.031722,
+      0.019442
+    ],
+    "spectrumDataset": "https://doi.org/10.1594/PANGAEA.948492",
+    "sensorResponse": "https://raw.githubusercontent.com/acolite/acolite/7ff445c910ae061dfbf9654f191722859ef6b386/data/RSR/S2B_MSI_V4.txt",
+    "method": "Integrate 400\u2013700 nm GLORIA remote-sensing reflectance spectra under D65 against the MSI band responses and the CIE 1931 2-degree observer. Convert XYZ to linear sRGB. Normalize both triplets by the observed MSI green band for the fit.",
+    "usableSpectra": 5329,
+    "heldOutLocalSpectra": 1337,
+    "heldOutDatasets": 41,
+    "medianDatasetErrorInSensorGreenUnits": {
+      "directBands": 0.17749732905092228,
+      "converted": 0.023888895568137086
+    },
+    "fit": "Exclude flagged, suspect, incomplete, negative and nonpositive integrated spectra. Weight log(R/G),log(B/G) distances from the target with a Gaussian of width 0.27. Divide each dataset's weights by the larger of one and their sum. Fit the 3x3 transform with a ridge toward identity of 0.005 times total weight. Report errors on held-out datasets within log-chromaticity distance 0.35, as mean absolute channel error in units of the measured green band."
   }
 }
