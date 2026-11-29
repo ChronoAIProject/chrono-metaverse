@@ -85,6 +85,11 @@ def bake(polygons, scene, output):
     gain = .55 + .45 * fraction**2 * (3 - 2*fraction)
     # Combine the calibrated shoreline coverage with the surveyed upwind skyline.
     gain *= building_shelter(scene / 'references/reservoir-wind', x, z, step, np.radians(wind) - heading)
+    # Store the fraction of the exposed wave slope reached over the upwind water.
+    # The water sample carries the fully exposed amplitude.
+    recovery = np.clip((distances - 35) / (400 - 35), 0, 1)
+    scale = .58 + (1.20 - .58) * recovery**2 * (3 - 2 * recovery)
+    gain *= scale / 1.20
     gain[~contains_xy(water, xx, zz)] = 1
     image = output / 'ripple-shelter.png'
     output.mkdir(parents=True, exist_ok=True)

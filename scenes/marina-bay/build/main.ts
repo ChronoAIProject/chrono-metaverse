@@ -68,13 +68,15 @@ export function withBoatQuay(surroundings: EntityBody): EntityBody {
     }
   }
   const { waterSample, rippleWind, multiDateReflectance } = JSON.parse(readFileSync(new URL('../references/marina-reservoir-water.json', import.meta.url), 'utf8'));
-  const centralSample = { ...waterSample, radius: 440 };
+  const breezySample = { ...waterSample, rmsRippleSlope: 0.1725 };
+  const centralSample = { ...breezySample, radius: 440 };
   const multiDateSample = { ...centralSample, reflectance: multiDateReflectance };
   const { rmsRippleSlope: _ripple, ...gravitySample } = multiDateSample;
   const { rmsGravitySlope: _slope, ...previousSample } = gravitySample;
   const originalRippleSample = { ...gravitySample, rmsRippleSlope: 0.115 };
   if (waterLayer && sources.some(s => s?.url === waterSample.source) &&
-      (!('waterSample' in content) || isDeepStrictEqual(content.waterSample, centralSample) ||
+      (!('waterSample' in content) || isDeepStrictEqual(content.waterSample, breezySample) ||
+       isDeepStrictEqual(content.waterSample, centralSample) ||
        isDeepStrictEqual(content.waterSample, multiDateSample) ||
        isDeepStrictEqual(content.waterSample, originalRippleSample) ||
        isDeepStrictEqual(content.waterSample, gravitySample) ||
@@ -456,12 +458,15 @@ export default function build(base: BuildBase, kit: Kit) {
         textures.add(authoredMap.turfColorSurvey.texture);
       }
     }
-    const oldShelter = 'ba8ef4fc904bc4727126ba831b17f4fbc3b910342decf404d4f65bbdc17540a6';
-    if (authoredMap.rippleShelter?.texture && isDeepStrictEqual(map.rippleShelter, {
-      ...authoredMap.rippleShelter, texture: oldShelter,
-    })) {
+    const savedShelter = map.rippleShelter?.texture;
+    const previousShelters = [
+      'ba8ef4fc904bc4727126ba831b17f4fbc3b910342decf404d4f65bbdc17540a6',
+      '871468e4b10288854dedd2c5c80d69966541424a93fbda2f6312726fec467944',
+    ];
+    if (authoredMap.rippleShelter?.texture && savedShelter && previousShelters.includes(savedShelter) &&
+        isDeepStrictEqual(map.rippleShelter, { ...authoredMap.rippleShelter, texture: savedShelter })) {
       map.rippleShelter = authoredMap.rippleShelter;
-      textures.delete(oldShelter);
+      textures.delete(savedShelter);
       textures.add(authoredMap.rippleShelter.texture);
     }
     for (const key of ['offshore', 'turfColorSurvey', 'vegetationExposure', 'rippleShelter'] as const) {
