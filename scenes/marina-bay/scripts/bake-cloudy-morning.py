@@ -236,6 +236,37 @@ def cloud_highlights(radiance, pixels, latitude):
     return np.rint(255 * encoded).astype(np.uint8)
 
 
+def balance_cloud_scales(pixels, latitude, longitude, daylight):
+    """Match the contrast of small and medium cloud patches to waterfront photographs."""
+    encoded = pixels.astype(np.float32) / 255
+    linear = np.where(encoded <= .04045, encoded / 12.92, ((encoded + .055) / 1.055)**2.4)
+    luminance = np.log2(np.maximum(.0001, linear @ LUMA.astype(np.float32)))
+    height, width = luminance.shape
+    altitude = np.degrees(latitude)
+    elevation, azimuth = np.radians([daylight["elevation"], daylight["azimuth"]])
+    cosine = (np.sin(latitude)[:, None] * np.sin(elevation)
+              + np.cos(latitude)[:, None] * np.cos(elevation) * np.cos(longitude - azimuth))
+    solar_distance = np.degrees(np.arccos(np.clip(cosine, -1, 1)))
+    weight = (smooth_step((altitude - 1) / 4) * smooth_step((68 - altitude) / 12))[:, None]
+    weight = weight * smooth_step((solar_distance - 2) / 4)
+    rows = np.flatnonzero((altitude > 1) & (altitude < 68))
+
+    def blur(degrees):
+        band = gaussian_filter1d(luminance, degrees * height / 180, axis=0, mode="nearest")
+        # A fixed angular patch spans more panorama columns at higher elevation.
+        for row in rows:
+            sigma = degrees * width / (360 * np.cos(latitude[row]))
+            band[row] = gaussian_filter1d(band[row], sigma, mode="wrap")
+        return band
+
+    fine, medium, broad = (blur(degrees) for degrees in (.13, .55, 1.8))
+    stops = weight * ((.36 - 1) * (fine - medium) + (.48 - 1) * (medium - broad))
+    gain = np.minimum(np.exp2(np.clip(stops, -.65, .65)), 1 / np.maximum(.0001, linear.max(axis=2)))
+    adjusted = linear * gain[:, :, None]
+    encoded = np.where(adjusted <= .0031308, 12.92 * adjusted, 1.055 * adjusted**(1 / 2.4) - .055)
+    return np.uint8(np.rint(255 * np.clip(encoded, 0, 1)))
+
+
 def water_reflection_sky(panorama, reflection, scale, output):
     """Match broad near-horizon reflection luminance to the visible sky at the same bearing."""
     def linear_srgb(pixels):
@@ -331,7 +362,8 @@ def bake(morning_path, cloud_path, output, detail_path=None):
     textured_sky = cloud_highlights(display, pixels, lat)
     balanced_sky = balance_display_sky(textured_sky, lat, solar_peak)
     coloured_sky = balance_sky_colour(coastal_horizon(balanced_sky, lat), lat)
-    Image.fromarray(coloured_sky).save(panorama, quality=90, subsampling=0)
+    panorama_pixels = balance_cloud_scales(coloured_sky, lat, lon, day)
+    Image.fromarray(panorama_pixels).save(panorama, quality=93, subsampling=0)
     average = diffuse.reshape(256, 8, 512, 8, 3).mean((1, 3), dtype=float)
     linear = average / sky["radiance"]["scale"]
     srgb = np.where(linear <= .0031308, 12.92*linear, 1.055*linear.clip(0)**(1/2.4)-.055)

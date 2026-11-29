@@ -184,6 +184,8 @@ function bayDaylight(saved: EntityBody | undefined, configured: EntityBody | nul
   const { radiance, ...displaySky } = target.sky;
   const { waterTexture, ...originalRadiance } = radiance ?? {};
   const previousSky = { ...displaySky, radiance: originalRadiance };
+  const waterfrontDisplay = { ...displaySky, texture: 'e4ee82e447316f4b5a69aea43e4fe2040ff1c8e5d20c459800e2dd16cdcd8bf5' };
+  const waterfrontRadiance = { ...originalRadiance, waterTexture: 'a3d3eb8d6094691dcb07aba96e76f4d238651b2e8b7edb3048910bc24c6e9321' };
   const previousTexture = '506f87975ad3d06492299504354bc8e432b74bad800e13d825aea79f3bbcf9bc';
   const previousAir = { ...previousSky, texture: previousTexture, airHalfDistance: 28800 };
   const { radiance: _previousProbe, ...previousAirDisplay } = previousAir;
@@ -193,6 +195,9 @@ function bayDaylight(saved: EntityBody | undefined, configured: EntityBody | nul
     'ed15daa79ace156cf0db282fbeddbff900882d7253580f6e1705e57fd8822400',
   ];
   const presets = [
+    { ...waterfrontDisplay, radiance: waterfrontRadiance },
+    { ...waterfrontDisplay, radiance: originalRadiance },
+    waterfrontDisplay,
     previousSky,
     { ...previousSky, texture: previousTexture },
     { ...displaySky, texture: previousTexture },
@@ -231,8 +236,9 @@ function bayDaylight(saved: EntityBody | undefined, configured: EntityBody | nul
   if (!presets.some((preset) => isDeepStrictEqual(preset, environment.sky))) return saved;
   const textures = new Set(saved.textures);
   textures.delete(String(environment.sky.texture));
-  const oldRadiance = environment.sky.radiance as { texture?: string } | undefined;
+  const oldRadiance = environment.sky.radiance as { texture?: string; waterTexture?: string } | undefined;
   if (oldRadiance?.texture) textures.delete(oldRadiance.texture);
+  if (oldRadiance?.waterTexture) textures.delete(oldRadiance.waterTexture);
   textures.add(target.sky.texture);
   if (radiance) textures.add(radiance.texture);
   if (waterTexture) textures.add(waterTexture);
