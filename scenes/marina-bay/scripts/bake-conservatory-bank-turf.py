@@ -57,7 +57,10 @@ def bake(survey):
     uv = xz @ np.array([[.8, -.6], [.6, .8]]) / 1.8
     uv[:, 1] = 1 - uv[:, 1]
     col, row = grid.T
-    rgba = np.rint(np.mean([pixels[row - dy, col - dx] for dx, dy in corners], axis=0)).astype("u1")
+    neighbours = np.stack([pixels[row - dy, col - dx] for dx, dy in corners])
+    rgba = np.rint(neighbours.mean(axis=0)).astype("u1")
+    # The mesh stops at the outer cell edge. Its last vertices blend fully into the terrain.
+    rgba[np.any(neighbours[:, :, 3] == 0, axis=0), 3] = 0
     solid = (rgba[faces, 3] == 255).all(axis=1)
 
     accessors = []
