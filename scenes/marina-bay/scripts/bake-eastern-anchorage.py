@@ -64,7 +64,7 @@ def hull_faces(vessel):
         yield roof, np.array(color)
 
 
-def geometry(vessels, origin, frame):
+def geometry(vessels, origin, frame, half_distance):
     positions, colors, indices = [], [], []
     site, _ = tangent_frame(103.8542, 1.2849)
     horizon = linear(np.array([0.57, 0.65, 0.70]))
@@ -83,7 +83,7 @@ def geometry(vessels, origin, frame):
             surface = linear(np.asarray(pigment) / 255) * (0.67 + 0.30 * max(0, normal[1]))
             # The vessels are several kilometres beyond the walkable area. Bake one
             # daylight appearance for the observed rooftop and shore viewing sector.
-            transmission = np.exp2(-np.linalg.norm(corners-site, axis=1, keepdims=True) / 4800)
+            transmission = np.exp2(-np.linalg.norm(corners-site, axis=1, keepdims=True) / half_distance)
             colors.extend(surface * transmission + horizon * (1-transmission))
             offset = len(positions)
             positions.extend(gltf)
@@ -92,10 +92,11 @@ def geometry(vessels, origin, frame):
 
 
 def write_tile(output):
-    vessels = json.loads((SOURCE / "survey.json").read_text())["vessels"]
+    survey = json.loads((SOURCE / "survey.json").read_text())
+    vessels = survey["vessels"]
     center = np.mean([[v["longitude"], v["latitude"]] for v in vessels], axis=0)
     origin, frame = tangent_frame(*center)
-    positions, colors, indices = geometry(vessels, origin, frame)
+    positions, colors, indices = geometry(vessels, origin, frame, survey["atmosphere"]["halfDistanceMetres"])
     arrays = [positions, colors, indices]
     material = {"name": "Daylit offshore silhouettes", "extensions": {"KHR_materials_unlit": {}}}
     views, binary = [], bytearray()

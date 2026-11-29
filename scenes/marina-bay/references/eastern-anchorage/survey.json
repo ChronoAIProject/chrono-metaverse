@@ -974,5 +974,13 @@
         ]
       ]
     }
-  ]
+  ],
+  "atmosphere": {
+    "halfDistanceMetres": 10000,
+    "method": "Relative linear luminance of hulls and adjacent sea in two registered rooftop photographs, compared with similarly sized vessel silhouettes at the same projections. The estimate describes daylight from this viewing sector.",
+    "photos": [
+      "https://commons.wikimedia.org/?curid=85567180",
+      "https://commons.wikimedia.org/?curid=124097740"
+    ]
+  }
 }
