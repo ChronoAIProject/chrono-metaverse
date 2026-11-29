@@ -17,6 +17,12 @@ interface VegetationPatch {
   vegetationStops: THREE.IUniform<number>;
 }
 
+interface TurfPatch {
+  turfMask: THREE.IUniform<THREE.Texture | null>;
+  turfScan: THREE.IUniform<THREE.Texture | null>;
+  turfRect: THREE.IUniform<THREE.Vector4>;
+}
+
 const greenFraction = `smoothstep(0.05, 0.32, (diffuseColor.g-diffuseColor.b)/max(0.025, dot(diffuseColor.rgb, vec3(0.2126, 0.7152, 0.0722))))
                     * smoothstep(-0.20, 0.05, (diffuseColor.g-diffuseColor.r)/max(0.025, dot(diffuseColor.rgb, vec3(0.2126, 0.7152, 0.0722))))`;
 
@@ -26,21 +32,28 @@ export function groundAir(
   uniforms: GroundAir,
   offshore?: OffshorePatch,
   vegetation?: VegetationPatch,
+  turf?: TurfPatch,
 ) {
   const compile = material.onBeforeCompile.bind(material);
   const key = material.customProgramCacheKey();
   material.customProgramCacheKey = () =>
-    key + '/ground-air' + (offshore ? '/offshore' : '') + (vegetation ? '/vegetation' : '');
+    key +
+    '/ground-air' +
+    (offshore ? '/offshore' : '') +
+    (vegetation ? '/vegetation' : '') +
+    (turf ? '/turf' : '');
   material.onBeforeCompile = (shader, renderer) => {
     compile(shader, renderer);
-    Object.assign(shader.uniforms, uniforms, offshore, vegetation);
+    Object.assign(shader.uniforms, uniforms, offshore, vegetation, turf);
     const uvVertex =
-      (offshore || vegetation ? 'attribute vec2 tileUv;\n' : '') +
+      (offshore || vegetation || turf ? 'attribute vec2 tileUv;\n' : '') +
       (offshore ? 'uniform vec4 oceanRect; varying vec2 oceanUv;\n' : '') +
       (vegetation ? 'uniform vec4 vegetationRect; varying vec2 vegetationUv;\n' : '');
+    const turfVertex = turf ? 'uniform vec4 turfRect; varying vec2 turfUv;\n' : '';
     const oceanFragment = offshore ? 'varying vec2 oceanUv;\n' + offshoreSamplers : '';
     shader.vertexShader =
       uvVertex +
+      turfVertex +
       'varying vec3 groundView;\n' +
       shader.vertexShader.replace(
         '#include <project_vertex>',
@@ -50,11 +63,15 @@ export function groundAir(
             : '') +
           (vegetation
             ? '\nvegetationUv = vegetationRect.xy + vec2(tileUv.x,tileUv.y-1.0)*vegetationRect.zw;'
-            : ''),
+            : '') +
+          (turf ? '\nturfUv = turfRect.xy + vec2(tileUv.x,tileUv.y-1.0)*turfRect.zw;' : ''),
       );
     shader.fragmentShader =
       (vegetation
         ? 'varying vec2 vegetationUv; uniform sampler2D vegetationMask; uniform float vegetationStops;\n'
+        : '') +
+      (turf
+        ? '#define GROUND_TURF\nvarying vec2 turfUv; uniform sampler2D turfMask, turfScan;\n'
         : '') +
       oceanFragment +
       'varying vec3 groundView;\nuniform sampler2D groundSky;\nuniform float groundSkyYaw, groundAirStrength, groundAirHalfDistance;\n' +
@@ -138,6 +155,17 @@ export function urbanGroundMaterial(detail: THREE.Texture, shadow: THREE.Color) 
         // 放大的第二频段只取无方向的草土起伏，保留铺装接缝的单一朝向。
         float turf = texture2D(groundDetail, mat2(0.8,-0.6,0.6,0.8)*uv*0.18-phase.yx*.25).r - 0.5;
         float visible = 1.0-smoothstep(0.25, 2.0, max(fwidth(uv.x),fwidth(uv.y)));
+        #ifdef GROUND_TURF
+        float turfCoverage = texture2D(turfMask,turfUv).r * grass;
+        float nearGround = 1.0 - smoothstep(100.0,220.0,length(groundView));
+        vec2 offsets = vec2(surfaceField(groundMeters*.067),surfaceField(groundMeters*.083+19.4));
+        vec2 uvA = groundMeters/4.2 + offsets*1.4;
+        vec2 uvB = mat2(.6,-.8,.8,.6)*groundMeters/4.2 + offsets.yx*.91;
+        float blend = smoothstep(.22,.78,surfaceField(groundMeters*.21+offsets));
+        vec3 scan = mix(texture2D(turfScan,uvA).rgb,texture2D(turfScan,uvB).rgb,blend);
+        // Retain parcel-scale variation from the aerial photo under the scanned surface.
+        photo = mix(photo, scan * mix(1.0,luminance/.148,.55),.75*turfCoverage*nearGround);
+        #endif
         diffuseColor.rgb = photo * (1.0 + visible * clamp(2.6 * dot(weights, micro) + grass * 1.2*turf,-0.65,0.85));
         #endif`,
         );

@@ -225,6 +225,25 @@ describe('通用环境配置', () => {
     }
   });
 
+  it('地表草皮仅使用实体声明的区域遮罩', () => {
+    const env = entity.props!.environment as Record<string, unknown>;
+    const map = env.map as Record<string, unknown>;
+    const region = { texture: hash, rect: [0.2, 0.3, 0.5, 0.6] };
+    const parse = (texture: string) =>
+      environmentOf({
+        ...entity,
+        props: {
+          ...entity.props,
+          environment: {
+            ...env,
+            map: { ...map, turfDetailCoverage: { ...region, texture } },
+          },
+        },
+      })?.map;
+    expect(parse(hash)?.turfDetailCoverage).toEqual(region);
+    expect(parse('c'.repeat(64))?.turfDetailCoverage).toBeUndefined();
+  });
+
   it('水面风场只接受已声明的贴图、有效风向和配准角点', () => {
     const env = entity.props!.environment as Record<string, unknown>;
     const map = env.map as Record<string, unknown>;
