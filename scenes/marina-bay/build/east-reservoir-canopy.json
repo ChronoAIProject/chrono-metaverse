@@ -1,0 +1,70 @@
+[
+  {
+    "entityId": "bay.east-reservoir-stand-1",
+    "kind": "structure",
+    "layer": "ext",
+    "regionId": "marina-bay-exterior",
+    "label": "滨海东岸 · 水库林带 1",
+    "assetHash": "1f4746b3f3ecadc4982b3fd36821c55469de2ff0037921f3450cc41f651e33c1",
+    "bounds": {
+      "min": [
+        -1853.7357890696862,
+        -60.608775512174546,
+        974.603920170531
+      ],
+      "max": [
+        -974.8394589026938,
+        -44.43630338763292,
+        1689.3524824434464
+      ]
+    },
+    "material": {
+      "shading": "albedo"
+    },
+    "props": {
+      "background": true,
+      "surfaceRole": "landscape",
+      "survey": "Gardens by the Bay canopy reconstructed from aerial and satellite data. Individual trees are estimated.",
+      "attribution": "SLA / OneMap aerial imagery, Bay East waterfront | Meta / WRI Global Canopy Height 1m | © OpenStreetMap contributors, ODbL | Poly Haven tree_small_02 and island_tree_01, CC0",
+      "树冠高光": "根据步行与跨湖全景估算整簇叶片的镜面反射，给受光树冠保留柔和亮部。",
+      "crownSpecular": {
+        "material": "tree_small_02 garden crown",
+        "intensity": 0.3
+      }
+    }
+  },
+  {
+    "entityId": "bay.east-reservoir-stand-2",
+    "kind": "structure",
+    "layer": "ext",
+    "regionId": "marina-bay-exterior",
+    "label": "滨海东岸 · 水库林带 2",
+    "assetHash": "76acbbc73ef84545dd6142c7b1573a89b7fca3c3ca9291056a2f40e471f6c11c",
+    "bounds": {
+      "min": [
+        -1825.9025244548736,
+        -60.60076782871329,
+        966.5012024808734
+      ],
+      "max": [
+        -948.8527639927258,
+        -46.14890288508127,
+        1687.934398833538
+      ]
+    },
+    "material": {
+      "shading": "albedo"
+    },
+    "props": {
+      "background": true,
+      "surfaceRole": "landscape",
+      "survey": "Gardens by the Bay canopy reconstructed from aerial and satellite data. Individual trees are estimated.",
+      "attribution": "SLA / OneMap aerial imagery, Bay East waterfront | Meta / WRI Global Canopy Height 1m | © OpenStreetMap contributors, ODbL | Poly Haven tree_small_02 and island_tree_01, CC0",
+      "树冠高光": "根据步行与跨湖全景估算整簇叶片的镜面反射，给受光树冠保留柔和亮部。",
+      "crownSpecular": {
+        "material": "island_tree_01 garden crown",
+        "intensity": 0.3
+      }
+    }
+  }
+]
