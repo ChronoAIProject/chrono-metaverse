@@ -27,6 +27,7 @@ import { CameraArea } from './cameraArea';
 import { attachCameraNavigation, type CameraStep } from './cameraNavigation';
 import { ExternalContentView } from './externalContentView';
 import * as THREE from 'three';
+import type { RenderItem } from 'three/src/renderers/webgl/WebGLRenderLists.js';
 import type { ViewCameraAction } from './cameraPose';
 import { OrbitControls } from 'three/examples/jsm/controls/OrbitControls.js';
 import { GLTFLoader } from 'three/examples/jsm/loaders/GLTFLoader.js';
@@ -352,6 +353,9 @@ function polylineAt(points: readonly THREE.Vector3[], fraction: number): THREE.V
   return points[points.length - 1]!.clone();
 }
 
+// Three uses this per-material ID as the fallback order in WebGLRenderLists.
+type CityRenderItem = RenderItem & { material: THREE.Material & { readonly id: number } };
+
 export class SceneView {
   private readonly windMeshes: THREE.Mesh[] = [];
   private readonly reducedMotion = window.matchMedia('(prefers-reduced-motion: reduce)');
@@ -606,6 +610,27 @@ export class SceneView {
     // 嵌入播放器在画布下方，只有通过深度和剖切测试的面板像素才让播放器露出来。
     this.renderer.setClearColor(this.backgroundColor, this.liveScreens.hasEmbed ? 1 : 0);
   }
+
+  // A material may use different programs in the main view and the reflected view.
+  // Its last compiled program is a sorting hint. Three selects the actual variant at draw time.
+  private readonly sortCityOpaque = (a: CityRenderItem, b: CityRenderItem): number => {
+    const explicitOrder = a.groupOrder - b.groupOrder || a.renderOrder - b.renderOrder;
+    if (explicitOrder) return explicitOrder;
+    if (a.material !== b.material) {
+      const properties = this.renderer.properties;
+      const first = properties.get(a.material) as { currentProgram?: { id: number } };
+      const second = properties.get(b.material) as typeof first;
+      // Keep authored overlay and mask order. Uncompiled city materials retain material-id order.
+      if (a.renderOrder === 0 && a.groupOrder === 0) {
+        const unknown = Number.MAX_SAFE_INTEGER;
+        const programOrder =
+          (first.currentProgram?.id ?? unknown) - (second.currentProgram?.id ?? unknown);
+        if (programOrder) return programOrder;
+      }
+      return a.material.id - b.material.id;
+    }
+    return a.materialVariant - b.materialVariant || a.z - b.z || a.id - b.id;
+  };
 
   private configureDrawScale(width: number, height: number): void {
     const ratio = this.drawScale.configure(
@@ -1232,6 +1257,7 @@ export class SceneView {
       !(owner?.view.backgroundColor ?? owner?.backgroundColor) &&
       environment?.map?.surfaceDetail === 'urban';
     this.adaptiveSupersampling = this.daylightCity && environment?.adaptiveSupersampling === true;
+    this.renderer.setOpaqueSort(this.adaptiveSupersampling ? this.sortCityOpaque : null);
     this.configureDrawScale(this.host.clientWidth, this.host.clientHeight);
     this.multisampleCutouts = this.canvasMultisampled && environment?.multisampleCutouts === true;
     this.renderer.toneMapping =
