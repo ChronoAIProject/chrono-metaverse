@@ -275,6 +275,38 @@ export function mapWaterMaterial(
           float encoded = texture2D(reflectionDepth, uv).r;
           return exp2(encoded * (2.0 / logDepthBufFC)) - 1.0;
         }
+
+        float firstReflectionHit(vec4 plane, vec4 bend, float fraction) {
+          float endW = plane.w + bend.w;
+          if (fraction <= 0.0 || plane.w <= 0.0 || endW <= 0.0) return fraction;
+          vec2 start = plane.xy / plane.w;
+          vec2 sweep = (plane.xy + bend.xy) / endW - start;
+          // Screen distance is linear in inverse depth. At the water it is zero,
+          // at infinity one. The existing depth estimate bounds the search.
+          float limit = fraction * endW / (plane.w + fraction * bend.w);
+          vec2 pixels = limit * sweep * vec2(textureSize(reflectionDepth, 0));
+          if (dot(pixels, pixels) < 1.0) return fraction;
+          float stepSize = 0.25 * limit;
+          for (int i = 1; i <= 4; i++) {
+            float t = float(i) * stepSize;
+            vec2 uv = start + t * sweep;
+            if (any(lessThan(uv, vec2(0.0))) || any(greaterThan(uv, vec2(1.0)))) break;
+            float z = mirrorDepth(vec4(uv, 0.0, 1.0));
+            if (z < plane.w || z * (1.0 - t) > plane.w) continue;
+            float low = t - stepSize;
+            float mid = low + 0.5 * stepSize;
+            float middleZ = mirrorDepth(vec4(start + mid * sweep, 0.0, 1.0));
+            if (middleZ >= plane.w && middleZ * (1.0 - mid) <= plane.w) {
+              t = mid;
+              z = middleZ;
+            } else {
+              low = mid;
+            }
+            float hit = clamp(1.0 - plane.w / z, low, t);
+            return hit * plane.w / (endW - hit * bend.w);
+          }
+          return fraction;
+        }
       #endif
       // 非偏振光从空气进入淡水时，两个偏振方向反射率的平均值。
       float waterFresnel(float cosine) {
@@ -427,6 +459,7 @@ export function mapWaterMaterial(
             // A foreground texel in front of the water cannot be a hit along this reflected ray.
             float depth = tiltedDepth >= flatClip.w ? min(flatDepth, tiltedDepth) : flatDepth;
             fraction = clamp((depth - flatClip.w) / max(0.001, depth + clipDelta.w), 0.0, 1.0);
+            fraction = firstReflectionHit(flatClip, clipDelta, fraction);
             float projectedReach = range * fraction;
             vec3 samplePoint = point + bend * fraction;
           #else
