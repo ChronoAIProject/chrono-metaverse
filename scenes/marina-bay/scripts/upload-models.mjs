@@ -54,6 +54,15 @@ if (!probe && !hostOnly) {
     purpose: 'texture',
     format: 'png',
   });
+  const turfDetail = environment.props.environment.map?.turfDetailCoverage;
+  if (turfDetail) assets.push({
+    entityId: environment.entityId,
+    label: '市政区草地覆盖',
+    assetHash: turfDetail.texture,
+    path: new URL('references/marina-south-turf/civic-vegetation.png', root).pathname,
+    purpose: 'texture',
+    format: 'png',
+  });
   const shelter = environment.props.environment.map?.rippleShelter;
   if (shelter) assets.push({
     entityId: environment.entityId,
