@@ -1074,7 +1074,13 @@
       "南侧草坪": "另有六株雨树与一株印度紫檀，树位及高度档取自名录。树冠相接的部分按航拍估读。",
       "道路位置": "https://www.openstreetmap.org/way/843399102/history/13",
       "树形素材": "Poly Haven · Island Tree 01、Jacaranda Tree · CC0。雨树借用蓝花楹展开的分枝形态，按名录高度和估计冠宽拟合；其余树使用 Island Tree 01。",
-      "crownSkylightMaterial": "Esplanade Park layered broadleaf canopy"
+      "crownSkylightMaterial": "Esplanade Park layered broadleaf canopy",
+      "crownNormalMoments": [
+        0.49375,
+        -0.00942,
+        0.58916,
+        0.14175
+      ]
     }
   },
   {
@@ -1138,7 +1144,13 @@
       "树木名录": "https://github.com/cheeaun/sgtreesdata/tree/c97d9454adfddfc984f6fa0693c57739b002e79e",
       "树木依据": "靠 Esplanade Drive 的 67 株双翼豆与洋红风铃木。树位、树种和高度档取自 NParks 2021 名录，根部按地面定位，冠幅与偏向按 OneMap 航拍估读。",
       "树形素材": "Poly Haven · CC0。双翼豆借用 Jacaranda Tree 的分枝，洋红风铃木借用 Island Tree 01。",
-      "crownSkylightMaterial": "Esplanade Drive layered crowns"
+      "crownSkylightMaterial": "Esplanade Drive layered crowns",
+      "crownNormalMoments": [
+        0.49375,
+        -0.00942,
+        0.58916,
+        0.14175
+      ]
     }
   },
   {

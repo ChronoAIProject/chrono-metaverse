@@ -250,7 +250,9 @@ def bake_stands(folder, spreading_tree, stands):
                 trunk_mesh.visual.vertex_attributes["color"] = np.concatenate([trunks[i].visual.vertex_attributes["color"] for i in stems])
                 scene.add_geometry(trunk_mesh, geom_name=f"{trunk_mesh.visual.material.name} {section}")
         digest, bounds = write_tree_asset(scene, finish_materials)
-        entries.append(stand_entry(east_grove, tree_count, digest, bounds, ref, avenue))
+        entry = stand_entry(east_grove, tree_count, digest, bounds, ref, avenue)
+        entry["props"]["crownNormalMoments"] = reflectance["crownNormalMoments"]
+        entries.append(entry)
     return entries
 
 
