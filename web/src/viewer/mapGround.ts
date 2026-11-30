@@ -15,6 +15,7 @@ interface VegetationPatch {
   vegetationMask: THREE.IUniform<THREE.Texture | null>;
   vegetationRect: THREE.IUniform<THREE.Vector4>;
   vegetationStops: THREE.IUniform<number>;
+  vegetationSaturation: THREE.IUniform<number>;
 }
 
 interface TurfPatch {
@@ -68,7 +69,7 @@ export function groundAir(
       );
     shader.fragmentShader =
       (vegetation
-        ? 'varying vec2 vegetationUv; uniform sampler2D vegetationMask; uniform float vegetationStops;\n'
+        ? 'varying vec2 vegetationUv; uniform sampler2D vegetationMask; uniform float vegetationStops, vegetationSaturation;\n'
         : '') +
       (turf
         ? '#define GROUND_TURF\nvarying vec2 turfUv; uniform sampler2D turfMask, turfScan;\n'
@@ -83,7 +84,16 @@ export function groundAir(
           #ifdef USE_MAP
           if (all(greaterThanEqual(vegetationUv,vec2(0.0))) && all(lessThanEqual(vegetationUv,vec2(1.0)))) {
             float coverage = texture2D(vegetationMask,vegetationUv).r;
-            diffuseColor.rgb *= exp2(vegetationStops * coverage * (${greenFraction}));
+            float vegetationWeight = coverage * (${greenFraction});
+            if (vegetationSaturation != 1.0) {
+              float luma = dot(diffuseColor.rgb, vec3(0.2126, 0.7152, 0.0722));
+              float minimum = min(diffuseColor.r, min(diffuseColor.g, diffuseColor.b));
+              // Limit the chroma adjustment before any linear colour channel falls below zero.
+              float chromaDelta = min((vegetationSaturation - 1.0) * vegetationWeight,
+                                     minimum / max(luma - minimum, 0.000001));
+              diffuseColor.rgb += chromaDelta * (diffuseColor.rgb - vec3(luma));
+            }
+            diffuseColor.rgb *= exp2(vegetationStops * vegetationWeight);
           }
           #endif`
             : '#include <map_fragment>',
