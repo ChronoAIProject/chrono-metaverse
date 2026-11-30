@@ -13,9 +13,9 @@
     "rmsGravitySlope": 0.04,
     "rmsRippleSlope": 0.207,
     "reflectance": [
-      0.018754,
-      0.029575,
-      0.012333
+      0.018774,
+      0.029661,
+      0.012908
     ]
   },
   "rippleWind": {
@@ -196,7 +196,7 @@
     ]
   ],
   "uncertainty": "Intercepts of separate SWIR1/SWIR2 fits, averaged across the two estimates. Seasonal water and aerosol variability remain in these estimates.",
-  "daylightWater": "For the morning display, use the 2026-08-22 observation. Subtract each fitted SWIR slope times its corresponding SWIR band from the same-date RGB medians, then average the two corrected estimates. This is a representative darker water state within the eight observed dates. Convert the corrected Sentinel-2B bands to scene-linear sRGB before passing the local sample to the renderer.",
+  "daylightWater": "For the morning display, use the 2026-08-22 observation. Subtract each fitted SWIR slope times its corresponding SWIR band from the same-date RGB medians, then average the two corrected estimates. This is a representative darker water state within the eight observed dates. Convert the corrected Sentinel-2C bands to scene-linear sRGB before passing the local sample to the renderer.",
   "multiDateReflectance": [
     0.016729,
     0.038256,
@@ -244,6 +244,14 @@
       0.054399,
       0.038646
     ],
+    "displayColorimetry": {
+      "linearSRGB": [0.033325, 0.052111, 0.027695],
+      "method": "Apply the daylightColorimetry fit below to this station's August B4, B3 and B2 measurement. Use the displayed station footprint from channelCoverage.",
+      "heldOutLocalSpectra": 1150,
+      "heldOutDatasets": 40,
+      "medianDatasetErrorInSensorGreenUnits": {"directBands": 0.17052, "converted": 0.024534},
+      "rooftopPhotoCheck": "Within the station footprint, both red/green and blue/green moved towards the photographs in two registered conservatory views and away in a third. The three registered views included different amounts of unobstructed eastern water. Weather and observation dates differ."
+    },
     "method": "Use the reservoir east arm between 103.866\u2013103.873\u00b0 E and 1.279\u20131.291\u00b0 N, 40 m inside the bank. Aggregate visible light to the native 20 m SWIR grid. Keep water-classified cells after a one-cell erosion. June, August and October provided five usable dates. Subtract each SWIR fit from the same-day red, green and blue medians and average the two estimates. The centre is the component-wise median of cells classified as water on at least four dates. Fade over the outer fifth of the radius.",
     "photoCheck": "Two rooftop photographs and two directions from the barrage supplied 135, 61, 1509 and 1857 comparable water blocks. Both barrage views were taken seconds apart under the same overcast sky. With the August sample all four blue/green ratio errors improved. The red/green error increased in one rooftop view. Relative luminance error increased by 0.025 stops in the second barrage direction. A third rooftop view supplied no comparable blocks.",
     "channelCoverage": {
@@ -260,7 +268,8 @@
   },
   "daylightColorimetry": {
     "measurementDate": "2026-08-22",
-    "sensor": "Sentinel-2B MSI",
+    "sensor": "Sentinel-2C MSI",
+    "itemId": "S2C_48NUG_20260822_0_L2A",
     "sourceBandOrder": [
       "B4",
       "B3",
@@ -272,14 +281,14 @@
       0.019442
     ],
     "spectrumDataset": "https://doi.org/10.1594/PANGAEA.948492",
-    "sensorResponse": "https://raw.githubusercontent.com/acolite/acolite/7ff445c910ae061dfbf9654f191722859ef6b386/data/RSR/S2B_MSI_V4.txt",
+    "sensorResponse": "https://raw.githubusercontent.com/acolite/acolite/7ff445c910ae061dfbf9654f191722859ef6b386/data/RSR/S2C_MSI_V4.txt",
     "method": "Integrate 400\u2013700 nm GLORIA remote-sensing reflectance spectra under D65 against the MSI band responses and the CIE 1931 2-degree observer. Convert XYZ to linear sRGB. Normalize both triplets by the observed MSI green band for the fit.",
     "usableSpectra": 5329,
-    "heldOutLocalSpectra": 1337,
+    "heldOutLocalSpectra": 1311,
     "heldOutDatasets": 41,
     "medianDatasetErrorInSensorGreenUnits": {
-      "directBands": 0.17749732905092228,
-      "converted": 0.023888895568137086
+      "directBands": 0.17238829428047686,
+      "converted": 0.023870430177208708
     },
     "fit": "Exclude flagged, suspect, incomplete, negative and nonpositive integrated spectra. Weight log(R/G),log(B/G) distances from the target with a Gaussian of width 0.27. Divide each dataset's weights by the larger of one and their sum. Fit the 3x3 transform with a ridge toward identity of 0.005 times total weight. Report errors on held-out datasets within log-chromaticity distance 0.35, as mean absolute channel error in units of the measured green band."
   }

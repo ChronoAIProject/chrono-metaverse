@@ -136,7 +136,7 @@
         ],
         "turfDetailCoverage": {"rect": [0.7884665415030538, 0.4964061243541089, 0.7884905181539523, 0.49643026251366096], "texture": "b8c53dd4a59bbbffd65698ad0477e5e59f3be72dc3eba9b89d8c7219213c41e7"},
         "vegetationExposure": {"texture": "4c838144dd96db7606ae10bb178a1b950eea59ca1f3d880145d382018c2dd9cf", "rect": [0.7884980458201676, 0.4964270008638193, 0.7885291874166837, 0.4964557469529111], "stops": -0.75},
-        "waterReflectanceStation": {"source": "https://tiles.openfreemap.org/planet", "layer": "water", "featureIds": [95421463], "center": [103.8677308, 1.2852738], "radius": 740, "reflectance": [0.022933, 0.054399, 0.038646]},
+        "waterReflectanceStation": {"source": "https://tiles.openfreemap.org/planet", "layer": "water", "featureIds": [95421463], "center": [103.8677308, 1.2852738], "radius": 740, "reflectance": [0.033325, 0.052111, 0.027695]},
         "waterBodyColor": {"source": "https://tiles.openfreemap.org/planet", "layer": "water", "featureId": 22958103, "linearRGB": [0.079, 0.099, 0.038], "ripples": {"patchMeters": 4, "rmsSlope": 0.03098}},
         "rippleShelter": {"texture": "23369957d48967d6a5b7ad3636db95dde38cf61005564f1e66f2ce6ef24d2be1", "windFrom": 106.6, "corners": [[103.8823359836, 1.3072998398], [103.8426509961, 1.3206291297], [103.8715043741, 1.2746327179]]},
         "turfColorSurvey": {

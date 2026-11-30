@@ -69,6 +69,7 @@ export function withBoatQuay(surroundings: EntityBody): EntityBody {
   }
   const { waterSample, rippleWind, multiDateReflectance, daylightColorimetry } = JSON.parse(readFileSync(new URL('../references/marina-reservoir-water.json', import.meta.url), 'utf8'));
   const sensorSample = { ...waterSample, reflectance: daylightColorimetry.sourceBandReflectance };
+  const previousDisplaySample = { ...waterSample, reflectance: [0.018754, 0.029575, 0.012333] };
   const breezySample = { ...sensorSample, rmsRippleSlope: 0.1725 };
   const centralSample = { ...breezySample, radius: 440 };
   const multiDateSample = { ...centralSample, reflectance: multiDateReflectance };
@@ -77,6 +78,7 @@ export function withBoatQuay(surroundings: EntityBody): EntityBody {
   const originalRippleSample = { ...gravitySample, rmsRippleSlope: 0.115 };
   if (waterLayer && sources.some(s => s?.url === waterSample.source) &&
       (!('waterSample' in content) || isDeepStrictEqual(content.waterSample, sensorSample) ||
+       isDeepStrictEqual(content.waterSample, previousDisplaySample) ||
        isDeepStrictEqual(content.waterSample, breezySample) ||
        isDeepStrictEqual(content.waterSample, centralSample) ||
        isDeepStrictEqual(content.waterSample, multiDateSample) ||
@@ -456,10 +458,16 @@ export default function build(base: BuildBase, kit: Kit) {
       map.waterBodyColor = { ...map.waterBodyColor, ripples: authoredMap.waterBodyColor.ripples };
     }
     const station = authoredMap.waterReflectanceStation;
-    if (station && (map.waterReflectanceStation === undefined || isDeepStrictEqual(
-      map.waterReflectanceStation, { ...station, center: [103.8686293, 1.2852784], radius: 640 },
-    ))) {
-      map.waterReflectanceStation = station;
+    if (station) {
+      const sampledStation = { ...station, reflectance: [0.022933, 0.054399, 0.038646] };
+      const previousDisplayStation = { ...station, reflectance: [0.033412, 0.051943, 0.026718] };
+      const originalFootprint = { ...sampledStation, center: [103.8686293, 1.2852784], radius: 640 };
+      if (map.waterReflectanceStation === undefined ||
+          isDeepStrictEqual(map.waterReflectanceStation, sampledStation) ||
+          isDeepStrictEqual(map.waterReflectanceStation, previousDisplayStation) ||
+          isDeepStrictEqual(map.waterReflectanceStation, originalFootprint)) {
+        map.waterReflectanceStation = station;
+      }
     }
     const textures = new Set(currentEnvironment.textures);
     const oldTurfColor = '8db5c83ef94f65039b1528b6d55c5980c4aaaf2060c72e89d26b3adc82edabcb';
