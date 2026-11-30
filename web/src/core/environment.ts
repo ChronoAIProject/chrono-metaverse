@@ -69,6 +69,8 @@ export interface GeographicMap extends GeographicReference {
   readonly vegetationExposure?: MapCoverage & {
     /** Optional luminance mask. Red continues to weight saturation. */
     readonly exposureChannel?: 'green';
+    /** Luminance-preserving linear RGB gains weighted by the blue survey channel. */
+    readonly chromaScale?: readonly [number, number, number];
     readonly stops: number;
     readonly saturation?: number;
   };
@@ -395,11 +397,13 @@ export function environmentOf(entity: EntityBody): Environment | null {
     const turfScale = linearGains(turf?.reflectanceScale);
     const vegetation = record(value.vegetationExposure);
     const coverage = mapCoverage(vegetation, entity);
+    const chromaScale = linearGains(vegetation?.chromaScale);
     const vegetationExposure =
       coverage && finite(vegetation?.stops, -4, 4)
         ? {
             ...coverage,
             stops: vegetation.stops,
+            ...(chromaScale?.every((gain) => gain > 0 && gain <= 4) ? { chromaScale } : {}),
             ...(vegetation.exposureChannel === 'green'
               ? { exposureChannel: 'green' as const }
               : {}),

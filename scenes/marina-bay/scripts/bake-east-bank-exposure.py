@@ -70,12 +70,13 @@ def observation(item, cache):
     if bands["red"].shape != SIZE:
         raise ValueError(f"Expected the Marina East 10 m cache for {item}")
     red, nir = bands["red"], bands["nir"]
-    luminance = np.stack([bands[k] for k in ("red", "green", "blue")], axis=-1) @ RGB_WEIGHTS
+    rgb = np.stack([bands[k] for k in ("red", "green", "blue")], axis=-1)
+    luminance = rgb @ RGB_WEIGHTS
     ndvi = (nir - red) / np.maximum(.0002, nir + red)
     clear = np.isfinite(luminance) & (luminance > .005)
     vegetation = (bands["scl"] == 4) & (ndvi > .48) & clear
     stable = (bands["scl"] == 5) & (ndvi < .22) & np.isfinite(luminance)
-    return luminance, vegetation, stable, (bands["scl"] == 5) & clear
+    return luminance, vegetation, stable, (bands["scl"] == 5) & clear, rgb
 
 
 def fit(cache, rgb):
@@ -84,16 +85,25 @@ def fit(cache, rgb):
     green = smoothstep((rgb[:, :, 1] - rgb[:, :, 2]) / scale, .05, .32)
     green *= smoothstep((rgb[:, :, 1] - rgb[:, :, 0]) / scale, -.20, .05)
     training = [observation(date, cache) for date in SURVEY["TRAINING"]]
-    vegetation = np.sum([v for _, v, _, _ in training], axis=0) >= 3
-    hard = np.sum([h for _, _, h, _ in training], axis=0) >= 3
+    vegetation = np.sum([v for _, v, _, _, _ in training], axis=0) >= 3
+    hard = np.sum([h for _, _, h, _, _ in training], axis=0) >= 3
     low, high = np.quantile(base[hard], [.2, .8])
     anchors = binary_erosion(hard) & (green < .2) & (base > low) & (base < high)
 
     gains = []
-    for luminance, valid, _, clear_hard in training:
+    colour_offsets = []
+    def log_chroma(image):
+        safe = np.maximum(image, .001)
+        return np.log2(safe[:, :, [0, 2]] / safe[:, :, [1]])
+
+    aerial_chroma = log_chroma(rgb)
+    for luminance, valid, _, clear_hard, satellite in training:
         ref = anchors & clear_hard
         if ref.sum() < 60:
             raise ValueError("Insufficient clear reference surfaces in training observation")
+        cells = vegetation & valid & (green > .5)
+        difference = log_chroma(satellite) - aerial_chroma
+        colour_offsets.append(np.median(difference[cells], axis=0) - np.median(difference[ref], axis=0))
         offset = np.median(np.log2(luminance[ref] / base[ref]))
         gains.append(np.where(valid, np.log2(np.maximum(.001, luminance) / np.maximum(.001, base)) - offset, np.nan))
     with warnings.catch_warnings():
@@ -104,8 +114,11 @@ def fit(cache, rgb):
     edge = distance_transform_edt(np.pad(np.ones(SIZE, bool), 1))[1:-1, 1:-1]
     strength = np.clip(np.where(vegetation, smoothed * np.minimum(1, edge / 5), 0) / STOPS, 0, 1)
 
+    correction = np.median(colour_offsets, axis=0)
+    red, blue = (round(float(value), 3) for value in np.exp2(correction))
+    print("Luminance-preserving chroma scale", json.dumps([red, 1, blue]))
     for date in ("S2C_48NUG_20261031_0_L2A", "S2A_48NUG_20261122_0_L2A"):
-        luminance, valid, _, clear_hard = observation(date, cache)
+        luminance, valid, _, clear_hard, satellite = observation(date, cache)
         ref = anchors & clear_hard
         if ref.sum() < 60:
             print(f"{date} excluded with {ref.sum()} clear reference cells")
@@ -115,10 +128,14 @@ def fit(cache, rgb):
         corrected = error + STOPS * green[cells] * strength[cells]
         print(f"{date} mean absolute exposure error in {cells.sum()} cells: "
               f"{np.abs(error).mean():.3f} -> {np.abs(corrected).mean():.3f} stops")
-    return strength
+        difference = log_chroma(satellite) - aerial_chroma
+        residual = difference[cells] - np.median(difference[ref], axis=0)
+        print("Mean absolute red/green and blue/green error in stops:",
+              np.abs(residual).mean(axis=0).round(3), "->", np.abs(residual - correction).mean(axis=0).round(3))
+    return strength, vegetation * np.minimum(1, edge / 5)
 
 
-def write_coverage(strength, output):
+def write_coverage(strength, vegetation, output):
     with Image.open(SCENE / "references/marina-south-turf/park-vegetation-light.png") as image:
         garden = np.asarray(image.convert("L"))
     x0, y0, x1, y1 = GARDEN_RECT
@@ -133,10 +150,12 @@ def write_coverage(strength, output):
     rect = [x0 + dx * left, y0 + dy * top, x0 + dx * right, y0 + dy * bottom]
     dst = from_origin((rect[0] - .5) * WORLD, (.5 - rect[1]) * WORLD, dx * WORLD, dy * WORLD)
     mapped = np.zeros((bottom - top, right - left), np.float32)
-    reproject(strength.astype(np.float32), mapped, src_transform=GRID, src_crs=32648,
-              dst_transform=dst, dst_crs=3857, resampling=Resampling.bilinear)
     channels = np.zeros((*mapped.shape, 3), np.uint8)
-    channels[:, :, 1] = np.rint(mapped * 255)
+    for band, field in [(1, strength), (2, vegetation)]:
+        reproject(field.astype(np.float32), mapped, src_transform=GRID, src_crs=32648,
+                  dst_transform=dst, dst_crs=3857, resampling=Resampling.bilinear)
+        channels[:, :, band] = np.rint(mapped * 255)
+    channels[-top:height-top, -left:width-left, 2] = 0
     channels[-top:height-top, -left:width-left, :2] = garden[:, :, None]
     Image.fromarray(channels).save(output)
     print("North-up normalized Web Mercator bounds", json.dumps(rect))
@@ -149,4 +168,4 @@ if __name__ == "__main__":
     parser.add_argument("tile_cache", type=Path, help="OneMap tile cache keyed by URL hash")
     parser.add_argument("output", type=Path)
     args = parser.parse_args()
-    write_coverage(fit(args.band_cache, ground_rgb(args.tile_cache)), args.output)
+    write_coverage(*fit(args.band_cache, ground_rgb(args.tile_cache)), args.output)

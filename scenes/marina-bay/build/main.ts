@@ -513,6 +513,7 @@ export default function build(base: BuildBase, kit: Kit) {
       { ...formerGarden, stops: -1.95, saturation: 1.5 },
       { ...formerGarden, stops: -1.95, saturation: 2 },
       { rect: originalGardenBounds, texture: '752b581fc2d5a071e8036d8b1a6ec8eacf3883e17a18239459e0fdc41c09b6b2', stops: -2.75, saturation: 2.4102564 },
+      { rect: [0.7884979959137629, 0.4963984544003462, 0.7885704600133484, 0.4964557968593158], texture: 'df7f424fcb7beddb79a39ef8706e2abd02b28735fb1ec662cef609735201763d', stops: -2.75, saturation: 2.4102564, exposureChannel: 'green' },
     ].some(previous => isDeepStrictEqual(previousExposure, previous))) {
       map.vegetationExposure = gardenExposure;
       textures.delete(previousExposure.texture);
