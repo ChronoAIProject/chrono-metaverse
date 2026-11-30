@@ -1,4 +1,5 @@
 import { surfaceNoise } from './surfaceVariation';
+import { skyRadiance } from './skyRadiance';
 import * as THREE from 'three';
 import type { GroundLayer } from '../core/externalSource';
 import turfColor from '../assets/geography/turf-quilt-color.webp';
@@ -36,7 +37,30 @@ export function groundSurfaceMaterial(kind: GroundLayer['material']) {
   material.forceSinglePass = true;
   material.name = 'ground:' + kind;
   material.normalScale.setScalar(turf ? 0.72 : 0.82);
-  material.customProgramCacheKey = () => 'ground:' + kind;
+  let filmSky: THREE.Texture | null = null;
+  if (!turf) {
+    material.onBeforeRender = (_renderer, scene) => {
+      // An explicitly lit scene or a material with its own environment keeps its usual lighting.
+      if (material.envMap !== filmSky) {
+        if (filmSky) material.needsUpdate = true;
+        filmSky = null;
+        if (material.envMap) return;
+      }
+      const sky = scene.background;
+      const radiance =
+        !scene.environment &&
+        sky instanceof THREE.Texture &&
+        sky.mapping === THREE.EquirectangularReflectionMapping
+          ? (skyRadiance.get(sky) ?? null)
+          : null;
+      if (filmSky !== radiance) {
+        filmSky = material.envMap = radiance;
+        material.needsUpdate = true;
+      }
+      if (filmSky) material.envMapRotation.copy(scene.backgroundRotation);
+    };
+  }
+  material.customProgramCacheKey = () => 'ground:' + kind + (filmSky ? ':film-sky' : '');
   material.onBeforeCompile = (shader) => {
     if (!turf) {
       // 面与压顶石各自展开 UV，米制位置让一片湿痕能连续绕过石缘。
@@ -47,6 +71,17 @@ export function groundSurfaceMaterial(kind: GroundLayer['material']) {
           '#include <begin_vertex>\n pavingMeters=position.xz;',
         );
       shader.fragmentShader = 'varying vec2 pavingMeters;\n' + shader.fragmentShader;
+      if (filmSky) {
+        // Existing sky lighting covers diffuse response. Only the retained water film reflects the panorama.
+        shader.fragmentShader = shader.fragmentShader.replace(
+          '#include <lights_fragment_maps>',
+          `vec3 dryIrradiance = iblIrradiance;
+           vec3 dryRadiance = radiance;
+           #include <lights_fragment_maps>
+           iblIrradiance = dryIrradiance;
+           radiance = mix(dryRadiance, radiance, film);`,
+        );
+      }
     }
     // 几何 UV 以米为单位。石材定向铺设，草皮交错采样两个方向，消除周期纹。
     const sample = turf
