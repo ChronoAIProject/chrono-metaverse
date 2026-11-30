@@ -63,6 +63,8 @@ export interface GeographicMap extends GeographicReference {
   readonly turfDetailCoverage?: MapCoverage & {
     /** Green channel contains independently mapped lawn polygons. */
     readonly lawnChannel?: 'green';
+    /** Linear RGB gains for the scanned grass mixed into mapped terrain. */
+    readonly reflectanceScale?: readonly [number, number, number];
   };
   readonly vegetationExposure?: MapCoverage & {
     readonly stops: number;
@@ -195,6 +197,14 @@ export interface Environment {
   readonly map?: GeographicMap;
 }
 
+function linearGains(value: unknown): readonly [number, number, number] | undefined {
+  return Array.isArray(value) &&
+    value.length === 3 &&
+    value.every((v) => typeof v === 'number' && Number.isFinite(v) && v >= 0)
+    ? [value[0], value[1], value[2]]
+    : undefined;
+}
+
 function tileSource(value: unknown): TileSource | null {
   const raw = record(value);
   if (!raw || !publicHttps(raw.urlTemplate) || !validSource(raw)) return null;
@@ -315,13 +325,7 @@ export function environmentOf(entity: EntityBody): Environment | null {
         ? { attribution: credit.attribution, page: credit.page }
         : undefined;
     const turfRaster = surfaceRaster(survey, entity);
-    const gain = survey?.reflectanceScale;
-    const reflectanceScale =
-      Array.isArray(gain) &&
-      gain.length === 3 &&
-      gain.every((v) => typeof v === 'number' && Number.isFinite(v) && v >= 0)
-        ? ([gain[0], gain[1], gain[2]] as const)
-        : undefined;
+    const reflectanceScale = linearGains(survey?.reflectanceScale);
     const turfColorSurvey = turfRaster && {
       ...(reflectanceScale ? { reflectanceScale } : {}),
       ...turfRaster,
@@ -386,6 +390,7 @@ export function environmentOf(entity: EntityBody): Environment | null {
         : undefined;
     const turf = record(value.turfDetailCoverage);
     const turfDetailCoverage = mapCoverage(turf, entity);
+    const turfScale = linearGains(turf?.reflectanceScale);
     const vegetation = record(value.vegetationExposure);
     const coverage = mapCoverage(vegetation, entity);
     const vegetationExposure =
@@ -405,6 +410,7 @@ export function environmentOf(entity: EntityBody): Environment | null {
         ? {
             turfDetailCoverage: {
               ...turfDetailCoverage,
+              ...(turfScale ? { reflectanceScale: turfScale } : {}),
               ...(turf?.lawnChannel === 'green' ? { lawnChannel: 'green' as const } : {}),
             },
           }

@@ -452,7 +452,7 @@ export default function build(base: BuildBase, kit: Kit) {
     ? withPromontoryLawns(withBoatQuay(surroundings), daylight)
     : [];
   let currentEnvironment = surveyedGrassCoverage(daylight, registered.length > 1);
-  type SurfaceMap = { waterReflectanceStation?: Record<string, unknown>; waterBodyColor?: { source: string; layer: string; featureId: number; ripples?: { patchMeters: number; rmsSlope: number } }; longitude?: number; latitude?: number; offshore?: { texture: string }; turfColorSurvey?: { texture: string; reflectanceScale?: readonly number[] }; vegetationExposure?: { texture: string }; turfDetailCoverage?: { texture: string; lawnChannel?: 'green' }; rippleShelter?: { texture: string }; groundSkyOcclusion?: { texture: string } };
+  type SurfaceMap = { waterReflectanceStation?: Record<string, unknown>; waterBodyColor?: { source: string; layer: string; featureId: number; ripples?: { patchMeters: number; rmsSlope: number } }; longitude?: number; latitude?: number; offshore?: { texture: string }; turfColorSurvey?: { texture: string; reflectanceScale?: readonly number[] }; vegetationExposure?: { texture: string }; turfDetailCoverage?: { texture: string; lawnChannel?: 'green'; reflectanceScale?: readonly number[] }; rippleShelter?: { texture: string }; groundSkyOcclusion?: { texture: string } };
   const authoredMap = (configured?.props?.environment as { map?: SurfaceMap } | undefined)?.map;
   const savedEnvironment = currentEnvironment?.props?.environment as { map?: SurfaceMap } | undefined;
   // Published coordinates can differ by a few floating-point units after a JSON round trip.
@@ -517,9 +517,13 @@ export default function build(base: BuildBase, kit: Kit) {
     const authoredTurf = authoredMap.turfDetailCoverage;
     const previousTurf = { ...authoredTurf, texture: 'b8c53dd4a59bbbffd65698ad0477e5e59f3be72dc3eba9b89d8c7219213c41e7' };
     delete previousTurf.lawnChannel;
-    if (authoredTurf?.lawnChannel === 'green' && isDeepStrictEqual(map.turfDetailCoverage, previousTurf)) {
+    delete previousTurf.reflectanceScale;
+    const originalParcels = { ...authoredTurf };
+    delete originalParcels.reflectanceScale;
+    if (authoredTurf?.lawnChannel === 'green' &&
+        (isDeepStrictEqual(map.turfDetailCoverage, previousTurf) || isDeepStrictEqual(map.turfDetailCoverage, originalParcels))) {
+      if (map.turfDetailCoverage?.texture) textures.delete(map.turfDetailCoverage.texture);
       map.turfDetailCoverage = authoredTurf;
-      textures.delete(previousTurf.texture);
       textures.add(authoredTurf.texture);
     }
     for (const key of ['offshore', 'turfColorSurvey', 'vegetationExposure', 'turfDetailCoverage', 'rippleShelter', 'groundSkyOcclusion'] as const) {

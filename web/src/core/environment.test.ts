@@ -231,20 +231,27 @@ describe('通用环境配置', () => {
     const env = entity.props!.environment as Record<string, unknown>;
     const map = env.map as Record<string, unknown>;
     const region = { texture: hash, rect: [0.2, 0.3, 0.5, 0.6] };
-    const parse = (texture: string, lawnChannel?: string) =>
+    const parse = (texture: string, lawnChannel?: string, reflectanceScale?: unknown) =>
       environmentOf({
         ...entity,
         props: {
           ...entity.props,
           environment: {
             ...env,
-            map: { ...map, turfDetailCoverage: { ...region, texture, lawnChannel } },
+            map: {
+              ...map,
+              turfDetailCoverage: { ...region, texture, lawnChannel, reflectanceScale },
+            },
           },
         },
       })?.map;
     expect(parse(hash)?.turfDetailCoverage).toEqual(region);
     expect(parse(hash, 'green')?.turfDetailCoverage).toEqual({ ...region, lawnChannel: 'green' });
     expect(parse(hash, 'red')?.turfDetailCoverage).toEqual(region);
+    expect(parse(hash, 'green', [1, 1.02, 0.5])?.turfDetailCoverage?.reflectanceScale).toEqual([
+      1, 1.02, 0.5,
+    ]);
+    expect(parse(hash, 'green', [1, -1, 1])?.turfDetailCoverage?.reflectanceScale).toBeUndefined();
     expect(parse('c'.repeat(64))?.turfDetailCoverage).toBeUndefined();
   });
 

@@ -23,6 +23,7 @@ interface TurfPatch {
   turfScan: THREE.IUniform<THREE.Texture | null>;
   turfRect: THREE.IUniform<THREE.Vector4>;
   lawnChannel: THREE.IUniform<number>;
+  turfReflectanceScale: THREE.IUniform<THREE.Vector3>;
 }
 
 const greenFraction = `smoothstep(0.05, 0.32, (diffuseColor.g-diffuseColor.b)/max(0.025, dot(diffuseColor.rgb, vec3(0.2126, 0.7152, 0.0722))))
@@ -73,7 +74,7 @@ export function groundAir(
         ? 'varying vec2 vegetationUv; uniform sampler2D vegetationMask; uniform float vegetationStops, vegetationSaturation;\n'
         : '') +
       (turf
-        ? '#define GROUND_TURF\nvarying vec2 turfUv; uniform sampler2D turfMask, turfScan; uniform float lawnChannel;\n'
+        ? '#define GROUND_TURF\nvarying vec2 turfUv; uniform sampler2D turfMask, turfScan; uniform float lawnChannel; uniform vec3 turfReflectanceScale;\n'
         : '') +
       oceanFragment +
       'varying vec3 groundView;\nuniform sampler2D groundSky;\nuniform float groundSkyYaw, groundAirStrength, groundAirHalfDistance;\n' +
@@ -178,7 +179,7 @@ export function urbanGroundMaterial(detail: THREE.Texture, shadow: THREE.Color) 
         float blend = smoothstep(.22,.78,surfaceField(groundMeters*.21+offsets));
         vec3 scan = mix(texture2D(turfScan,uvA).rgb,texture2D(turfScan,uvB).rgb,blend);
         // Retain parcel-scale variation from the aerial photo under the scanned surface.
-        photo = mix(photo, scan * mix(1.0,luminance/.148,.55),.75*turfCoverage*nearGround);
+        photo = mix(photo, (scan * turfReflectanceScale) * mix(1.0,luminance/.148,.55),.75*turfCoverage*nearGround);
         #endif
         diffuseColor.rgb = photo * (1.0 + visible * clamp(2.6 * dot(weights, micro) + grass * 1.2*turf,-0.65,0.85));
         #endif`,
