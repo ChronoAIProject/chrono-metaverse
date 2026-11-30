@@ -60,6 +60,7 @@ export interface GeographicMap extends GeographicReference {
     WaterSample,
     'source' | 'featureIds' | 'center' | 'radius' | 'reflectance'
   > & { readonly layer: string };
+  readonly turfDetailCoverage?: MapCoverage;
   readonly vegetationExposure?: MapCoverage & { readonly stops: number };
   readonly turfColorSurvey?: TurfColorSurvey;
   readonly rippleShelter?: SurfaceRaster & { readonly windFrom: number };
@@ -369,6 +370,7 @@ export function environmentOf(entity: EntityBody): Environment | null {
             layer,
           }
         : undefined;
+    const turfDetailCoverage = mapCoverage(record(value.turfDetailCoverage), entity);
     const vegetation = record(value.vegetationExposure);
     const coverage = mapCoverage(vegetation, entity);
     const vegetationExposure =
@@ -380,6 +382,7 @@ export function environmentOf(entity: EntityBody): Environment | null {
       ...(waterBodyColor ? { waterBodyColor } : {}),
       ...(waterReflectanceStation ? { waterReflectanceStation } : {}),
       ...(ocean ? { offshore: ocean } : {}),
+      ...(turfDetailCoverage ? { turfDetailCoverage } : {}),
       ...(vegetationExposure ? { vegetationExposure } : {}),
       ...(turfColorSurvey ? { turfColorSurvey } : {}),
       ...(rippleShelter ? { rippleShelter } : {}),
