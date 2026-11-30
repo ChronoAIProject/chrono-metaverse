@@ -1,4 +1,10 @@
 {
+  "crownNormalMoments": [0.49375, -0.00942, 0.58916, 0.14175],
+  "crownNormalSurvey": {
+    "atlasTop": "Poly Haven Island Tree 01, 100633 visible leaf samples",
+    "atlasBottom": "Poly Haven Jacaranda Tree, 57652 visible leaf samples",
+    "method": "Draw 120000 triangle samples per scan in proportion to surface area with numpy default_rng(318). Keep the samples above half opacity in the separate leaf mask. For each sample use the absolute cosine between its face normal and the metric crown-envelope normal. Average the first and second Legendre polynomials of these cosines in each atlas region."
+  },
   "occlusionStrength": 0.7,
   "occlusionReview": {
     "photoPages": [1033215, 1359561, 1359571, 1306852, 177638898],

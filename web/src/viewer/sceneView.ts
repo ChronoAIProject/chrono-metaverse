@@ -9,7 +9,9 @@ import {
 import { prepareTreeWind, updateTreeWind } from './treeWind';
 import { PriorityQueue } from '3d-tiles-renderer/core';
 import {
+  type CrownSkylight,
   applyCrownSkylight,
+  crownSkylightForMaterial,
   cityCutout,
   crownSpecularIntensity,
   matchCutoutShadow,
@@ -899,7 +901,11 @@ export class SceneView {
         Array.isArray(panes) && panes.includes(m.name),
         entity?.props?.surfaceRole === 'landscape',
         crownSpecularIntensity(entity?.props?.crownSpecular, m.name),
-        entity?.props?.crownSkylightMaterial === m.name,
+        crownSkylightForMaterial(
+          entity?.props?.crownSkylightMaterial,
+          m.name,
+          entity?.props?.crownNormalMoments,
+        ),
         Array.isArray(reflectors) && reflectors.includes(m.name),
         wind,
       );
@@ -973,7 +979,7 @@ export class SceneView {
     thinGlass = false,
     landscape = false,
     crownSpecular?: number,
-    crownSkylight = false,
+    crownSkylight: CrownSkylight = false,
     reflectSky = false,
     wind?: THREE.Vector3,
   ): THREE.Material {
@@ -1018,7 +1024,8 @@ export class SceneView {
           this.environment.addModelSkyReflection(material);
         if (landscape && crownSpecular !== undefined && look?.shading === 'albedo')
           softenCrownSpecular(material, crownSpecular);
-        if (landscape && crownSkylight && look?.shading === 'albedo') applyCrownSkylight(material);
+        if (landscape && crownSkylight && look?.shading === 'albedo')
+          applyCrownSkylight(material, crownSkylight);
       }
       if (ao && material instanceof THREE.MeshStandardMaterial) {
         const target = material;

@@ -35,8 +35,34 @@ export function softenCrownSpecular(material: THREE.Material, intensity: number)
   };
 }
 
+export type CrownSkylight = boolean | [number, number, number, number];
+
+/** Each half of a stacked cutout atlas carries its own first and second Legendre moments. */
+export function crownSkylightForMaterial(
+  configuredMaterial: unknown,
+  materialName: string,
+  moments: unknown,
+): CrownSkylight {
+  if (configuredMaterial !== materialName) return false;
+  if (!Array.isArray(moments) || moments.length !== 4) return true;
+  const [topFirst, topSecond, bottomFirst, bottomSecond] = moments;
+  if (
+    !moments.every(Number.isFinite) ||
+    topFirst < 0 ||
+    topFirst > 1 ||
+    bottomFirst < 0 ||
+    bottomFirst > 1 ||
+    topSecond < -0.5 ||
+    topSecond > 1 ||
+    bottomSecond < -0.5 ||
+    bottomSecond > 1
+  )
+    return true;
+  return [topFirst, topSecond, bottomFirst, bottomSecond];
+}
+
 /** Diffuse skylight transmitted through a cutout atlas of overlapping broad leaves. */
-export function applyCrownSkylight(material: THREE.Material) {
+export function applyCrownSkylight(material: THREE.Material, skylight: CrownSkylight = true) {
   if (
     !(material instanceof THREE.MeshStandardMaterial) ||
     !material.map ||
@@ -47,9 +73,31 @@ export function applyCrownSkylight(material: THREE.Material) {
     return;
   const compile = material.onBeforeCompile;
   const key = material.customProgramCacheKey();
-  material.customProgramCacheKey = () => key + '|crown-skylight';
+  const moments = Array.isArray(skylight) ? new THREE.Vector4(...skylight) : undefined;
+  material.customProgramCacheKey = () =>
+    key + (moments ? '|crown-skylight-moments' : '|crown-skylight');
   material.onBeforeCompile = function (shader, renderer) {
     compile.call(this, shader, renderer);
+    let lighting = '#include <lights_fragment_begin>';
+    let backSky =
+      'getLightProbeIrradiance(lightProbe, -faceforward(geometryNormal, -geometryViewDir, geometryNormal))';
+    if (moments) {
+      shader.uniforms.crownNormalMoments = { value: moments };
+      shader.fragmentShader = 'uniform vec4 crownNormalMoments;\n' + shader.fragmentShader;
+      // Opposite normals have the same even SH bands and opposite first bands.
+      // Reuse these terms for both the reflected sky and the transmitted sky.
+      lighting = THREE.ShaderChunk.lights_fragment_begin.replace(
+        'irradiance += getLightProbeIrradiance( lightProbe, geometryNormal );',
+        `vec2 moments = vMapUv.y < 0.5 ? crownNormalMoments.xy : crownNormalMoments.zw;
+         vec3 n = inverseTransformDirection(geometryNormal, viewMatrix);
+         vec3 oddBand = 1.023328 * (lightProbe[1] * n.y + lightProbe[2] * n.z + lightProbe[3] * n.x);
+         vec3 evenSky = mix(0.886227 * lightProbe[0], shGetIrradianceAt(n, lightProbe) - oddBand, moments.y);
+         vec3 directionalSky = moments.x * oddBand;
+         irradiance += evenSky + directionalSky;`,
+      );
+      backSky =
+        'evenSky + (dot(geometryNormal, geometryViewDir) > 0.0 ? -directionalSky : directionalSky)';
+    }
     // The canopy atlas projects the same foliage onto intersecting depth slices.
     // Fade a grazing slice as its projected leaves collapse into thin strips.
     shader.fragmentShader = shader.fragmentShader
@@ -63,10 +111,9 @@ export function applyCrownSkylight(material: THREE.Material) {
       )
       .replace(
         '#include <lights_fragment_begin>',
-        `#include <lights_fragment_begin>
+        `${lighting}
        #if defined(USE_LIGHT_PROBES) && defined(RE_IndirectDiffuse)
-         vec3 facing = faceforward(geometryNormal, -geometryViewDir, geometryNormal);
-         vec3 backSky = max(vec3(0.0), getLightProbeIrradiance(lightProbe, -facing));
+         vec3 backSky = max(vec3(0.0), ${backSky});
          // Conditional single-layer probability under random leaf overlap.
          float coverage = clamp(textureLod(map, vMapUv, 3.0).a, 0.001, 0.999);
          float singleLayer = -log(1.0 - coverage) * (1.0 - coverage) / coverage;
