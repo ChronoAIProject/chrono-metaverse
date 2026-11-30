@@ -22,6 +22,7 @@ interface TurfPatch {
   turfMask: THREE.IUniform<THREE.Texture | null>;
   turfScan: THREE.IUniform<THREE.Texture | null>;
   turfRect: THREE.IUniform<THREE.Vector4>;
+  lawnChannel: THREE.IUniform<number>;
 }
 
 const greenFraction = `smoothstep(0.05, 0.32, (diffuseColor.g-diffuseColor.b)/max(0.025, dot(diffuseColor.rgb, vec3(0.2126, 0.7152, 0.0722))))
@@ -72,7 +73,7 @@ export function groundAir(
         ? 'varying vec2 vegetationUv; uniform sampler2D vegetationMask; uniform float vegetationStops, vegetationSaturation;\n'
         : '') +
       (turf
-        ? '#define GROUND_TURF\nvarying vec2 turfUv; uniform sampler2D turfMask, turfScan;\n'
+        ? '#define GROUND_TURF\nvarying vec2 turfUv; uniform sampler2D turfMask, turfScan; uniform float lawnChannel;\n'
         : '') +
       oceanFragment +
       'varying vec3 groundView;\nuniform sampler2D groundSky;\nuniform float groundSkyYaw, groundAirStrength, groundAirHalfDistance;\n' +
@@ -166,7 +167,10 @@ export function urbanGroundMaterial(detail: THREE.Texture, shadow: THREE.Color) 
         float turf = texture2D(groundDetail, mat2(0.8,-0.6,0.6,0.8)*uv*0.18-phase.yx*.25).r - 0.5;
         float visible = 1.0-smoothstep(0.25, 2.0, max(fwidth(uv.x),fwidth(uv.y)));
         #ifdef GROUND_TURF
-        float turfCoverage = texture2D(turfMask,turfUv).r * grass;
+        vec2 coverage = texture2D(turfMask,turfUv).rg;
+        // An aerial shadow can hide green grass inside a mapped lawn.
+        float inside = float(all(greaterThanEqual(turfUv,vec2(0.0))) && all(lessThanEqual(turfUv,vec2(1.0))));
+        float turfCoverage = max(coverage.r * grass, coverage.g * lawnChannel * inside);
         float nearGround = 1.0 - smoothstep(100.0,220.0,length(groundView));
         vec2 offsets = vec2(surfaceField(groundMeters*.067),surfaceField(groundMeters*.083+19.4));
         vec2 uvA = groundMeters/4.2 + offsets*1.4;
