@@ -181,6 +181,7 @@ def main():
         origin = np.asarray(record["sourceOrigin"])
         entity.update(assetHash=digest, bounds={"min": (low+origin).tolist(), "max": (high+origin).tolist()})
         entity["props"]["三角形数"] = sum(len(m.faces) for m in model.geometry.values())
+        entity["props"]["skyReflectionMaterials"] = ["Radial steelwork"]
         entity["props"]["冠架"] = "沿原测绘冠幅重建透空钢架，分枝、杆径和平台支撑按湖边实拍估算。"
     changed = {row["entityId"] for row in survey["models"]}
     def replace_record(match):
