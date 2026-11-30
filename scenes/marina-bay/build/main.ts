@@ -322,16 +322,17 @@ function surveyedGrassCoverage(environment: EntityBody | null, hasSurveyedCover:
   );
   // This surveyed promenade has long straight runs. Its mask omits intermediate vertices
   // within 1.5 cm of the measured edge so a full rebuild fits the environment props budget.
-  const straight = survey.grassMaskSimplification as { polygon: number; ring: number; vertices: number[] };
+  const straight = survey.grassMaskSimplifications as { polygon: number; ring: number; vertices: number[] }[];
   const compact = polygons.map(polygon => {
     const open = openRings(polygon);
     const reduced = open.map(ring => ring.map(([lon, lat]) => [
       Number(lon!.toFixed(7)), Number(lat!.toFixed(7)),
     ]));
-    if (polygon === survey.concrete[straight.polygon]) {
+    const simplification = straight.find(entry => polygon === survey.concrete[entry.polygon]);
+    if (simplification) {
       replacements.set(ringKey(reduced), reduced);
-      const source = reduced[straight.ring]!;
-      reduced[straight.ring] = straight.vertices.map(index => source[index]!);
+      const source = reduced[simplification.ring]!;
+      reduced[simplification.ring] = simplification.vertices.map(index => source[index]!);
     }
     replacements.set(ringKey(polygon), reduced);
     replacements.set(ringKey(open), reduced);
@@ -446,7 +447,7 @@ export default function build(base: BuildBase, kit: Kit) {
     ? withPromontoryLawns(withBoatQuay(surroundings), daylight)
     : [];
   let currentEnvironment = surveyedGrassCoverage(daylight, registered.length > 1);
-  type SurfaceMap = { waterReflectanceStation?: Record<string, unknown>; waterBodyColor?: { source: string; layer: string; featureId: number; ripples?: { patchMeters: number; rmsSlope: number } }; longitude?: number; latitude?: number; offshore?: { texture: string }; turfColorSurvey?: { texture: string; reflectanceScale?: readonly number[] }; vegetationExposure?: { texture: string }; turfDetailCoverage?: { texture: string }; rippleShelter?: { texture: string }; groundSkyOcclusion?: { texture: string } };
+  type SurfaceMap = { waterReflectanceStation?: Record<string, unknown>; waterBodyColor?: { source: string; layer: string; featureId: number; ripples?: { patchMeters: number; rmsSlope: number } }; longitude?: number; latitude?: number; offshore?: { texture: string }; turfColorSurvey?: { texture: string; reflectanceScale?: readonly number[] }; vegetationExposure?: { texture: string }; turfDetailCoverage?: { texture: string; lawnChannel?: 'green' }; rippleShelter?: { texture: string }; groundSkyOcclusion?: { texture: string } };
   const authoredMap = (configured?.props?.environment as { map?: SurfaceMap } | undefined)?.map;
   const savedEnvironment = currentEnvironment?.props?.environment as { map?: SurfaceMap } | undefined;
   // Published coordinates can differ by a few floating-point units after a JSON round trip.
@@ -500,6 +501,14 @@ export default function build(base: BuildBase, kit: Kit) {
       map.rippleShelter = authoredMap.rippleShelter;
       textures.delete(savedShelter);
       textures.add(authoredMap.rippleShelter.texture);
+    }
+    const authoredTurf = authoredMap.turfDetailCoverage;
+    const previousTurf = { ...authoredTurf, texture: 'b8c53dd4a59bbbffd65698ad0477e5e59f3be72dc3eba9b89d8c7219213c41e7' };
+    delete previousTurf.lawnChannel;
+    if (authoredTurf?.lawnChannel === 'green' && isDeepStrictEqual(map.turfDetailCoverage, previousTurf)) {
+      map.turfDetailCoverage = authoredTurf;
+      textures.delete(previousTurf.texture);
+      textures.add(authoredTurf.texture);
     }
     for (const key of ['offshore', 'turfColorSurvey', 'vegetationExposure', 'turfDetailCoverage', 'rippleShelter', 'groundSkyOcclusion'] as const) {
       if (!map[key] && authoredMap[key]) {

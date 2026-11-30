@@ -485,6 +485,7 @@ export class GeographicMap {
                     turfMask: this.turfMask,
                     turfScan: this.turfScan,
                     turfRect: { value: turfRect },
+                    lawnChannel: { value: turfCoverage.lawnChannel === 'green' ? 1 : 0 },
                   }
                 : undefined,
             );

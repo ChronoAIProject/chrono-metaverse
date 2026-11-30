@@ -59,7 +59,9 @@ if (!probe && !hostOnly) {
     entityId: environment.entityId,
     label: '市政区草地覆盖',
     assetHash: turfDetail.texture,
-    path: new URL('references/marina-south-turf/civic-vegetation.png', root).pathname,
+    path: new URL(turfDetail.lawnChannel === 'green'
+      ? 'references/marina-south-turf/civic-turf.png'
+      : 'references/marina-south-turf/civic-vegetation.png', root).pathname,
     purpose: 'texture',
     format: 'png',
   });
