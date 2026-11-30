@@ -187,7 +187,8 @@ function bayDaylight(saved: EntityBody | undefined, configured: EntityBody | nul
   const { radiance: _highlightRadiance, ...cloudHighlightDisplay } = cloudHighlightSky;
   const { radiance, ...configuredDisplay } = target.sky;
   // Earlier waterfront presets shared the daylight calibration of the cloud-highlight panorama.
-  const displaySky = { ...configuredDisplay, daylight: cloudHighlightSky.daylight };
+  const previousDisplay = { ...configuredDisplay, airHalfDistance: 14400 };
+  const displaySky = { ...previousDisplay, daylight: cloudHighlightSky.daylight };
   const { waterTexture, ...originalRadiance } = radiance ?? {};
   const previousSky = { ...displaySky, radiance: originalRadiance };
   const waterfrontDisplay = { ...displaySky, texture: 'e4ee82e447316f4b5a69aea43e4fe2040ff1c8e5d20c459800e2dd16cdcd8bf5' };
@@ -202,6 +203,8 @@ function bayDaylight(saved: EntityBody | undefined, configured: EntityBody | nul
   ];
   const presets = [
     configuredDisplay,
+    previousDisplay,
+    { ...previousDisplay, radiance },
     { ...displaySky, radiance },
     { ...waterfrontDisplay, radiance: waterfrontRadiance },
     { ...waterfrontDisplay, radiance: originalRadiance },
@@ -628,7 +631,7 @@ export default function build(base: BuildBase, kit: Kit) {
     entities.push(surroundings);
   }
   // Sky visibility belongs to each facade at its surveyed location and to the sampled mesh revision.
-  const facadeFinishes = ['district-skylight/survey', 'financial-facade-exposure', 'waterfront-facade-daylight', 'sands-daylight/survey', 'sands-daylight/garden-balconies', 'financial-skyline-tones'].map((name) => {
+  const facadeFinishes = ['district-skylight/survey', 'financial-facade-exposure', 'waterfront-facade-daylight', 'sands-daylight/survey', 'sands-daylight/garden-balconies', 'financial-skyline-tones', 'waterfront-daylight-contrast'].map((name) => {
     const survey: { buildings: { entityId: string; source: string; output: string; previousOutputs?: string[] }[] } = JSON.parse(
       readFileSync(new URL(`../references/${name}.json`, import.meta.url), 'utf8'),
     );

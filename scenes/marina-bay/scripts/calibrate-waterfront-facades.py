@@ -60,8 +60,10 @@ if __name__ == "__main__":
     parser = argparse.ArgumentParser(description=__doc__)
     parser.add_argument("--sources", type=Path, default=ROOT / "assets")
     parser.add_argument("--output", type=Path, default=ROOT / "assets")
+    parser.add_argument("--survey", type=Path, default=ROOT / "references/waterfront-facade-daylight.json",
+                        help="Survey containing source hashes, world-space normals and exposure gains")
     args = parser.parse_args()
     args.output.mkdir(exist_ok=True, parents=True)
-    survey = json.loads((ROOT / "references/waterfront-facade-daylight.json").read_text())
+    survey = json.loads(args.survey.read_text())
     for building in survey["buildings"]:
         print(building["entityId"], bake(args.sources / (building["source"] + ".glb"), args.output, building))
