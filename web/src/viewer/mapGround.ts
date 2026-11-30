@@ -14,6 +14,7 @@ export interface GroundAir {
 interface VegetationPatch {
   vegetationMask: THREE.IUniform<THREE.Texture | null>;
   vegetationRect: THREE.IUniform<THREE.Vector4>;
+  exposureInGreen: THREE.IUniform<number>;
   vegetationStops: THREE.IUniform<number>;
   vegetationSaturation: THREE.IUniform<number>;
 }
@@ -71,7 +72,7 @@ export function groundAir(
       );
     shader.fragmentShader =
       (vegetation
-        ? 'varying vec2 vegetationUv; uniform sampler2D vegetationMask; uniform float vegetationStops, vegetationSaturation;\n'
+        ? 'varying vec2 vegetationUv; uniform sampler2D vegetationMask; uniform float vegetationStops, vegetationSaturation, exposureInGreen;\n'
         : '') +
       (turf
         ? '#define GROUND_TURF\nvarying vec2 turfUv; uniform sampler2D turfMask, turfScan; uniform float lawnChannel; uniform vec3 turfReflectanceScale;\n'
@@ -85,17 +86,18 @@ export function groundAir(
             ? `#include <map_fragment>
           #ifdef USE_MAP
           if (all(greaterThanEqual(vegetationUv,vec2(0.0))) && all(lessThanEqual(vegetationUv,vec2(1.0)))) {
-            float coverage = texture2D(vegetationMask,vegetationUv).r;
-            float vegetationWeight = coverage * (${greenFraction});
+            vec2 coverage = texture2D(vegetationMask,vegetationUv).rg;
+            float greenWeight = (${greenFraction});
             if (vegetationSaturation != 1.0) {
               float luma = dot(diffuseColor.rgb, vec3(0.2126, 0.7152, 0.0722));
               float minimum = min(diffuseColor.r, min(diffuseColor.g, diffuseColor.b));
               // Limit the chroma adjustment before any linear colour channel falls below zero.
-              float chromaDelta = min((vegetationSaturation - 1.0) * vegetationWeight,
+              float chromaDelta = min((vegetationSaturation - 1.0) * (coverage.r * greenWeight),
                                      minimum / max(luma - minimum, 0.000001));
               diffuseColor.rgb += chromaDelta * (diffuseColor.rgb - vec3(luma));
             }
-            diffuseColor.rgb *= exp2(vegetationStops * vegetationWeight);
+            float exposureWeight = mix(coverage.r, coverage.g, exposureInGreen) * greenWeight;
+            diffuseColor.rgb *= exp2(vegetationStops * exposureWeight);
           }
           #endif`
             : '#include <map_fragment>',

@@ -476,6 +476,7 @@ export class GeographicMap {
                 ? {
                     vegetationMask: this.vegetationMask,
                     vegetationRect: { value: rect },
+                    exposureInGreen: { value: survey.exposureChannel === 'green' ? 1 : 0 },
                     vegetationStops: { value: survey.stops },
                     vegetationSaturation: { value: survey.saturation ?? 1 },
                   }
