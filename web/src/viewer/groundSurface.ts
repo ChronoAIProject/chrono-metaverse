@@ -23,12 +23,12 @@ export function groundSurfaceMaterial(kind: GroundLayer['material']) {
     texture.anisotropy = 8;
   }
   const material = new THREE.MeshStandardMaterial({
-    color: turf ? 0xc9dbbe : 0xdde6ee,
+    color: turf ? 0xc9dbbe : 0xffffff,
     map,
     normalMap: surface,
-    // 混入底层正射图的低频树影和磨损；网格仍写入深度，近处草叶可正常遮挡。
-    transparent: true,
-    opacity: turf ? 0.76 : 0.85,
+    // Grass picks up variation from the aerial image. Stone covers the mapped ground below it.
+    transparent: turf,
+    opacity: turf ? 0.76 : 1,
     roughness: 1,
     metalness: 0,
     side: THREE.DoubleSide,
