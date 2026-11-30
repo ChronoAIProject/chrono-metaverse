@@ -10,6 +10,10 @@ it('follows the calibrated panorama for paving through late loading and scene ch
   scene.background = display;
   const pavers = groundSurfaceMaterial('pavers');
   const turf = groundSurfaceMaterial('turf');
+  expect(pavers.transparent).toBe(false);
+  expect(pavers.opacity).toBe(1);
+  expect(pavers.color.getHex()).toBe(0xffffff);
+  expect(turf.transparent).toBe(true);
   const occlusion = new THREE.Texture();
   applyGroundSkyOcclusion(pavers, occlusion, new THREE.Matrix3(), 0.7);
   const mesh = new THREE.Mesh();
