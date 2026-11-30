@@ -223,6 +223,9 @@ describe('通用环境配置', () => {
       exposureChannel: 'green',
     });
     expect(parse({ ...region, exposureChannel: 'blue' })?.vegetationExposure).toEqual(region);
+    const tint = { ...region, chromaScale: [0.707, 1, 1.169] };
+    expect(parse(tint)?.vegetationExposure).toEqual(tint);
+    expect(parse({ ...region, chromaScale: [0, 1, 1] })?.vegetationExposure).toEqual(region);
     expect(parse({ ...region, saturation: 1.5 })?.vegetationExposure?.saturation).toBe(1.5);
     expect(parse({ ...region, saturation: -1 })?.vegetationExposure).toEqual(region);
     for (const change of [{ texture: 'c'.repeat(64) }, { rect: [0.5, 0, 0, 1] }, { stops: NaN }]) {

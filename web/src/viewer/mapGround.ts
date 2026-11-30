@@ -15,6 +15,7 @@ interface VegetationPatch {
   vegetationMask: THREE.IUniform<THREE.Texture | null>;
   vegetationRect: THREE.IUniform<THREE.Vector4>;
   exposureInGreen: THREE.IUniform<number>;
+  vegetationChromaScale?: THREE.IUniform<THREE.Vector3>;
   vegetationStops: THREE.IUniform<number>;
   vegetationSaturation: THREE.IUniform<number>;
 }
@@ -45,6 +46,7 @@ export function groundAir(
     '/ground-air' +
     (offshore ? '/offshore' : '') +
     (vegetation ? '/vegetation' : '') +
+    (vegetation?.vegetationChromaScale ? '/chroma' : '') +
     (turf ? '/turf' : '');
   material.onBeforeCompile = (shader, renderer) => {
     compile(shader, renderer);
@@ -71,6 +73,7 @@ export function groundAir(
           (turf ? '\nturfUv = turfRect.xy + vec2(tileUv.x,tileUv.y-1.0)*turfRect.zw;' : ''),
       );
     shader.fragmentShader =
+      (vegetation?.vegetationChromaScale ? 'uniform vec3 vegetationChromaScale;\n' : '') +
       (vegetation
         ? 'varying vec2 vegetationUv; uniform sampler2D vegetationMask; uniform float vegetationStops, vegetationSaturation, exposureInGreen;\n'
         : '') +
@@ -86,7 +89,7 @@ export function groundAir(
             ? `#include <map_fragment>
           #ifdef USE_MAP
           if (all(greaterThanEqual(vegetationUv,vec2(0.0))) && all(lessThanEqual(vegetationUv,vec2(1.0)))) {
-            vec2 coverage = texture2D(vegetationMask,vegetationUv).rg;
+            vec3 coverage = texture2D(vegetationMask,vegetationUv).rgb;
             float greenWeight = (${greenFraction});
             if (vegetationSaturation != 1.0) {
               float luma = dot(diffuseColor.rgb, vec3(0.2126, 0.7152, 0.0722));
@@ -95,6 +98,15 @@ export function groundAir(
               float chromaDelta = min((vegetationSaturation - 1.0) * (coverage.r * greenWeight),
                                      minimum / max(luma - minimum, 0.000001));
               diffuseColor.rgb += chromaDelta * (diffuseColor.rgb - vec3(luma));
+            }
+            ${
+              vegetation.vegetationChromaScale
+                ? `if (coverage.b * greenWeight > 0.0) {
+              vec3 weights = vec3(0.2126, 0.7152, 0.0722);
+              vec3 tinted = diffuseColor.rgb * mix(vec3(1.0), vegetationChromaScale, coverage.b * greenWeight);
+              diffuseColor.rgb = tinted * (dot(diffuseColor.rgb, weights) / max(0.000001, dot(tinted, weights)));
+            }`
+                : ''
             }
             float exposureWeight = mix(coverage.r, coverage.g, exposureInGreen) * greenWeight;
             diffuseColor.rgb *= exp2(vegetationStops * exposureWeight);

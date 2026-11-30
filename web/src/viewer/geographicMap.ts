@@ -477,6 +477,13 @@ export class GeographicMap {
                     vegetationMask: this.vegetationMask,
                     vegetationRect: { value: rect },
                     exposureInGreen: { value: survey.exposureChannel === 'green' ? 1 : 0 },
+                    ...(survey.chromaScale
+                      ? {
+                          vegetationChromaScale: {
+                            value: new THREE.Vector3(...survey.chromaScale),
+                          },
+                        }
+                      : {}),
                     vegetationStops: { value: survey.stops },
                     vegetationSaturation: { value: survey.saturation ?? 1 },
                   }
