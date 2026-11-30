@@ -477,6 +477,7 @@ export class GeographicMap {
                     vegetationMask: this.vegetationMask,
                     vegetationRect: { value: rect },
                     vegetationStops: { value: survey.stops },
+                    vegetationSaturation: { value: survey.saturation ?? 1 },
                   }
                 : undefined,
               turfRect
