@@ -1,0 +1,129 @@
+{
+  "method": "Compare adjacent wall orientations in registered daylight photographs. Apply a common gain per surveyed face, bounded by the residual contrast of the unlit atlas. Ignore shared texels with conflicting orientations.",
+  "fitViews": [
+    "137548517",
+    "157871412"
+  ],
+  "validationViews": [
+    "197932455",
+    "8324827"
+  ],
+  "buildings": [
+    {
+      "label": "MARINA BAY RESIDENCES",
+      "material": "dc2400285",
+      "source": "8cb8ad8fcc4f8255d1d17638101332498b8189a947856382f87f3ea424abc9d5",
+      "gains": {
+        "9": 0.714,
+        "10": 0.395,
+        "13": -0.85
+      },
+      "normalToWorld": [
+        [
+          0.993481817,
+          0.0,
+          0.113990695
+        ],
+        [
+          0.0,
+          1.0,
+          0.0
+        ],
+        [
+          -0.113990695,
+          0.0,
+          0.993481817
+        ]
+      ],
+      "entityId": "bay.d22d5a6f-c5c5-4979-9e78-39502269b04f",
+      "output": "c6b0760f52c61493deb2d07bcf45ab0c2e9139eae77d46548e569bc3bda18685"
+    },
+    {
+      "label": "OUE BAYFRONT",
+      "material": "dc2400418",
+      "source": "7b32eed5f7d9655b2cb6875a76777bf7096fa7f58df2b68abb1eed93379a3fb9",
+      "gains": {
+        "12": 0.269,
+        "15": -0.269
+      },
+      "normalToWorld": [
+        [
+          0.993481817,
+          0.0,
+          0.113990695
+        ],
+        [
+          0.0,
+          1.0,
+          0.0
+        ],
+        [
+          -0.113990695,
+          0.0,
+          0.993481817
+        ]
+      ],
+      "entityId": "bay.08072a9f-809e-4a62-8517-0ec0efc1b4a2",
+      "output": "96c9325148dc2058269e4fa5de6b52c9202631de54f7694dd3bd820061fe5e6c"
+    },
+    {
+      "label": "UOB PLAZA",
+      "material": "dc2400707",
+      "source": "24570155f7583427c4504c440167806783ef521aa245f71a81c60acf506d1950",
+      "gains": {
+        "11": 0.207,
+        "13": -0.047,
+        "15": -0.16
+      },
+      "normalToWorld": [
+        [
+          0.993481817,
+          0.0,
+          0.113990695
+        ],
+        [
+          0.0,
+          1.0,
+          0.0
+        ],
+        [
+          -0.113990695,
+          0.0,
+          0.993481817
+        ]
+      ],
+      "entityId": "bay.9274f3a4-2af5-445f-85d3-3844ff778650",
+      "output": "b739681bdb1e24f6799531ae1e0088735da8625b594f55f79d1404f1cd7779c7"
+    },
+    {
+      "label": "STRAITS TRADING BUILDING",
+      "material": "dc2400421",
+      "source": "7426b525adc187e6ae13bb6e73b91636c5045ed3456d563d6859f021447da349",
+      "gains": {
+        "10": 0.85,
+        "12": -0.683,
+        "13": -0.123,
+        "15": -0.227
+      },
+      "normalToWorld": [
+        [
+          0.993481817,
+          0.0,
+          0.113990695
+        ],
+        [
+          0.0,
+          1.0,
+          0.0
+        ],
+        [
+          -0.113990695,
+          0.0,
+          0.993481817
+        ]
+      ],
+      "entityId": "bay.bee3cf9e-0167-4fdf-83e6-96ca1547de00",
+      "output": "f394f3ef613d43e9ffc2ba6ab0112527808a1826fe48fbe4508034717773c0cf"
+    }
+  ]
+}

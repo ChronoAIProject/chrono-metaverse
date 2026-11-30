@@ -303,7 +303,7 @@ def water_reflection_sky(panorama, reflection, scale, output):
 
 def bake(morning_path, cloud_path, output, detail_path=None):
     sky = json.loads(PREVIOUS.read_text())
-    sky["airHalfDistance"] = 14400
+    sky["airHalfDistance"] = 21600
     day = sky["daylight"]
     morning_digest = hashlib.md5(morning_path.read_bytes()).hexdigest()
     if morning_digest == "e403ba6805b2e6b7da51a13a4aaab898":
