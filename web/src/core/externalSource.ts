@@ -128,6 +128,8 @@ export interface VectorContent {
   readonly facadeReflections?: FacadeReflections;
   readonly waterlineEdits?: readonly WaterlineEdit[];
   readonly groundLayers?: readonly GroundLayer[];
+  /** Contrast of the stone grain within each mapped paving slab, from 0 to 1. */
+  readonly paverGrain?: number;
   readonly waterReflection?: 'scene';
   readonly extrusion: {
     readonly facade?: 'urban';
@@ -393,6 +395,7 @@ export function externalContentOf(entity: EntityBody): ExternalContent | null {
       (style.distantZoom !== undefined &&
         (!finite(style.distantZoom, 0, 20) || !Number.isInteger(style.distantZoom))) ||
       (raw.waterLayer !== undefined && !field(raw.waterLayer)) ||
+      (raw.paverGrain !== undefined && !finite(raw.paverGrain, 0, 1)) ||
       (raw.rippleWindFrom !== undefined &&
         (!raw.waterLayer || !finite(raw.rippleWindFrom, 0, 360))) ||
       (raw.facadeReflections !== undefined &&
@@ -444,6 +447,7 @@ export function externalContentOf(entity: EntityBody): ExternalContent | null {
       reference,
       extrusion: style,
       ...(groundLayers ? { groundLayers } : {}),
+      ...(raw.paverGrain !== undefined ? { paverGrain: raw.paverGrain } : {}),
       ...(raw.facadeReflections ? { facadeReflections: raw.facadeReflections } : {}),
       ...(raw.waterSample ? { waterSample: raw.waterSample } : {}),
       ...(raw.waterlineEdits ? { waterlineEdits: raw.waterlineEdits } : {}),
