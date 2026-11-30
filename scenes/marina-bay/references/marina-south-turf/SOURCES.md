@@ -31,3 +31,11 @@ The 96 × 96 coverage raster comes from eight Sentinel-2 L2A observations of til
 Rebuild the north-up Web Mercator mask with `python scenes/marina-bay/scripts/bake-turf-survey.py --civic-coverage CACHE OUTPUT.png`. The script prints the rectangle for the scene environment.
 
 The turf mask for the Civic District stores the Sentinel vegetation survey in red and mapped lawns in green. The lawn boundaries come from 40 closed OpenStreetMap ways for grass, meadow and the Padang playing field. The GeoJSON retains their way IDs. Rebuild the PNG with `python3 scenes/marina-bay/scripts/bake-civic-lawns.py` and Pillow. [© OpenStreetMap contributors, ODbL](https://www.openstreetmap.org/copyright)
+
+## Marina East vegetation exposure
+
+The combined map stores the Gardens saturation footprint in red and the exposure footprint in green. The Gardens retain their original samples. For the eastern shore, four Sentinel-2 L2A observations (13 June, 17 and 22 August, and 1 October 2026) were compared with OneMap OrthoJPG zoom 17 on a 10 m UTM grid. Pixels with vegetation classifications and NDVI above 0.48 on at least three dates received an exposure estimate. The median log luminance ratio to local nonvegetated reference surfaces accounts for exposure differences between images. The local estimate tapers over five cells at the edges. The coverage includes grass and tree crowns.
+
+In 7,361 clear vegetated cells from 31 October, held out from fitting, the mean absolute discrepancy in normalized luminance fell from 0.83 to 0.18 stops. The 22 November image had only eleven clear reference cells. The shader preserves the aerial detail within each cell. Two independent rooftop photographs also show a darker east bank relative to open water. [Copernicus terms](https://dataspace.copernicus.eu/terms-and-conditions) · [OneMap imagery terms](https://www.onemap.gov.sg/termsofuse) · [Dietmar Rabich](https://commons.wikimedia.org/?curid=85567180) · [Ank Kumar](https://commons.wikimedia.org/?curid=121317196)
+
+Rebuild with `python scenes/marina-bay/scripts/bake-east-bank-exposure.py EAST_BAND_CACHE TILE_CACHE OUTPUT.png`. The band cache uses the Marina East 10 m grid. The tile cache can be shared with the Gardens bake. The script reports the held-out errors, map rectangle and texture digest.

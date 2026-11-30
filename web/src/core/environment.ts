@@ -67,6 +67,8 @@ export interface GeographicMap extends GeographicReference {
     readonly reflectanceScale?: readonly [number, number, number];
   };
   readonly vegetationExposure?: MapCoverage & {
+    /** Optional luminance mask. Red continues to weight saturation. */
+    readonly exposureChannel?: 'green';
     readonly stops: number;
     readonly saturation?: number;
   };
@@ -398,6 +400,7 @@ export function environmentOf(entity: EntityBody): Environment | null {
         ? {
             ...coverage,
             stops: vegetation.stops,
+            ...(vegetation.exposureChannel === 'green' ? { exposureChannel: 'green' as const } : {}),
             ...(finite(vegetation.saturation, 0, 3) ? { saturation: vegetation.saturation } : {}),
           }
         : undefined;

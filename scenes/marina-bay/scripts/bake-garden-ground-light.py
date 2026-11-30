@@ -13,11 +13,12 @@ from scipy.ndimage import gaussian_filter
 def bake(cache, output):
     scene = Path(__file__).resolve().parents[1]
     config = json.loads((scene / 'build/environment.json').read_text())['props']['environment']['map']
-    region = config['vegetationExposure']
+    # The original Gardens survey occupies this rectangle inside the combined map.
+    garden_rect = (0.7884980458201676, 0.4964270008638193, 0.7885291874166837, 0.4964557469529111)
     source = config['sources'][0]['urlTemplate']
     zoom = 17
     tiles_per_axis = 2 ** zoom
-    left, top, right, bottom = np.array(region['rect']) * tiles_per_axis
+    left, top, right, bottom = np.array(garden_rect) * tiles_per_axis
 
     # The apron allows the luminance filter to operate across original tile boundaries.
     x0, y0 = math.floor(left) - 1, math.floor(top) - 1
