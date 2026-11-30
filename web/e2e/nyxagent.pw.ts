@@ -62,6 +62,7 @@ test('AI 页面动作切换空间、视图、草稿和镜头，保留同一个 W
       const response = await route.fetch({
         url: url.href,
         method: 'GET',
+        maxRetries: 1,
         headers: { Authorization: share },
       });
       if (second && response.headers()['content-type']?.includes('json'))

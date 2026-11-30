@@ -145,7 +145,7 @@ async function prepare(
     });
   }
   await page.route('**/api/public/previews', async (route) => {
-    const response = await route.fetch();
+    const response = await route.fetch({ maxRetries: 1 });
     const preview = await response.json();
     const make = (id: string, sources: ReturnType<typeof source>[], reference?: object) => ({
       id,

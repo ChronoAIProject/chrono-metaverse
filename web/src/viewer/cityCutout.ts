@@ -50,9 +50,20 @@ export function applyCrownSkylight(material: THREE.Material) {
   material.customProgramCacheKey = () => key + '|crown-skylight';
   material.onBeforeCompile = function (shader, renderer) {
     compile.call(this, shader, renderer);
-    shader.fragmentShader = shader.fragmentShader.replace(
-      '#include <lights_fragment_begin>',
-      `#include <lights_fragment_begin>
+    // The canopy atlas projects the same foliage onto intersecting depth slices.
+    // Fade a grazing slice as its projected leaves collapse into thin strips.
+    shader.fragmentShader = shader.fragmentShader
+      .replace(
+        '#include <alphatest_fragment>',
+        `vec3 sliceNormal = cross(dFdx(vViewPosition), dFdy(vViewPosition));
+         float sliceFacing = abs(dot(sliceNormal, normalize(vViewPosition))) *
+           inversesqrt(max(dot(sliceNormal, sliceNormal), 1e-20));
+         diffuseColor.a *= smoothstep(0.0, 0.5, sliceFacing);
+         #include <alphatest_fragment>`,
+      )
+      .replace(
+        '#include <lights_fragment_begin>',
+        `#include <lights_fragment_begin>
        #if defined(USE_LIGHT_PROBES) && defined(RE_IndirectDiffuse)
          vec3 facing = faceforward(geometryNormal, -geometryViewDir, geometryNormal);
          vec3 backSky = max(vec3(0.0), getLightProbeIrradiance(lightProbe, -facing));
@@ -64,7 +75,7 @@ export function applyCrownSkylight(material: THREE.Material) {
          vec3 transmission = min(reflectance * vec3(1.04, 0.953, 0.0), max(vec3(0.0), 1.0 - reflectance));
          reflectedLight.indirectDiffuse += backSky * BRDF_Lambert(transmission) * singleLayer;
        #endif`,
-    );
+      );
   };
 }
 
