@@ -154,7 +154,7 @@ it('keeps a level skyline view and a ground-level walking view on their orbit ta
     [new THREE.Vector3(0, 170, 0), new THREE.Vector3(100, 169.9, 0)],
     [new THREE.Vector3(0, 2, 0), new THREE.Vector3(5, 1, 0)],
     [new THREE.Vector3(0, 80, 0), new THREE.Vector3(120, 0, 0)],
-  ]) {
+  ] as const) {
     const centers = [undefined, 0].map((groundY) => {
       const sun = new CitySun();
       const light = new THREE.DirectionalLight();
