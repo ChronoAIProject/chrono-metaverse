@@ -61,7 +61,10 @@ export interface GeographicMap extends GeographicReference {
     'source' | 'featureIds' | 'center' | 'radius' | 'reflectance'
   > & { readonly layer: string };
   readonly turfDetailCoverage?: MapCoverage;
-  readonly vegetationExposure?: MapCoverage & { readonly stops: number; readonly saturation?: number };
+  readonly vegetationExposure?: MapCoverage & {
+    readonly stops: number;
+    readonly saturation?: number;
+  };
   readonly turfColorSurvey?: TurfColorSurvey;
   readonly rippleShelter?: SurfaceRaster & { readonly windFrom: number };
   /** Ocean coverage in normalized Web Mercator coordinates, north-west origin. */
