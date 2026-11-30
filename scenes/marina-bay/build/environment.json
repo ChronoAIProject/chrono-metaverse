@@ -55,7 +55,7 @@
         "daylight": {
           "azimuth": 36.051,
           "elevation": 40.1473,
-          "directFraction": 0.62,
+          "directFraction": 0.5,
           "sunColor": [
             1.06352,
             0.99158,
@@ -170,6 +170,6 @@
       "title": "Qwantani Mid Morning (Pure Sky)",
       "page": "https://polyhaven.com/a/qwantani_mid_morning_puresky"
     },
-    "日间照明": "太阳仰角 40.15°，真北顺时针 88°，水平直射光占 62%。天空、水面反射与漫射光照使用同一组晨间辐射数据。"
+    "日间照明": "太阳仰角 40.15°，真北顺时针 88°，水平直射光占 50%。天空、水面反射与漫射光照使用同一组晨间辐射数据。"
   }
 }
