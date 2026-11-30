@@ -13,7 +13,15 @@ export function withBoatQuay(surroundings: EntityBody): EntityBody {
   const existing = 'excludeBounds' in style && Array.isArray(style.excludeBounds) ? style.excludeBounds : [];
   const masks: number[][] = JSON.parse(readFileSync(new URL('./boat-quay-exclusions.json', import.meta.url), 'utf8'));
   const saved = new Set(existing.map((bounds) => JSON.stringify(bounds)));
-  const excludeBounds = [...existing, ...masks.filter((bounds) => !saved.has(JSON.stringify(bounds)))];
+  const combined = [...existing, ...masks.filter((bounds) => !saved.has(JSON.stringify(bounds)))];
+  // The saved city entity is near its props limit. Each listed rectangle is fully inside
+  // the union of its two neighbours. Keep it on older bases missing either neighbour.
+  const overlaps: { bounds: number[]; coveredBy: number[][] }[] = JSON.parse(
+    readFileSync(new URL('../references/civic-building-mask-overlaps.json', import.meta.url), 'utf8'),
+  );
+  const redundant = new Set(overlaps.filter(row => row.coveredBy.every(b => saved.has(JSON.stringify(b))))
+    .map(row => JSON.stringify(row.bounds)));
+  const excludeBounds = combined.filter(b => !redundant.has(JSON.stringify(b)));
   const survey: { tileSource: string; features: { featureId: number }[] } = JSON.parse(
     readFileSync(new URL('../references/pedestrian-asphalt.json', import.meta.url), 'utf8'),
   );
@@ -28,7 +36,11 @@ export function withBoatQuay(surroundings: EntityBody): EntityBody {
           (layer.excludeFeatureIds !== undefined && !Array.isArray(layer.excludeFeatureIds))) return layer;
       const ids = new Set<number>(layer.excludeFeatureIds);
       for (const { featureId } of survey.features) ids.add(featureId);
-      return { ...layer, excludeFeatureIds: [...ids] };
+      const pitch: { featureId: number; slabMeters: number } = JSON.parse(
+        readFileSync(new URL('../references/esplanade-paving.json', import.meta.url), 'utf8'),
+      );
+      return { ...layer, excludeFeatureIds: [...ids],
+        paverPitchMeters: { ...layer.paverPitchMeters, [pitch.featureId]: pitch.slabMeters } };
     }) };
   }
   const shoreSurveys = ['ns-square-waterfront', 'bay-landings'].map(name =>

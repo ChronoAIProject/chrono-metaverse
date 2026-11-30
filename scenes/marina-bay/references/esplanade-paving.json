@@ -1,0 +1,8 @@
+{
+  "featureId": 10158827292,
+  "source": "https://www.openstreetmap.org/way/1015882729",
+  "photograph": "https://commons.wikimedia.org/wiki/File:Singapore_-_panoramio_(32).jpg",
+  "photoResolution": [3264, 2448],
+  "slabMeters": 0.6,
+  "measurement": "Perspective rectification of the path photograph gave 0.62 to 0.65 m between neighbouring longitudinal joints. With the same ground plane and camera, the original 0.4 m scene module appeared approximately 0.44 m wide. The 1.5 scale factor uses the square granite scan."
+}
