@@ -493,11 +493,15 @@ export default function build(base: BuildBase, kit: Kit) {
       }
     }
     const gardenExposure = authoredMap.vegetationExposure;
-    if (gardenExposure && (
-      isDeepStrictEqual(map.vegetationExposure, { ...gardenExposure, stops: -0.75, saturation: 1.5 }) ||
-      isDeepStrictEqual(map.vegetationExposure, { ...gardenExposure, saturation: 1.5 })
-    )) {
+    const formerGarden = { ...gardenExposure, texture: '4c838144dd96db7606ae10bb178a1b950eea59ca1f3d880145d382018c2dd9cf' };
+    if (gardenExposure && [
+      { ...formerGarden, stops: -0.75, saturation: 1.5 },
+      { ...formerGarden, stops: -1.95, saturation: 1.5 },
+      { ...formerGarden, stops: -1.95, saturation: 2 },
+    ].some(previous => isDeepStrictEqual(map.vegetationExposure, previous))) {
       map.vegetationExposure = gardenExposure;
+      textures.delete(formerGarden.texture);
+      textures.add(gardenExposure.texture);
     }
     const savedShelter = map.rippleShelter?.texture;
     const previousShelters = [
