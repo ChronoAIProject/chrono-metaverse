@@ -16,6 +16,7 @@ export function mapWaterMaterial(
     center: THREE.Vector3;
     reflectance: THREE.Color;
     rmsGravitySlope?: number;
+    gravityHeading?: number;
     rmsRippleSlope?: number;
   },
   downwindHeading?: number,
@@ -30,6 +31,9 @@ export function mapWaterMaterial(
   const first = new THREE.Vector2(-11.4, 27.1).rotateAround(origin, rotation);
   const second = new THREE.Vector2(9.4, 20.2).rotateAround(origin, rotation);
   const measuredRipples = sample?.rmsRippleSlope;
+  // Rotate the sample coordinates into the wave frame and slopes back into the water plane.
+  const gravityRotation =
+    sample?.gravityHeading === undefined ? 0 : Math.atan2(0.6, 0.8) + sample.gravityHeading;
   const downwind = new THREE.Vector2(0, 1).rotateAround(origin, rotation);
   const viewport = new THREE.Vector4();
   const material = new THREE.ShaderMaterial({
@@ -81,6 +85,14 @@ export function mapWaterMaterial(
             reflectanceReady: { value: false },
             rippleRms: { value: measuredRipples },
             rippleDownwind: { value: downwind },
+            gravityFrame: {
+              value: [
+                Math.cos(gravityRotation),
+                Math.sin(gravityRotation),
+                -Math.sin(gravityRotation),
+                Math.cos(gravityRotation),
+              ],
+            },
             waterPixelStep: { value: new THREE.Vector2() },
           }
         : {}),
@@ -181,6 +193,7 @@ export function mapWaterMaterial(
         uniform bool reflectanceReady;
         uniform float rippleRms;
         uniform vec2 rippleDownwind;
+        uniform mat2 gravityFrame;
         #ifdef RIPPLE_SHELTER
           uniform sampler2D rippleShelter;
           uniform mat3 shelterTransform;
@@ -319,7 +332,7 @@ export function mapWaterMaterial(
             // Phase velocities in the two slope maps' wind-aligned frames, in metres per second.
             const vec2 gravityVelocity = vec2(0.1911, 1.8816);
             const vec2 rippleVelocity = vec2(0.135, 1.05);
-            vec4 longWaves = texture2D(gravityField, (meters + 7.2*drift - gravityVelocity * time) / 32.0);
+            vec4 longWaves = texture2D(gravityField, (gravityFrame * meters + 7.2*drift - gravityVelocity * time) / 32.0);
             float shortPatch = 8.0;
             #ifdef LOCAL_RIPPLES
               shortPatch = mix(shortPatch, bodyRipplePatch, bodyWeight);
@@ -343,11 +356,12 @@ export function mapWaterMaterial(
             #ifdef LOCAL_RIPPLES
               shortRms = mix(shortRms, gust * bodyRippleRms, bodyWeight);
             #endif
-            vec2 reservoirSlope = longRms * longMean + shortRms * (shortMean * direction);
+            vec2 reservoirSlope = longRms * (longMean * gravityFrame) + shortRms * (shortMean * direction);
             normalXZ = mix(normalXZ, reservoirSlope * wind, waveWeight);
             vec2 longVariance = slopeVariance(longWaves, longMean) * longRms * longRms;
             vec2 shortVariance = slopeVariance(shortWaves, shortMean) * shortRms * shortRms;
-            spectralVariance = vec3(longVariance.x, 0.0, longVariance.y)
+            spectralVariance = longVariance.x * secondMoment(vec2(1,0) * gravityFrame)
+                             + longVariance.y * secondMoment(vec2(0,1) * gravityFrame)
                              + shortVariance.x * secondMoment(vec2(1,0) * direction)
                              + shortVariance.y * secondMoment(vec2(0,1) * direction);
           }

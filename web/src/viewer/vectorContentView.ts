@@ -205,6 +205,12 @@ export class VectorContentItem {
               center: new THREE.Vector3(center.x, center.z, sample.radius),
               reflectance: new THREE.Color().fromArray(sample.reflectance),
               rmsGravitySlope: sample.rmsGravitySlope,
+              gravityHeading:
+                sample.gravityWaveFrom === undefined
+                  ? undefined
+                  : THREE.MathUtils.degToRad(
+                      180 - sample.gravityWaveFrom + config.reference.heading + placement.rotation,
+                    ),
               rmsRippleSlope: sample.rmsRippleSlope,
             }
           : undefined,
