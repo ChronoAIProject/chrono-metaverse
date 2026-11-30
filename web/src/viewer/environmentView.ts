@@ -276,7 +276,7 @@ export class EnvironmentView {
     for (const metal of this.metals) this.lightMetal(metal);
   }
 
-  update(camera: THREE.PerspectiveCamera, orbitalGlobe = false): void {
+  update(camera: THREE.PerspectiveCamera, orbitalGlobe = false): number | undefined {
     if (!this.map) return;
     this.map.group.updateWorldMatrix(true, false);
     const center = this.map.reference.center.clone().applyMatrix4(this.map.group.matrixWorld);
@@ -289,6 +289,7 @@ export class EnvironmentView {
     }
     this.map.group.visible = !orbitalGlobe;
     if (!orbitalGlobe) this.map.update(camera);
+    return origin.y;
   }
 
   private clear(): void {
