@@ -28,7 +28,11 @@ export function withBoatQuay(surroundings: EntityBody): EntityBody {
           (layer.excludeFeatureIds !== undefined && !Array.isArray(layer.excludeFeatureIds))) return layer;
       const ids = new Set<number>(layer.excludeFeatureIds);
       for (const { featureId } of survey.features) ids.add(featureId);
-      return { ...layer, excludeFeatureIds: [...ids] };
+      const pitch: { featureId: number; slabMeters: number } = JSON.parse(
+        readFileSync(new URL('../references/esplanade-paving.json', import.meta.url), 'utf8'),
+      );
+      return { ...layer, excludeFeatureIds: [...ids],
+        paverPitchMeters: { ...layer.paverPitchMeters, [pitch.featureId]: pitch.slabMeters } };
     }) };
   }
   const shoreSurveys = ['ns-square-waterfront', 'bay-landings'].map(name =>

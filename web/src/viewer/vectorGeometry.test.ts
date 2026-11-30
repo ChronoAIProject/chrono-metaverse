@@ -216,6 +216,37 @@ describe('通用矢量三维内容', () => {
     expect(variants(tile.x, 3968, 4224)[1]).toBe(variants(tile.x + 1, -128, 128)[1]);
   });
 
+  it('scales the surveyed paving face and curb UVs by feature ID', () => {
+    const mapping = {
+      layer: 'shapes',
+      property: 'elevation',
+      values: ['24'],
+      material: 'pavers',
+    } as const;
+    const surfaces = vectorGeometry(
+      vectorTileFixture(24, true),
+      tile,
+      reference,
+      style,
+      false,
+      undefined,
+      [
+        mapping,
+        { ...mapping, paverPitchMeters: { 1: 0.6 } },
+        { ...mapping, paverPitchMeters: { 2: 0.6 } },
+      ],
+    ).ground;
+    const [base, surveyed, other] = surfaces.map(({ geometry }) => geometry.getAttribute('uv'));
+    expect(base!.count).toBeGreaterThan(24);
+    for (let i = 0; i < base!.count; i++) {
+      for (const get of ['getX', 'getY'] as const) {
+        expect(surveyed![get](i)).toBeCloseTo(base![get](i) / 1.5, 2);
+        expect(other![get](i)).toBe(base![get](i));
+      }
+    }
+    surfaces.forEach(({ geometry }) => geometry.dispose());
+  });
+
   it('仅重建已配置的地表，草坪保留洞口，铺装有独立的压顶石和立缘', () => {
     const mapping = { layer: 'shapes', property: 'elevation', values: ['24'] } as const;
     const surfaces = vectorGeometry(

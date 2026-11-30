@@ -65,6 +65,8 @@ export interface GroundLayer {
   readonly property: string;
   readonly values: readonly string[];
   readonly material: 'turf' | 'pavers';
+  /** Distance between slab joints in metres, keyed by vector feature ID. */
+  readonly paverPitchMeters?: Readonly<Record<string, number>>;
   /** Stable feature IDs from this source whose surveyed surface uses the underlying imagery. */
   readonly excludeFeatureIds?: readonly number[];
 }
@@ -339,6 +341,7 @@ export function externalContentOf(entity: EntityBody): ExternalContent | null {
         groundLayers.length > 4 ||
         !groundLayers.every((item) => {
           const g = record(item);
+          const pitches = record(g?.paverPitchMeters);
           return (
             g &&
             field(g.layer) &&
@@ -348,6 +351,15 @@ export function externalContentOf(entity: EntityBody): ExternalContent | null {
             g.values.length <= 32 &&
             g.values.every(field) &&
             (g.material === 'turf' || g.material === 'pavers') &&
+            (g.paverPitchMeters === undefined ||
+              (g.material === 'pavers' &&
+                pitches !== null &&
+                Object.entries(pitches).every(
+                  ([id, pitch]) =>
+                    /^(0|[1-9]\d*)$/.test(id) &&
+                    Number.isSafeInteger(Number(id)) &&
+                    finite(pitch, 0.01, 10),
+                ))) &&
             (g.excludeFeatureIds === undefined ||
               (Array.isArray(g.excludeFeatureIds) &&
                 g.excludeFeatureIds.every((id) => Number.isSafeInteger(id) && id >= 0)))
