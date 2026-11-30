@@ -486,6 +486,9 @@ export class GeographicMap {
                     turfScan: this.turfScan,
                     turfRect: { value: turfRect },
                     lawnChannel: { value: turfCoverage.lawnChannel === 'green' ? 1 : 0 },
+                    turfReflectanceScale: {
+                      value: new THREE.Vector3(...(turfCoverage.reflectanceScale ?? [1, 1, 1])),
+                    },
                   }
                 : undefined,
             );
