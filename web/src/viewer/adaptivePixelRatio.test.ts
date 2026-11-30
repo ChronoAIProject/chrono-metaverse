@@ -61,9 +61,12 @@ describe('optional supersampling', () => {
     expect(small.changes).toEqual([1.5]);
     expect(scale.configure(true, 1, 1536, 801)).toBe(1);
     const stable = run(scale, small.time, 1000 / 60, 180);
-    expect(stable.changes).toEqual([1.25]);
+    expect(stable.changes).toEqual([1.375]);
     expect(run(scale, stable.time, 25, 60).changes).toEqual([1]);
-    expect(scale.configure(true, 1, 1920, 1017)).toBeUndefined();
-    expect(run(scale, 8000, 1000 / 60, 180).changes).toEqual([]);
+    expect(scale.configure(true, 1, 1600, 900)).toBeUndefined();
+    const wider = run(scale, 12000, 1000 / 60, 180);
+    expect(wider.changes).toEqual([1.25]);
+    expect(scale.configure(true, 1, 1920, 1017)).toBe(1);
+    expect(run(scale, wider.time, 1000 / 60, 180).changes).toEqual([]);
   });
 });

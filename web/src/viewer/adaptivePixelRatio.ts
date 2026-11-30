@@ -15,8 +15,9 @@ export class AdaptivePixelRatio {
     if (enabled && native === 1) {
       const pixels = width * height;
       const budget = 2_400_000;
-      if (pixels * 1.5 ** 2 <= budget) target = 1.5;
-      else if (pixels * 1.25 ** 2 <= budget) target = 1.25;
+      // Eighth steps use the available pixels without resizing for tiny layout changes.
+      const affordable = Math.floor(8 * Math.sqrt(budget / pixels)) / 8;
+      if (affordable >= 1.25) target = Math.min(1.5, affordable);
     }
     if (this.native === native && this.target === target) return;
     const old = this.boosted ? this.target : this.native;
