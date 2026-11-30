@@ -8,7 +8,7 @@ import paversColor from '../assets/geography/pavers-color.webp';
 import paversSurface from '../assets/geography/pavers-surface.webp';
 
 /** 两张贴图还原一套实物材质，线性表面图的 R、G 为切线法线，B 为粗糙度。 */
-export function groundSurfaceMaterial(kind: GroundLayer['material']) {
+export function groundSurfaceMaterial(kind: GroundLayer['material'], paverGrain = 1) {
   const turf = kind === 'turf';
   const loader = new THREE.TextureLoader();
   let loaded = 0;
@@ -60,8 +60,14 @@ export function groundSurfaceMaterial(kind: GroundLayer['material']) {
       if (filmSky) material.envMapRotation.copy(scene.backgroundRotation);
     };
   }
-  material.customProgramCacheKey = () => 'ground:' + kind + (filmSky ? ':film-sky' : '');
+  const adjustGrain = !turf && paverGrain < 1;
+  material.customProgramCacheKey = () =>
+    'ground:' + kind + (filmSky ? ':film-sky' : '') + (adjustGrain ? ':stone-grain' : '');
   material.onBeforeCompile = (shader) => {
+    if (adjustGrain) {
+      shader.uniforms.paverGrain = { value: paverGrain };
+      shader.fragmentShader = 'uniform float paverGrain;\n' + shader.fragmentShader;
+    }
     if (!turf) {
       // 面与压顶石各自展开 UV，米制位置让一片湿痕能连续绕过石缘。
       shader.vertexShader =
@@ -114,7 +120,22 @@ export function groundSurfaceMaterial(kind: GroundLayer['material']) {
       float batch=surfaceCorner(slab);
       vec2 offset=floor(vec2(batch,surfaceCorner(slab+ivec2(73,11)))*4.99)/5.0;
       vec2 dx=dFdx(uvA), dy=dFdy(uvA);
-      vec3 albedo=textureGrad(map,uvA+offset,dx,dy).rgb * mix(.88,1.13,batch);
+      vec3 albedo=textureGrad(map,uvA+offset,dx,dy).rgb;
+      ${
+        adjustGrain
+          ? `// Average the interior of this slab at the corresponding mip level.
+      vec2 cell=fract((uvA-vec2(.0955,0.))*5.0);
+      vec2 centre=uvA+offset+(0.5-cell)/5.0;
+      float lod=log2(float(textureSize(map,0).x)/10.0);
+      vec3 meanColor=max(textureLod(map,centre,lod).rgb,vec3(0.0001));
+      vec2 edges=min(cell,1.0-cell);
+      float interior=smoothstep(0.013,0.042,min(edges.x,edges.y));
+      vec3 grain=max(albedo/meanColor,vec3(0.0001));
+      albedo=mix(albedo,meanColor*pow(grain,vec3(paverGrain)),interior);
+      `
+          : ''
+      }
+      albedo*=mix(.88,1.13,batch);
       vec4 props=textureGrad(normalMap,uvA+offset,dx,dy);
       float retention=clamp((props.a*255.0-128.0)/124.0,0.0,1.0);
       float moisture=surfaceField(pavingMeters*0.13)*0.72+surfaceField(pavingMeters*0.38)*0.28;

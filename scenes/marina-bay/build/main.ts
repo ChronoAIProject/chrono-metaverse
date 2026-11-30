@@ -25,23 +25,24 @@ export function withBoatQuay(surroundings: EntityBody): EntityBody {
   const survey: { tileSource: string; features: { featureId: number }[] } = JSON.parse(
     readFileSync(new URL('../references/pedestrian-asphalt.json', import.meta.url), 'utf8'),
   );
-  let ground: { groundLayers?: unknown[] } = {};
+  const ground: { groundLayers?: unknown[]; paverGrain?: number } = {};
   if ('sources' in content && Array.isArray(content.sources) && content.sources.length === 1 &&
       content.sources[0]?.url === survey.tileSource &&
       'groundLayers' in content && Array.isArray(content.groundLayers)) {
     // OpenMapTiles groups asphalt and stone areas under the same pedestrian subclass.
-    ground = { groundLayers: content.groundLayers.map((layer) => {
+    const paving: { featureId: number; slabMeters: number; grain: number } = JSON.parse(
+      readFileSync(new URL('../references/esplanade-paving.json', import.meta.url), 'utf8'),
+    );
+    ground.groundLayers = content.groundLayers.map((layer) => {
       if (layer?.layer !== 'transportation' || layer.property !== 'subclass' ||
           layer.material !== 'pavers' || !Array.isArray(layer.values) || !layer.values.includes('pedestrian') ||
           (layer.excludeFeatureIds !== undefined && !Array.isArray(layer.excludeFeatureIds))) return layer;
       const ids = new Set<number>(layer.excludeFeatureIds);
       for (const { featureId } of survey.features) ids.add(featureId);
-      const pitch: { featureId: number; slabMeters: number } = JSON.parse(
-        readFileSync(new URL('../references/esplanade-paving.json', import.meta.url), 'utf8'),
-      );
+      if (!('paverGrain' in content)) ground.paverGrain = paving.grain;
       return { ...layer, excludeFeatureIds: [...ids],
-        paverPitchMeters: { ...layer.paverPitchMeters, [pitch.featureId]: pitch.slabMeters } };
-    }) };
+        paverPitchMeters: { ...layer.paverPitchMeters, [paving.featureId]: paving.slabMeters } };
+    });
   }
   const shoreSurveys = ['ns-square-waterfront', 'bay-landings'].map(name =>
     JSON.parse(readFileSync(new URL(`../references/${name}.json`, import.meta.url), 'utf8')).waterlineEdit,

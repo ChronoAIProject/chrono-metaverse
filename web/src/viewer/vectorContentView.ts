@@ -99,7 +99,7 @@ export class VectorContentItem {
     if (!hologram)
       for (const { material } of config.groundLayers ?? []) {
         if (!this.groundMaterials.has(material))
-          this.groundMaterials.set(material, groundSurfaceMaterial(material));
+          this.groundMaterials.set(material, groundSurfaceMaterial(material, config.paverGrain));
       }
     const occlusion = surfaces?.groundSkyOcclusion;
     if (occlusion?.strength && this.groundMaterials.size && loadTexture) {
