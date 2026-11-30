@@ -48,9 +48,22 @@ if (!probe && !hostOnly) {
   const vegetation = environment.props.environment.map?.vegetationExposure;
   if (vegetation) assets.push({
     entityId: environment.entityId,
-    label: '公园航片植被覆盖',
+    label: '湾区航片植被明暗',
     assetHash: vegetation.texture,
-    path: new URL('references/marina-south-turf/park-vegetation.png', root).pathname,
+    path: new URL(vegetation.exposureChannel === 'green'
+      ? 'references/marina-south-turf/bay-vegetation-light.png'
+      : 'references/marina-south-turf/park-vegetation-light.png', root).pathname,
+    purpose: 'texture',
+    format: 'png',
+  });
+  const turfDetail = environment.props.environment.map?.turfDetailCoverage;
+  if (turfDetail) assets.push({
+    entityId: environment.entityId,
+    label: '市政区草地覆盖',
+    assetHash: turfDetail.texture,
+    path: new URL(turfDetail.lawnChannel === 'green'
+      ? 'references/marina-south-turf/civic-turf.png'
+      : 'references/marina-south-turf/civic-vegetation.png', root).pathname,
     purpose: 'texture',
     format: 'png',
   });

@@ -12,3 +12,10 @@ The north bank uses a three-metre scan of gravel and exposed soil. The Marina Ce
 
 - Gravel Ground 01 has a transfer curve in the distributed normal PNG. Decode the components using its 0.45455 gamma, resize in linear space and normalize the vectors. The resulting median tangent direction is approximately (−0.01, −0.02, 0.98). [Gravel Ground 01](https://polyhaven.com/a/gravel_ground_01)
 - Gravel Floor 02 has neutral tangent components in its original normal image. [Gravel Floor 02](https://polyhaven.com/a/gravel_floor_02)
+
+
+## Esplanade Park lawn colour
+
+The camera-height lawn and adjoining stone have different blue-to-green ratios in reference photographs of Connaught Drive, the Cenotaph and the Lim Bo Seng Memorial. The mapped ground scan uses linear RGB gains of 1, 1.01153 and 0.466516. The green gain preserves the mean Rec. 709 luminance of the scan after reducing blue by 1.1 stops. The map already blends this sample by lawn coverage and view distance. The vector ground has its own survey calibration.
+
+[Esplanade Park, NParks](https://www.nparks.gov.sg/visit/parks/park-detail/esplanade-park)

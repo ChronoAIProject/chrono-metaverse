@@ -46,6 +46,28 @@ describe('optional supersampling', () => {
     expect(run(scale, 20000, 16, 100).changes).toEqual([]);
   });
 
+  it('tries extra pixels after a steady moderate cadence and compares with native misses', () => {
+    const scale = new AdaptivePixelRatio();
+    scale.configure(true, 1, 1536, 801);
+    let time = 0;
+    const window = (frames: number, every: number) => {
+      const changes: number[] = [];
+      for (let i = 1; i <= frames; i++) {
+        time += (i % every === 0 ? 2 : 1) * (1000 / 60);
+        const ratio = scale.frame(time, true);
+        if (ratio !== undefined) changes.push(ratio);
+      }
+      return changes;
+    };
+    // One missed refresh in six gives about 51 FPS at native resolution.
+    expect(window(135, 6)).toEqual([]);
+    expect(window(180, 6)).toEqual([1.375]);
+    expect(window(180, 6)).toEqual([]);
+    // A drop to 40 FPS at the higher pixel count sends this view back to native.
+    expect(window(100, 2)).toEqual([1]);
+    expect(window(140, 6)).toEqual([]);
+  });
+
   it('protects the native cadence on high-refresh displays', () => {
     const scale = new AdaptivePixelRatio();
     scale.configure(true, 1, 1390, 747);
@@ -61,9 +83,12 @@ describe('optional supersampling', () => {
     expect(small.changes).toEqual([1.5]);
     expect(scale.configure(true, 1, 1536, 801)).toBe(1);
     const stable = run(scale, small.time, 1000 / 60, 180);
-    expect(stable.changes).toEqual([1.25]);
+    expect(stable.changes).toEqual([1.375]);
     expect(run(scale, stable.time, 25, 60).changes).toEqual([1]);
-    expect(scale.configure(true, 1, 1920, 1017)).toBeUndefined();
-    expect(run(scale, 8000, 1000 / 60, 180).changes).toEqual([]);
+    expect(scale.configure(true, 1, 1600, 900)).toBeUndefined();
+    const wider = run(scale, 12000, 1000 / 60, 180);
+    expect(wider.changes).toEqual([1.25]);
+    expect(scale.configure(true, 1, 1920, 1017)).toBe(1);
+    expect(run(scale, wider.time, 1000 / 60, 180).changes).toEqual([]);
   });
 });

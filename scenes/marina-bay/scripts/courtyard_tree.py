@@ -183,10 +183,23 @@ def preserve_crown_normals(mesh):
     mesh.visual.material.doubleSided = False
 
 
-def compact_bark(mesh, target_triangles=420, lock_border=False, max_error=None):
+def compact_bark(mesh, target_triangles=420, lock_border=False, max_error=None, *, prioritize_stem=False):
+    positions = mesh.vertices
+    normals = mesh.vertex_normals
+    if prioritize_stem:
+        # Allocate more of the simplifier's geometric error budget to the visible trunk.
+        # Only the error metric uses these coordinates. Output vertices keep their scan positions.
+        positions = positions.copy()
+        height = np.ptp(positions[:, 1])
+        if height > 0:
+            t = (positions[:, 1] - positions[:, 1].min()) / height
+            base = positions[t < .05][:, [0, 2]].mean(axis=0)
+            positions[:, [0, 2]] = (positions[:, [0, 2]] - base) / (1 + 2*t[:, None])
+            positions[:, 1] = height * np.log1p(2*t) / 2
+            normals = normals * .2
     source = {"targetTriangles": target_triangles, "lockBorder": lock_border,
-              "faces": mesh.faces.ravel().tolist(), "position": mesh.vertices.ravel().tolist(),
-              "attributes": np.column_stack((mesh.vertex_normals, mesh.visual.uv)).ravel().tolist()}
+              "faces": mesh.faces.ravel().tolist(), "position": positions.ravel().tolist(),
+              "attributes": np.column_stack((normals, mesh.visual.uv)).ravel().tolist()}
     if max_error is not None:
         source["maxError"] = max_error
     result = subprocess.run(["node", str(Path(__file__).with_name("simplify-skypark-tree.mjs"))],

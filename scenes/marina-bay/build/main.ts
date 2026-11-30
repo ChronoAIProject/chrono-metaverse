@@ -13,23 +13,36 @@ export function withBoatQuay(surroundings: EntityBody): EntityBody {
   const existing = 'excludeBounds' in style && Array.isArray(style.excludeBounds) ? style.excludeBounds : [];
   const masks: number[][] = JSON.parse(readFileSync(new URL('./boat-quay-exclusions.json', import.meta.url), 'utf8'));
   const saved = new Set(existing.map((bounds) => JSON.stringify(bounds)));
-  const excludeBounds = [...existing, ...masks.filter((bounds) => !saved.has(JSON.stringify(bounds)))];
+  const combined = [...existing, ...masks.filter((bounds) => !saved.has(JSON.stringify(bounds)))];
+  // The saved city entity is near its props limit. Each listed rectangle is fully inside
+  // the union of its two neighbours. Keep it on older bases missing either neighbour.
+  const overlaps: { bounds: number[]; coveredBy: number[][] }[] = JSON.parse(
+    readFileSync(new URL('../references/civic-building-mask-overlaps.json', import.meta.url), 'utf8'),
+  );
+  const redundant = new Set(overlaps.filter(row => row.coveredBy.every(b => saved.has(JSON.stringify(b))))
+    .map(row => JSON.stringify(row.bounds)));
+  const excludeBounds = combined.filter(b => !redundant.has(JSON.stringify(b)));
   const survey: { tileSource: string; features: { featureId: number }[] } = JSON.parse(
     readFileSync(new URL('../references/pedestrian-asphalt.json', import.meta.url), 'utf8'),
   );
-  let ground: { groundLayers?: unknown[] } = {};
+  const ground: { groundLayers?: unknown[]; paverGrain?: number } = {};
   if ('sources' in content && Array.isArray(content.sources) && content.sources.length === 1 &&
       content.sources[0]?.url === survey.tileSource &&
       'groundLayers' in content && Array.isArray(content.groundLayers)) {
     // OpenMapTiles groups asphalt and stone areas under the same pedestrian subclass.
-    ground = { groundLayers: content.groundLayers.map((layer) => {
+    const paving: { featureId: number; slabMeters: number; grain: number } = JSON.parse(
+      readFileSync(new URL('../references/esplanade-paving.json', import.meta.url), 'utf8'),
+    );
+    ground.groundLayers = content.groundLayers.map((layer) => {
       if (layer?.layer !== 'transportation' || layer.property !== 'subclass' ||
           layer.material !== 'pavers' || !Array.isArray(layer.values) || !layer.values.includes('pedestrian') ||
           (layer.excludeFeatureIds !== undefined && !Array.isArray(layer.excludeFeatureIds))) return layer;
       const ids = new Set<number>(layer.excludeFeatureIds);
       for (const { featureId } of survey.features) ids.add(featureId);
-      return { ...layer, excludeFeatureIds: [...ids] };
-    }) };
+      if (!('paverGrain' in content)) ground.paverGrain = paving.grain;
+      return { ...layer, excludeFeatureIds: [...ids],
+        paverPitchMeters: { ...layer.paverPitchMeters, [paving.featureId]: paving.slabMeters } };
+    });
   }
   const shoreSurveys = ['ns-square-waterfront', 'bay-landings'].map(name =>
     JSON.parse(readFileSync(new URL(`../references/${name}.json`, import.meta.url), 'utf8')).waterlineEdit,
@@ -67,15 +80,21 @@ export function withBoatQuay(surroundings: EntityBody): EntityBody {
       if (available.length) water = { waterlineEdits: [...previous, ...available] };
     }
   }
-  const { waterSample, rippleWind, multiDateReflectance } = JSON.parse(readFileSync(new URL('../references/marina-reservoir-water.json', import.meta.url), 'utf8'));
-  const breezySample = { ...waterSample, rmsRippleSlope: 0.1725 };
+  const { waterSample, rippleWind, multiDateReflectance, daylightColorimetry } = JSON.parse(readFileSync(new URL('../references/marina-reservoir-water.json', import.meta.url), 'utf8'));
+  const { gravityWaveFrom: _bearing, ...previousWaterSample } = waterSample;
+  const sensorSample = { ...previousWaterSample, reflectance: daylightColorimetry.sourceBandReflectance };
+  const previousDisplaySample = { ...previousWaterSample, reflectance: [0.018754, 0.029575, 0.012333] };
+  const breezySample = { ...sensorSample, rmsRippleSlope: 0.1725 };
   const centralSample = { ...breezySample, radius: 440 };
   const multiDateSample = { ...centralSample, reflectance: multiDateReflectance };
   const { rmsRippleSlope: _ripple, ...gravitySample } = multiDateSample;
   const { rmsGravitySlope: _slope, ...previousSample } = gravitySample;
   const originalRippleSample = { ...gravitySample, rmsRippleSlope: 0.115 };
   if (waterLayer && sources.some(s => s?.url === waterSample.source) &&
-      (!('waterSample' in content) || isDeepStrictEqual(content.waterSample, breezySample) ||
+      (!('waterSample' in content) || isDeepStrictEqual(content.waterSample, previousWaterSample) ||
+       isDeepStrictEqual(content.waterSample, sensorSample) ||
+       isDeepStrictEqual(content.waterSample, previousDisplaySample) ||
+       isDeepStrictEqual(content.waterSample, breezySample) ||
        isDeepStrictEqual(content.waterSample, centralSample) ||
        isDeepStrictEqual(content.waterSample, multiDateSample) ||
        isDeepStrictEqual(content.waterSample, originalRippleSample) ||
@@ -98,9 +117,12 @@ export function withBoatQuay(surroundings: EntityBody): EntityBody {
     ...existingTextures.map(hash => migrateReflections && hash === oldAtlas ? facadeReflections.texture as string : hash),
     facadeReflections.texture as string,
   ])] } : {};
-  // Leave room for the cross-tile dome exclusions in the saved 16 KiB props record.
-  const credit = surroundings.props?.['说明'] === '按现有精细模型的局部范围保护原楼体，其余位置按开放轮廓和高度绘制远近建筑；窗格与材质为程序化外观。' && 'excludeBuildingParts' in towerParts
-    ? { '说明': '实测楼体优先，轮廓楼按地图高度绘制，窗面材质为估算。' } : {};
+  // Keep the authored description within the size budget of the city's 16 KiB record.
+  const description = surroundings.props?.['说明'];
+  const compactDescription = '实测楼优先，轮廓取图高，窗材估算。';
+  const credit = (description === '按现有精细模型的局部范围保护原楼体，其余位置按开放轮廓和高度绘制远近建筑；窗格与材质为程序化外观。' && 'excludeBuildingParts' in towerParts) ||
+    (description === '实测楼体优先，轮廓楼按地图高度绘制，窗面材质为估算。' && 'waterSample' in water)
+    ? { '说明': compactDescription } : {};
   return { ...surroundings, ...textures, props: { ...surroundings.props, ...credit, externalContent: {
     ...content, ...ground, ...water, ...(addReflections ? { facadeReflections } : {}), extrusion: { ...style, excludeBounds, ...towerParts },
   } } };
@@ -181,9 +203,14 @@ function bayDaylight(saved: EntityBody | undefined, configured: EntityBody | nul
   const { radiance: _exposedRadiance, ...exposedDisplay } = exposedMorning;
   const cloudHighlightSky = JSON.parse(readFileSync(new URL('../references/qwantani-cloud-highlight-sky.json', import.meta.url), 'utf8'));
   const { radiance: _highlightRadiance, ...cloudHighlightDisplay } = cloudHighlightSky;
-  const { radiance, ...displaySky } = target.sky;
+  const { radiance, ...configuredDisplay } = target.sky;
+  // Earlier waterfront presets shared the daylight calibration of the cloud-highlight panorama.
+  const previousDisplay = { ...configuredDisplay, airHalfDistance: 14400 };
+  const displaySky = { ...previousDisplay, daylight: cloudHighlightSky.daylight };
   const { waterTexture, ...originalRadiance } = radiance ?? {};
   const previousSky = { ...displaySky, radiance: originalRadiance };
+  const waterfrontDisplay = { ...displaySky, texture: 'e4ee82e447316f4b5a69aea43e4fe2040ff1c8e5d20c459800e2dd16cdcd8bf5' };
+  const waterfrontRadiance = { ...originalRadiance, waterTexture: 'a3d3eb8d6094691dcb07aba96e76f4d238651b2e8b7edb3048910bc24c6e9321' };
   const previousTexture = '506f87975ad3d06492299504354bc8e432b74bad800e13d825aea79f3bbcf9bc';
   const previousAir = { ...previousSky, texture: previousTexture, airHalfDistance: 28800 };
   const { radiance: _previousProbe, ...previousAirDisplay } = previousAir;
@@ -193,6 +220,13 @@ function bayDaylight(saved: EntityBody | undefined, configured: EntityBody | nul
     'ed15daa79ace156cf0db282fbeddbff900882d7253580f6e1705e57fd8822400',
   ];
   const presets = [
+    configuredDisplay,
+    previousDisplay,
+    { ...previousDisplay, radiance },
+    { ...displaySky, radiance },
+    { ...waterfrontDisplay, radiance: waterfrontRadiance },
+    { ...waterfrontDisplay, radiance: originalRadiance },
+    waterfrontDisplay,
     previousSky,
     { ...previousSky, texture: previousTexture },
     { ...displaySky, texture: previousTexture },
@@ -231,8 +265,9 @@ function bayDaylight(saved: EntityBody | undefined, configured: EntityBody | nul
   if (!presets.some((preset) => isDeepStrictEqual(preset, environment.sky))) return saved;
   const textures = new Set(saved.textures);
   textures.delete(String(environment.sky.texture));
-  const oldRadiance = environment.sky.radiance as { texture?: string } | undefined;
+  const oldRadiance = environment.sky.radiance as { texture?: string; waterTexture?: string } | undefined;
   if (oldRadiance?.texture) textures.delete(oldRadiance.texture);
+  if (oldRadiance?.waterTexture) textures.delete(oldRadiance.waterTexture);
   textures.add(target.sky.texture);
   if (radiance) textures.add(radiance.texture);
   if (waterTexture) textures.add(waterTexture);
@@ -305,16 +340,17 @@ function surveyedGrassCoverage(environment: EntityBody | null, hasSurveyedCover:
   );
   // This surveyed promenade has long straight runs. Its mask omits intermediate vertices
   // within 1.5 cm of the measured edge so a full rebuild fits the environment props budget.
-  const straight = survey.grassMaskSimplification as { polygon: number; ring: number; vertices: number[] };
+  const straight = survey.grassMaskSimplifications as { polygon: number; ring: number; vertices: number[] }[];
   const compact = polygons.map(polygon => {
     const open = openRings(polygon);
     const reduced = open.map(ring => ring.map(([lon, lat]) => [
       Number(lon!.toFixed(7)), Number(lat!.toFixed(7)),
     ]));
-    if (polygon === survey.concrete[straight.polygon]) {
+    const simplification = straight.find(entry => polygon === survey.concrete[entry.polygon]);
+    if (simplification) {
       replacements.set(ringKey(reduced), reduced);
-      const source = reduced[straight.ring]!;
-      reduced[straight.ring] = straight.vertices.map(index => source[index]!);
+      const source = reduced[simplification.ring]!;
+      reduced[simplification.ring] = simplification.vertices.map(index => source[index]!);
     }
     replacements.set(ringKey(polygon), reduced);
     replacements.set(ringKey(open), reduced);
@@ -429,7 +465,7 @@ export default function build(base: BuildBase, kit: Kit) {
     ? withPromontoryLawns(withBoatQuay(surroundings), daylight)
     : [];
   let currentEnvironment = surveyedGrassCoverage(daylight, registered.length > 1);
-  type SurfaceMap = { waterReflectanceStation?: Record<string, unknown>; waterBodyColor?: unknown; longitude?: number; latitude?: number; offshore?: { texture: string }; turfColorSurvey?: { texture: string; reflectanceScale?: readonly number[] }; vegetationExposure?: { texture: string }; rippleShelter?: { texture: string } };
+  type SurfaceMap = { waterReflectanceStation?: Record<string, unknown>; waterBodyColor?: { source: string; layer: string; featureId: number; ripples?: { patchMeters: number; rmsSlope: number } }; longitude?: number; latitude?: number; offshore?: { texture: string }; turfColorSurvey?: { texture: string; reflectanceScale?: readonly number[] }; vegetationExposure?: { texture: string }; turfDetailCoverage?: { texture: string; lawnChannel?: 'green'; reflectanceScale?: readonly number[] }; rippleShelter?: { texture: string }; groundSkyOcclusion?: { texture: string } };
   const authoredMap = (configured?.props?.environment as { map?: SurfaceMap } | undefined)?.map;
   const savedEnvironment = currentEnvironment?.props?.environment as { map?: SurfaceMap } | undefined;
   // Published coordinates can differ by a few floating-point units after a JSON round trip.
@@ -441,12 +477,23 @@ export default function build(base: BuildBase, kit: Kit) {
     const map = { ...savedEnvironment.map };
     if (map.waterBodyColor === undefined && authoredMap.waterBodyColor !== undefined) {
       map.waterBodyColor = authoredMap.waterBodyColor;
+    } else if (map.waterBodyColor && !map.waterBodyColor.ripples && authoredMap.waterBodyColor?.ripples &&
+        map.waterBodyColor.source === authoredMap.waterBodyColor.source &&
+        map.waterBodyColor.layer === authoredMap.waterBodyColor.layer &&
+        map.waterBodyColor.featureId === authoredMap.waterBodyColor.featureId) {
+      map.waterBodyColor = { ...map.waterBodyColor, ripples: authoredMap.waterBodyColor.ripples };
     }
     const station = authoredMap.waterReflectanceStation;
-    if (station && (map.waterReflectanceStation === undefined || isDeepStrictEqual(
-      map.waterReflectanceStation, { ...station, center: [103.8686293, 1.2852784], radius: 640 },
-    ))) {
-      map.waterReflectanceStation = station;
+    if (station) {
+      const sampledStation = { ...station, reflectance: [0.022933, 0.054399, 0.038646] };
+      const previousDisplayStation = { ...station, reflectance: [0.033412, 0.051943, 0.026718] };
+      const originalFootprint = { ...sampledStation, center: [103.8686293, 1.2852784], radius: 640 };
+      if (map.waterReflectanceStation === undefined ||
+          isDeepStrictEqual(map.waterReflectanceStation, sampledStation) ||
+          isDeepStrictEqual(map.waterReflectanceStation, previousDisplayStation) ||
+          isDeepStrictEqual(map.waterReflectanceStation, originalFootprint)) {
+        map.waterReflectanceStation = station;
+      }
     }
     const textures = new Set(currentEnvironment.textures);
     const oldTurfColor = '8db5c83ef94f65039b1528b6d55c5980c4aaaf2060c72e89d26b3adc82edabcb';
@@ -457,6 +504,21 @@ export default function build(base: BuildBase, kit: Kit) {
         textures.delete(oldTurfColor);
         textures.add(authoredMap.turfColorSurvey.texture);
       }
+    }
+    const gardenExposure = authoredMap.vegetationExposure;
+    const originalGardenBounds = [0.7884980458201676, 0.4964270008638193, 0.7885291874166837, 0.4964557469529111];
+    const formerGarden = { rect: originalGardenBounds, texture: '4c838144dd96db7606ae10bb178a1b950eea59ca1f3d880145d382018c2dd9cf' };
+    const previousExposure = map.vegetationExposure;
+    if (gardenExposure && previousExposure && [
+      { ...formerGarden, stops: -0.75, saturation: 1.5 },
+      { ...formerGarden, stops: -1.95, saturation: 1.5 },
+      { ...formerGarden, stops: -1.95, saturation: 2 },
+      { rect: originalGardenBounds, texture: '752b581fc2d5a071e8036d8b1a6ec8eacf3883e17a18239459e0fdc41c09b6b2', stops: -2.75, saturation: 2.4102564 },
+      { rect: [0.7884979959137629, 0.4963984544003462, 0.7885704600133484, 0.4964557968593158], texture: 'df7f424fcb7beddb79a39ef8706e2abd02b28735fb1ec662cef609735201763d', stops: -2.75, saturation: 2.4102564, exposureChannel: 'green' },
+    ].some(previous => isDeepStrictEqual(previousExposure, previous))) {
+      map.vegetationExposure = gardenExposure;
+      textures.delete(previousExposure.texture);
+      textures.add(gardenExposure.texture);
     }
     const savedShelter = map.rippleShelter?.texture;
     const previousShelters = [
@@ -469,14 +531,31 @@ export default function build(base: BuildBase, kit: Kit) {
       textures.delete(savedShelter);
       textures.add(authoredMap.rippleShelter.texture);
     }
-    for (const key of ['offshore', 'turfColorSurvey', 'vegetationExposure', 'rippleShelter'] as const) {
+    const authoredTurf = authoredMap.turfDetailCoverage;
+    const previousTurf = { ...authoredTurf, texture: 'b8c53dd4a59bbbffd65698ad0477e5e59f3be72dc3eba9b89d8c7219213c41e7' };
+    delete previousTurf.lawnChannel;
+    delete previousTurf.reflectanceScale;
+    const originalParcels = { ...authoredTurf };
+    delete originalParcels.reflectanceScale;
+    if (authoredTurf?.lawnChannel === 'green' &&
+        (isDeepStrictEqual(map.turfDetailCoverage, previousTurf) || isDeepStrictEqual(map.turfDetailCoverage, originalParcels))) {
+      if (map.turfDetailCoverage?.texture) textures.delete(map.turfDetailCoverage.texture);
+      map.turfDetailCoverage = authoredTurf;
+      textures.add(authoredTurf.texture);
+    }
+    for (const key of ['offshore', 'turfColorSurvey', 'vegetationExposure', 'turfDetailCoverage', 'rippleShelter', 'groundSkyOcclusion'] as const) {
       if (!map[key] && authoredMap[key]) {
         map[key] = authoredMap[key];
         textures.add(authoredMap[key].texture);
       }
     }
     currentEnvironment = { ...currentEnvironment, textures: [...textures],
-      props: { ...currentEnvironment.props, environment: { ...savedEnvironment, map } }
+      props: {
+        ...currentEnvironment.props,
+        ...(currentEnvironment.props?.说明 === '按地理参考持续加载海陆影像，天空采用渲染器背景，无球壳边界' &&
+          map.waterBodyColor?.ripples ? { 说明: configured?.props?.说明 } : {}),
+        environment: { ...savedEnvironment, map },
+      }
     };
   }
   const authoredSettings = configured?.props?.environment as Record<string, unknown> | undefined;
@@ -594,7 +673,7 @@ export default function build(base: BuildBase, kit: Kit) {
     entities.push(surroundings);
   }
   // Sky visibility belongs to each facade at its surveyed location and to the sampled mesh revision.
-  const facadeFinishes = ['district-skylight/survey', 'financial-facade-exposure', 'waterfront-facade-daylight', 'sands-daylight/survey', 'sands-daylight/garden-balconies', 'financial-skyline-tones'].map((name) => {
+  const facadeFinishes = ['district-skylight/survey', 'financial-facade-exposure', 'waterfront-facade-daylight', 'sands-daylight/survey', 'sands-daylight/garden-balconies', 'financial-skyline-tones', 'waterfront-daylight-contrast'].map((name) => {
     const survey: { buildings: { entityId: string; source: string; output: string; previousOutputs?: string[] }[] } = JSON.parse(
       readFileSync(new URL(`../references/${name}.json`, import.meta.url), 'utf8'),
     );

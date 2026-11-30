@@ -29,6 +29,7 @@ vi.mock('three', async (original) => ({
     getContext() {
       return { SAMPLES: 0x80a9, getParameter: () => 4 };
     }
+    setOpaqueSort() {}
     setPixelRatio() {}
     setClearColor() {}
     setSize() {}

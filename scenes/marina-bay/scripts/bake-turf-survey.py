@@ -9,8 +9,8 @@ import rasterio
 from PIL import Image
 from pyproj import Transformer
 from rasterio.features import rasterize
-from rasterio.transform import from_origin
-from rasterio.warp import reproject, Resampling
+from rasterio.transform import from_bounds as grid_from_bounds, from_origin
+from rasterio.warp import reproject, Resampling, transform_bounds
 from rasterio.windows import from_bounds
 from scipy.ndimage import distance_transform_edt
 from shapely import transform
@@ -23,7 +23,7 @@ TRAINING = ("S2C_48NUG_20260613_0_L2A", "S2B_48NUG_20260817_0_L2A",
             "S2C_48NUG_20260822_0_L2A", "S2C_48NUG_20261001_0_L2A")
 
 
-def read_bands(item, cache):
+def read_bands(item, cache, bounds=BOUNDS, size=SIZE):
     cached = cache / (item + ".npz")
     if cached.exists():
         with np.load(cached) as data:
@@ -37,7 +37,7 @@ def read_bands(item, cache):
             with rasterio.open(base + band + ".tif") as image:
                 if image.crs.to_epsg() != 32648:
                     raise ValueError(f"Unexpected CRS in {item}/{band}")
-                raw = image.read(1, window=from_bounds(*BOUNDS, image.transform), out_shape=SIZE)
+                raw = image.read(1, window=from_bounds(*bounds, image.transform), out_shape=size)
             # These Earth Search COGs already have the BOA offset applied.
             bands[name] = raw if name == "scl" else np.where(raw > 0, raw.astype(np.float32) * 0.0001, np.nan)
     cache.mkdir(parents=True, exist_ok=True)
@@ -127,14 +127,51 @@ def bake_vegetation(cache, output):
     print("North-up normalized Web Mercator bounds", json.dumps(rect))
 
 
+def bake_civic_coverage(cache, output):
+    bounds = (371830, 142060, 372790, 143020)
+    size = (96, 96)
+    extra = ("S2A_48NUG_20260903_0_L2A", "S2B_48NUG_20261006_0_L2A",
+             "S2C_48NUG_20260812_0_L2A", "S2C_48NUG_20261031_0_L2A")
+    observations = []
+    for item in TRAINING + extra:
+        bands = read_bands(item, cache / "civic", bounds, size)
+        red, nir = bands["red"], bands["nir"]
+        ndvi = (nir - red) / np.maximum(0.0001, nir + red)
+        observations.append(np.where(np.isin(bands["scl"], [4, 5]), ndvi, np.nan))
+    with warnings.catch_warnings():
+        warnings.filterwarnings("ignore", "All-NaN slice encountered", RuntimeWarning)
+        median = np.nanmedian(observations, axis=0)
+    weight = np.clip((np.nan_to_num(median) - 0.42) / 0.24, 0, 1)
+    support = np.isfinite(observations).sum(axis=0) >= 3
+    y, x = np.indices(size)
+    border = np.minimum.reduce([x, y, size[1] - 1 - x, size[0] - 1 - y])
+    coverage = weight**2 * (3 - 2 * weight) * support * np.clip(border / 2, 0, 1)
+    dest = transform_bounds(32648, 3857, *bounds)
+    mask = np.zeros(size, np.uint8)
+    reproject(np.rint(coverage * 255).astype(np.uint8), mask,
+              src_crs="EPSG:32648", src_transform=grid_from_bounds(*bounds, *size),
+              dst_crs="EPSG:3857", dst_transform=grid_from_bounds(*dest, *size),
+              resampling=Resampling.bilinear)
+    Image.fromarray(mask).save(output)
+    world = 2 * np.pi * 6378137
+    west, south, east, north = dest
+    print("North-up normalized Web Mercator bounds", json.dumps(
+        [0.5 + west / world, 0.5 - north / world, 0.5 + east / world, 0.5 - south / world]))
+
+
 if __name__ == "__main__":
     parser = argparse.ArgumentParser(description=__doc__)
     parser.add_argument("cache", type=Path, help="Local cache for the cropped spectral bands")
     parser.add_argument("output", type=Path)
-    parser.add_argument("--park-vegetation", action="store_true",
+    mode = parser.add_mutually_exclusive_group()
+    mode.add_argument("--civic-coverage", action="store_true",
+                      help="Bake Civic District coverage for the scanned turf surface")
+    mode.add_argument("--park-vegetation", action="store_true",
                         help="Bake the park vegetation exposure mask instead of turf colour gains")
     args = parser.parse_args()
-    if args.park_vegetation:
+    if args.civic_coverage:
+        bake_civic_coverage(args.cache, args.output)
+    elif args.park_vegetation:
         bake_vegetation(args.cache, args.output)
     else:
         bake(args.cache, args.output)

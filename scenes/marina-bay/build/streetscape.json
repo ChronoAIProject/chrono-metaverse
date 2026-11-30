@@ -1049,7 +1049,7 @@
     "layer": "ext",
     "kind": "structure",
     "label": "滨海公园 · 步道与康乐通道林冠",
-    "assetHash": "0b811cfc11b430c13c3925d2367337ebf595ea09166b8655be865aab961899b7",
+    "assetHash": "15bc0d32d032e8d30f076dfe52c38a4b729e208da599f071cff900bcceb1d960",
     "bounds": {
       "min": [
         476.00759487527444,
@@ -1073,7 +1073,14 @@
       "林荫道": "康乐通道两侧额外 41 株雨树，树根高度取自浏览器地表。33 株树冠按 OneMap 航拍估读纵横冠幅及偏向。",
       "南侧草坪": "另有六株雨树与一株印度紫檀，树位及高度档取自名录。树冠相接的部分按航拍估读。",
       "道路位置": "https://www.openstreetmap.org/way/843399102/history/13",
-      "树形素材": "Poly Haven · Island Tree 01、Jacaranda Tree · CC0。雨树借用蓝花楹展开的分枝形态，按名录高度和估计冠宽拟合；其余树使用 Island Tree 01。"
+      "树形素材": "Poly Haven · Island Tree 01、Jacaranda Tree · CC0。雨树借用蓝花楹展开的分枝形态，按名录高度和估计冠宽拟合；其余树使用 Island Tree 01。",
+      "crownSkylightMaterial": "Esplanade Park layered broadleaf canopy",
+      "crownNormalMoments": [
+        0.49375,
+        -0.00942,
+        0.58916,
+        0.14175
+      ]
     }
   },
   {
@@ -1115,7 +1122,7 @@
     "layer": "ext",
     "kind": "structure",
     "label": "滨海公园 · 东侧林带",
-    "assetHash": "37b9057970e9e6c50ac4bbeb49cc5fda717839a9c3bb2f907384d77074a0b724",
+    "assetHash": "a621f03ba9d9b6372b314e875e3c5e9a1a6742b6de6d2d554d3829ed7c92062d",
     "bounds": {
       "min": [
         434.99230226961896,
@@ -1136,7 +1143,14 @@
       "surfaceRole": "landscape",
       "树木名录": "https://github.com/cheeaun/sgtreesdata/tree/c97d9454adfddfc984f6fa0693c57739b002e79e",
       "树木依据": "靠 Esplanade Drive 的 67 株双翼豆与洋红风铃木。树位、树种和高度档取自 NParks 2021 名录，根部按地面定位，冠幅与偏向按 OneMap 航拍估读。",
-      "树形素材": "Poly Haven · CC0。双翼豆借用 Jacaranda Tree 的分枝，洋红风铃木借用 Island Tree 01。"
+      "树形素材": "Poly Haven · CC0。双翼豆借用 Jacaranda Tree 的分枝，洋红风铃木借用 Island Tree 01。",
+      "crownSkylightMaterial": "Esplanade Drive layered crowns",
+      "crownNormalMoments": [
+        0.49375,
+        -0.00942,
+        0.58916,
+        0.14175
+      ]
     }
   },
   {
@@ -1764,7 +1778,7 @@
     "kind": "structure",
     "layer": "ext",
     "regionId": "marina-bay-exterior",
-    "assetHash": "9733b7319920a7914ae0c2c3b6220d60334129334a09322455d4dc4d9aff2d89",
+    "assetHash": "2b2ae8a84fd125b45a34a44ed0829dd18e5e0dbb463d27c26697122bf0c08a02",
     "bounds": {
       "min": [
         312.8685085019049,

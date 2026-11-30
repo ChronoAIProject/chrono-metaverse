@@ -1,0 +1,10 @@
+{
+  "featureId": 10158827292,
+  "source": "https://www.openstreetmap.org/way/1015882729",
+  "photograph": "https://commons.wikimedia.org/wiki/File:Singapore_-_panoramio_(32).jpg",
+  "photoResolution": [3264, 2448],
+  "slabMeters": 0.6,
+  "grain": 0.45,
+  "grainMeasurement": "Rectified pavement in the Connaught Drive photograph at 100 pixels per metre. The daylight reference shows less variation inside each granite slab in the 2–7 cm and 7–22 cm filter bands. Preserve the joint profile and variation between slabs.",
+  "measurement": "Perspective rectification of the path photograph gave 0.62 to 0.65 m between neighbouring longitudinal joints. With the same ground plane and camera, the original 0.4 m scene module appeared approximately 0.44 m wide. The 1.5 scale factor uses the square granite scan."
+}

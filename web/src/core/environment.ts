@@ -54,13 +54,29 @@ export interface GeographicMap extends GeographicReference {
     readonly layer: string;
     readonly featureId: number;
     readonly linearRGB: readonly [number, number, number];
+    readonly ripples?: { readonly patchMeters: number; readonly rmsSlope: number };
   };
   readonly waterReflectanceStation?: Pick<
     WaterSample,
     'source' | 'featureIds' | 'center' | 'radius' | 'reflectance'
   > & { readonly layer: string };
-  readonly vegetationExposure?: MapCoverage & { readonly stops: number };
+  readonly turfDetailCoverage?: MapCoverage & {
+    /** Green channel contains independently mapped lawn polygons. */
+    readonly lawnChannel?: 'green';
+    /** Linear RGB gains for the scanned grass mixed into mapped terrain. */
+    readonly reflectanceScale?: readonly [number, number, number];
+  };
+  readonly vegetationExposure?: MapCoverage & {
+    /** Optional luminance mask. Red continues to weight saturation. */
+    readonly exposureChannel?: 'green';
+    /** Luminance-preserving linear RGB gains weighted by the blue survey channel. */
+    readonly chromaScale?: readonly [number, number, number];
+    readonly stops: number;
+    readonly saturation?: number;
+  };
   readonly turfColorSurvey?: TurfColorSurvey;
+  /** Cosine-weighted fraction of diffuse skylight blocked above the ground. */
+  readonly groundSkyOcclusion?: SurfaceRaster & { readonly strength: number };
   readonly rippleShelter?: SurfaceRaster & { readonly windFrom: number };
   /** Ocean coverage in normalized Web Mercator coordinates, north-west origin. */
   readonly offshore?: MapCoverage & {
@@ -185,6 +201,14 @@ export interface Environment {
   readonly map?: GeographicMap;
 }
 
+function linearGains(value: unknown): readonly [number, number, number] | undefined {
+  return Array.isArray(value) &&
+    value.length === 3 &&
+    value.every((v) => typeof v === 'number' && Number.isFinite(v) && v >= 0)
+    ? [value[0], value[1], value[2]]
+    : undefined;
+}
+
 function tileSource(value: unknown): TileSource | null {
   const raw = record(value);
   if (!raw || !publicHttps(raw.urlTemplate) || !validSource(raw)) return null;
@@ -305,18 +329,18 @@ export function environmentOf(entity: EntityBody): Environment | null {
         ? { attribution: credit.attribution, page: credit.page }
         : undefined;
     const turfRaster = surfaceRaster(survey, entity);
-    const gain = survey?.reflectanceScale;
-    const reflectanceScale =
-      Array.isArray(gain) &&
-      gain.length === 3 &&
-      gain.every((v) => typeof v === 'number' && Number.isFinite(v) && v >= 0)
-        ? ([gain[0], gain[1], gain[2]] as const)
-        : undefined;
+    const reflectanceScale = linearGains(survey?.reflectanceScale);
     const turfColorSurvey = turfRaster && {
       ...(reflectanceScale ? { reflectanceScale } : {}),
       ...turfRaster,
       ...(surveyCredit ? { credit: surveyCredit } : {}),
     };
+    const occlusion = record(value.groundSkyOcclusion);
+    const skyRaster = surfaceRaster(occlusion, entity);
+    const groundSkyOcclusion =
+      skyRaster && finite(occlusion?.strength, 0, 1)
+        ? { ...skyRaster, strength: occlusion.strength }
+        : undefined;
     const shelter = record(value.rippleShelter);
     const shelterRaster = surfaceRaster(shelter, entity);
     const rippleShelter =
@@ -331,6 +355,11 @@ export function environmentOf(entity: EntityBody): Environment | null {
         : undefined;
     const body = record(value.waterBodyColor);
     const rgb = body?.linearRGB;
+    const waves = record(body?.ripples);
+    const ripples =
+      waves && finite(waves.patchMeters, 0.25, 128) && finite(waves.rmsSlope, 0.001, 1)
+        ? { patchMeters: waves.patchMeters, rmsSlope: waves.rmsSlope }
+        : undefined;
     const waterBodyColor =
       body &&
       publicHttps(body.source) &&
@@ -347,6 +376,7 @@ export function environmentOf(entity: EntityBody): Environment | null {
             layer: body.layer,
             featureId: body.featureId,
             linearRGB: [rgb[0], rgb[1], rgb[2]] as const,
+            ...(ripples ? { ripples } : {}),
           }
         : undefined;
     const station = record(value.waterReflectanceStation);
@@ -362,19 +392,41 @@ export function environmentOf(entity: EntityBody): Environment | null {
             layer,
           }
         : undefined;
+    const turf = record(value.turfDetailCoverage);
+    const turfDetailCoverage = mapCoverage(turf, entity);
+    const turfScale = linearGains(turf?.reflectanceScale);
     const vegetation = record(value.vegetationExposure);
     const coverage = mapCoverage(vegetation, entity);
+    const chromaScale = linearGains(vegetation?.chromaScale);
     const vegetationExposure =
       coverage && finite(vegetation?.stops, -4, 4)
-        ? { ...coverage, stops: vegetation.stops }
+        ? {
+            ...coverage,
+            stops: vegetation.stops,
+            ...(chromaScale?.every((gain) => gain > 0 && gain <= 4) ? { chromaScale } : {}),
+            ...(vegetation.exposureChannel === 'green'
+              ? { exposureChannel: 'green' as const }
+              : {}),
+            ...(finite(vegetation.saturation, 0, 3) ? { saturation: vegetation.saturation } : {}),
+          }
         : undefined;
     map = {
       ...reference,
       ...(waterBodyColor ? { waterBodyColor } : {}),
       ...(waterReflectanceStation ? { waterReflectanceStation } : {}),
       ...(ocean ? { offshore: ocean } : {}),
+      ...(turfDetailCoverage
+        ? {
+            turfDetailCoverage: {
+              ...turfDetailCoverage,
+              ...(turfScale ? { reflectanceScale: turfScale } : {}),
+              ...(turf?.lawnChannel === 'green' ? { lawnChannel: 'green' as const } : {}),
+            },
+          }
+        : {}),
       ...(vegetationExposure ? { vegetationExposure } : {}),
       ...(turfColorSurvey ? { turfColorSurvey } : {}),
+      ...(groundSkyOcclusion ? { groundSkyOcclusion } : {}),
       ...(rippleShelter ? { rippleShelter } : {}),
       ...(exclusions ? { grassExclusions: exclusions } : {}),
       ...(lawns ? { mownLawns: lawns } : {}),

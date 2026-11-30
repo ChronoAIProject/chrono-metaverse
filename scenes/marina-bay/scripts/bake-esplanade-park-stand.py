@@ -5,11 +5,13 @@ from pathlib import Path
 
 import numpy as np
 import trimesh
+import shapely
 from scipy.spatial import ConvexHull
 from PIL import Image
 from trimesh.visual.material import PBRMaterial
 from trimesh.visual.texture import TextureVisuals
 
+from esplanade_leaf_detail import project_crown_detail
 from fullerton_shrubs import combined
 from grove_occlusion import assign_occlusion, neighbouring_sky, use_occlusion_uv
 from scanned_canopy import ROOT, sample_scan, slices, write_tree_asset
@@ -70,6 +72,35 @@ def fit_trunk_girth(trunk, ground_y, height, lean, girth):
     trunk.vertex_normals = normals / np.linalg.norm(normals, axis=1)[:, None]
 
 
+def lift_walkway_foliage(vertices, normals, ground_y, path):
+    """Lift low crown slices inside the surveyed paving, fading into adjacent verges."""
+    clearance, transition_height, verge = 2.6, 7.0, 2.0
+    xmin, zmin, xmax, zmax = path.bounds
+    x, y, z = vertices.T
+    nearby = ((y < ground_y + transition_height) & (x > xmin - verge) &
+              (x < xmax + verge) & (z > zmin - verge) & (z < zmax + verge))
+    if not nearby.any():
+        return
+    xz = vertices[nearby][:, [0, 2]]
+
+    def path_weight(points):
+        distance = shapely.distance(shapely.points(points), path)
+        t = np.clip(distance / verge, 0, 1)
+        return 1 - t * t * (3 - 2 * t)
+
+    height = np.clip((y[nearby] - ground_y) / transition_height, 0, 1)
+    lift = clearance * (1 - height**2 * (3 - 2 * height))
+    weight = path_weight(xz)
+    vertices[nearby, 1] += lift * weight
+    # Inverse transpose of the vertical displacement, including the verge gradient.
+    slope = -6 * clearance * height * (1 - height) / transition_height
+    ny = normals[nearby, 1] / (1 + weight * slope)
+    normals[nearby, 1] = ny
+    for axis, direction in [(0, np.array([.02, 0])), (2, np.array([0, .02]))]:
+        gradient = (path_weight(xz + direction) - path_weight(xz - direction)) / .04
+        normals[nearby, axis] -= ny * lift * gradient
+
+
 def bake_stands(folder, spreading_tree, stands):
     ref = json.loads((ROOT / "references/esplanade-park-stand.json").read_text())
     reflectance = json.loads((ROOT / "references/esplanade-crown-reflectance.json").read_text())
@@ -90,15 +121,14 @@ def bake_stands(folder, spreading_tree, stands):
     if silhouette.mode != "L" or silhouette.height % 2:
         raise ValueError("Expected the stacked Esplanade Park crown opacity atlas")
     compact_alpha, spreading_alpha = np.split(np.asarray(silhouette), 2)
-    points, colors, canopy, compact_bark_mesh = sample_scan(folder, "island_tree_01")
+    # Branch junctions in the spreading scan need more triangles to keep stems connected.
+    points, colors, canopy, compact_bark_mesh = sample_scan(folder, "island_tree_01", bark_triangles=700, bark_error=.12)
     girth_survey = ROOT / "references/esplanade-trunk-girth.json"
     girths = json.loads(girth_survey.read_text())["girth"]
-    measured_compact = sample_scan(folder, "island_tree_01", bark_triangles=760, bark_error=.085)[3]
     compact_xyz, uv, compact_normals, faces, compact = slices(
         points, colors, canopy, fit_opacity=True, depth_opacity=compact_alpha,
     )
-    points, colors, canopy, spreading_bark_mesh = sample_scan(spreading_tree, "jacaranda_tree")
-    measured_spreading = sample_scan(spreading_tree, "jacaranda_tree", bark_triangles=760, bark_error=.085)[3]
+    points, colors, canopy, spreading_bark_mesh = sample_scan(spreading_tree, "jacaranda_tree", bark_triangles=778, bark_error=.12, prioritize_stem=True)
     spreading_xyz, _, spreading_normals, _, spreading = slices(
         points, colors, canopy, fit_opacity=True, depth_opacity=spreading_alpha,
     )
@@ -111,6 +141,8 @@ def bake_stands(folder, spreading_tree, stands):
     road_axes = np.array([along, [-along[1], along[0]]])
     park = ref["trees"] + avenue["trees"] + ref["southernTrees"]
     east = json.loads((ROOT / "references/esplanade-drive-grove.json").read_text())["trees"]
+    path_ref = json.loads((ROOT / "references/connaught-pedestrian-area.json").read_text())
+    path = shapely.Polygon(path_ref["localXZMetres"])
     trees = park + east
     vertices, shading, texcoords, tones, trunks, bark_tiles = [], [], [], [], [], []
     for i, tree in enumerate(trees):
@@ -150,10 +182,10 @@ def bake_stands(folder, spreading_tree, stands):
         normal_transform = np.linalg.inv(transform)
         mapped = (xyz - [.5, 0, .5]) @ transform.T + ground
         n = normals @ normal_transform
+        if i < len(park):
+            lift_walkway_foliage(mapped, n, ground[1], path)
         vertices.append(mapped)
         girth = girths.get(tree["treeId"])
-        if girth is not None:
-            bark = measured_spreading if spreading_form else measured_compact
         trunk = bark.copy()
         trunk.vertices = (bark.vertices - [.5, 0, .5]) @ transform.T + ground
         trunk_normals = bark.vertex_normals @ normal_transform
@@ -187,6 +219,7 @@ def bake_stands(folder, spreading_tree, stands):
         if silhouette.size != atlas.size:
             raise ValueError("Crown opacity and colour atlases must have the same size")
         atlas.putalpha(silhouette)
+        paint.baseColorTexture = project_crown_detail(atlas, ROOT / "references")
         scene = trimesh.Scene()
         indices = list(range(*group.indices(len(trees))))
         tree_count = len(indices)
@@ -217,7 +250,9 @@ def bake_stands(folder, spreading_tree, stands):
                 trunk_mesh.visual.vertex_attributes["color"] = np.concatenate([trunks[i].visual.vertex_attributes["color"] for i in stems])
                 scene.add_geometry(trunk_mesh, geom_name=f"{trunk_mesh.visual.material.name} {section}")
         digest, bounds = write_tree_asset(scene, finish_materials)
-        entries.append(stand_entry(east_grove, tree_count, digest, bounds, ref, avenue))
+        entry = stand_entry(east_grove, tree_count, digest, bounds, ref, avenue)
+        entry["props"]["crownNormalMoments"] = reflectance["crownNormalMoments"]
+        entries.append(entry)
     return entries
 
 
@@ -227,11 +262,13 @@ def stand_entry(east_grove, tree_count, digest, bounds, ref, avenue):
                     kind="structure", label="滨海公园 · 东侧林带", assetHash=digest, bounds=bounds,
                     material={"shading": "albedo"}, props={
                         "background": True, "surfaceRole": "landscape", "树木名录": ref["source"],
+                        "crownSkylightMaterial": "Esplanade Drive layered crowns",
                         "树木依据": f"靠 Esplanade Drive 的 {tree_count} 株双翼豆与洋红风铃木。树位、树种和高度档取自 NParks 2021 名录，根部按地面定位，冠幅与偏向按 OneMap 航拍估读。",
                         "树形素材": "Poly Haven · CC0。双翼豆借用 Jacaranda Tree 的分枝，洋红风铃木借用 Island Tree 01。"})
     return dict(entityId="bay.esplanade-park-stand",regionId="marina-bay-exterior",layer="ext",kind="structure",
                 label="滨海公园 · 步道与康乐通道林冠",assetHash=digest,bounds=bounds,
                 material={"shading":"albedo"},props={"background":True,"surfaceRole":"landscape","树木名录":ref["source"],
+                "crownSkylightMaterial":"Esplanade Park layered broadleaf canopy",
                 "树木依据":"树位、树种与树高档来自 NParks 2021 名录。航拍参考树冠色差。各树枝形、冠径与档内高度为估值。",
                 "林荫道":"康乐通道两侧额外 41 株雨树，树根高度取自浏览器地表。33 株树冠按 OneMap 航拍估读纵横冠幅及偏向。",
                 "南侧草坪":"另有六株雨树与一株印度紫檀，树位及高度档取自名录。树冠相接的部分按航拍估读。",

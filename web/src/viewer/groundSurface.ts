@@ -1,4 +1,5 @@
 import { surfaceNoise } from './surfaceVariation';
+import { skyRadiance } from './skyRadiance';
 import * as THREE from 'three';
 import type { GroundLayer } from '../core/externalSource';
 import turfColor from '../assets/geography/turf-quilt-color.webp';
@@ -7,7 +8,7 @@ import paversColor from '../assets/geography/pavers-color.webp';
 import paversSurface from '../assets/geography/pavers-surface.webp';
 
 /** 两张贴图还原一套实物材质，线性表面图的 R、G 为切线法线，B 为粗糙度。 */
-export function groundSurfaceMaterial(kind: GroundLayer['material']) {
+export function groundSurfaceMaterial(kind: GroundLayer['material'], paverGrain = 1) {
   const turf = kind === 'turf';
   const loader = new THREE.TextureLoader();
   let loaded = 0;
@@ -22,12 +23,12 @@ export function groundSurfaceMaterial(kind: GroundLayer['material']) {
     texture.anisotropy = 8;
   }
   const material = new THREE.MeshStandardMaterial({
-    color: turf ? 0xc9dbbe : 0xdde6ee,
+    color: turf ? 0xc9dbbe : 0xffffff,
     map,
     normalMap: surface,
-    // 混入底层正射图的低频树影和磨损；网格仍写入深度，近处草叶可正常遮挡。
-    transparent: true,
-    opacity: turf ? 0.76 : 0.85,
+    // Grass picks up variation from the aerial image. Stone covers the mapped ground below it.
+    transparent: turf,
+    opacity: turf ? 0.76 : 1,
     roughness: 1,
     metalness: 0,
     side: THREE.DoubleSide,
@@ -36,8 +37,37 @@ export function groundSurfaceMaterial(kind: GroundLayer['material']) {
   material.forceSinglePass = true;
   material.name = 'ground:' + kind;
   material.normalScale.setScalar(turf ? 0.72 : 0.82);
-  material.customProgramCacheKey = () => 'ground:' + kind;
+  let filmSky: THREE.Texture | null = null;
+  if (!turf) {
+    material.onBeforeRender = (_renderer, scene) => {
+      // An explicitly lit scene or a material with its own environment keeps its usual lighting.
+      if (material.envMap !== filmSky) {
+        if (filmSky) material.needsUpdate = true;
+        filmSky = null;
+        if (material.envMap) return;
+      }
+      const sky = scene.background;
+      const radiance =
+        !scene.environment &&
+        sky instanceof THREE.Texture &&
+        sky.mapping === THREE.EquirectangularReflectionMapping
+          ? (skyRadiance.get(sky) ?? null)
+          : null;
+      if (filmSky !== radiance) {
+        filmSky = material.envMap = radiance;
+        material.needsUpdate = true;
+      }
+      if (filmSky) material.envMapRotation.copy(scene.backgroundRotation);
+    };
+  }
+  const adjustGrain = !turf && paverGrain < 1;
+  material.customProgramCacheKey = () =>
+    'ground:' + kind + (filmSky ? ':film-sky' : '') + (adjustGrain ? ':stone-grain' : '');
   material.onBeforeCompile = (shader) => {
+    if (adjustGrain) {
+      shader.uniforms.paverGrain = { value: paverGrain };
+      shader.fragmentShader = 'uniform float paverGrain;\n' + shader.fragmentShader;
+    }
     if (!turf) {
       // 面与压顶石各自展开 UV，米制位置让一片湿痕能连续绕过石缘。
       shader.vertexShader =
@@ -47,6 +77,17 @@ export function groundSurfaceMaterial(kind: GroundLayer['material']) {
           '#include <begin_vertex>\n pavingMeters=position.xz;',
         );
       shader.fragmentShader = 'varying vec2 pavingMeters;\n' + shader.fragmentShader;
+      if (filmSky) {
+        // Existing sky lighting covers diffuse response. Only the retained water film reflects the panorama.
+        shader.fragmentShader = shader.fragmentShader.replace(
+          '#include <lights_fragment_maps>',
+          `vec3 dryIrradiance = iblIrradiance;
+           vec3 dryRadiance = radiance;
+           #include <lights_fragment_maps>
+           iblIrradiance = dryIrradiance;
+           radiance = mix(dryRadiance, radiance, film);`,
+        );
+      }
     }
     // 几何 UV 以米为单位。石材定向铺设，草皮交错采样两个方向，消除周期纹。
     const sample = turf
@@ -79,11 +120,28 @@ export function groundSurfaceMaterial(kind: GroundLayer['material']) {
       float batch=surfaceCorner(slab);
       vec2 offset=floor(vec2(batch,surfaceCorner(slab+ivec2(73,11)))*4.99)/5.0;
       vec2 dx=dFdx(uvA), dy=dFdy(uvA);
-      vec3 albedo=textureGrad(map,uvA+offset,dx,dy).rgb * mix(.88,1.13,batch);
+      vec3 albedo=textureGrad(map,uvA+offset,dx,dy).rgb;
+      ${
+        adjustGrain
+          ? `// Average the interior of this slab at the corresponding mip level.
+      vec2 cell=fract((uvA-vec2(.0955,0.))*5.0);
+      vec2 centre=uvA+offset+(0.5-cell)/5.0;
+      float lod=log2(float(textureSize(map,0).x)/10.0);
+      vec3 meanColor=max(textureLod(map,centre,lod).rgb,vec3(0.0001));
+      vec2 edges=min(cell,1.0-cell);
+      float interior=smoothstep(0.013,0.042,min(edges.x,edges.y));
+      vec3 grain=max(albedo/meanColor,vec3(0.0001));
+      albedo=mix(albedo,meanColor*pow(grain,vec3(paverGrain)),interior);
+      `
+          : ''
+      }
+      albedo*=mix(.88,1.13,batch);
       vec4 props=textureGrad(normalMap,uvA+offset,dx,dy);
       float retention=clamp((props.a*255.0-128.0)/124.0,0.0,1.0);
       float moisture=surfaceField(pavingMeters*0.13)*0.72+surfaceField(pavingMeters*0.38)*0.28;
-      float damp=smoothstep(0.40,0.82,retention*0.60+moisture*0.68);
+      // A joint holds more water only within a damp stretch of paving.
+      float wetArea=smoothstep(0.42,0.77,moisture);
+      float damp=wetArea*mix(0.68,1.0,retention);
       float film=damp*smoothstep(0.28,0.84,retention);
       vec2 slope=(props.rg*2.0-1.0)*(1.0-0.65*film);
       // 斜视时一个像素覆盖更多细纹，扩大湿石高光以减少闪点。
@@ -117,4 +175,39 @@ export function groundSurfaceMaterial(kind: GroundLayer['material']) {
     surface.dispose();
   });
   return material;
+}
+
+export function applyGroundSkyOcclusion(
+  material: THREE.MeshStandardMaterial,
+  texture: THREE.Texture,
+  transform: THREE.Matrix3,
+  strength: number,
+) {
+  const compile = material.onBeforeCompile.bind(material);
+  const key = material.customProgramCacheKey.bind(material);
+  material.customProgramCacheKey = () => key() + '|ground-sky';
+  material.onBeforeCompile = (shader, renderer) => {
+    compile(shader, renderer);
+    shader.uniforms.groundSky = { value: texture };
+    shader.uniforms.groundSkyTransform = { value: transform };
+    shader.uniforms.groundSkyStrength = { value: strength };
+    shader.vertexShader =
+      'uniform mat3 groundSkyTransform;\nvarying vec2 groundSkyUv;\n' +
+      shader.vertexShader.replace(
+        '#include <begin_vertex>',
+        // Curbs have strip UVs. Their positions use the same member metres as the paving.
+        '#include <begin_vertex>\ngroundSkyUv = (groundSkyTransform * vec3(position.x, -position.z, 1.0)).xy;',
+      );
+    shader.fragmentShader =
+      'uniform sampler2D groundSky;\nuniform float groundSkyStrength;\nvarying vec2 groundSkyUv;\n' +
+      shader.fragmentShader.replace(
+        '#include <aomap_fragment>',
+        `#include <aomap_fragment>
+        vec2 edgeDistance = min(groundSkyUv, 1.0 - groundSkyUv);
+        float cover = smoothstep(0.0, 0.016, min(edgeDistance.x, edgeDistance.y));
+        float blocked = texture2D(groundSky, groundSkyUv).r * cover;
+        reflectedLight.indirectDiffuse *= 1.0 - groundSkyStrength * blocked;`,
+      );
+  };
+  material.needsUpdate = true;
 }

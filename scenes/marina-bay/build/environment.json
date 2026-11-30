@@ -32,13 +32,15 @@
     }
   },
   "textures": [
-    "4c838144dd96db7606ae10bb178a1b950eea59ca1f3d880145d382018c2dd9cf",
+    "389773948e03dcddc68be08c100085c713c77adfdac1781b8b85d4973ba9a05d",
+    "4798bac63e9a00df913bfcf64fce5a9d8e4505ebc9cd620f4f12d40a4ff6e780",
     "de101dd7c52544aa5b7e598a8b2f67a9844775f7a3ce5f7ca3cd0aea314b23cc",
-    "e4ee82e447316f4b5a69aea43e4fe2040ff1c8e5d20c459800e2dd16cdcd8bf5",
+    "41c37d3c1794d65625476f5c6e75e44a68cec7a21d94527c99e41b71ac8c598e",
     "f4fc4d1101e4e7373408140d8818b0fc06baceebd6097f9e727113c980472354",
-    "a3d3eb8d6094691dcb07aba96e76f4d238651b2e8b7edb3048910bc24c6e9321",
+    "8dc5c0071148cf493c1d04f3d00c7e25c991322ae1b9c5e9765b552905912dd8",
     "b4d282645f0852dcb4360a215e623c7289fb0c942151463b27e6f4c843000e1d",
-    "23369957d48967d6a5b7ad3636db95dde38cf61005564f1e66f2ce6ef24d2be1"
+    "23369957d48967d6a5b7ad3636db95dde38cf61005564f1e66f2ce6ef24d2be1",
+    "8e2cf9a40e158de9a5b3e8fb162cf7caffe43c6b58570f14fdd6a178441413e2"
   ],
   "props": {
     "background": true,
@@ -48,13 +50,13 @@
       "multisampleCutouts": true,
       "adaptiveSupersampling": true,
       "sky": {
-        "texture": "e4ee82e447316f4b5a69aea43e4fe2040ff1c8e5d20c459800e2dd16cdcd8bf5",
+        "texture": "41c37d3c1794d65625476f5c6e75e44a68cec7a21d94527c99e41b71ac8c598e",
         "yaw": -123.4944,
-        "airHalfDistance": 14400,
+        "airHalfDistance": 21600,
         "daylight": {
           "azimuth": 36.051,
           "elevation": 40.1473,
-          "directFraction": 0.62,
+          "directFraction": 0.5,
           "sunColor": [
             1.06352,
             0.99158,
@@ -97,12 +99,30 @@
         },
         "radiance": {
           "texture": "f4fc4d1101e4e7373408140d8818b0fc06baceebd6097f9e727113c980472354",
-          "waterTexture": "a3d3eb8d6094691dcb07aba96e76f4d238651b2e8b7edb3048910bc24c6e9321",
+          "waterTexture": "8dc5c0071148cf493c1d04f3d00c7e25c991322ae1b9c5e9765b552905912dd8",
           "scale": 32
         }
       },
       "map": {
         "surfaceDetail": "urban",
+        "groundSkyOcclusion": {
+          "texture": "8e2cf9a40e158de9a5b3e8fb162cf7caffe43c6b58570f14fdd6a178441413e2",
+          "corners": [
+            [
+              103.86830185645,
+              1.29037161425
+            ],
+            [
+              103.85084604848,
+              1.29623465171
+            ],
+            [
+              103.86247655147,
+              1.27280271125
+            ]
+          ],
+          "strength": 1
+        },
         "latitude": 1.2801706774251347,
         "longitude": 103.85419949862057,
         "origin": [
@@ -133,9 +153,10 @@
             "maxZoom": 13
           }
         ],
-        "vegetationExposure": {"texture": "4c838144dd96db7606ae10bb178a1b950eea59ca1f3d880145d382018c2dd9cf", "rect": [0.7884980458201676, 0.4964270008638193, 0.7885291874166837, 0.4964557469529111], "stops": -0.75},
-        "waterReflectanceStation": {"source": "https://tiles.openfreemap.org/planet", "layer": "water", "featureIds": [95421463], "center": [103.8677308, 1.2852738], "radius": 740, "reflectance": [0.022933, 0.054399, 0.038646]},
-        "waterBodyColor": {"source": "https://tiles.openfreemap.org/planet", "layer": "water", "featureId": 22958103, "linearRGB": [0.079, 0.099, 0.038]},
+        "turfDetailCoverage": {"rect": [0.7884665415030538, 0.4964061243541089, 0.7884905181539523, 0.49643026251366096], "texture": "389773948e03dcddc68be08c100085c713c77adfdac1781b8b85d4973ba9a05d", "lawnChannel": "green", "reflectanceScale": [1, 1.01153, 0.466516]},
+        "vegetationExposure": {"texture": "4798bac63e9a00df913bfcf64fce5a9d8e4505ebc9cd620f4f12d40a4ff6e780", "rect": [0.7884979959137629, 0.4963984544003462, 0.7885704600133484, 0.4964557968593158], "stops": -2.75, "saturation": 2.4102564, "exposureChannel": "green", "chromaScale": [0.707, 1, 1.169]},
+        "waterReflectanceStation": {"source": "https://tiles.openfreemap.org/planet", "layer": "water", "featureIds": [95421463], "center": [103.8677308, 1.2852738], "radius": 740, "reflectance": [0.033325, 0.052111, 0.027695]},
+        "waterBodyColor": {"source": "https://tiles.openfreemap.org/planet", "layer": "water", "featureId": 22958103, "linearRGB": [0.079, 0.099, 0.038], "ripples": {"patchMeters": 4, "rmsSlope": 0.03098}},
         "rippleShelter": {"texture": "23369957d48967d6a5b7ad3636db95dde38cf61005564f1e66f2ce6ef24d2be1", "windFrom": 106.6, "corners": [[103.8823359836, 1.3072998398], [103.8426509961, 1.3206291297], [103.8715043741, 1.2746327179]]},
         "turfColorSurvey": {
           "reflectanceScale": [0.867054, 0.785275, 2.672289],
@@ -158,7 +179,7 @@
         }
       }
     },
-    "说明": "按地理参考持续加载海陆影像，天空采用渲染器背景，无球壳边界",
+    "说明": "流式海陆影像，无界天空背景。",
     "版权": "天空使用 Poly Haven 的三幅 CC0 全景。Qwantani Mid Morning、Kloofendal 48d Partly Cloudy 和 Kloofendal 38d Partly Cloudy 的拍摄与处理来自 Greg Zaal、Jarod Guest。https://polyhaven.com/a/qwantani_mid_morning_puresky https://polyhaven.com/a/kloofendal_48d_partly_cloudy_puresky https://polyhaven.com/a/kloofendal_38d_partly_cloudy_puresky 。地图来源在查看器常驻署名。",
     "source": {
       "library": "polyhaven",
@@ -168,6 +189,6 @@
       "title": "Qwantani Mid Morning (Pure Sky)",
       "page": "https://polyhaven.com/a/qwantani_mid_morning_puresky"
     },
-    "日间照明": "太阳仰角 40.15°，真北顺时针 88°，水平直射光占 62%。天空、水面反射与漫射光照使用同一组晨间辐射数据。"
+    "日间照明": "太阳仰角 40.15°，真北顺时针 88°，水平直射光占 50%。天空、水面反射与漫射光照使用同一组晨间辐射数据。"
   }
 }

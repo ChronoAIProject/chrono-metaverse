@@ -108,6 +108,11 @@ describe('通用环境配置', () => {
         },
       })?.map;
     expect(parse(color)?.waterBodyColor).toEqual(color);
+    const ripples = { patchMeters: 4, rmsSlope: 0.03 };
+    expect(parse({ ...color, ripples })?.waterBodyColor?.ripples).toEqual(ripples);
+    expect(parse({ ...color, ripples: { ...ripples, patchMeters: 0 } })?.waterBodyColor).toEqual(
+      color,
+    );
     for (const bad of [
       { linearRGB: [1, 2, 0] },
       { featureId: -2 },
@@ -213,10 +218,77 @@ describe('通用环境配置', () => {
         props: { ...entity.props, environment: { ...env, map: { ...map, vegetationExposure } } },
       })?.map;
     expect(parse(region)?.vegetationExposure).toEqual(region);
+    expect(parse({ ...region, exposureChannel: 'green' })?.vegetationExposure).toEqual({
+      ...region,
+      exposureChannel: 'green',
+    });
+    expect(parse({ ...region, exposureChannel: 'blue' })?.vegetationExposure).toEqual(region);
+    const tint = { ...region, chromaScale: [0.707, 1, 1.169] };
+    expect(parse(tint)?.vegetationExposure).toEqual(tint);
+    expect(parse({ ...region, chromaScale: [0, 1, 1] })?.vegetationExposure).toEqual(region);
+    expect(parse({ ...region, saturation: 1.5 })?.vegetationExposure?.saturation).toBe(1.5);
+    expect(parse({ ...region, saturation: -1 })?.vegetationExposure).toEqual(region);
     for (const change of [{ texture: 'c'.repeat(64) }, { rect: [0.5, 0, 0, 1] }, { stops: NaN }]) {
       const result = parse({ ...region, ...change });
       expect(result?.sources).toHaveLength(1);
       expect(result?.vegetationExposure).toBeUndefined();
+    }
+  });
+
+  it('地表草皮仅使用实体声明的区域遮罩', () => {
+    const env = entity.props!.environment as Record<string, unknown>;
+    const map = env.map as Record<string, unknown>;
+    const region = { texture: hash, rect: [0.2, 0.3, 0.5, 0.6] };
+    const parse = (texture: string, lawnChannel?: string, reflectanceScale?: unknown) =>
+      environmentOf({
+        ...entity,
+        props: {
+          ...entity.props,
+          environment: {
+            ...env,
+            map: {
+              ...map,
+              turfDetailCoverage: { ...region, texture, lawnChannel, reflectanceScale },
+            },
+          },
+        },
+      })?.map;
+    expect(parse(hash)?.turfDetailCoverage).toEqual(region);
+    expect(parse(hash, 'green')?.turfDetailCoverage).toEqual({ ...region, lawnChannel: 'green' });
+    expect(parse(hash, 'red')?.turfDetailCoverage).toEqual(region);
+    expect(parse(hash, 'green', [1, 1.02, 0.5])?.turfDetailCoverage?.reflectanceScale).toEqual([
+      1, 1.02, 0.5,
+    ]);
+    expect(parse(hash, 'green', [1, -1, 1])?.turfDetailCoverage?.reflectanceScale).toBeUndefined();
+    expect(parse('c'.repeat(64))?.turfDetailCoverage).toBeUndefined();
+  });
+
+  it('accepts a registered ground sky raster and preserves the base map for invalid data', () => {
+    const env = entity.props!.environment as Record<string, unknown>;
+    const map = env.map as Record<string, unknown>;
+    const raster = {
+      texture: hash,
+      corners: [
+        [1, 2],
+        [2, 2],
+        [1, 3],
+      ],
+      strength: 1,
+    };
+    const parse = (groundSkyOcclusion: unknown) =>
+      environmentOf({
+        ...entity,
+        props: { ...entity.props, environment: { ...env, map: { ...map, groundSkyOcclusion } } },
+      })?.map;
+    expect(parse(raster)?.groundSkyOcclusion).toEqual(raster);
+    expect(parse({ ...raster, strength: 0 })?.groundSkyOcclusion?.strength).toBe(0);
+    for (const invalid of [
+      { ...raster, strength: 1.2 },
+      { ...raster, corners: [] },
+      { ...raster, texture: 'e'.repeat(64) },
+    ]) {
+      expect(parse(invalid)?.groundSkyOcclusion).toBeUndefined();
+      expect(parse(invalid)?.sources).toEqual(parse(raster)?.sources);
     }
   });
 

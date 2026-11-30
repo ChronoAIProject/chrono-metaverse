@@ -1,3 +1,4 @@
+import turfScanUrl from '../assets/geography/turf-quilt-color.webp';
 import { OffshoreWater } from './offshoreWater';
 import { grassPatch } from './mapGrass';
 import { GrassFootprints } from './grassFootprints';
@@ -83,6 +84,8 @@ export class GeographicMap {
   private viewport = '';
   private readonly groundShadow = new THREE.Color(0.55, 0.61, 0.68);
   readonly offshore?: OffshoreWater;
+  private readonly turfMask = { value: null as THREE.Texture | null };
+  private readonly turfScan = { value: null as THREE.Texture | null };
   private readonly vegetationMask = { value: null as THREE.Texture | null };
   private readonly detail?: THREE.Texture;
   private readonly paving?: GrassFootprints;
@@ -110,20 +113,34 @@ export class GeographicMap {
       this.detail = groundDetailTexture(sampling.anisotropy);
     if (this.detail && config.offshore && loadTexture)
       this.offshore = new OffshoreWater(config.offshore, loadTexture);
-    if (this.detail && config.vegetationExposure && loadTexture) {
-      void loadTexture(config.vegetationExposure.texture)
-        .then((source) => {
-          if (this.disposed) return;
-          const mask = source.clone();
-          mask.colorSpace = THREE.NoColorSpace;
-          mask.flipY = true;
-          mask.wrapS = mask.wrapT = THREE.ClampToEdgeWrapping;
-          mask.needsUpdate = true;
-          this.vegetationMask.value = mask;
-        })
-        .catch(() => {
-          /* Missing coverage leaves the imagery at its surveyed exposure. */
+    if (this.detail && loadTexture) {
+      if (config.vegetationExposure) {
+        void this.loadCoverage(config.vegetationExposure.texture, loadTexture).then((mask) => {
+          if (mask) this.vegetationMask.value = mask;
         });
+      }
+      if (config.turfDetailCoverage) {
+        void this.loadCoverage(config.turfDetailCoverage.texture, loadTexture).then(
+          async (mask) => {
+            if (!mask) return;
+            try {
+              const scan = await new THREE.TextureLoader().loadAsync(turfScanUrl);
+              if (this.disposed) {
+                scan.dispose();
+                mask.dispose();
+                return;
+              }
+              scan.colorSpace = THREE.SRGBColorSpace;
+              scan.wrapS = scan.wrapT = THREE.RepeatWrapping;
+              scan.anisotropy = Math.min(8, this.sampling.anisotropy);
+              this.turfScan.value = scan;
+              this.turfMask.value = mask;
+            } catch {
+              mask.dispose();
+            }
+          },
+        );
+      }
     }
     this.group.name = 'geographic-map';
     this.credit.className = 'viewer__map-credit';
@@ -192,6 +209,21 @@ export class GeographicMap {
     geometry.setIndex(north ? indices : indices.reverse());
     geometry.computeVertexNormals();
     return geometry;
+  }
+
+  private async loadCoverage(hash: string, load: (hash: string) => Promise<THREE.Texture>) {
+    try {
+      const source = await load(hash);
+      if (this.disposed) return;
+      const mask = source.clone();
+      mask.colorSpace = THREE.NoColorSpace;
+      mask.flipY = true;
+      mask.wrapS = mask.wrapT = THREE.ClampToEdgeWrapping;
+      mask.needsUpdate = true;
+      return mask;
+    } catch {
+      return;
+    }
   }
 
   private node(tile: Tile): Node {
@@ -433,6 +465,9 @@ export class GeographicMap {
             const survey =
               mesh.material instanceof THREE.MeshLambertMaterial && this.config.vegetationExposure;
             const rect = survey && coverageRect(node, survey.rect);
+            const turfCoverage =
+              mesh.material instanceof THREE.MeshLambertMaterial && this.config.turfDetailCoverage;
+            const turfRect = turfCoverage && coverageRect(node, turfCoverage.rect);
             groundAir(
               mesh.material,
               this.air,
@@ -441,7 +476,27 @@ export class GeographicMap {
                 ? {
                     vegetationMask: this.vegetationMask,
                     vegetationRect: { value: rect },
+                    exposureInGreen: { value: survey.exposureChannel === 'green' ? 1 : 0 },
+                    ...(survey.chromaScale
+                      ? {
+                          vegetationChromaScale: {
+                            value: new THREE.Vector3(...survey.chromaScale),
+                          },
+                        }
+                      : {}),
                     vegetationStops: { value: survey.stops },
+                    vegetationSaturation: { value: survey.saturation ?? 1 },
+                  }
+                : undefined,
+              turfRect
+                ? {
+                    turfMask: this.turfMask,
+                    turfScan: this.turfScan,
+                    turfRect: { value: turfRect },
+                    lawnChannel: { value: turfCoverage.lawnChannel === 'green' ? 1 : 0 },
+                    turfReflectanceScale: {
+                      value: new THREE.Vector3(...(turfCoverage.reflectanceScale ?? [1, 1, 1])),
+                    },
                   }
                 : undefined,
             );
@@ -597,6 +652,8 @@ export class GeographicMap {
     this.detail?.dispose();
     this.offshore?.dispose();
     this.vegetationMask.value?.dispose();
+    this.turfMask.value?.dispose();
+    this.turfScan.value?.dispose();
     for (const patch of this.patches.values()) {
       disposeGrass(patch.grass);
       patch.mesh.geometry.dispose();

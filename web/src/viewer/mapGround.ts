@@ -14,7 +14,18 @@ export interface GroundAir {
 interface VegetationPatch {
   vegetationMask: THREE.IUniform<THREE.Texture | null>;
   vegetationRect: THREE.IUniform<THREE.Vector4>;
+  exposureInGreen: THREE.IUniform<number>;
+  vegetationChromaScale?: THREE.IUniform<THREE.Vector3>;
   vegetationStops: THREE.IUniform<number>;
+  vegetationSaturation: THREE.IUniform<number>;
+}
+
+interface TurfPatch {
+  turfMask: THREE.IUniform<THREE.Texture | null>;
+  turfScan: THREE.IUniform<THREE.Texture | null>;
+  turfRect: THREE.IUniform<THREE.Vector4>;
+  lawnChannel: THREE.IUniform<number>;
+  turfReflectanceScale: THREE.IUniform<THREE.Vector3>;
 }
 
 const greenFraction = `smoothstep(0.05, 0.32, (diffuseColor.g-diffuseColor.b)/max(0.025, dot(diffuseColor.rgb, vec3(0.2126, 0.7152, 0.0722))))
@@ -26,21 +37,29 @@ export function groundAir(
   uniforms: GroundAir,
   offshore?: OffshorePatch,
   vegetation?: VegetationPatch,
+  turf?: TurfPatch,
 ) {
   const compile = material.onBeforeCompile.bind(material);
   const key = material.customProgramCacheKey();
   material.customProgramCacheKey = () =>
-    key + '/ground-air' + (offshore ? '/offshore' : '') + (vegetation ? '/vegetation' : '');
+    key +
+    '/ground-air' +
+    (offshore ? '/offshore' : '') +
+    (vegetation ? '/vegetation' : '') +
+    (vegetation?.vegetationChromaScale ? '/chroma' : '') +
+    (turf ? '/turf' : '');
   material.onBeforeCompile = (shader, renderer) => {
     compile(shader, renderer);
-    Object.assign(shader.uniforms, uniforms, offshore, vegetation);
+    Object.assign(shader.uniforms, uniforms, offshore, vegetation, turf);
     const uvVertex =
-      (offshore || vegetation ? 'attribute vec2 tileUv;\n' : '') +
+      (offshore || vegetation || turf ? 'attribute vec2 tileUv;\n' : '') +
       (offshore ? 'uniform vec4 oceanRect; varying vec2 oceanUv;\n' : '') +
       (vegetation ? 'uniform vec4 vegetationRect; varying vec2 vegetationUv;\n' : '');
+    const turfVertex = turf ? 'uniform vec4 turfRect; varying vec2 turfUv;\n' : '';
     const oceanFragment = offshore ? 'varying vec2 oceanUv;\n' + offshoreSamplers : '';
     shader.vertexShader =
       uvVertex +
+      turfVertex +
       'varying vec3 groundView;\n' +
       shader.vertexShader.replace(
         '#include <project_vertex>',
@@ -50,11 +69,16 @@ export function groundAir(
             : '') +
           (vegetation
             ? '\nvegetationUv = vegetationRect.xy + vec2(tileUv.x,tileUv.y-1.0)*vegetationRect.zw;'
-            : ''),
+            : '') +
+          (turf ? '\nturfUv = turfRect.xy + vec2(tileUv.x,tileUv.y-1.0)*turfRect.zw;' : ''),
       );
     shader.fragmentShader =
+      (vegetation?.vegetationChromaScale ? 'uniform vec3 vegetationChromaScale;\n' : '') +
       (vegetation
-        ? 'varying vec2 vegetationUv; uniform sampler2D vegetationMask; uniform float vegetationStops;\n'
+        ? 'varying vec2 vegetationUv; uniform sampler2D vegetationMask; uniform float vegetationStops, vegetationSaturation, exposureInGreen;\n'
+        : '') +
+      (turf
+        ? '#define GROUND_TURF\nvarying vec2 turfUv; uniform sampler2D turfMask, turfScan; uniform float lawnChannel; uniform vec3 turfReflectanceScale;\n'
         : '') +
       oceanFragment +
       'varying vec3 groundView;\nuniform sampler2D groundSky;\nuniform float groundSkyYaw, groundAirStrength, groundAirHalfDistance;\n' +
@@ -65,8 +89,27 @@ export function groundAir(
             ? `#include <map_fragment>
           #ifdef USE_MAP
           if (all(greaterThanEqual(vegetationUv,vec2(0.0))) && all(lessThanEqual(vegetationUv,vec2(1.0)))) {
-            float coverage = texture2D(vegetationMask,vegetationUv).r;
-            diffuseColor.rgb *= exp2(vegetationStops * coverage * (${greenFraction}));
+            vec3 coverage = texture2D(vegetationMask,vegetationUv).rgb;
+            float greenWeight = (${greenFraction});
+            if (vegetationSaturation != 1.0) {
+              float luma = dot(diffuseColor.rgb, vec3(0.2126, 0.7152, 0.0722));
+              float minimum = min(diffuseColor.r, min(diffuseColor.g, diffuseColor.b));
+              // Limit the chroma adjustment before any linear colour channel falls below zero.
+              float chromaDelta = min((vegetationSaturation - 1.0) * (coverage.r * greenWeight),
+                                     minimum / max(luma - minimum, 0.000001));
+              diffuseColor.rgb += chromaDelta * (diffuseColor.rgb - vec3(luma));
+            }
+            ${
+              vegetation.vegetationChromaScale
+                ? `if (coverage.b * greenWeight > 0.0) {
+              vec3 weights = vec3(0.2126, 0.7152, 0.0722);
+              vec3 tinted = diffuseColor.rgb * mix(vec3(1.0), vegetationChromaScale, coverage.b * greenWeight);
+              diffuseColor.rgb = tinted * (dot(diffuseColor.rgb, weights) / max(0.000001, dot(tinted, weights)));
+            }`
+                : ''
+            }
+            float exposureWeight = mix(coverage.r, coverage.g, exposureInGreen) * greenWeight;
+            diffuseColor.rgb *= exp2(vegetationStops * exposureWeight);
           }
           #endif`
             : '#include <map_fragment>',
@@ -138,6 +181,20 @@ export function urbanGroundMaterial(detail: THREE.Texture, shadow: THREE.Color) 
         // 放大的第二频段只取无方向的草土起伏，保留铺装接缝的单一朝向。
         float turf = texture2D(groundDetail, mat2(0.8,-0.6,0.6,0.8)*uv*0.18-phase.yx*.25).r - 0.5;
         float visible = 1.0-smoothstep(0.25, 2.0, max(fwidth(uv.x),fwidth(uv.y)));
+        #ifdef GROUND_TURF
+        vec2 coverage = texture2D(turfMask,turfUv).rg;
+        // An aerial shadow can hide green grass inside a mapped lawn.
+        float inside = float(all(greaterThanEqual(turfUv,vec2(0.0))) && all(lessThanEqual(turfUv,vec2(1.0))));
+        float turfCoverage = max(coverage.r * grass, coverage.g * lawnChannel * inside);
+        float nearGround = 1.0 - smoothstep(100.0,220.0,length(groundView));
+        vec2 offsets = vec2(surfaceField(groundMeters*.067),surfaceField(groundMeters*.083+19.4));
+        vec2 uvA = groundMeters/4.2 + offsets*1.4;
+        vec2 uvB = mat2(.6,-.8,.8,.6)*groundMeters/4.2 + offsets.yx*.91;
+        float blend = smoothstep(.22,.78,surfaceField(groundMeters*.21+offsets));
+        vec3 scan = mix(texture2D(turfScan,uvA).rgb,texture2D(turfScan,uvB).rgb,blend);
+        // Retain parcel-scale variation from the aerial photo under the scanned surface.
+        photo = mix(photo, (scan * turfReflectanceScale) * mix(1.0,luminance/.148,.55),.75*turfCoverage*nearGround);
+        #endif
         diffuseColor.rgb = photo * (1.0 + visible * clamp(2.6 * dot(weights, micro) + grass * 1.2*turf,-0.65,0.85));
         #endif`,
         );

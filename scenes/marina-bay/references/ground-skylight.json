@@ -1,0 +1,50 @@
+{
+  "source": "Static background meshes of the standalone Marina Bay v126 scene. Trees use their authored alpha cutouts.",
+  "generator": "scripts/bake-ground-skylight.mjs",
+  "generatorInputs": {
+    "coordinates": "member metres in the standalone exterior",
+    "centerXZ": [
+      -95,
+      530
+    ],
+    "extentMeters": 2048,
+    "groundY": -60.18,
+    "minimumCasterHeightMeters": 0.55,
+    "distanceFadeMeters": [
+      18,
+      45
+    ],
+    "cosineWeightedDirections": 48,
+    "staticMeshes": 765,
+    "triangles": 2362831,
+    "cutoutMaterials": 87
+  },
+  "output": {
+    "texture": "8e2cf9a40e158de9a5b3e8fb162cf7caffe43c6b58570f14fdd6a178441413e2",
+    "encoding": "Lossless WebP, gray. Zero is open sky. First image row at minimum Z.",
+    "resolution": [
+      1024,
+      1024
+    ],
+    "dataBytes": 311184,
+    "cornersWgs84": [
+      [
+        103.86830185645,
+        1.29037161425
+      ],
+      [
+        103.85084604848,
+        1.29623465171
+      ],
+      [
+        103.86247655147,
+        1.27280271125
+      ]
+    ]
+  },
+  "samplingCheck": {
+    "interleavedGroups": 2,
+    "meanAbsoluteDifferenceInCoveredArea": 0.03451
+  },
+  "limits": "Single ground elevation and finite-range sky visibility. Moving objects and secondary diffuse bounce are excluded."
+}

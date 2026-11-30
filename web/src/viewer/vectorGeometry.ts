@@ -336,6 +336,12 @@ function polygonSurface(
           pavingEdge(ring, index > 0, start, feature.extent, positions, indices, uv);
           start += ring.length;
         });
+        const pitch = feature.id === undefined ? undefined : ground.paverPitchMeters?.[feature.id];
+        if (pitch !== undefined) {
+          // The two-metre scan contains five slabs. Scale the face and its edge strip together.
+          const scale = 0.4 / pitch;
+          for (let i = offset * 2; i < uv.length; i++) uv[i] = uv[i]! * scale;
+        }
       }
     }
   }

@@ -1,5 +1,5 @@
 import { describe, expect, it } from 'vitest';
-import { externalContentOf } from './externalSource';
+import { externalContentOf, validWaterSample } from './externalSource';
 import { environmentOf } from './environment';
 import type { EntityBody } from './api/types';
 
@@ -19,6 +19,20 @@ const entity: EntityBody = {
 };
 
 describe('外部数据源协议', () => {
+  it('长波传播方位使用地理角度，旧水样可以省略方位', () => {
+    const sample = {
+      source: source.url,
+      featureIds: [12],
+      center: [103.8, 1.28],
+      radius: 500,
+      reflectance: [0.02, 0.05, 0.03],
+    };
+    expect(validWaterSample(sample)).toBe(true);
+    for (const gravityWaveFrom of [0, 198.45, 360])
+      expect(validWaterSample({ ...sample, gravityWaveFrom })).toBe(true);
+    for (const gravityWaveFrom of [-1, 361, NaN, 'north'])
+      expect(validWaterSample({ ...sample, gravityWaveFrom })).toBe(false);
+  });
   it('矢量源通过相同的普通物件声明，字段、参考和保护范围必须有效', () => {
     const vector = {
       ...config,
