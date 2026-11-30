@@ -1049,7 +1049,7 @@
     "layer": "ext",
     "kind": "structure",
     "label": "滨海公园 · 步道与康乐通道林冠",
-    "assetHash": "7f7ffb3feb8a7624c6dd0e2b3ebd42fd4de6e39ae389b4a227f6de4c8a7135c2",
+    "assetHash": "15bc0d32d032e8d30f076dfe52c38a4b729e208da599f071cff900bcceb1d960",
     "bounds": {
       "min": [
         476.00759487527444,
@@ -1116,7 +1116,7 @@
     "layer": "ext",
     "kind": "structure",
     "label": "滨海公园 · 东侧林带",
-    "assetHash": "711dbc55780467a546765e8b658969e33991af06f0b01a69ed465db170403756",
+    "assetHash": "a621f03ba9d9b6372b314e875e3c5e9a1a6742b6de6d2d554d3829ed7c92062d",
     "bounds": {
       "min": [
         434.99230226961896,

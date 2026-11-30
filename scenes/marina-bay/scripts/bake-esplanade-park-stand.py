@@ -11,6 +11,7 @@ from PIL import Image
 from trimesh.visual.material import PBRMaterial
 from trimesh.visual.texture import TextureVisuals
 
+from esplanade_leaf_detail import project_crown_detail
 from fullerton_shrubs import combined
 from grove_occlusion import assign_occlusion, neighbouring_sky, use_occlusion_uv
 from scanned_canopy import ROOT, sample_scan, slices, write_tree_asset
@@ -218,6 +219,7 @@ def bake_stands(folder, spreading_tree, stands):
         if silhouette.size != atlas.size:
             raise ValueError("Crown opacity and colour atlases must have the same size")
         atlas.putalpha(silhouette)
+        paint.baseColorTexture = project_crown_detail(atlas, ROOT / "references")
         scene = trimesh.Scene()
         indices = list(range(*group.indices(len(trees))))
         tree_count = len(indices)
