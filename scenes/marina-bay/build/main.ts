@@ -483,6 +483,10 @@ export default function build(base: BuildBase, kit: Kit) {
         textures.add(authoredMap.turfColorSurvey.texture);
       }
     }
+    const gardenExposure = authoredMap.vegetationExposure;
+    if (gardenExposure && isDeepStrictEqual(map.vegetationExposure, { ...gardenExposure, stops: -0.75 })) {
+      map.vegetationExposure = gardenExposure;
+    }
     const savedShelter = map.rippleShelter?.texture;
     const previousShelters = [
       'ba8ef4fc904bc4727126ba831b17f4fbc3b910342decf404d4f65bbdc17540a6',
