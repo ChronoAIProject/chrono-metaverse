@@ -2,7 +2,7 @@ import { VectorTileService } from './vectorTileService';
 import type { MemberSurfaces } from './environmentView';
 import { applyTurfSurvey, surfaceRasterTransform } from './turfSurvey';
 import { MapReflection, CITY_REFLECTION_LAYER } from './mapReflection';
-import { groundSurfaceMaterial } from './groundSurface';
+import { applyGroundSkyOcclusion, groundSurfaceMaterial } from './groundSurface';
 import { mapWaterMaterial } from './mapWater';
 import { urbanFacade } from './mapFacade';
 import { hologramMaterial } from './hologram';
@@ -51,6 +51,7 @@ export class VectorContentItem {
   private readonly exteriorMaterial?: THREE.MeshLambertMaterial;
   private readonly localEye = new THREE.Vector3();
   private reflectionAtlas?: THREE.Texture;
+  private groundSkyTexture?: THREE.Texture;
   private readonly waterBodyColor?: MemberSurfaces['waterBodyColor'];
   private readonly stationIds?: ReadonlySet<number>;
   private readonly sampledWaterIds?: ReadonlySet<number>;
@@ -100,6 +101,30 @@ export class VectorContentItem {
         if (!this.groundMaterials.has(material))
           this.groundMaterials.set(material, groundSurfaceMaterial(material));
       }
+    const occlusion = surfaces?.groundSkyOcclusion;
+    if (occlusion?.strength && this.groundMaterials.size && loadTexture) {
+      const transform = surfaceRasterTransform(this.reference, occlusion.corners);
+      if (transform) {
+        void loadTexture(occlusion.texture)
+          .then((source) => {
+            if (this.disposed) return;
+            const texture = source.clone();
+            texture.colorSpace = THREE.NoColorSpace;
+            texture.flipY = true;
+            texture.wrapS = texture.wrapT = THREE.ClampToEdgeWrapping;
+            texture.minFilter = THREE.LinearMipmapLinearFilter;
+            texture.magFilter = THREE.LinearFilter;
+            texture.generateMipmaps = true;
+            texture.needsUpdate = true;
+            this.groundSkyTexture = texture;
+            for (const material of this.groundMaterials.values())
+              applyGroundSkyOcclusion(material, texture, transform, occlusion.strength);
+          })
+          .catch(() => {
+            /* Leave the geographic ground in ordinary scene lighting if its optional raster fails. */
+          });
+      }
+    }
     const turf = this.groundMaterials.get('turf');
     if (turf && surfaces?.turf && loadTexture)
       applyTurfSurvey(turf, this.reference, surfaces.turf, loadTexture);
@@ -561,6 +586,7 @@ export class VectorContentItem {
     this.waterMaterial?.dispose();
     this.reflection?.dispose();
     this.reflectionAtlas?.dispose();
+    this.groundSkyTexture?.dispose();
     this.nodes.clear();
     this.exteriorMaterial?.dispose();
     this.material.dispose();

@@ -66,6 +66,8 @@ export interface GeographicMap extends GeographicReference {
     readonly saturation?: number;
   };
   readonly turfColorSurvey?: TurfColorSurvey;
+  /** Cosine-weighted fraction of diffuse skylight blocked above the ground. */
+  readonly groundSkyOcclusion?: SurfaceRaster & { readonly strength: number };
   readonly rippleShelter?: SurfaceRaster & { readonly windFrom: number };
   /** Ocean coverage in normalized Web Mercator coordinates, north-west origin. */
   readonly offshore?: MapCoverage & {
@@ -322,6 +324,12 @@ export function environmentOf(entity: EntityBody): Environment | null {
       ...turfRaster,
       ...(surveyCredit ? { credit: surveyCredit } : {}),
     };
+    const occlusion = record(value.groundSkyOcclusion);
+    const skyRaster = surfaceRaster(occlusion, entity);
+    const groundSkyOcclusion =
+      skyRaster && finite(occlusion?.strength, 0, 1)
+        ? { ...skyRaster, strength: occlusion.strength }
+        : undefined;
     const shelter = record(value.rippleShelter);
     const shelterRaster = surfaceRaster(shelter, entity);
     const rippleShelter =
@@ -392,6 +400,7 @@ export function environmentOf(entity: EntityBody): Environment | null {
       ...(turfDetailCoverage ? { turfDetailCoverage } : {}),
       ...(vegetationExposure ? { vegetationExposure } : {}),
       ...(turfColorSurvey ? { turfColorSurvey } : {}),
+      ...(groundSkyOcclusion ? { groundSkyOcclusion } : {}),
       ...(rippleShelter ? { rippleShelter } : {}),
       ...(exclusions ? { grassExclusions: exclusions } : {}),
       ...(lawns ? { mownLawns: lawns } : {}),

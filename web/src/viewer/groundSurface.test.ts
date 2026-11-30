@@ -1,6 +1,6 @@
 import * as THREE from 'three';
 import { expect, it } from 'vitest';
-import { groundSurfaceMaterial } from './groundSurface';
+import { applyGroundSkyOcclusion, groundSurfaceMaterial } from './groundSurface';
 import { skyRadiance } from './skyRadiance';
 
 it('follows the calibrated panorama for paving through late loading and scene changes', () => {
@@ -10,6 +10,8 @@ it('follows the calibrated panorama for paving through late loading and scene ch
   scene.background = display;
   const pavers = groundSurfaceMaterial('pavers');
   const turf = groundSurfaceMaterial('turf');
+  const occlusion = new THREE.Texture();
+  applyGroundSkyOcclusion(pavers, occlusion, new THREE.Matrix3(), 0.7);
   const mesh = new THREE.Mesh();
   const camera = new THREE.PerspectiveCamera();
   const group = new THREE.Group();
@@ -48,6 +50,8 @@ it('follows the calibrated panorama for paving through late loading and scene ch
   render();
   expect(pavers.envMap).toBe(authored);
   expect(pavers.customProgramCacheKey()).toBe(dryKey);
+  expect(dryKey).toContain('|ground-sky');
+  occlusion.dispose();
   pavers.dispose();
   turf.dispose();
 });

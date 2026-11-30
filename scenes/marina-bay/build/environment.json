@@ -39,7 +39,8 @@
     "f4fc4d1101e4e7373408140d8818b0fc06baceebd6097f9e727113c980472354",
     "8dc5c0071148cf493c1d04f3d00c7e25c991322ae1b9c5e9765b552905912dd8",
     "b4d282645f0852dcb4360a215e623c7289fb0c942151463b27e6f4c843000e1d",
-    "23369957d48967d6a5b7ad3636db95dde38cf61005564f1e66f2ce6ef24d2be1"
+    "23369957d48967d6a5b7ad3636db95dde38cf61005564f1e66f2ce6ef24d2be1",
+    "8e2cf9a40e158de9a5b3e8fb162cf7caffe43c6b58570f14fdd6a178441413e2"
   ],
   "props": {
     "background": true,
@@ -104,6 +105,24 @@
       },
       "map": {
         "surfaceDetail": "urban",
+        "groundSkyOcclusion": {
+          "texture": "8e2cf9a40e158de9a5b3e8fb162cf7caffe43c6b58570f14fdd6a178441413e2",
+          "corners": [
+            [
+              103.86830185645,
+              1.29037161425
+            ],
+            [
+              103.85084604848,
+              1.29623465171
+            ],
+            [
+              103.86247655147,
+              1.27280271125
+            ]
+          ],
+          "strength": 1
+        },
         "latitude": 1.2801706774251347,
         "longitude": 103.85419949862057,
         "origin": [

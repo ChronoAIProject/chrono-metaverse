@@ -155,3 +155,38 @@ export function groundSurfaceMaterial(kind: GroundLayer['material']) {
   });
   return material;
 }
+
+export function applyGroundSkyOcclusion(
+  material: THREE.MeshStandardMaterial,
+  texture: THREE.Texture,
+  transform: THREE.Matrix3,
+  strength: number,
+) {
+  const compile = material.onBeforeCompile.bind(material);
+  const key = material.customProgramCacheKey.bind(material);
+  material.customProgramCacheKey = () => key() + '|ground-sky';
+  material.onBeforeCompile = (shader, renderer) => {
+    compile(shader, renderer);
+    shader.uniforms.groundSky = { value: texture };
+    shader.uniforms.groundSkyTransform = { value: transform };
+    shader.uniforms.groundSkyStrength = { value: strength };
+    shader.vertexShader =
+      'uniform mat3 groundSkyTransform;\nvarying vec2 groundSkyUv;\n' +
+      shader.vertexShader.replace(
+        '#include <begin_vertex>',
+        // Curbs have strip UVs. Their positions use the same member metres as the paving.
+        '#include <begin_vertex>\ngroundSkyUv = (groundSkyTransform * vec3(position.x, -position.z, 1.0)).xy;',
+      );
+    shader.fragmentShader =
+      'uniform sampler2D groundSky;\nuniform float groundSkyStrength;\nvarying vec2 groundSkyUv;\n' +
+      shader.fragmentShader.replace(
+        '#include <aomap_fragment>',
+        `#include <aomap_fragment>
+        vec2 edgeDistance = min(groundSkyUv, 1.0 - groundSkyUv);
+        float cover = smoothstep(0.0, 0.016, min(edgeDistance.x, edgeDistance.y));
+        float blocked = texture2D(groundSky, groundSkyUv).r * cover;
+        reflectedLight.indirectDiffuse *= 1.0 - groundSkyStrength * blocked;`,
+      );
+  };
+  material.needsUpdate = true;
+}

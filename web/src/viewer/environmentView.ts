@@ -14,6 +14,7 @@ export interface MemberSurfaces {
   readonly spaceId: string;
   readonly water?: OffshoreWater;
   readonly turf?: TurfColorSurvey;
+  readonly groundSkyOcclusion?: MapConfig['groundSkyOcclusion'];
   readonly waterBodyColor?: MapConfig['waterBodyColor'];
   readonly waterReflectanceStation?: MapConfig['waterReflectanceStation'];
   readonly rippleShelter?: MapConfig['rippleShelter'];
@@ -178,6 +179,7 @@ export class EnvironmentView {
             !hologram &&
             (this.map.offshore ||
               environment.map.turfColorSurvey ||
+              environment.map.groundSkyOcclusion ||
               environment.map.rippleShelter ||
               environment.map.waterBodyColor ||
               environment.map.waterReflectanceStation)
@@ -188,6 +190,7 @@ export class EnvironmentView {
               waterBodyColor: environment.map.waterBodyColor,
               waterReflectanceStation: environment.map.waterReflectanceStation,
               turf: environment.map.turfColorSurvey,
+              groundSkyOcclusion: environment.map.groundSkyOcclusion,
               rippleShelter: environment.map.rippleShelter,
             };
           }

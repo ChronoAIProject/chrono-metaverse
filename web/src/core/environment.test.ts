@@ -246,6 +246,35 @@ describe('通用环境配置', () => {
     expect(parse('c'.repeat(64))?.turfDetailCoverage).toBeUndefined();
   });
 
+  it('accepts a registered ground sky raster and preserves the base map for invalid data', () => {
+    const env = entity.props!.environment as Record<string, unknown>;
+    const map = env.map as Record<string, unknown>;
+    const raster = {
+      texture: hash,
+      corners: [
+        [1, 2],
+        [2, 2],
+        [1, 3],
+      ],
+      strength: 1,
+    };
+    const parse = (groundSkyOcclusion: unknown) =>
+      environmentOf({
+        ...entity,
+        props: { ...entity.props, environment: { ...env, map: { ...map, groundSkyOcclusion } } },
+      })?.map;
+    expect(parse(raster)?.groundSkyOcclusion).toEqual(raster);
+    expect(parse({ ...raster, strength: 0 })?.groundSkyOcclusion?.strength).toBe(0);
+    for (const invalid of [
+      { ...raster, strength: 1.2 },
+      { ...raster, corners: [] },
+      { ...raster, texture: 'e'.repeat(64) },
+    ]) {
+      expect(parse(invalid)?.groundSkyOcclusion).toBeUndefined();
+      expect(parse(invalid)?.sources).toEqual(parse(raster)?.sources);
+    }
+  });
+
   it('水面风场只接受已声明的贴图、有效风向和配准角点', () => {
     const env = entity.props!.environment as Record<string, unknown>;
     const map = env.map as Record<string, unknown>;
