@@ -88,6 +88,8 @@ export interface WaterSample {
   readonly reflectance: readonly [number, number, number];
   /** Root-mean-square slope of the metre-scale gravity waves. */
   readonly rmsGravitySlope?: number;
+  /** True bearing in degrees from which the gravity waves arrive. */
+  readonly gravityWaveFrom?: number;
   /** RMS slope of short reservoir waves, before local wind modulation. */
   readonly rmsRippleSlope?: number;
 }
@@ -265,6 +267,7 @@ export function validWaterSample(value: unknown): value is WaterSample {
     finite(sample.center[1], -85.05113, 85.05113) &&
     finite(sample.radius, 1, 50000) &&
     (sample.rmsGravitySlope === undefined || finite(sample.rmsGravitySlope, 0, 1)) &&
+    (sample.gravityWaveFrom === undefined || finite(sample.gravityWaveFrom, 0, 360)) &&
     (sample.rmsRippleSlope === undefined || finite(sample.rmsRippleSlope, 0, 1)) &&
     Array.isArray(sample.reflectance) &&
     sample.reflectance.length === 3 &&

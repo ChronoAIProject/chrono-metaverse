@@ -68,8 +68,9 @@ export function withBoatQuay(surroundings: EntityBody): EntityBody {
     }
   }
   const { waterSample, rippleWind, multiDateReflectance, daylightColorimetry } = JSON.parse(readFileSync(new URL('../references/marina-reservoir-water.json', import.meta.url), 'utf8'));
-  const sensorSample = { ...waterSample, reflectance: daylightColorimetry.sourceBandReflectance };
-  const previousDisplaySample = { ...waterSample, reflectance: [0.018754, 0.029575, 0.012333] };
+  const { gravityWaveFrom: _bearing, ...previousWaterSample } = waterSample;
+  const sensorSample = { ...previousWaterSample, reflectance: daylightColorimetry.sourceBandReflectance };
+  const previousDisplaySample = { ...previousWaterSample, reflectance: [0.018754, 0.029575, 0.012333] };
   const breezySample = { ...sensorSample, rmsRippleSlope: 0.1725 };
   const centralSample = { ...breezySample, radius: 440 };
   const multiDateSample = { ...centralSample, reflectance: multiDateReflectance };
@@ -77,7 +78,8 @@ export function withBoatQuay(surroundings: EntityBody): EntityBody {
   const { rmsGravitySlope: _slope, ...previousSample } = gravitySample;
   const originalRippleSample = { ...gravitySample, rmsRippleSlope: 0.115 };
   if (waterLayer && sources.some(s => s?.url === waterSample.source) &&
-      (!('waterSample' in content) || isDeepStrictEqual(content.waterSample, sensorSample) ||
+      (!('waterSample' in content) || isDeepStrictEqual(content.waterSample, previousWaterSample) ||
+       isDeepStrictEqual(content.waterSample, sensorSample) ||
        isDeepStrictEqual(content.waterSample, previousDisplaySample) ||
        isDeepStrictEqual(content.waterSample, breezySample) ||
        isDeepStrictEqual(content.waterSample, centralSample) ||
@@ -102,9 +104,12 @@ export function withBoatQuay(surroundings: EntityBody): EntityBody {
     ...existingTextures.map(hash => migrateReflections && hash === oldAtlas ? facadeReflections.texture as string : hash),
     facadeReflections.texture as string,
   ])] } : {};
-  // Leave room for the cross-tile dome exclusions in the saved 16 KiB props record.
-  const credit = surroundings.props?.['说明'] === '按现有精细模型的局部范围保护原楼体，其余位置按开放轮廓和高度绘制远近建筑；窗格与材质为程序化外观。' && 'excludeBuildingParts' in towerParts
-    ? { '说明': '实测楼体优先，轮廓楼按地图高度绘制，窗面材质为估算。' } : {};
+  // Keep the authored description within the size budget of the city's 16 KiB record.
+  const description = surroundings.props?.['说明'];
+  const compactDescription = '实测楼优先，轮廓取图高，窗材估算。';
+  const credit = (description === '按现有精细模型的局部范围保护原楼体，其余位置按开放轮廓和高度绘制远近建筑；窗格与材质为程序化外观。' && 'excludeBuildingParts' in towerParts) ||
+    (description === '实测楼体优先，轮廓楼按地图高度绘制，窗面材质为估算。' && 'waterSample' in water)
+    ? { '说明': compactDescription } : {};
   return { ...surroundings, ...textures, props: { ...surroundings.props, ...credit, externalContent: {
     ...content, ...ground, ...water, ...(addReflections ? { facadeReflections } : {}), extrusion: { ...style, excludeBounds, ...towerParts },
   } } };
