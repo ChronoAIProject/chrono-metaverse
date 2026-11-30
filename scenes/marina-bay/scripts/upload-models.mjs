@@ -50,7 +50,7 @@ if (!probe && !hostOnly) {
     entityId: environment.entityId,
     label: '公园航片植被覆盖',
     assetHash: vegetation.texture,
-    path: new URL('references/marina-south-turf/park-vegetation.png', root).pathname,
+    path: new URL('references/marina-south-turf/park-vegetation-light.png', root).pathname,
     purpose: 'texture',
     format: 'png',
   });
