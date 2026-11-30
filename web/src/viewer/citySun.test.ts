@@ -125,3 +125,44 @@ it('refreshes a stationary near canopy shadow while retaining the distant shadow
     clock.mockRestore();
   }
 });
+
+it('covers the visible ground beneath a high overlook with a floating orbit target', () => {
+  const sun = new CitySun();
+  const light = new THREE.DirectionalLight();
+  light.position.set(0.55, 0.74, 0.38);
+  sun.setLight(light);
+  const renderer = { shadowMap: {} } as THREE.WebGLRenderer;
+  const eye = new THREE.Vector3(-567, 138, 632);
+  const focus = new THREE.Vector3(-663, 116, 677);
+  const groundY = -60;
+  const hit = focus
+    .clone()
+    .addScaledVector(focus.clone().sub(eye), (focus.y - groundY) / (eye.y - focus.y));
+  const original = focus.clone();
+  sun.update(renderer, eye, focus, false, undefined, groundY);
+  light.updateMatrixWorld();
+  light.shadow.updateMatrices(light);
+  expect(light.shadow.getFrustum().containsPoint(hit)).toBe(true);
+  expect(light.shadow.getFrustum().containsPoint(focus)).toBe(true);
+  expect(light.target.position.distanceTo(hit)).toBeLessThan(50);
+  expect(focus).toEqual(original);
+});
+
+it('keeps a level skyline view and a ground-level walking view on their orbit targets', () => {
+  const renderer = { shadowMap: {} } as THREE.WebGLRenderer;
+  for (const [eye, focus] of [
+    [new THREE.Vector3(0, 170, 0), new THREE.Vector3(100, 169.9, 0)],
+    [new THREE.Vector3(0, 2, 0), new THREE.Vector3(5, 1, 0)],
+    [new THREE.Vector3(0, 80, 0), new THREE.Vector3(120, 0, 0)],
+  ]) {
+    const centers = [undefined, 0].map((groundY) => {
+      const sun = new CitySun();
+      const light = new THREE.DirectionalLight();
+      light.position.set(0.55, 0.74, 0.38);
+      sun.setLight(light);
+      sun.update(renderer, eye, focus, false, undefined, groundY);
+      return light.target.position;
+    });
+    expect(centers[0]).toEqual(centers[1]);
+  }
+});

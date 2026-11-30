@@ -675,7 +675,7 @@ export class SceneView {
       this.broadcast?.update(this.camera, this.flight ? null : this.selectedShot) ?? false;
     this.overlay.visible = this.visualLayer.visible = !globe;
     this.updateTour();
-    this.environment.update(this.camera, globe);
+    const groundY = this.environment.update(this.camera, globe);
     this.externalContent.update(this.camera);
     this.updateBackgroundViews();
     const animateCanopy = this.canopyBounds.length > 0 && !globe && !this.reducedMotion.matches;
@@ -695,6 +695,7 @@ export class SceneView {
       this.controls.target,
       globe,
       animateCanopy ? this.canopyBounds : undefined,
+      groundY,
     );
     // All renderers consume the same world transforms for this frame, including
     // the reflection pass nested inside the WebGL draw and the two DOM overlays.

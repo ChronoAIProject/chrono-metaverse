@@ -1,10 +1,13 @@
 import * as THREE from 'three';
 
+const FAR_SHADOW_RADIUS = 760;
+
 /** 跟随地面观察点的平行光阴影，只在相机移出整格或城市内容变化时重画。 */
 export class CitySun {
   private light?: THREE.DirectionalLight;
   private direction = new THREE.Vector3();
   private center = new THREE.Vector3();
+  private groundFocus = new THREE.Vector3();
   private right = new THREE.Vector3();
   private up = new THREE.Vector3();
   private last = -Infinity;
@@ -43,13 +46,30 @@ export class CitySun {
     focus: THREE.Vector3,
     globe: boolean,
     movingCanopies?: readonly THREE.Box3[],
+    groundY?: number,
   ) {
     const light = this.light;
     renderer.shadowMap.enabled = !!light && !globe;
     if (!light || globe) return;
     const now = performance.now();
-    const distance = eye.distanceTo(focus);
     const shadow = light.shadow;
+    const orbitFocus = focus;
+    const orbitDistance = eye.distanceTo(focus);
+    const descent = eye.y - focus.y;
+    // Orbit targets can lie in the air above a city. Fit the map to receivers
+    // along the same sightline while leaving street and horizon views in place.
+    if (groundY !== undefined && descent > 0 && focus.y > groundY) {
+      const groundDistance = (orbitDistance * (eye.y - groundY)) / descent;
+      const scale = Math.max(40, orbitDistance);
+      const overhead = THREE.MathUtils.smoothstep(focus.y - groundY, scale * 0.4, scale * 0.8);
+      const reach =
+        1 - THREE.MathUtils.smoothstep(groundDistance, 2 * FAR_SHADOW_RADIUS, shadow.camera.far);
+      if (overhead * reach > 0) {
+        const projection = ((focus.y - groundY) / descent) * overhead * reach;
+        focus = this.groundFocus.subVectors(focus, eye).multiplyScalar(projection).add(focus);
+      }
+    }
+    const distance = eye.distanceTo(focus);
     const previous = shadow.camera.right;
     // Only retain the resolution while tracking the same part of the city.
     const nearby =
@@ -58,7 +78,7 @@ export class CitySun {
     const trackingRadius = nearby ? previous : 0;
     // 近处的立柱直径约 6 厘米，需要厘米级阴影采样。切换距离留有回差。
     // Long views across water include buildings well behind and beside the focus.
-    const farRadius = distance < (trackingRadius === 360 ? 430 : 390) ? 360 : 760;
+    const farRadius = distance < (trackingRadius === 360 ? 430 : 390) ? 360 : FAR_SHADOW_RADIUS;
     const radius =
       distance < (trackingRadius === 40 ? 88 : 72)
         ? 40
@@ -73,6 +93,15 @@ export class CitySun {
       this.center.lerpVectors(focus, eye, towardEye);
     }
     const grid = radius / 15;
+    if (focus !== orbitFocus) {
+      // Keep elevated subjects in the shadow frustum when the projected ground
+      // extends behind them. Leave one snap interval at the near subject.
+      const shift = this.groundFocus.subVectors(this.center, orbitFocus);
+      const extent = Math.max(Math.abs(shift.dot(this.right)), Math.abs(shift.dot(this.up)));
+      if (extent > radius - grid) {
+        this.center.copy(orbitFocus).addScaledVector(shift, (radius - grid) / extent);
+      }
+    }
     this.center.divideScalar(grid).round().multiplyScalar(grid);
     // 快速跟随时仍按粗格更新，但让固定物体总落在同一组阴影纹素上。
     const texelX = (2 * radius) / shadow.mapSize.x;
