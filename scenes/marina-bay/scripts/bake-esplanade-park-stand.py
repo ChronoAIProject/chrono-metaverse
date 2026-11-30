@@ -120,15 +120,14 @@ def bake_stands(folder, spreading_tree, stands):
     if silhouette.mode != "L" or silhouette.height % 2:
         raise ValueError("Expected the stacked Esplanade Park crown opacity atlas")
     compact_alpha, spreading_alpha = np.split(np.asarray(silhouette), 2)
-    points, colors, canopy, compact_bark_mesh = sample_scan(folder, "island_tree_01")
+    # Branch junctions in the spreading scan need more triangles to keep stems connected.
+    points, colors, canopy, compact_bark_mesh = sample_scan(folder, "island_tree_01", bark_triangles=700, bark_error=.12)
     girth_survey = ROOT / "references/esplanade-trunk-girth.json"
     girths = json.loads(girth_survey.read_text())["girth"]
-    measured_compact = sample_scan(folder, "island_tree_01", bark_triangles=760, bark_error=.085)[3]
     compact_xyz, uv, compact_normals, faces, compact = slices(
         points, colors, canopy, fit_opacity=True, depth_opacity=compact_alpha,
     )
-    points, colors, canopy, spreading_bark_mesh = sample_scan(spreading_tree, "jacaranda_tree")
-    measured_spreading = sample_scan(spreading_tree, "jacaranda_tree", bark_triangles=760, bark_error=.085)[3]
+    points, colors, canopy, spreading_bark_mesh = sample_scan(spreading_tree, "jacaranda_tree", bark_triangles=778, bark_error=.12, prioritize_stem=True)
     spreading_xyz, _, spreading_normals, _, spreading = slices(
         points, colors, canopy, fit_opacity=True, depth_opacity=spreading_alpha,
     )
@@ -186,8 +185,6 @@ def bake_stands(folder, spreading_tree, stands):
             lift_walkway_foliage(mapped, n, ground[1], path)
         vertices.append(mapped)
         girth = girths.get(tree["treeId"])
-        if girth is not None:
-            bark = measured_spreading if spreading_form else measured_compact
         trunk = bark.copy()
         trunk.vertices = (bark.vertices - [.5, 0, .5]) @ transform.T + ground
         trunk_normals = bark.vertex_normals @ normal_transform
