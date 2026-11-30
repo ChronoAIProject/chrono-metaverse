@@ -61,7 +61,10 @@ export interface GeographicMap extends GeographicReference {
     'source' | 'featureIds' | 'center' | 'radius' | 'reflectance'
   > & { readonly layer: string };
   readonly turfDetailCoverage?: MapCoverage;
-  readonly vegetationExposure?: MapCoverage & { readonly stops: number };
+  readonly vegetationExposure?: MapCoverage & {
+    readonly stops: number;
+    readonly saturation?: number;
+  };
   readonly turfColorSurvey?: TurfColorSurvey;
   readonly rippleShelter?: SurfaceRaster & { readonly windFrom: number };
   /** Ocean coverage in normalized Web Mercator coordinates, north-west origin. */
@@ -375,7 +378,11 @@ export function environmentOf(entity: EntityBody): Environment | null {
     const coverage = mapCoverage(vegetation, entity);
     const vegetationExposure =
       coverage && finite(vegetation?.stops, -4, 4)
-        ? { ...coverage, stops: vegetation.stops }
+        ? {
+            ...coverage,
+            stops: vegetation.stops,
+            ...(finite(vegetation.saturation, 0, 3) ? { saturation: vegetation.saturation } : {}),
+          }
         : undefined;
     map = {
       ...reference,

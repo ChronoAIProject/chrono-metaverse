@@ -218,6 +218,8 @@ describe('通用环境配置', () => {
         props: { ...entity.props, environment: { ...env, map: { ...map, vegetationExposure } } },
       })?.map;
     expect(parse(region)?.vegetationExposure).toEqual(region);
+    expect(parse({ ...region, saturation: 1.5 })?.vegetationExposure?.saturation).toBe(1.5);
+    expect(parse({ ...region, saturation: -1 })?.vegetationExposure).toEqual(region);
     for (const change of [{ texture: 'c'.repeat(64) }, { rect: [0.5, 0, 0, 1] }, { stops: NaN }]) {
       const result = parse({ ...region, ...change });
       expect(result?.sources).toHaveLength(1);
