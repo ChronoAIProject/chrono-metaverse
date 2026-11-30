@@ -488,7 +488,10 @@ export default function build(base: BuildBase, kit: Kit) {
       }
     }
     const gardenExposure = authoredMap.vegetationExposure;
-    if (gardenExposure && isDeepStrictEqual(map.vegetationExposure, { ...gardenExposure, stops: -0.75 })) {
+    if (gardenExposure && (
+      isDeepStrictEqual(map.vegetationExposure, { ...gardenExposure, stops: -0.75, saturation: 1.5 }) ||
+      isDeepStrictEqual(map.vegetationExposure, { ...gardenExposure, saturation: 1.5 })
+    )) {
       map.vegetationExposure = gardenExposure;
     }
     const savedShelter = map.rippleShelter?.texture;
