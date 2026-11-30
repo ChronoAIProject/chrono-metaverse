@@ -400,7 +400,9 @@ export function environmentOf(entity: EntityBody): Environment | null {
         ? {
             ...coverage,
             stops: vegetation.stops,
-            ...(vegetation.exposureChannel === 'green' ? { exposureChannel: 'green' as const } : {}),
+            ...(vegetation.exposureChannel === 'green'
+              ? { exposureChannel: 'green' as const }
+              : {}),
             ...(finite(vegetation.saturation, 0, 3) ? { saturation: vegetation.saturation } : {}),
           }
         : undefined;
