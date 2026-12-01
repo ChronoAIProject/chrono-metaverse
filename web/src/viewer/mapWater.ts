@@ -586,15 +586,28 @@ export function mapWaterMaterial(
             }
             if (seaCoverage > 0.0) {
               offshoreRay /= offshoreDistance;
-              // Resolve long swells in metres. slope() removes each band as its projected
-              // footprint becomes subpixel, leaving the distant sky response in the LUT.
               mat2 seaWind = mat2(0.8,-0.6,0.6,0.8);
               vec2 seaMeters = seaWind * surfacePosition.xz;
-              float resolved;
-              vec2 longSlope = slope(seaMeters/vec2(46.0,25.0) - time*vec2(0.03,0.06),resolved);
-              vec2 crossSlope = slope(seaMeters.yx/vec2(20.0,34.0) + time*vec2(0.08,0.03),resolved).yx;
               float rmsSlope = 6.0 * oceanRoughness * oceanRoughness * oceanRoughness;
-              vec2 tilt = 0.54 * rmsSlope * (longSlope + 0.5*crossSlope) * seaWind;
+              vec2 tilt;
+              #ifdef WATER_SPECTRUM
+                if (spectrumReady) {
+                  // A tenfold larger patch puts half the slope energy at wavelengths of 20–78 m.
+                  // Scale deep-water phase speed with the square root of the wavelength.
+                  const float patchMetres = 320.0;
+                  vec2 drift = vec2(surfaceField(seaMeters/163.0),surfaceField(seaMeters/187.0+42.0)) - 0.5;
+                  vec2 velocity = vec2(0.1911,1.8816) * sqrt(patchMetres/32.0);
+                  vec2 uv = (seaMeters + 0.19*patchMetres*drift - time*velocity) / patchMetres;
+                  // Match the total RMS of the two resolved procedural bands below.
+                  tilt = 0.33*rmsSlope * meanSlope(texture2D(gravityField,uv)) * seaWind;
+                } else
+              #endif
+              {
+                float resolved;
+                vec2 longSlope = slope(seaMeters/vec2(46.0,25.0) - time*vec2(0.03,0.06),resolved);
+                vec2 crossSlope = slope(seaMeters.yx/vec2(20.0,34.0) + time*vec2(0.08,0.03),resolved).yx;
+                tilt = 0.54*rmsSlope * (longSlope + 0.5*crossSlope) * seaWind;
+              }
               vec3 seaNormal = normalize(vec3(tilt.x,1.0,tilt.y));
               float cosine = clamp(dot(-offshoreRay,seaNormal),0.0,1.0);
               vec3 reflected = reflect(offshoreRay,seaNormal);
