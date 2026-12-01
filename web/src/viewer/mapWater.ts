@@ -6,6 +6,8 @@ import { waterReflectionSky } from './skyRadiance';
 import { KEY_LIGHT } from './lighting';
 import gravityField from '../assets/geography/reservoir-gravity.webp';
 import rippleField from '../assets/geography/reservoir-ripples.webp';
+import gravityPhase from '../assets/geography/reservoir-gravity-phase.webp';
+import ripplePhase from '../assets/geography/reservoir-ripples-phase.webp';
 import reservoirReflectance from '../assets/geography/reservoir-reflectance.png';
 
 /** 同一片水域共用米制波纹坐标；像素覆盖超过波长时逐渐滤掉细纹。 */
@@ -80,6 +82,9 @@ export function mapWaterMaterial(
         ? {
             gravityField: { value: null as THREE.Texture | null },
             rippleField: { value: null as THREE.Texture | null },
+            gravityPhase: { value: null as THREE.Texture | null },
+            ripplePhase: { value: null as THREE.Texture | null },
+            phaseReady: { value: false },
             spectrumReady: { value: false },
             slopeReflectance: { value: null as THREE.Texture | null },
             reflectanceReady: { value: false },
@@ -188,7 +193,8 @@ export function mapWaterMaterial(
       uniform vec4 shortWaveNumbers;
       #ifdef WATER_SPECTRUM
         uniform sampler2D gravityField, rippleField;
-        uniform bool spectrumReady;
+        uniform sampler2D gravityPhase, ripplePhase;
+        uniform bool spectrumReady, phaseReady;
         uniform sampler2D slopeReflectance;
         uniform bool reflectanceReady;
         uniform float rippleRms;
@@ -364,16 +370,34 @@ export function mapWaterMaterial(
             // Phase velocities in the two slope maps' wind-aligned frames, in metres per second.
             const vec2 gravityVelocity = vec2(0.1911, 1.8816);
             const vec2 rippleVelocity = vec2(0.135, 1.05);
-            vec4 longWaves = texture2D(gravityField, (gravityFrame * meters + 7.2*drift - gravityVelocity * time) / 32.0);
+            float travel = phaseReady ? 0.75 * time : time;
+            vec2 longUv = (gravityFrame * meters + 7.2*drift - gravityVelocity * travel) / 32.0;
+            vec4 longWaves = texture2D(gravityField, longUv);
             float shortPatch = 8.0;
             #ifdef LOCAL_RIPPLES
               shortPatch = mix(shortPatch, bodyRipplePatch, bodyWeight);
               waveWeight = max(waveWeight, bodyWeight);
             #endif
             // The phase speed of gravity waves scales with the square root of wavelength.
-            vec2 shortCoord = direction * meters + 2.6*drift.yx - rippleVelocity * time * sqrt(shortPatch / 8.0);
+            vec2 shortCoord = direction * meters + 2.6*drift.yx - rippleVelocity * travel * sqrt(shortPatch / 8.0);
             vec4 shortWaves = texture2D(rippleField, shortCoord / shortPatch);
             vec2 longMean = meanSlope(longWaves), shortMean = meanSlope(shortWaves);
+            vec2 longVariance = slopeVariance(longWaves, longMean);
+            vec2 shortVariance = slopeVariance(shortWaves, shortMean);
+            if (phaseReady) {
+              // The second field is a quarter cycle out of phase with the first.
+              // Use the residual frequencies fitted by bake-reservoir-waves.py.
+              vec2 angle = time * vec2(1.75, 5.53 * inversesqrt(shortPatch / 8.0));
+              vec2 c = cos(angle), s = sin(angle);
+              vec4 longQuarter = texture2D(gravityPhase, longUv);
+              vec4 shortQuarter = texture2D(ripplePhase, shortCoord / shortPatch);
+              vec2 longSlope = meanSlope(longQuarter), shortSlope = meanSlope(shortQuarter);
+              // Approximate the unresolved variance assuming zero cross covariance.
+              longVariance = c.x*c.x*longVariance + s.x*s.x*slopeVariance(longQuarter, longSlope);
+              shortVariance = c.y*c.y*shortVariance + s.y*s.y*slopeVariance(shortQuarter, shortSlope);
+              longMean = c.x*longMean + s.x*longSlope;
+              shortMean = c.y*shortMean + s.y*shortSlope;
+            }
             // Keep wind-aligned variation continuous. The slope variance squares this amplitude
             // before the grazing-angle reflectance lookup, magnifying contrast across the bay.
             vec2 windMeters = direction * meters;
@@ -390,8 +414,8 @@ export function mapWaterMaterial(
             #endif
             vec2 reservoirSlope = longRms * (longMean * gravityFrame) + shortRms * (shortMean * direction);
             normalXZ = mix(normalXZ, reservoirSlope * wind, waveWeight);
-            vec2 longVariance = slopeVariance(longWaves, longMean) * longRms * longRms;
-            vec2 shortVariance = slopeVariance(shortWaves, shortMean) * shortRms * shortRms;
+            longVariance *= longRms * longRms;
+            shortVariance *= shortRms * shortRms;
             spectralVariance = longVariance.x * secondMoment(vec2(1,0) * gravityFrame)
                              + longVariance.y * secondMoment(vec2(0,1) * gravityFrame)
                              + shortVariance.x * secondMoment(vec2(1,0) * direction)
@@ -626,28 +650,36 @@ export function mapWaterMaterial(
   if (bodyColor) Object.assign(material.defaultAttributeValues, { waterBodyMask: [0] });
   if (measuredRipples !== undefined) {
     const loader = new THREE.TextureLoader();
-    let count = 0;
-    const loaded = () => {
-      material.uniforms.spectrumReady!.value = ++count === 2;
+    let disposed = false;
+    const loadPair = (first: string, second: string, ready: 'spectrumReady' | 'phaseReady') => {
+      let remaining = 2;
+      return [first, second].map((url) => {
+        const texture = loader.load(url, () => {
+          if (!disposed && --remaining === 0) material.uniforms[ready]!.value = true;
+        });
+        texture.flipY = false;
+        texture.wrapS = texture.wrapT = THREE.RepeatWrapping;
+        texture.anisotropy = 8;
+        return texture;
+      });
     };
-    const textures = [gravityField, rippleField].map((url) => {
-      const texture = loader.load(url, loaded);
-      texture.flipY = false;
-      texture.wrapS = texture.wrapT = THREE.RepeatWrapping;
-      texture.anisotropy = 8;
-      return texture;
-    });
-    material.uniforms.gravityField!.value = textures[0];
-    material.uniforms.rippleField!.value = textures[1];
+    const fields = loadPair(gravityField, rippleField, 'spectrumReady');
+    const phases = loadPair(gravityPhase, ripplePhase, 'phaseReady');
+    material.uniforms.gravityField!.value = fields[0];
+    material.uniforms.rippleField!.value = fields[1];
+    material.uniforms.gravityPhase!.value = phases[0];
+    material.uniforms.ripplePhase!.value = phases[1];
     const table = loader.load(reservoirReflectance, () => {
-      material.uniforms.reflectanceReady!.value = true;
+      if (!disposed) material.uniforms.reflectanceReady!.value = true;
     });
     table.flipY = false;
     table.generateMipmaps = false;
     table.minFilter = THREE.LinearFilter;
     material.uniforms.slopeReflectance!.value = table;
     material.addEventListener('dispose', () => {
-      textures.forEach((texture) => texture.dispose());
+      disposed = true;
+      fields.forEach((texture) => texture.dispose());
+      phases.forEach((texture) => texture.dispose());
       table.dispose();
     });
   }
