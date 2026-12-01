@@ -34,7 +34,7 @@ export class AdaptivePixelRatio {
       // Reserve the sustained trial for a visibly different sampling density.
       highTarget = sustained >= 1.5 ? Math.min(2, sustained) : target;
     }
-    const nativeDetailTrial = enabled && native > 1;
+    const nativeDetailTrial = enabled && highTarget === native;
     if (
       this.native === native &&
       this.target === target &&
@@ -111,7 +111,7 @@ export class AdaptivePixelRatio {
       if (now >= this.retryAt && ready) {
         this.referenceMs = average;
         this.nativeLateFraction = stable ? 0 : lateFraction;
-        // Dense displays keep their native drawing buffer and use this headroom for terrain.
+        // A view without an affordable supersampling tier can still resolve more terrain.
         if (this.nativeDetailTrial) {
           this.extraNativeDetail = true;
           return;

@@ -132,25 +132,32 @@ describe('optional supersampling', () => {
     expect(scale.configure(true, 1, 1920, 1017)).toBe(1);
     expect(run(scale, wider.time, 1000 / 60, 180).changes).toEqual([]);
   });
-  it('uses sustained headroom for native-density terrain without resizing the buffer', () => {
-    const scale = new AdaptivePixelRatio();
-    expect(scale.configure(true, 2, 1920, 1017)).toBe(2);
-    let sample = run(scale, 0, 1000 / 60, 320);
-    expect(sample.changes).toEqual([]);
-    expect(scale.allowsExtraMapDetail).toBe(false);
-    sample = run(scale, sample.time, 1000 / 60, 120);
-    expect(sample.changes).toEqual([]);
-    expect(scale.allowsExtraMapDetail).toBe(true);
-    sample = run(scale, sample.time, 1000 / 30, 60);
-    expect(sample.changes).toEqual([]);
-    expect(scale.allowsExtraMapDetail).toBe(false);
-    sample = run(scale, sample.time, 1000 / 60, 850);
-    expect(sample.changes).toEqual([]);
-    expect(scale.allowsExtraMapDetail).toBe(true);
-    expect(scale.frame(sample.time + 16, false)).toBeUndefined();
-    expect(scale.allowsExtraMapDetail).toBe(false);
-    expect(scale.configure(false, 2, 1920, 1017)).toBeUndefined();
-    run(scale, sample.time + 1000, 1000 / 60, 600);
-    expect(scale.allowsExtraMapDetail).toBe(false);
-  });
+  it.each([
+    { density: 2, width: 1920, height: 1017 },
+    { density: 1, width: 2560, height: 1377 },
+    { density: 1, width: 3840, height: 2097 },
+  ])(
+    'uses sustained terrain headroom at native $density× on a $width px viewport',
+    ({ density, width, height }) => {
+      const scale = new AdaptivePixelRatio();
+      scale.configure(true, density, width, height);
+      let sample = run(scale, 0, 1000 / 60, 320);
+      expect(sample.changes).toEqual([]);
+      expect(scale.allowsExtraMapDetail).toBe(false);
+      sample = run(scale, sample.time, 1000 / 60, 120);
+      expect(sample.changes).toEqual([]);
+      expect(scale.allowsExtraMapDetail).toBe(true);
+      sample = run(scale, sample.time, 1000 / 30, 60);
+      expect(sample.changes).toEqual([]);
+      expect(scale.allowsExtraMapDetail).toBe(false);
+      sample = run(scale, sample.time, 1000 / 60, 850);
+      expect(sample.changes).toEqual([]);
+      expect(scale.allowsExtraMapDetail).toBe(true);
+      expect(scale.frame(sample.time + 16, false)).toBeUndefined();
+      expect(scale.allowsExtraMapDetail).toBe(false);
+      expect(scale.configure(false, density, width, height)).toBeUndefined();
+      run(scale, sample.time + 1000, 1000 / 60, 600);
+      expect(scale.allowsExtraMapDetail).toBe(false);
+    },
+  );
 });
