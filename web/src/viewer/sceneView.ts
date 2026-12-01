@@ -20,7 +20,7 @@ import {
 import { AdaptivePixelRatio } from './adaptivePixelRatio';
 import { CitySun } from './citySun';
 import { cityModelAir } from './mapFacade';
-import { CITY_REFLECTION_LAYER } from './mapReflection';
+import { CITY_REFLECTION_LAYER, registerRigidReflection } from './mapReflection';
 import { externalContentOf } from '../core/externalSource';
 import { FirstPersonView, type CameraPerspective } from './cameraPerspective';
 import { CameraArea } from './cameraArea';
@@ -981,6 +981,8 @@ export class SceneView {
           hasWind = true;
         }
       }
+      if (background && !styleLook && !wind && !mesh.userData.vegetationWind)
+        registerRigidReflection(mesh);
       if (background && this.daylightCity && this.multisampleCutouts) matchCutoutShadow(mesh);
     });
     if (hasWind && placement && entity?.bounds) {

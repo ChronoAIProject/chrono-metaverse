@@ -1,7 +1,7 @@
 import * as THREE from 'three';
 import { expect, it, vi } from 'vitest';
 import { skyRadiance, waterSkyRadiance } from './skyRadiance';
-import { MapReflection } from './mapReflection';
+import { CITY_REFLECTION_LAYER, MapReflection, registerRigidReflection } from './mapReflection';
 
 it('步行共用水面倒影，切换机位、转身和大幅缩放时在同一帧重画一次', () => {
   const mirror = new MapReflection();
@@ -191,5 +191,52 @@ it('restores the camera background and retries a failed radiance capture', () =>
     visibleSky.dispose();
     water.dispose();
     radiance.dispose();
+  }
+});
+
+it('clips submerged rigid meshes only inside the mirror capture and restores layers after a failure', () => {
+  const reflection = new MapReflection();
+  const scene = new THREE.Scene();
+  const camera = new THREE.PerspectiveCamera();
+  camera.position.y = 4;
+  camera.updateMatrixWorld();
+  const renderer = { getRenderTarget: () => null } as THREE.WebGLRenderer;
+  const geometry = new THREE.BoxGeometry(8, 1, 1);
+  const material = new THREE.MeshStandardMaterial();
+  const below = new THREE.Mesh(geometry, material);
+  below.position.y = -1;
+  below.scale.y = -1;
+  const crossing = below.clone();
+  crossing.rotation.z = Math.PI / 2;
+  const unregistered = below.clone();
+  const instances = new THREE.InstancedMesh(geometry, material, 1);
+  instances.position.y = -10;
+  instances.setMatrixAt(0, new THREE.Matrix4().makeTranslation(0, 20, 0));
+  instances.layers.enable(CITY_REFLECTION_LAYER);
+  registerRigidReflection(instances);
+  scene.add(instances);
+  for (const mesh of [below, crossing, unregistered]) {
+    mesh.layers.enable(CITY_REFLECTION_LAYER);
+    scene.add(mesh);
+  }
+  registerRigidReflection(below);
+  registerRigidReflection(crossing);
+  scene.updateMatrixWorld();
+  const layers = () => [below, crossing, unregistered].map((mesh) => mesh.layers.mask);
+  vi.spyOn(Reflect.get(reflection, 'mirror'), 'onBeforeRender')
+    .mockImplementationOnce(() => {
+      expect(layers()).toEqual([1, 3, 3]);
+      expect(instances.layers.isEnabled(CITY_REFLECTION_LAYER)).toBe(true);
+      throw new Error('interrupted');
+    })
+    .mockImplementationOnce(() => expect(layers()).toEqual([3, 3, 3]));
+  try {
+    expect(() => reflection.update(renderer, scene, camera, 0)).toThrow('interrupted');
+    expect(layers()).toEqual([3, 3, 3]);
+    expect(reflection.update(renderer, scene, camera, -2)).toBe(true);
+  } finally {
+    geometry.dispose();
+    material.dispose();
+    reflection.dispose();
   }
 });
