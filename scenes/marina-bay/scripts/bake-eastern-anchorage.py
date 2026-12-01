@@ -25,11 +25,10 @@ def linear(srgb):
     return np.where(srgb <= 0.04045, srgb / 12.92, ((srgb + 0.055) / 1.055) ** 2.4)
 
 
-def hull_faces(vessel):
+def hull_faces(vessel, deck):
     length = vessel["length"]
     beam = min(vessel["beam"], 0.21 * length)
     freeboard = np.clip(0.20 * beam, 4, 10)
-    deck = np.asarray(vessel["deck"])
     side = np.clip(0.22 * np.median(deck, axis=0) + [45, 51, 57], 42, 104)
     stations = [(-0.5, 0.3), (-0.42, 0.46), (-0.27, 0.5), (-0.04, 0.5),
                 (0.17, 0.49), (0.32, 0.46), (0.43, 0.3), (0.5, 0.025)]
@@ -51,18 +50,16 @@ def hull_faces(vessel):
 
     # Seven longitudinal colour samples constrain which stretches of deck look alike.
     # The cuboids represent estimated hatches and the accommodation block at viewing distance.
-    luma = deck @ [0.2126, 0.7152, 0.0722]
-    stern = -1 if luma[:2].mean() >= luma[-2:].mean() else 1
-    cabin_x = stern * .33 * length
+    cabin_x = -.33 * length
     levels = np.clip(np.round(length / 48), 2, 5)
     cabin_top = freeboard + levels * 2.65
-    walls = np.clip(deck[0 if stern < 0 else -1] * .28 + [107, 113, 112], 126, 190)
+    walls = np.clip(deck[0] * .28 + [107, 113, 112], 126, 190)
     yield from deckhouse(cabin_x, .13 * length, .64 * beam, freeboard, cabin_top, walls)
-    yield from deckhouse(cabin_x - stern * .017 * length, .11 * length, .74 * beam,
+    yield from deckhouse(cabin_x + .017 * length, .11 * length, .74 * beam,
                          cabin_top, cabin_top + 1.6, [94, 112, 117])
-    yield from deckhouse(cabin_x - stern * .017 * length, .115 * length, .76 * beam,
+    yield from deckhouse(cabin_x + .017 * length, .115 * length, .76 * beam,
                          cabin_top + 1.6, cabin_top + 2.1, walls * 1.05)
-    yield from deckhouse(cabin_x + stern * .074 * length, .033 * length, .19 * beam,
+    yield from deckhouse(cabin_x - .074 * length, .033 * length, .19 * beam,
                          freeboard, cabin_top + 2.8, side * .89)
     station_length = length * .115
     for i in range(1, 6):
@@ -98,9 +95,16 @@ def geometry(vessels, origin, frame):
     for vessel in vessels:
         anchor, local = tangent_frame(vessel["longitude"], vessel["latitude"])
         bearing = np.radians(vessel["bearing"])
+        deck = np.asarray(vessel["deck"])
+        luma = deck @ [0.2126, 0.7152, 0.0722]
+        # Build from the estimated stern toward the bow. Rotate the hull and
+        # reverse its colour samples together to keep them on their surveyed ends.
+        if luma[-2:].mean() > luma[:2].mean():
+            bearing += np.pi
+            deck = deck[::-1]
         sine, cosine = np.sin(bearing), np.cos(bearing)
         ship = np.array([[sine, 0, cosine], [cosine, 0, -sine], [0, 1, 0]])
-        for face, pigment in hull_faces(vessel):
+        for face, pigment in hull_faces(vessel, deck):
             corners = anchor + np.asarray(face) @ (local @ ship).T
             enu = (corners - origin) @ frame
             gltf = enu[:, [0, 2, 1]].copy()
