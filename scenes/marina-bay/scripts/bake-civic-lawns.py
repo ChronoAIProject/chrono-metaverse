@@ -28,8 +28,9 @@ for feature in json.loads((assets / 'civic-lawns.geojson').read_text())['feature
 
 lawns = parcels.resize((size, size), Image.Resampling.LANCZOS)
 # Stronger evidence in either layer keeps its original coverage.
-with Image.open(assets / 'esplanade-open-grass.png') as observed:
-    lawns = ImageChops.lighter(lawns, observed)
+for layer in ('esplanade-open-grass.png', 'esplanade-lawn-verges.png'):
+    with Image.open(assets / layer) as coverage:
+        lawns = ImageChops.lighter(lawns, coverage)
 
 with Image.open(assets / 'civic-vegetation.png') as vegetation:
     survey = vegetation.convert('L').resize(lawns.size, Image.Resampling.BILINEAR)

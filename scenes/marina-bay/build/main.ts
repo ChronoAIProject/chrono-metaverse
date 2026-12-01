@@ -561,8 +561,9 @@ export default function build(base: BuildBase, kit: Kit) {
     const mappedLawns = { ...authoredTurf, texture: '389773948e03dcddc68be08c100085c713c77adfdac1781b8b85d4973ba9a05d' };
     const originalParcels = { ...mappedLawns };
     delete originalParcels.reflectanceScale;
+    const openPark = { ...authoredTurf, texture: '8a284c9d56914f876842d0f066455c1bed2ba84385231c7c8570c84076dc5366' };
     if (authoredTurf?.lawnChannel === 'green' &&
-        [previousTurf, originalParcels, mappedLawns].some(previous => isDeepStrictEqual(map.turfDetailCoverage, previous))) {
+        [previousTurf, originalParcels, mappedLawns, openPark].some(previous => isDeepStrictEqual(map.turfDetailCoverage, previous))) {
       if (map.turfDetailCoverage?.texture) textures.delete(map.turfDetailCoverage.texture);
       map.turfDetailCoverage = authoredTurf;
       textures.add(authoredTurf.texture);
