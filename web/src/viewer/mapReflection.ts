@@ -6,6 +6,27 @@ import { Reflector } from 'three/addons/objects/Reflector.js';
 /** 镜像相机只绘制背景建筑、场景灯与天空，不递归绘制水面、界面或室内。 */
 export const CITY_REFLECTION_LAYER = 1;
 
+// Only imported rigid geometry opts in. Wind, morph targets, skinning and
+// material displacement can move vertices outside their authored bounds.
+const reflectionBounds = new WeakMap<THREE.Object3D, THREE.Box3>();
+
+export function registerRigidReflection(mesh: THREE.Mesh) {
+  const material = mesh.material;
+  if (
+    mesh.constructor !== THREE.Mesh ||
+    mesh.geometry.morphAttributes.position ||
+    !(
+      material instanceof THREE.MeshStandardMaterial || material instanceof THREE.MeshBasicMaterial
+    ) ||
+    (material instanceof THREE.MeshStandardMaterial && material.displacementMap) ||
+    material.userData.waterSurface
+  )
+    return;
+  const geometry = mesh.geometry;
+  if (!geometry.boundingBox) geometry.computeBoundingBox();
+  if (geometry.boundingBox) reflectionBounds.set(mesh, geometry.boundingBox);
+}
+
 // Waves and camera turns sample beyond the visible shoreline between mirror captures.
 const captureScale = 1.25;
 const baseWidth = 512;
@@ -28,6 +49,7 @@ export class MapReflection {
   readonly texture = this.mirror.getRenderTarget().texture;
   readonly depth: THREE.DepthTexture;
   private last = -Infinity;
+  private readonly submerged: THREE.Object3D[] = [];
   private readonly position = new THREE.Vector3();
   private readonly rotation = new THREE.Quaternion();
   readonly capturedPosition = new THREE.Vector3();
@@ -108,6 +130,21 @@ export class MapReflection {
       background instanceof THREE.Texture ? waterReflectionSky(background) : undefined;
     if (radiance) scene.background = radiance;
     try {
+      scene.traverseVisible((object) => {
+        const bounds = reflectionBounds.get(object);
+        if (!bounds || !object.layers.isEnabled(CITY_REFLECTION_LAYER)) return;
+        // Support point along world +Y, including rotation, shear and negative scale.
+        const e = object.matrixWorld.elements;
+        const top =
+          e[13] +
+          e[1] * (e[1] > 0 ? bounds.max.x : bounds.min.x) +
+          e[5] * (e[5] > 0 ? bounds.max.y : bounds.min.y) +
+          e[9] * (e[9] > 0 ? bounds.max.z : bounds.min.z);
+        if (top < level - 0.05) {
+          this.submerged.push(object);
+          object.layers.disable(CITY_REFLECTION_LAYER);
+        }
+      });
       this.mirror.onBeforeRender(
         renderer,
         scene,
@@ -117,6 +154,8 @@ export class MapReflection {
         null!,
       );
     } finally {
+      for (const object of this.submerged) object.layers.enable(CITY_REFLECTION_LAYER);
+      this.submerged.length = 0;
       scene.background = background;
       // Cache the player projection for the next zoom comparison.
       this.eye.projectionMatrix.copy(camera.projectionMatrix);
