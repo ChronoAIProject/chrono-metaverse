@@ -7,7 +7,7 @@ import {
   expandCanopyBounds,
 } from './canopyWind';
 import { prepareTreeWind, updateTreeWind } from './treeWind';
-import { PriorityQueue } from '3d-tiles-renderer/core';
+import { ModelDownloads } from './modelDownloads';
 import {
   type CrownSkylight,
   applyCrownSkylight,
@@ -399,7 +399,7 @@ export class SceneView {
   private readonly environment: EnvironmentView;
   private readonly externalContent: ExternalContentView;
   private lights: THREE.Light[] = [];
-  private readonly modelDownloads = new PriorityQueue();
+  private readonly modelDownloads = new ModelDownloads(this.camera);
   private readonly modelCache = new Map<string, Promise<THREE.Object3D>>();
   private readonly scanCache = new WeakMap<ArrayBuffer, Promise<THREE.Object3D>>();
   private readonly modelBoxes = new WeakMap<THREE.Object3D, BoxLike | null>();
@@ -474,8 +474,6 @@ export class SceneView {
     private readonly host: HTMLElement,
     private readonly options: SceneViewOptions = {},
   ) {
-    // 给地图、天空和交互请求留出带宽，模型仍按入队顺序加载。
-    this.modelDownloads.maxJobs = 8;
     this.liveScreens = new LiveScreens(host);
     // 对数深度让厘米级室内和地球远景共享深度缓冲，不用近共面的叠加网格补海面。
     this.renderer = new THREE.WebGLRenderer({
@@ -1309,6 +1307,7 @@ export class SceneView {
     warnings: string[],
   ): void {
     const generation = this.generation;
+    this.modelDownloads.clearBounds();
     const wasBroadcast = this.broadcast !== null;
     const previousShot = this.selectedShot;
     this.selectedShot = null;
@@ -1532,6 +1531,12 @@ export class SceneView {
         if (!background) this.pickables.push(holder);
         const pending = this.model(entity.assetHash);
         if (pending === null) continue;
+        if (bounds && this.modelDownloads.has(entity.assetHash)) {
+          this.modelDownloads.include(
+            entity.assetHash,
+            placedBox(member.placement, bounds.min, bounds.max),
+          );
+        }
         modelsPending++;
         modelProgress();
         pending
@@ -2995,6 +3000,7 @@ export class SceneView {
   dispose(): void {
     this.disposed = true;
     this.modelDownloads.removeByFilter(() => true);
+    this.modelDownloads.clearBounds();
     this.generation += 1;
     this.windMeshes.length = 0;
     if (this.hoverTimer !== null) clearTimeout(this.hoverTimer);
