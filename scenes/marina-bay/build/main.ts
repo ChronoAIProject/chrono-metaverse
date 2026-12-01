@@ -667,6 +667,9 @@ export default function build(base: BuildBase, kit: Kit) {
     );
     entities.push(...marinaCentre);
     entities.push(JSON.parse(
+      readFileSync(new URL('./connaught-lawn-edge.json', import.meta.url), 'utf8'),
+    ));
+    entities.push(JSON.parse(
       readFileSync(new URL('./queen-elizabeth-park-path.json', import.meta.url), 'utf8'),
     ));
     entities.push(JSON.parse(
