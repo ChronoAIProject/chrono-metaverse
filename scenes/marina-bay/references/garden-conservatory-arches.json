@@ -2,6 +2,7 @@
   "sourceAssetHash": "b3e59185eb6a75afa91e083f56f1fa1d35e2251ab3fffb32742e2ad74cb12e03",
   "method": "On the registered OneMap mesh, find connected areas across several dihedral-angle limits. Select elongated structural arcs with measured vertical clearance above the glazing. Confirm them on two roof panoramas. Face ranges are zero-based start and count in the original primitive.",
   "glazingExposure": {
+    "baseColorEV": -0.5,
     "startU": 0.34, "endU": 0.71, "eastSideEV": -3,
     "method": "Both aerial atlases share a west-to-east U axis. Registered glass pixels at two rooftop views predominantly sample the western third. Two open eastern-bank views sample the bright eastern third. Feather the correction on the measured glass texture between them."
   },
