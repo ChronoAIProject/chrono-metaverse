@@ -24,6 +24,9 @@ interface TurfPatch {
   turfMask: THREE.IUniform<THREE.Texture | null>;
   turfScan: THREE.IUniform<THREE.Texture | null>;
   turfRect: THREE.IUniform<THREE.Vector4>;
+  turfSkyMask?: THREE.IUniform<THREE.Texture | null>;
+  turfSkyTransform?: THREE.IUniform<THREE.Matrix3>;
+  turfSkyStrength?: THREE.IUniform<number>;
   lawnChannel: THREE.IUniform<number>;
   turfReflectanceScale: THREE.IUniform<THREE.Vector3>;
 }
@@ -47,7 +50,8 @@ export function groundAir(
     (offshore ? '/offshore' : '') +
     (vegetation ? '/vegetation' : '') +
     (vegetation?.vegetationChromaScale ? '/chroma' : '') +
-    (turf ? '/turf' : '');
+    (turf ? '/turf' : '') +
+    (turf?.turfSkyMask ? '/sky-occlusion' : '');
   material.onBeforeCompile = (shader, renderer) => {
     compile(shader, renderer);
     Object.assign(shader.uniforms, uniforms, offshore, vegetation, turf);
@@ -60,6 +64,7 @@ export function groundAir(
     shader.vertexShader =
       uvVertex +
       turfVertex +
+      (turf?.turfSkyMask ? 'uniform mat3 turfSkyTransform; varying vec2 turfSkyUv;\n' : '') +
       'varying vec3 groundView;\n' +
       shader.vertexShader.replace(
         '#include <project_vertex>',
@@ -70,7 +75,10 @@ export function groundAir(
           (vegetation
             ? '\nvegetationUv = vegetationRect.xy + vec2(tileUv.x,tileUv.y-1.0)*vegetationRect.zw;'
             : '') +
-          (turf ? '\nturfUv = turfRect.xy + vec2(tileUv.x,tileUv.y-1.0)*turfRect.zw;' : ''),
+          (turf ? '\nturfUv = turfRect.xy + vec2(tileUv.x,tileUv.y-1.0)*turfRect.zw;' : '') +
+          (turf?.turfSkyMask
+            ? '\nturfSkyUv = (turfSkyTransform * vec3(transformed.x,-transformed.z,1.0)).xy;'
+            : ''),
       );
     shader.fragmentShader =
       (vegetation?.vegetationChromaScale ? 'uniform vec3 vegetationChromaScale;\n' : '') +
@@ -79,6 +87,9 @@ export function groundAir(
         : '') +
       (turf
         ? '#define GROUND_TURF\nvarying vec2 turfUv; uniform sampler2D turfMask, turfScan; uniform float lawnChannel; uniform vec3 turfReflectanceScale;\n'
+        : '') +
+      (turf?.turfSkyMask
+        ? '#define TURF_SKY_OCCLUSION\nvarying vec2 turfSkyUv; uniform sampler2D turfSkyMask; uniform float turfSkyStrength;\n'
         : '') +
       oceanFragment +
       'varying vec3 groundView;\nuniform sampler2D groundSky;\nuniform float groundSkyYaw, groundAirStrength, groundAirHalfDistance;\n' +
@@ -164,7 +175,11 @@ export function urbanGroundMaterial(detail: THREE.Texture, shadow: THREE.Color) 
         .replace(
           '#include <opaque_fragment>',
           // 保留航拍影像的日光，只混入场景几何投到地面的阴影。
-          'outgoingLight = diffuseColor.rgb * mix(groundShadow, vec3(1.0), getShadowMask());\n#include <opaque_fragment>',
+          `outgoingLight = diffuseColor.rgb * mix(groundShadow, vec3(1.0), getShadowMask());
+          #if defined(TURF_SKY_OCCLUSION) && defined(USE_MAP)
+            outgoingLight -= blockedTurf * groundShadow * detailGain;
+          #endif
+          #include <opaque_fragment>`,
         )
         .replace(
           '#include <map_fragment>',
@@ -193,9 +208,18 @@ export function urbanGroundMaterial(detail: THREE.Texture, shadow: THREE.Color) 
         float blend = smoothstep(.22,.78,surfaceField(groundMeters*.21+offsets));
         vec3 scan = mix(texture2D(turfScan,uvA).rgb,texture2D(turfScan,uvB).rgb,blend);
         // Retain parcel-scale variation from the aerial photo under the scanned surface.
-        photo = mix(photo, (scan * turfReflectanceScale) * mix(1.0,luminance/.148,.55),.75*turfCoverage*nearGround);
+        vec3 scannedTurf = scan * turfReflectanceScale * mix(1.0,luminance/.148,.55);
+        float scanWeight = .75*turfCoverage*nearGround;
+        photo = mix(photo, scannedTurf, scanWeight);
+        #ifdef TURF_SKY_OCCLUSION
+          vec2 edge = min(turfSkyUv, 1.0-turfSkyUv);
+          float covered = smoothstep(0.0,.016,min(edge.x,edge.y));
+          // The aerial image already includes shade. Only the added scan receives a sky-light correction.
+          vec3 blockedTurf = scannedTurf * scanWeight * covered * turfSkyStrength * texture2D(turfSkyMask,turfSkyUv).r;
         #endif
-        diffuseColor.rgb = photo * (1.0 + visible * clamp(2.6 * dot(weights, micro) + grass * 1.2*turf,-0.65,0.85));
+        #endif
+        float detailGain = 1.0 + visible * clamp(2.6 * dot(weights, micro) + grass * 1.2*turf,-0.65,0.85);
+        diffuseColor.rgb = photo * detailGain;
         #endif`,
         );
   };
