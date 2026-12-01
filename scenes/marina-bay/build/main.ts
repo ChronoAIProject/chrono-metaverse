@@ -232,6 +232,8 @@ function bayDaylight(saved: EntityBody | undefined, configured: EntityBody | nul
     'ed15daa79ace156cf0db282fbeddbff900882d7253580f6e1705e57fd8822400',
   ];
   const presets = [
+    { ...target.sky, airHalfDistance: 21600 },
+    { ...configuredDisplay, airHalfDistance: 21600 },
     configuredDisplay,
     previousDisplay,
     { ...previousDisplay, radiance },
