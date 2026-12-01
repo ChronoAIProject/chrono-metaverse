@@ -16,6 +16,7 @@ interface VegetationPatch {
   vegetationRect: THREE.IUniform<THREE.Vector4>;
   exposureInGreen: THREE.IUniform<number>;
   vegetationChromaScale?: THREE.IUniform<THREE.Vector3>;
+  shadeBlueGain?: THREE.IUniform<number>;
   vegetationStops: THREE.IUniform<number>;
   vegetationSaturation: THREE.IUniform<number>;
 }
@@ -50,6 +51,7 @@ export function groundAir(
     (offshore ? '/offshore' : '') +
     (vegetation ? '/vegetation' : '') +
     (vegetation?.vegetationChromaScale ? '/chroma' : '') +
+    (vegetation?.shadeBlueGain ? '/foliage-shade' : '') +
     (turf ? '/turf' : '') +
     (turf?.turfSkyMask ? '/sky-occlusion' : '');
   material.onBeforeCompile = (shader, renderer) => {
@@ -82,6 +84,7 @@ export function groundAir(
       );
     shader.fragmentShader =
       (vegetation?.vegetationChromaScale ? 'uniform vec3 vegetationChromaScale;\n' : '') +
+      (vegetation?.shadeBlueGain ? 'uniform float shadeBlueGain;\n' : '') +
       (vegetation
         ? 'varying vec2 vegetationUv; uniform sampler2D vegetationMask; uniform float vegetationStops, vegetationSaturation, exposureInGreen;\n'
         : '') +
@@ -117,6 +120,16 @@ export function groundAir(
               vec3 tinted = diffuseColor.rgb * mix(vec3(1.0), vegetationChromaScale, coverage.b * greenWeight);
               diffuseColor.rgb = tinted * (dot(diffuseColor.rgb, weights) / max(0.000001, dot(tinted, weights)));
             }`
+                : ''
+            }
+            ${
+              vegetation.shadeBlueGain
+                ? `
+            vec3 lumaWeights = vec3(0.2126, 0.7152, 0.0722);
+            float foliageLuma = dot(diffuseColor.rgb, lumaWeights);
+            float shadeWeight = coverage.r * greenWeight * (1.0 - smoothstep(0.10, 0.30, foliageLuma));
+            diffuseColor.b *= mix(1.0, shadeBlueGain, shadeWeight);
+            diffuseColor.rgb *= foliageLuma / max(0.00001, dot(diffuseColor.rgb, lumaWeights));`
                 : ''
             }
             float exposureWeight = mix(coverage.r, coverage.g, exposureInGreen) * greenWeight;
