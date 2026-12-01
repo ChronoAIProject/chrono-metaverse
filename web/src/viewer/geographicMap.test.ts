@@ -68,6 +68,38 @@ describe('地图按镜头选择精度', () => {
     map.dispose();
   });
 
+  it('resolves the garden paths below an oblique overlook within the overview budget', () => {
+    const host = document.createElement('div');
+    Object.defineProperty(host, 'clientHeight', { value: 1017 });
+    const map = new GeographicMap(
+      {
+        ...config,
+        latitude: 1.28017,
+        longitude: 103.8542,
+        heading: 18.45,
+        origin: [12.7, -60.257, -12.786],
+        sources: [
+          { ...config.sources[0]!, minZoom: 12, maxZoom: 20, bounds: [103.78, 1.22, 103.93, 1.38] },
+          { ...config.sources[0]!, maxZoom: 13 },
+        ],
+      },
+      host,
+    );
+    try {
+      const camera = new THREE.PerspectiveCamera(50, 1920 / 1017, 0.02, 20000000);
+      camera.position.set(-567, 137.53, 631.59);
+      camera.lookAt(-662.52, 115.88, 676.66);
+      map.update(camera, true, true);
+      map.group.updateMatrixWorld(true);
+      const ray = new THREE.Raycaster();
+      ray.setFromCamera(new THREE.Vector2(0.51, -0.67), camera);
+      expect(ray.intersectObjects(map.group.children)[0]?.object.name).toMatch(/^map:19\//);
+      expect(map.getStats().tiles).toBeLessThanOrEqual(128);
+    } finally {
+      map.dispose();
+    }
+  });
+
   it('uses extra imagery for a supersampled overlook and releases it at native density', () => {
     const host = document.createElement('div');
     Object.defineProperty(host, 'clientHeight', { value: 1017 });
