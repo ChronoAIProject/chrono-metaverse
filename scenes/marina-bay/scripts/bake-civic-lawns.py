@@ -4,7 +4,7 @@ import json
 import math
 from pathlib import Path
 
-from PIL import Image, ImageDraw
+from PIL import Image, ImageChops, ImageDraw
 
 scene = Path(__file__).resolve().parents[1]
 assets = scene / 'references/marina-south-turf'
@@ -27,6 +27,10 @@ for feature in json.loads((assets / 'civic-lawns.geojson').read_text())['feature
         draw.polygon([project(*position) for position in ring], fill=255 if i == 0 else 0)
 
 lawns = parcels.resize((size, size), Image.Resampling.LANCZOS)
+# Stronger evidence in either layer keeps its original coverage.
+with Image.open(assets / 'esplanade-open-grass.png') as observed:
+    lawns = ImageChops.lighter(lawns, observed)
+
 with Image.open(assets / 'civic-vegetation.png') as vegetation:
     survey = vegetation.convert('L').resize(lawns.size, Image.Resampling.BILINEAR)
     Image.merge('RGB', (survey, lawns, Image.new('L', lawns.size))).save(assets / 'civic-turf.png')
