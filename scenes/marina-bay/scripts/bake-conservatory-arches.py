@@ -45,6 +45,11 @@ def bake():
     binary = bytearray(raw[28 + header_size:])
     coating = dict(survey["coating"])
     material = {"name": coating.pop("name"), "doubleSided": True, "pbrMetallicRoughness": coating}
+    # The aerial photographs already include reflected daylight on the glass.
+    glass_gain = round(2 ** survey["glazingExposure"]["baseColorEV"], 8)
+    for glazing in model["materials"]:
+        glazing["pbrMetallicRoughness"]["baseColorFactor"] = [glass_gain] * 3 + [1.0]
+
     paint = len(model["materials"])
     model["materials"].append(material)
 
