@@ -53,4 +53,8 @@ it('keeps legacy crown lighting and weights both atlas regions only on the named
   expect(shader.uniforms.crownNormalMoments?.value.toArray()).toEqual(weights);
   expect(shader.fragmentShader).toContain('vec3 evenSky =');
   expect(shader.fragmentShader).toContain('irradiance += evenSky + directionalSky');
+  expect(shader.fragmentShader).toContain('directLight.color * meanCosine');
+  expect(shader.fragmentShader).not.toContain(
+    'reflectedLight.directDiffuse += irradiance * BRDF_Lambert( material.diffuseContribution );',
+  );
 });

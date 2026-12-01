@@ -84,6 +84,20 @@ export function applyCrownSkylight(material: THREE.Material, skylight: CrownSkyl
     if (moments) {
       shader.uniforms.crownNormalMoments = { value: moments };
       shader.fragmentShader = 'uniform vec4 crownNormalMoments;\n' + shader.fragmentShader;
+      // Average the clamped cosine over the measured leaf orientations in each atlas half.
+      // Keep Three's specular response and its per-light shadow filtering.
+      const direct = THREE.ShaderChunk.lights_physical_pars_fragment.replace(
+        'reflectedLight.directDiffuse += irradiance * BRDF_Lambert( material.diffuseContribution );',
+        `vec2 leafMoments = vMapUv.y < 0.5 ? crownNormalMoments.xy : crownNormalMoments.zw;
+         float cosineSun = dot(geometryNormal, directLight.direction);
+         float secondBand = 0.5 * (3.0 * cosineSun * cosineSun - 1.0);
+         float meanCosine = clamp(0.25 + 0.5 * leafMoments.x * cosineSun + 0.3125 * leafMoments.y * secondBand, 0.0, 1.0);
+         reflectedLight.directDiffuse += directLight.color * meanCosine * BRDF_Lambert(material.diffuseContribution);`,
+      );
+      shader.fragmentShader = shader.fragmentShader.replace(
+        '#include <lights_physical_pars_fragment>',
+        direct,
+      );
       // Opposite normals have the same even SH bands and opposite first bands.
       // Reuse these terms for both the reflected sky and the transmitted sky.
       lighting = THREE.ShaderChunk.lights_fragment_begin.replace(
