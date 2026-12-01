@@ -1778,7 +1778,7 @@
     "kind": "structure",
     "layer": "ext",
     "regionId": "marina-bay-exterior",
-    "assetHash": "2b2ae8a84fd125b45a34a44ed0829dd18e5e0dbb463d27c26697122bf0c08a02",
+    "assetHash": "03545d34b69d64cb05dd72b9ba5b85cf03a8422577cff5773e9e667fed939b91",
     "bounds": {
       "min": [
         312.8685085019049,
@@ -1812,7 +1812,7 @@
     "kind": "structure",
     "layer": "ext",
     "regionId": "marina-bay-exterior",
-    "assetHash": "5adee81dddb944cf4072f18eccb5f2d83e393ff7315095f149d636363bdadd57",
+    "assetHash": "868a6d4982f3f2eb78d8b1ad11f4ea116c966f5c1472c5fd6ce5002e094725c4",
     "bounds": {
       "min": [
         300.6211410276216,
