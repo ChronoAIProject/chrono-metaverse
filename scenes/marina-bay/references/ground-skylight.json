@@ -1,5 +1,5 @@
 {
-  "source": "Static background meshes of the standalone Marina Bay v126 scene. Trees use their authored alpha cutouts.",
+  "source": "Static background meshes of the standalone Marina Bay v146 scene. Trees use their authored alpha cutouts.",
   "generator": "scripts/bake-ground-skylight.mjs",
   "generatorInputs": {
     "coordinates": "member metres in the standalone exterior",
@@ -14,19 +14,19 @@
       18,
       45
     ],
-    "cosineWeightedDirections": 48,
+    "cosineWeightedDirections": 384,
     "staticMeshes": 765,
-    "triangles": 2362831,
-    "cutoutMaterials": 87
+    "radianceTexture": "f4fc4d1101e4e7373408140d8818b0fc06baceebd6097f9e727113c980472354",
+    "panoramaYawDegrees": -123.4944
   },
   "output": {
-    "texture": "8e2cf9a40e158de9a5b3e8fb162cf7caffe43c6b58570f14fdd6a178441413e2",
+    "texture": "810bdbd714177bceead786339cbbe28f65d86533b2d5b928f09cbc6fec83732c",
     "encoding": "Lossless WebP, gray. Zero is open sky. First image row at minimum Z.",
     "resolution": [
       1024,
       1024
     ],
-    "dataBytes": 311184,
+    "dataBytes": 288596,
     "cornersWgs84": [
       [
         103.86830185645,
@@ -42,9 +42,6 @@
       ]
     ]
   },
-  "samplingCheck": {
-    "interleavedGroups": 2,
-    "meanAbsoluteDifferenceInCoveredArea": 0.03451
-  },
-  "limits": "Single ground elevation and finite-range sky visibility. Moving objects and secondary diffuse bounce are excluded."
+  "limits": "Single ground elevation, finite-range sky visibility and one daylight panorama. Moving objects and secondary diffuse bounce are excluded.",
+  "weightGenerator": "scripts/ground-skylight-weights.py"
 }
