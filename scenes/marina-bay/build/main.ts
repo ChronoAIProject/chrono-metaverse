@@ -619,8 +619,21 @@ export default function build(base: BuildBase, kit: Kit) {
     .map((entity) => placeExterior(entity, placement))
     .concat(placement.hostEntities, environment ? [environment] : []);
   if (config.quay) {
-    const anchorage: EntityBody = JSON.parse(readFileSync(new URL('./eastern-anchorage.json', import.meta.url), 'utf8'));
-    entities.push(base.entities.find(entity => entity.entityId === anchorage.entityId) ?? anchorage);
+    const anchorage = JSON.parse(readFileSync(new URL('./eastern-anchorage.json', import.meta.url), 'utf8'));
+    const savedAnchorage = base.entities.find(entity => entity.entityId === anchorage.entityId);
+    const content = savedAnchorage?.props?.externalContent;
+    const tileUrl: string = anchorage.props.externalContent.sources[0].url;
+    const previousTileUrls = new Set([
+      'b8c5a8e4a8323f6869d8970cbbc0b8536688d0bf',
+      'df4a1e6e084213d7d81966450b1300fc29af622a',
+    ].map(revision => `https://raw.githubusercontent.com/ChronoAIProject/chrono-metaverse/${revision}/scenes/marina-bay/references/eastern-anchorage/tiles/tileset.json`));
+    if (savedAnchorage && content && typeof content === 'object' && 'sources' in content &&
+        Array.isArray(content.sources) && content.sources.some(source => previousTileUrls.has(source?.url))) {
+      const sources = content.sources.map(source => previousTileUrls.has(source?.url) ? { ...source, url: tileUrl } : source);
+      entities.push({ ...savedAnchorage, props: { ...savedAnchorage.props, externalContent: { ...content, sources } } });
+    } else {
+      entities.push(savedAnchorage ?? anchorage);
+    }
     const finishes = JSON.parse(readFileSync(new URL('../references/waterfront-finishes.json', import.meta.url), 'utf8'));
     entities.push(...waterfront(kit, config.quay, placement, finishes, buildings[0]?.regionId));
     const streetscape: EntityBody[] = JSON.parse(
