@@ -215,11 +215,13 @@ function bayDaylight(saved: EntityBody | undefined, configured: EntityBody | nul
   const { radiance: _exposedRadiance, ...exposedDisplay } = exposedMorning;
   const cloudHighlightSky = JSON.parse(readFileSync(new URL('../references/qwantani-cloud-highlight-sky.json', import.meta.url), 'utf8'));
   const { radiance: _highlightRadiance, ...cloudHighlightDisplay } = cloudHighlightSky;
-  const { radiance, ...configuredDisplay } = target.sky;
+  // Several historical presets derive from the pre-gradient waterfront palette.
+  const waterfrontSky = JSON.parse(readFileSync(new URL('../references/qwantani-waterfront-sky.json', import.meta.url), 'utf8'));
+  const { radiance, ...configuredDisplay } = waterfrontSky;
   // Earlier waterfront presets shared the daylight calibration of the cloud-highlight panorama.
   const previousDisplay = { ...configuredDisplay, airHalfDistance: 14400 };
   const displaySky = { ...previousDisplay, daylight: cloudHighlightSky.daylight };
-  const { waterTexture, ...originalRadiance } = radiance ?? {};
+  const { waterTexture: _priorWater, ...originalRadiance } = radiance ?? {};
   const previousSky = { ...displaySky, radiance: originalRadiance };
   const waterfrontDisplay = { ...displaySky, texture: 'e4ee82e447316f4b5a69aea43e4fe2040ff1c8e5d20c459800e2dd16cdcd8bf5' };
   const waterfrontRadiance = { ...originalRadiance, waterTexture: 'a3d3eb8d6094691dcb07aba96e76f4d238651b2e8b7edb3048910bc24c6e9321' };
@@ -232,7 +234,8 @@ function bayDaylight(saved: EntityBody | undefined, configured: EntityBody | nul
     'ed15daa79ace156cf0db282fbeddbff900882d7253580f6e1705e57fd8822400',
   ];
   const presets = [
-    { ...target.sky, airHalfDistance: 21600 },
+    waterfrontSky,
+    { ...waterfrontSky, airHalfDistance: 21600 },
     { ...configuredDisplay, airHalfDistance: 21600 },
     configuredDisplay,
     previousDisplay,
@@ -283,8 +286,8 @@ function bayDaylight(saved: EntityBody | undefined, configured: EntityBody | nul
   if (oldRadiance?.texture) textures.delete(oldRadiance.texture);
   if (oldRadiance?.waterTexture) textures.delete(oldRadiance.waterTexture);
   textures.add(target.sky.texture);
-  if (radiance) textures.add(radiance.texture);
-  if (waterTexture) textures.add(waterTexture);
+  if (target.sky.radiance) textures.add(target.sky.radiance.texture);
+  if (target.sky.radiance?.waterTexture) textures.add(target.sky.radiance.waterTexture);
   return {
     ...saved,
     textures: [...textures],
