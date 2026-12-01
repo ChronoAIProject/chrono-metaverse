@@ -70,4 +70,66 @@ def project_crown_detail(base, references):
     alpha = gaussian_filter(np.asarray(result.getchannel("A"), np.float32), .5)
     result.putalpha(Image.fromarray(np.rint(alpha).astype(np.uint8)))
     result.format = "PNG"
+    return resolve_leaf_edges(result, references)
+
+def resize_field(field, size):
+    return np.asarray(Image.fromarray(field.astype(np.float32)).resize(size, Image.Resampling.LANCZOS))
+
+
+def block_mean(field):
+    return (field[::2, ::2] + field[1::2, ::2] + field[::2, 1::2] + field[1::2, 1::2]) * .25
+
+
+def double(field):
+    return np.repeat(np.repeat(field, 2, axis=0), 2, axis=1)
+
+
+def resolve_leaf_tile(original, leaves, sky, size):
+    # Match the surveyed optical coverage within each source texel.
+    coverage = leaves[:, :, 3]
+    target = double(original[:, :, 3])
+    sampled = double(block_mean(coverage))
+    opacity = np.where(
+        target < sampled, coverage * target / np.maximum(1e-6, sampled),
+        1 - (1 - coverage) * (1 - target) / np.maximum(1e-6, 1 - sampled),
+    )
+    nearest = distance_transform_edt(coverage < .02, return_indices=True, return_distances=False)
+    light = (linear(leaves[:, :, :3]) * (.25 + .75 * sky[:, :, None]))[tuple(nearest)]
+    local = block_mean(light * opacity[:, :, None]) / np.maximum(.0001, block_mean(opacity)[:, :, None])
+    residual = (light + .007) / (double(local) + .007)
+    projected = srgb(linear(double(original[:, :, :3])) * np.clip(residual, .45, 2.2))
+    projected = projected.astype(np.float32) / 255
+    opacity = np.rint(255 * np.clip(opacity, 0, 1)).astype(np.float32) / 255
+
+    base_alpha = np.clip(resize_field(original[:, :, 3], size), 0, 1)
+    edge_alpha = np.clip(resize_field(opacity, size), 0, 1)
+    base_color = np.stack([resize_field(linear(original[:, :, c]), size) for c in range(3)], axis=-1)
+    edge_color = np.stack([resize_field(linear(projected[:, :, c]) * opacity, size) for c in range(3)], axis=-1)
+    # Give transparent texels the surrounding leaf colour so mip filtering preserves lit edges.
+    edge_color = (edge_color + base_color * .18) / (edge_alpha[:, :, None] + .18)
+    weight = np.clip(gaussian_filter(edge_alpha, .85) * 1.4, 0, 1)
+    color = srgb(base_color + .42 * weight[:, :, None] * (edge_color - base_color))
+    alpha = np.rint(255 * (.7 * base_alpha + .3 * edge_alpha)).astype(np.uint8)
+    return Image.fromarray(np.dstack((color, alpha)))
+
+
+def resolve_leaf_edges(base, references):
+    """Reconstruct the leaf gaps of both stands from 640-pixel depth slices of the CC0 scans."""
+    source_size = 640
+    tile_size = (400, 340)
+    result = Image.new("RGBA", (5 * tile_size[0], 6 * tile_size[1]))
+    with (Image.open(references / "esplanade-leaf-scan-640.webp") as leaves,
+          Image.open(references / "esplanade-leaf-sky-640.webp") as sky):
+        if base.size != (1600, 1920) or leaves.size != (3200, 3840) or sky.size != leaves.size:
+            raise ValueError("Unexpected Esplanade crown atlas dimensions")
+        leaf_pixels, sky_pixels = leaves.convert("RGBA"), sky.convert("L")
+        for row, column in np.ndindex(6, 5):
+            x, y = column * source_size, row * source_size
+            box = (x, y, x + source_size, y + source_size)
+            rgba = np.asarray(leaf_pixels.crop(box), np.float32) / 255
+            irradiance = np.asarray(sky_pixels.crop(box), np.float32) / 255
+            original = np.asarray(base.crop(tuple(i // 2 for i in box)), np.float32) / 255
+            tile = resolve_leaf_tile(original, rgba, irradiance, tile_size)
+            result.paste(tile, (column * tile_size[0], row * tile_size[1]))
+    result.format = "PNG"
     return result
