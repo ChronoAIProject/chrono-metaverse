@@ -141,7 +141,19 @@ function withSkylineFacades(surroundings: EntityBody): EntityBody[] {
       content.sources[0]?.url !== survey.source ||
       !('reference' in content) || !isDeepStrictEqual(content.reference, survey.reference)) return [surroundings];
   const models: EntityBody[] = JSON.parse(readFileSync(new URL('./skyline-facades.json', import.meta.url), 'utf8'));
-  return [surroundings, ...models];
+  const site: { tileSource: string; mapReference: unknown; excludeBounds: number[][]; entity: EntityBody } =
+    JSON.parse(readFileSync(new URL('../references/tanjong-rhu-parc-front.json', import.meta.url), 'utf8'));
+  if (content.sources[0]?.url !== site.tileSource || !isDeepStrictEqual(content.reference, site.mapReference) || !('excludeBounds' in style) || !Array.isArray(style.excludeBounds)) {
+    return [surroundings, ...models];
+  }
+  const existing = style.excludeBounds;
+  const additions = site.excludeBounds.filter(bounds => !existing.some(saved => isDeepStrictEqual(saved, bounds)));
+  const props = { ...surroundings.props };
+  // The building keeps the original map note alongside the survey. Preserve any user-edited note.
+  if (props['说明'] === site.entity.props?.['周边矢量底图说明']) delete props['说明'];
+  props.externalContent = { ...content, extrusion: { ...style, excludeBounds: [...existing, ...additions] } };
+  if (Buffer.byteLength(JSON.stringify(props), 'utf8') > 16_384) return [surroundings, ...models];
+  return [{ ...surroundings, props }, ...models, site.entity];
 }
 
 /** Replace the four registered vector lawns and their shared survey mesh together. */
