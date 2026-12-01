@@ -4,6 +4,8 @@ export class AdaptivePixelRatio {
   private target = 1;
   private ratio = 1;
   private highTarget = 1;
+  private nativeDetailTrial = false;
+  private extraNativeDetail = false;
   private highAt = 0;
   private previous = NaN;
   private elapsed = 0;
@@ -14,8 +16,8 @@ export class AdaptivePixelRatio {
   private nativeLateFraction = 0;
   private moderateWindows = 0;
 
-  get supersampled(): boolean {
-    return this.ratio > this.native;
+  get allowsExtraMapDetail(): boolean {
+    return this.ratio > this.native || this.extraNativeDetail;
   }
 
   configure(enabled: boolean, native: number, width: number, height: number): number | undefined {
@@ -32,7 +34,16 @@ export class AdaptivePixelRatio {
       // Reserve the sustained trial for a visibly different sampling density.
       highTarget = sustained >= 1.5 ? Math.min(2, sustained) : target;
     }
-    if (this.native === native && this.target === target && this.highTarget === highTarget) return;
+    const nativeDetailTrial = enabled && native > 1;
+    if (
+      this.native === native &&
+      this.target === target &&
+      this.highTarget === highTarget &&
+      this.nativeDetailTrial === nativeDetailTrial
+    )
+      return;
+    this.nativeDetailTrial = nativeDetailTrial;
+    this.extraNativeDetail = false;
     const old = this.ratio;
     this.native = native;
     this.target = target;
@@ -47,9 +58,9 @@ export class AdaptivePixelRatio {
   }
 
   frame(now: number, visible: boolean): number | undefined {
-    if (this.native === this.highTarget) return;
+    if (this.native === this.highTarget && !this.nativeDetailTrial) return;
     const wideTrial = this.target === this.native;
-    const boosted = this.ratio > this.native;
+    const boosted = this.allowsExtraMapDetail;
     const delta = now - this.previous;
     this.previous = now;
     if (!visible || delta > 100) {
@@ -100,6 +111,11 @@ export class AdaptivePixelRatio {
       if (now >= this.retryAt && ready) {
         this.referenceMs = average;
         this.nativeLateFraction = stable ? 0 : lateFraction;
+        // Dense displays keep their native drawing buffer and use this headroom for terrain.
+        if (this.nativeDetailTrial) {
+          this.extraNativeDetail = true;
+          return;
+        }
         this.ratio = wideTrial ? this.highTarget : this.target;
         this.highAt = Math.max(this.highAt, now + 4800);
         this.moderateWindows = 0;
@@ -115,9 +131,11 @@ export class AdaptivePixelRatio {
     this.late = 0;
   }
 
-  private lower(now: number): number {
+  private lower(now: number): number | undefined {
+    const ratioChanged = this.ratio !== this.native;
+    this.extraNativeDetail = false;
     this.ratio = this.native;
     this.retryAt = now + 6000;
-    return this.native;
+    return ratioChanged ? this.native : undefined;
   }
 }

@@ -279,7 +279,7 @@ export class EnvironmentView {
   update(
     camera: THREE.PerspectiveCamera,
     orbitalGlobe = false,
-    supersampled = false,
+    extraMapDetail = false,
   ): number | undefined {
     if (!this.map) return;
     this.map.group.updateWorldMatrix(true, false);
@@ -292,7 +292,7 @@ export class EnvironmentView {
       camera.updateProjectionMatrix();
     }
     this.map.group.visible = !orbitalGlobe;
-    if (!orbitalGlobe) this.map.update(camera, false, supersampled);
+    if (!orbitalGlobe) this.map.update(camera, false, extraMapDetail);
     return origin.y;
   }
 
