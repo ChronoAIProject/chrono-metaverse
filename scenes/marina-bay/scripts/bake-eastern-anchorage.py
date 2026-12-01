@@ -49,19 +49,46 @@ def hull_faces(vessel):
         end = [(x, -3, -w*0.84), (x, -3, w*0.84), (x, freeboard, w), (x, freeboard, -w)]
         yield end if x < 0 else end[::-1], side
 
-    bridge = freeboard + np.clip(0.27 * beam, 4.2, 12)
-    for start, end, width, low, high, color in [
-        (-0.39, -0.27, 0.31, freeboard, bridge, [154, 161, 157]),
-        (-0.39, -0.29, 0.34, bridge, bridge+2.5, [178, 185, 180]),
-    ]:
-        x, u, w = start * length, end * length, width * beam
-        outline = [(x, -w), (x, w), (u, w), (u, -w)]
-        roof = [(a, high, b) for a, b in outline]
-        for i, (a, b) in enumerate(outline):
-            j = (i+1) % len(outline)
-            c, d = outline[j]
-            yield [(c, low, d), roof[j], roof[i], (a, low, b)], 0.91 * np.array(color)
-        yield roof, np.array(color)
+    # Seven longitudinal colour samples constrain which stretches of deck look alike.
+    # The cuboids represent estimated hatches and the accommodation block at viewing distance.
+    luma = deck @ [0.2126, 0.7152, 0.0722]
+    stern = -1 if luma[:2].mean() >= luma[-2:].mean() else 1
+    cabin_x = stern * .33 * length
+    levels = np.clip(np.round(length / 48), 2, 5)
+    cabin_top = freeboard + levels * 2.65
+    walls = np.clip(deck[0 if stern < 0 else -1] * .28 + [107, 113, 112], 126, 190)
+    yield from deckhouse(cabin_x, .13 * length, .64 * beam, freeboard, cabin_top, walls)
+    yield from deckhouse(cabin_x - stern * .017 * length, .11 * length, .74 * beam,
+                         cabin_top, cabin_top + 1.6, [94, 112, 117])
+    yield from deckhouse(cabin_x - stern * .017 * length, .115 * length, .76 * beam,
+                         cabin_top + 1.6, cabin_top + 2.1, walls * 1.05)
+    yield from deckhouse(cabin_x + stern * .074 * length, .033 * length, .19 * beam,
+                         freeboard, cabin_top + 2.8, side * .89)
+    station_length = length * .115
+    for i in range(1, 6):
+        x = (i - 3) * station_length
+        if abs(x - cabin_x) < .13 * length:
+            continue
+        # Bright, varied deck regions produce a stepped profile; uniform low decks
+        # get shallow coamings with more of the underlying deck visible.
+        change = np.linalg.norm(deck[i] - .5 * (deck[i-1] + deck[i+1]))
+        height = .65 + np.clip((change - 8) / 56, 0, 1) * min(4.8, .12 * beam)
+        if np.mean(deck[i]) > 204:
+            height += min(2.3, .06 * beam)
+        yield from deckhouse(x, .84 * station_length, .67 * beam, freeboard,
+                             freeboard + height, .81 * deck[i] + 10)
+
+
+def deckhouse(center, length, width, low, high, color):
+    x, u = center - length / 2, center + length / 2
+    half = width / 2
+    outline = [(x, -half), (x, half), (u, half), (u, -half)]
+    roof = [(a, high, b) for a, b in outline]
+    for i, (a, b) in enumerate(outline):
+        j = (i + 1) % len(outline)
+        c, d = outline[j]
+        yield [(c, low, d), roof[j], roof[i], (a, low, b)], .91 * np.asarray(color)
+    yield roof, np.asarray(color)
 
 
 def geometry(vessels, origin, frame):
@@ -80,7 +107,7 @@ def geometry(vessels, origin, frame):
             gltf[:, 2] *= -1
             normal = np.cross(gltf[1]-gltf[0], gltf[2]-gltf[0])
             normal /= np.linalg.norm(normal)
-            surface = linear(np.asarray(pigment) / 255) * (0.67 + 0.30 * max(0, normal[1]))
+            surface = linear(np.clip(pigment, 0, 255) / 255) * (0.63 + 0.35 * max(0, normal @ [-.4, .85, .34]))
             # The vessels are several kilometres beyond the walkable area. Bake one
             # daylight appearance for the observed rooftop and shore viewing sector.
             transmission = np.exp2(-np.linalg.norm(corners-site, axis=1, keepdims=True) / 4800)
