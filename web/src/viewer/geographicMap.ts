@@ -15,6 +15,7 @@ import {
   EARTH_RADIUS,
   GeoReference,
   MERCATOR_LATITUDE,
+  POLAR_TO_EQUATORIAL_SCALE,
   tileBounds,
   tileCoordinates,
   tileKey,
@@ -238,6 +239,8 @@ export class GeographicMap {
         box.expandByPoint(
           this.reference.point(west + ((east - west) * x) / 4, south + ((north - south) * y) / 4),
         );
+    const direction = ecef((west + east) / 2, (south + north) / 2);
+    direction.z *= POLAR_TO_EQUATORIAL_SCALE;
     const value: Node = {
       ...tile,
       center,
@@ -253,8 +256,11 @@ export class GeographicMap {
               north > source.bounds[1])),
       ),
       sphere: box.getBoundingSphere(new THREE.Sphere()),
-      direction: ecef((west + east) / 2, (south + north) / 2).normalize(),
-      angle: Math.min(Math.PI, THREE.MathUtils.degToRad((east - west + north - south) / 2)),
+      direction: direction.normalize(),
+      angle: Math.min(
+        Math.PI,
+        THREE.MathUtils.degToRad((east - west + (north - south) * POLAR_TO_EQUATORIAL_SCALE) / 2),
+      ),
       width: Math.max(
         1,
         EARTH_RADIUS *
@@ -328,7 +334,10 @@ export class GeographicMap {
     const inverse = this.group.matrixWorld.clone().invert();
     const position = camera.position.clone().applyMatrix4(inverse);
     const earthCamera = this.reference.toEcef(position);
-    const horizon = Math.acos(Math.min(1, 6356752 / earthCamera.length()));
+    earthCamera.z *= POLAR_TO_EQUATORIAL_SCALE;
+    const radius = earthCamera.length();
+    // 地表以内没有外部切线，交给视锥裁剪处理。
+    const horizon = radius <= EARTH_RADIUS ? Math.PI : Math.acos(EARTH_RADIUS / radius);
     const direction = earthCamera.normalize();
     const frustum = new THREE.Frustum().setFromProjectionMatrix(
       new THREE.Matrix4()
@@ -340,7 +349,7 @@ export class GeographicMap {
       (2 * Math.tan(THREE.MathUtils.degToRad(camera.getEffectiveFOV() / 2)));
     const visible = (node: Node) =>
       Math.acos(THREE.MathUtils.clamp(node.direction.dot(direction), -1, 1)) <=
-        horizon + node.angle + 0.02 &&
+        horizon + node.angle &&
       (node.z < 10 ? frustum.intersectsSphere(node.sphere) : frustum.intersectsBox(node.bounds));
     const error = (node: Node) =>
       (node.width * pixels) / Math.max(1, node.bounds.distanceToPoint(position));
