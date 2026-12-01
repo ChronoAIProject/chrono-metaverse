@@ -1,11 +1,25 @@
 // Run in a loaded, standalone Marina Bay viewer with its scene, renderer and Three.js namespace.
 // The PNG's first row is the smallest member Z. Encode its red channel as a lossless WebP.
-export async function bakeGroundSkylight(scene, renderer, THREE) {
+// Pass the output array of ground-skylight-weights.py for directional daylight.
+// Without weights, the two interleaved 24-ray groups sample a uniform sky.
+export async function bakeGroundSkylight(scene, renderer, THREE, weights) {
+  if (
+    weights &&
+    (!weights.length ||
+      weights.length % 2 ||
+      weights.some((w) => !Number.isFinite(w) || w < 0))
+  )
+    throw new Error("Expected two equal-size groups of finite sky weights");
+  if (
+    weights &&
+    Math.abs(weights.reduce((a, b) => a + b, 0) / weights.length - 1) > 1e-6
+  )
+    throw new Error("Sky weights must have a mean of one");
   const size = 1024;
   const span = 2048;
   const center = new THREE.Vector2(-95, 530);
   const groundY = -60.18;
-  const halfSamples = 24;
+  const halfSamples = weights ? weights.length / 2 : 24;
   const casters = new THREE.Scene();
   const camera = new THREE.OrthographicCamera(-1, 1, 1, -1, 0.1, 2000);
   const materials = new Map();
@@ -117,7 +131,7 @@ export async function bakeGroundSkylight(scene, renderer, THREE) {
     copy.castShadow = copy.receiveShadow = false;
     casters.add(copy);
   });
-  const groups = [new Float32Array(size * size), new Float32Array(size * size)];
+  const blocked = new Float32Array(size * size);
   const rgba = new Uint8Array(size * size * 4);
   const target = new THREE.WebGLRenderTarget(size, size, {
     depthBuffer: false,
@@ -129,7 +143,7 @@ export async function bakeGroundSkylight(scene, renderer, THREE) {
   try {
     renderer.setRenderTarget(target);
     renderer.setClearColor(0, 0);
-    for (const [pass, sum] of groups.entries()) {
+    for (let pass = 0; pass < 2; pass++) {
       for (let j = 0; j < halfSamples; j++) {
         const mu = Math.sqrt((j + (pass ? 0.75 : 0.25)) / halfSamples);
         const azimuth = 2.39996323 * j + pass * 2.06;
@@ -142,8 +156,9 @@ export async function bakeGroundSkylight(scene, renderer, THREE) {
         renderer.clear();
         renderer.render(casters, camera);
         renderer.readRenderTargetPixels(target, 0, 0, size, size, rgba);
-        for (let i = 0; i < sum.length; i++)
-          sum[i] += rgba[i * 4] / (255 * halfSamples);
+        const weight = weights?.[pass * halfSamples + j] ?? 1;
+        for (let i = 0; i < blocked.length; i++)
+          blocked[i] += ((rgba[i * 4] / (255 * halfSamples)) * weight) / 2;
         if (j % 6 === 0) await new Promise((resolve) => setTimeout(resolve, 0));
       }
     }
@@ -158,7 +173,7 @@ export async function bakeGroundSkylight(scene, renderer, THREE) {
   const ctx = canvas.getContext("2d");
   const output = ctx.createImageData(size, size);
   for (let i = 0; i < size * size; i++) {
-    const gray = Math.round((255 * (groups[0][i] + groups[1][i])) / 2);
+    const gray = Math.round(255 * blocked[i]);
     output.data.set([gray, gray, gray, 255], i * 4);
   }
   ctx.putImageData(output, 0, 0);
