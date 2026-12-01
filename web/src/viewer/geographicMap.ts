@@ -356,18 +356,28 @@ export class GeographicMap {
     // 地表以内没有外部切线，交给视锥裁剪处理。
     const horizon = radius <= EARTH_RADIUS ? Math.PI : Math.acos(EARTH_RADIUS / radius);
     const direction = earthCamera.normalize();
+    const mapToView = new THREE.Matrix4().multiplyMatrices(
+      camera.matrixWorldInverse,
+      this.group.matrixWorld,
+    );
     const frustum = new THREE.Frustum().setFromProjectionMatrix(
-      new THREE.Matrix4()
-        .multiplyMatrices(camera.projectionMatrix, camera.matrixWorldInverse)
-        .multiply(this.group.matrixWorld),
+      new THREE.Matrix4().multiplyMatrices(camera.projectionMatrix, mapToView),
     );
     const pixels =
       (this.host.clientHeight * this.sampling.pixelRatio) /
       (2 * Math.tan(THREE.MathUtils.degToRad(camera.getEffectiveFOV() / 2)));
-    // At street height the closest imagery already reaches the source's finest level.
-    // The same view covers the same ground per CSS pixel on standard and dense displays.
-    const metresPerDisplayPixel =
-      (Math.max(0, radius - EARTH_RADIUS) * this.sampling.pixelRatio) / pixels;
+    const altitude = Math.max(0, radius - EARTH_RADIUS);
+    // The nearest visible ground in an oblique view lies beyond the camera's nadir.
+    // Use the lowest frustum corner in the local tangent frame, including camera roll.
+    const surfaceUp = position.clone().sub(this.reference.center).transformDirection(mapToView);
+    const lowestRay = new THREE.Vector3(
+      -Math.sign(surfaceUp.x),
+      -Math.sign(surfaceUp.y),
+      0,
+    ).applyMatrix4(camera.projectionMatrixInverse);
+    const fallPerViewMetre = lowestRay.dot(surfaceUp) / lowestRay.z;
+    const nearestDepth = fallPerViewMetre > 0 ? altitude / fallPerViewMetre : altitude;
+    const metresPerDisplayPixel = (nearestDepth * this.sampling.pixelRatio) / pixels;
     const overview = THREE.MathUtils.smoothstep(
       metresPerDisplayPixel,
       this.finestTexelMetres / 2,
@@ -381,7 +391,6 @@ export class GeographicMap {
         horizon + node.angle &&
       (node.z < 10 ? frustum.intersectsSphere(node.sphere) : frustum.intersectsBox(node.bounds));
     const forward = camera.getWorldDirection(new THREE.Vector3()).transformDirection(inverse);
-    const altitude = Math.max(0, radius - EARTH_RADIUS);
     const toTile = new THREE.Vector3();
     const priorities = new Map<Node, number>();
     const error = (node: Node) => {
