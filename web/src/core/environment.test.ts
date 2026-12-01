@@ -208,6 +208,29 @@ describe('通用环境配置', () => {
     }
   });
 
+  it('loads a declared marine path and keeps the base map when its field is invalid', () => {
+    const env = entity.props!.environment as Record<string, unknown>;
+    const map = env.map as Record<string, unknown>;
+    const field = { texture: hash, center: [-95, 530], radius: 850, range: 96000, density: 3 };
+    const parse = (marineAir: unknown) =>
+      environmentOf({
+        ...entity,
+        props: { ...entity.props, environment: { ...env, map: { ...map, marineAir } } },
+      })?.map;
+    expect(parse(field)?.marineAir).toEqual(field);
+    for (const change of [
+      { texture: 'c'.repeat(64) },
+      { center: [0] },
+      { radius: 0 },
+      { range: NaN },
+      { density: 0 },
+    ]) {
+      const result = parse({ ...field, ...change });
+      expect(result?.marineAir).toBeUndefined();
+      expect(result?.sources).toHaveLength(1);
+    }
+  });
+
   it('植被曝光只接受已声明的贴图和有效边界，缺图时基础地图仍可用', () => {
     const env = entity.props!.environment as Record<string, unknown>;
     const map = env.map as Record<string, unknown>;

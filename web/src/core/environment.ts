@@ -80,6 +80,14 @@ export interface GeographicMap extends GeographicReference {
   /** Cosine-weighted fraction of diffuse skylight blocked above the ground. */
   readonly groundSkyOcclusion?: SurfaceRaster & { readonly strength: number };
   readonly rippleShelter?: SurfaceRaster & { readonly windFrom: number };
+  /** Cumulative sea distance at four corners of a square in member-local metres. */
+  readonly marineAir?: {
+    readonly texture: string;
+    readonly center: readonly [number, number];
+    readonly radius: number;
+    readonly range: number;
+    readonly density: number;
+  };
   /** Ocean coverage in normalized Web Mercator coordinates, north-west origin. */
   readonly offshore?: MapCoverage & {
     readonly rmsSlope: number;
@@ -355,6 +363,27 @@ export function environmentOf(entity: EntityBody): Environment | null {
       oceanCoverage && finite(offshore?.rmsSlope, 0.001, 1)
         ? { ...oceanCoverage, rmsSlope: offshore.rmsSlope }
         : undefined;
+    const field = record(value.marineAir);
+    const center = field?.center;
+    const marineAir =
+      field &&
+      typeof field.texture === 'string' &&
+      /^[a-f0-9]{64}$/.test(field.texture) &&
+      entity.textures?.includes(field.texture) &&
+      Array.isArray(center) &&
+      center.length === 2 &&
+      center.every((n) => typeof n === 'number' && Number.isFinite(n)) &&
+      finite(field.radius, 0.01, 1000000) &&
+      finite(field.range, 1, 1000000) &&
+      finite(field.density, 1, 100)
+        ? {
+            texture: field.texture,
+            center: center as [number, number],
+            radius: field.radius,
+            range: field.range,
+            density: field.density,
+          }
+        : undefined;
     const body = record(value.waterBodyColor);
     const rgb = body?.linearRGB;
     const waves = record(body?.ripples);
@@ -420,6 +449,7 @@ export function environmentOf(entity: EntityBody): Environment | null {
       ...(waterBodyColor ? { waterBodyColor } : {}),
       ...(waterReflectanceStation ? { waterReflectanceStation } : {}),
       ...(ocean ? { offshore: ocean } : {}),
+      ...(marineAir ? { marineAir } : {}),
       ...(turfDetailCoverage
         ? {
             turfDetailCoverage: {

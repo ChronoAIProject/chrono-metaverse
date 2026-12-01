@@ -479,7 +479,7 @@ export default function build(base: BuildBase, kit: Kit) {
     ? withPromontoryLawns(withBoatQuay(surroundings), daylight)
     : [];
   let currentEnvironment = surveyedGrassCoverage(daylight, registered.length > 1);
-  type SurfaceMap = { waterReflectanceStation?: Record<string, unknown>; waterBodyColor?: { source: string; layer: string; featureId: number; ripples?: { patchMeters: number; rmsSlope: number } }; longitude?: number; latitude?: number; offshore?: { texture: string }; turfColorSurvey?: { texture: string; reflectanceScale?: readonly number[] }; vegetationExposure?: { texture: string }; turfDetailCoverage?: { texture: string; lawnChannel?: 'green'; reflectanceScale?: readonly number[] }; rippleShelter?: { texture: string }; groundSkyOcclusion?: { texture: string } };
+  type SurfaceMap = { origin?: number[]; heading?: number; waterReflectanceStation?: Record<string, unknown>; waterBodyColor?: { source: string; layer: string; featureId: number; ripples?: { patchMeters: number; rmsSlope: number } }; longitude?: number; latitude?: number; offshore?: { texture: string }; marineAir?: { texture: string }; turfColorSurvey?: { texture: string; reflectanceScale?: readonly number[] }; vegetationExposure?: { texture: string }; turfDetailCoverage?: { texture: string; lawnChannel?: 'green'; reflectanceScale?: readonly number[] }; rippleShelter?: { texture: string }; groundSkyOcclusion?: { texture: string } };
   const authoredMap = (configured?.props?.environment as { map?: SurfaceMap } | undefined)?.map;
   const savedEnvironment = currentEnvironment?.props?.environment as { map?: SurfaceMap } | undefined;
   // Published coordinates can differ by a few floating-point units after a JSON round trip.
@@ -535,6 +535,11 @@ export default function build(base: BuildBase, kit: Kit) {
       textures.delete(previousExposure.texture);
       textures.add(gardenExposure.texture);
     }
+    if (!map.marineAir && authoredMap.marineAir && isDeepStrictEqual(map.offshore, authoredMap.offshore) &&
+        isDeepStrictEqual(map.origin, authoredMap.origin) && map.heading === authoredMap.heading) {
+      map.marineAir = authoredMap.marineAir;
+      textures.add(map.marineAir.texture);
+    }
     const savedShelter = map.rippleShelter?.texture;
     const previousShelters = [
       'ba8ef4fc904bc4727126ba831b17f4fbc3b910342decf404d4f65bbdc17540a6',
@@ -567,6 +572,8 @@ export default function build(base: BuildBase, kit: Kit) {
     currentEnvironment = { ...currentEnvironment, textures: [...textures],
       props: {
         ...currentEnvironment.props,
+        ...(currentEnvironment.props?.版权 === '天空使用 Poly Haven 的三幅 CC0 全景。Qwantani Mid Morning、Kloofendal 48d Partly Cloudy 和 Kloofendal 38d Partly Cloudy 的拍摄与处理来自 Greg Zaal、Jarod Guest。https://polyhaven.com/a/qwantani_mid_morning_puresky https://polyhaven.com/a/kloofendal_48d_partly_cloudy_puresky https://polyhaven.com/a/kloofendal_38d_partly_cloudy_puresky 。地图来源在查看器常驻署名。' && configured?.props?.版权
+          ? { 版权: configured.props.版权 } : {}),
         ...(currentEnvironment.props?.日间照明 === '太阳仰角 40.15°，真北顺时针 88°，水平直射光占 50%。天空、水面反射与漫射光照使用同一组晨间辐射数据。' &&
           configured?.props?.日间照明 ? { 日间照明: configured.props.日间照明 } : {}),
         ...(currentEnvironment.props?.说明 === '按地理参考持续加载海陆影像，天空采用渲染器背景，无球壳边界' &&
