@@ -1,6 +1,7 @@
 import { describe, expect, it, vi } from 'vitest';
 import * as THREE from 'three';
 import { GeographicMap } from './geographicMap';
+import { tileBounds } from './geography';
 
 vi.mock('./mapTileCache', () => ({ mapTileImage: () => new Promise(() => undefined) }));
 
@@ -65,6 +66,34 @@ describe('地图按镜头选择精度', () => {
     }
     expect(map.group.children.length).toBeLessThanOrEqual(98);
     map.dispose();
+  });
+
+  it.each([1.3, 60])('在纬度 %d 的低空保留地平线内地面，剔除远处被地球遮挡的瓦片', (latitude) => {
+    const host = document.createElement('div');
+    Object.defineProperty(host, 'clientHeight', { value: 800 });
+    const longitude = 103.85;
+    const map = new GeographicMap({ ...config, longitude, latitude, heading: 0 }, host);
+    try {
+      const camera = new THREE.PerspectiveCamera(50, 1.8, 0.02, 20_000_000);
+      camera.position.copy(map.reference.point(longitude, latitude, 12));
+      camera.lookAt(map.reference.point(longitude, latitude + 0.03));
+      map.update(camera, true);
+      const bounds = map.group.children.flatMap((mesh) => {
+        const parts = /^map:(\d+)\/(\d+)\/(\d+)$/.exec(mesh.name);
+        return parts
+          ? [tileBounds({ z: Number(parts[1]), x: Number(parts[2]), y: Number(parts[3]) })]
+          : [];
+      });
+      const covers = (lat: number) =>
+        bounds.some(
+          ([west, south, east, north]) =>
+            west <= longitude && longitude <= east && south <= lat && lat <= north,
+        );
+      expect(covers(latitude + 0.03)).toBe(true);
+      expect(covers(latitude + 1.5)).toBe(false);
+    } finally {
+      map.dispose();
+    }
   });
 
   it('在两次定时更新之间转向时，新露出的地面仍有瓦片', () => {

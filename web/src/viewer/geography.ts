@@ -60,6 +60,9 @@ export function tileUrl(tile: Tile, source: TileSource): string {
     .replaceAll('{y}', String(source.scheme === 'tms' ? 2 ** tile.z - 1 - tile.y : tile.y));
 }
 
+// Stretch ECEF along the polar axis so the WGS84 surface has a constant radius.
+export const POLAR_TO_EQUATORIAL_SCALE = 1 / Math.sqrt(1 - ECCENTRICITY_SQUARED);
+
 export function ecef(longitude: number, latitude: number, height = 0): THREE.Vector3 {
   const lon = rad(longitude),
     lat = rad(latitude);
