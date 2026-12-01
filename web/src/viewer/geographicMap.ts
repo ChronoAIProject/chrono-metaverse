@@ -124,6 +124,30 @@ export class GeographicMap {
     if (this.detail && config.offshore && loadTexture)
       this.offshore = new OffshoreWater(config.offshore, loadTexture);
     if (this.detail && loadTexture) {
+      const marine = config.marineAir;
+      if (marine) {
+        const path = (this.air.marinePath = {
+          value: null,
+        } as THREE.IUniform<THREE.Texture | null>);
+        const gain = (this.air.marineExtraDensity = { value: 0 });
+        this.air.marineRange = { value: marine.range };
+        this.air.marineArea = { value: new THREE.Vector3(...marine.center, marine.radius) };
+        this.air.marineFrame = { value: this.group.matrixWorld };
+        void this.loadCoverage(marine.texture, loadTexture).then((texture) => {
+          if (!texture) return;
+          if (this.disposed || texture.width < 2 || texture.height < 8 || texture.height % 4) {
+            texture.dispose();
+            return;
+          }
+          texture.flipY = false;
+          texture.wrapS = THREE.RepeatWrapping;
+          texture.generateMipmaps = false;
+          texture.minFilter = texture.magFilter = THREE.LinearFilter;
+          texture.needsUpdate = true;
+          path.value = texture;
+          gain.value = marine.density - 1;
+        });
+      }
       if (config.vegetationExposure) {
         void this.loadCoverage(config.vegetationExposure.texture, loadTexture).then((mask) => {
           if (mask) this.vegetationMask.value = mask;
@@ -732,6 +756,7 @@ export class GeographicMap {
     this.credit.remove();
     this.detail?.dispose();
     this.offshore?.dispose();
+    this.air.marinePath?.value?.dispose();
     this.vegetationMask.value?.dispose();
     this.turfMask.value?.dispose();
     this.turfScan.value?.dispose();

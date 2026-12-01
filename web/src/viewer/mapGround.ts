@@ -9,6 +9,11 @@ export interface GroundAir {
   groundSkyYaw: THREE.IUniform<number>;
   groundAirStrength: THREE.IUniform<number>;
   groundAirHalfDistance: THREE.IUniform<number>;
+  marinePath?: THREE.IUniform<THREE.Texture | null>;
+  marineFrame?: THREE.IUniform<THREE.Matrix4>;
+  marineArea?: THREE.IUniform<THREE.Vector3>;
+  marineRange?: THREE.IUniform<number>;
+  marineExtraDensity?: THREE.IUniform<number>;
 }
 
 interface VegetationPatch {
@@ -48,6 +53,7 @@ export function groundAir(
   material.customProgramCacheKey = () =>
     key +
     '/ground-air' +
+    (uniforms.marinePath ? '/marine-path' : '') +
     (offshore ? '/offshore' : '') +
     (vegetation ? '/vegetation' : '') +
     (vegetation?.vegetationChromaScale ? '/chroma' : '') +
@@ -95,6 +101,26 @@ export function groundAir(
         ? '#define TURF_SKY_OCCLUSION\nvarying vec2 turfSkyUv; uniform sampler2D turfSkyMask; uniform float turfSkyStrength;\n'
         : '') +
       oceanFragment +
+      (uniforms.marinePath
+        ? `uniform sampler2D marinePath;
+           uniform mat4 marineFrame;
+           uniform vec3 marineArea;
+           uniform float marineRange, marineExtraDensity;
+           float marineDistance(vec3 ray, float distanceMeters) {
+             vec3 eye = cameraPosition - marineFrame[3].xyz;
+             vec2 localEye = vec2(dot(eye, marineFrame[0].xyz), dot(eye, marineFrame[2].xyz));
+             vec2 w = clamp((localEye - marineArea.xy) / (2.0 * marineArea.z) + 0.5, 0.0, 1.0);
+             vec2 localRay = vec2(dot(ray, marineFrame[0].xyz), dot(ray, marineFrame[2].xyz));
+             if (dot(localRay, localRay) < 1e-10) return 0.0;
+             vec2 size = vec2(textureSize(marinePath, 0));
+             float u = atan(localRay.x, localRay.y) / 6.28318530718 + 0.5 / size.x;
+             // Four strips ordered by local X, then Z. Sample between texel centres in each strip.
+             float row = (clamp(distanceMeters / marineRange, 0.0, 1.0) * (size.y * 0.25 - 1.0) + 0.5) / size.y;
+             float left = mix(texture2D(marinePath, vec2(u, row)).r, texture2D(marinePath, vec2(u, row + 0.25)).r, w.y);
+             float right = mix(texture2D(marinePath, vec2(u, row + 0.5)).r, texture2D(marinePath, vec2(u, row + 0.75)).r, w.y);
+             return mix(left, right, w.x) * marineRange;
+           }\n`
+        : '') +
       'varying vec3 groundView;\nuniform sampler2D groundSky;\nuniform float groundSkyYaw, groundAirStrength, groundAirHalfDistance;\n' +
       shader.fragmentShader
         .replace(
@@ -145,11 +171,13 @@ export function groundAir(
           float path = max(0.0, length(groundView) - 250.0);
           if (path > 0.0 && groundAirStrength > 0.0) {
             vec3 ray = inverseTransformDirection(normalize(groundView), viewMatrix);
+            float opticalPath = path;
+            ${uniforms.marinePath ? 'if (marineExtraDensity > 0.0) opticalPath += marineExtraDensity * marineDistance(ray, length(groundView));' : ''}
             float c = cos(groundSkyYaw), s = sin(groundSkyYaw);
             ray.xz = mat2(c,s,-s,c) * ray.xz;
             vec3 horizon = texture2D(groundSky, equirectUv(normalize(vec3(ray.x, 0.012, ray.z)))).rgb;
             ${offshore ? offshoreLight : ''}
-            float scatter = (1.0 - exp2(-path / groundAirHalfDistance)) * groundAirStrength;
+            float scatter = (1.0 - exp2(-opticalPath / groundAirHalfDistance)) * groundAirStrength;
             outgoingLight = mix(outgoingLight, horizon, scatter);
           }
           #include <opaque_fragment>`,

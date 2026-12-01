@@ -32,6 +32,7 @@
     }
   },
   "textures": [
+    "7161aacdb92e090770087f960d30d1db5a6c09e2f61453d59b658fd6d21f8637",
     "389773948e03dcddc68be08c100085c713c77adfdac1781b8b85d4973ba9a05d",
     "4798bac63e9a00df913bfcf64fce5a9d8e4505ebc9cd620f4f12d40a4ff6e780",
     "de101dd7c52544aa5b7e598a8b2f67a9844775f7a3ce5f7ca3cd0aea314b23cc",
@@ -167,6 +168,16 @@
           "texture": "de101dd7c52544aa5b7e598a8b2f67a9844775f7a3ce5f7ca3cd0aea314b23cc",
           "corners": [[103.85165105, 1.26817491], [103.88526306, 1.2681897], [103.85164083, 1.29115033]]
         },
+        "marineAir": {
+          "texture": "7161aacdb92e090770087f960d30d1db5a6c09e2f61453d59b658fd6d21f8637",
+          "center": [
+            -95,
+            530
+          ],
+          "radius": 850,
+          "range": 96000,
+          "density": 3
+        },
         "offshore": {
           "texture": "b4d282645f0852dcb4360a215e623c7289fb0c942151463b27e6f4c843000e1d",
           "rect": [
@@ -180,7 +191,7 @@
       }
     },
     "说明": "流式海陆影像，无界天空背景。",
-    "版权": "天空使用 Poly Haven 的三幅 CC0 全景。Qwantani Mid Morning、Kloofendal 48d Partly Cloudy 和 Kloofendal 38d Partly Cloudy 的拍摄与处理来自 Greg Zaal、Jarod Guest。https://polyhaven.com/a/qwantani_mid_morning_puresky https://polyhaven.com/a/kloofendal_48d_partly_cloudy_puresky https://polyhaven.com/a/kloofendal_38d_partly_cloudy_puresky 。地图来源在查看器常驻署名。",
+    "版权": "Poly Haven 三幅天空全景，CC0。Greg Zaal、Jarod Guest。Qwantani Mid Morning 见来源字段。https://polyhaven.com/a/kloofendal_48d_partly_cloudy_puresky https://polyhaven.com/a/kloofendal_38d_partly_cloudy_puresky",
     "source": {
       "library": "polyhaven",
       "id": "qwantani_mid_morning_puresky",
