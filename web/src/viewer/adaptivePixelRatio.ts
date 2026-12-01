@@ -16,16 +16,18 @@ export class AdaptivePixelRatio {
 
   configure(enabled: boolean, native: number, width: number, height: number): number | undefined {
     let target = native;
+    let highTarget = native;
     if (enabled && native === 1) {
       const pixels = width * height;
       const budget = 2_400_000;
       // Eighth steps use the available pixels without resizing for tiny layout changes.
       const affordable = Math.floor(8 * Math.sqrt(budget / pixels)) / 8;
       if (affordable >= 1.25) target = Math.min(1.5, affordable);
+      const sustained = Math.floor(8 * Math.sqrt(5_000_000 / pixels)) / 8;
+      // A small fractional increase can soften a native edge in the browser's downsample.
+      // Reserve the sustained trial for a visibly different sampling density.
+      highTarget = sustained >= 1.5 ? Math.min(2, sustained) : target;
     }
-    // A 2× canvas resolves thin branches and railing edges on a 1× display.
-    // Keep the larger trial inside the measured five-megapixel framebuffer.
-    const highTarget = target > native && 4 * width * height <= 5_000_000 ? 2 : target;
     if (this.native === native && this.target === target && this.highTarget === highTarget) return;
     const old = this.ratio;
     this.native = native;
@@ -41,7 +43,8 @@ export class AdaptivePixelRatio {
   }
 
   frame(now: number, visible: boolean): number | undefined {
-    if (this.native === this.target) return;
+    if (this.native === this.highTarget) return;
+    const wideTrial = this.target === this.native;
     const boosted = this.ratio > this.native;
     const delta = now - this.previous;
     this.previous = now;
@@ -56,7 +59,9 @@ export class AdaptivePixelRatio {
     this.frames++;
     const lateMs = boosted ? Math.min(20, this.referenceMs * 1.25) : 20;
     if (delta > lateMs) this.late++;
-    if (this.elapsed < (boosted ? 600 : 1300)) return;
+    // A large viewport without an intermediate tier needs sustained native headroom.
+    const nativeWindow = wideTrial ? 6100 : 1300;
+    if (this.elapsed < (boosted ? 600 : nativeWindow)) return;
 
     const average = this.elapsed / this.frames;
     const lateFraction = this.late / this.frames;
@@ -87,13 +92,14 @@ export class AdaptivePixelRatio {
       // Require consecutive windows before testing the cost of extra pixels.
       this.moderateWindows =
         average < 1000 / 47 && lateFraction < 0.36 ? this.moderateWindows + 1 : 0;
-      if (now >= this.retryAt && (stable || this.moderateWindows >= 3)) {
+      const ready = wideTrial ? stable && now >= this.highAt : stable || this.moderateWindows >= 3;
+      if (now >= this.retryAt && ready) {
         this.referenceMs = average;
         this.nativeLateFraction = stable ? 0 : lateFraction;
-        this.ratio = this.target;
+        this.ratio = wideTrial ? this.highTarget : this.target;
         this.highAt = Math.max(this.highAt, now + 4800);
         this.moderateWindows = 0;
-        return this.target;
+        return this.ratio;
       }
     }
   }

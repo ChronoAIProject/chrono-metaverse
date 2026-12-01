@@ -84,10 +84,29 @@ describe('optional supersampling', () => {
     expect(scale.frame(sample.time + 16, false)).toBe(1);
   });
 
-  it('keeps larger framebuffers at the intermediate density', () => {
+  it('fits sustained sampling to the larger framebuffer', () => {
     const scale = new AdaptivePixelRatio();
     scale.configure(true, 1, 1600, 900);
-    expect(run(scale, 0, 1000 / 60, 600).changes).toEqual([1.25]);
+    expect(run(scale, 0, 1000 / 60, 600).changes).toEqual([1.25, 1.75]);
+  });
+
+  it('waits for sustained native headroom on a full HD canvas and backs off under load', () => {
+    const scale = new AdaptivePixelRatio();
+    scale.configure(true, 1, 1920, 1017);
+    let sample = run(scale, 0, 20, 1000);
+    expect(sample.changes).toEqual([]);
+    sample = run(scale, sample.time, 1000 / 60, 210);
+    expect(sample.changes).toEqual([]);
+    sample = run(scale, sample.time, 1000 / 60, 580);
+    expect(sample.changes).toEqual([1.5]);
+    sample = run(scale, sample.time, 25, 80);
+    expect(sample.changes).toEqual([1]);
+    expect(run(scale, sample.time, 1000 / 60, 1000).changes).toEqual([]);
+    // This canvas can fit only a 1.25× buffer under the sustained budget.
+    scale.configure(true, 1, 2160, 1440);
+    expect(run(scale, 50000, 1000 / 60, 800).changes).toEqual([]);
+    scale.configure(true, 2, 1920, 1017);
+    expect(run(scale, 60000, 1000 / 60, 800).changes).toEqual([]);
   });
 
   it('protects the native cadence on high-refresh displays', () => {
