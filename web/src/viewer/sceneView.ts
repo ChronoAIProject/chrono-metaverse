@@ -700,7 +700,7 @@ export class SceneView {
       this.broadcast?.update(this.camera, this.flight ? null : this.selectedShot) ?? false;
     this.overlay.visible = this.visualLayer.visible = !globe;
     this.updateTour();
-    const groundY = this.environment.update(this.camera, globe);
+    const groundY = this.environment.update(this.camera, globe, this.drawScale.supersampled);
     this.externalContent.update(this.camera);
     this.updateBackgroundViews();
     const animateCanopy = this.canopyBounds.length > 0 && !globe && !this.reducedMotion.matches;

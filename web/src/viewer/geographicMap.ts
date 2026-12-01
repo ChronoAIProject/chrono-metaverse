@@ -28,6 +28,7 @@ import { mapTileImage } from './mapTileCache';
 import { sourceCredit } from './sourceCredit';
 
 const MAX_LEAVES = 96;
+const OVERLOOK_LEAVES = 128;
 const MAX_TEXTURES = 192;
 const CONCURRENCY = 6;
 // 两个单位四元数的点积是转角一半的余弦。转过 1° 时，及时补上新露出的地面。
@@ -100,6 +101,7 @@ export class GeographicMap {
     groundAirStrength: { value: 0 },
     groundAirHalfDistance: { value: 5200 },
   };
+  private readonly finestTexelMetres: number;
   private stats: MapStats = { tiles: 0, pending: 0, failed: 0, zoom: 0 };
 
   constructor(
@@ -111,6 +113,10 @@ export class GeographicMap {
     loadTexture?: (hash: string) => Promise<THREE.Texture>,
   ) {
     this.reference = new GeoReference(config);
+    const maxZoom = Math.max(...config.sources.map((source) => source.maxZoom));
+    const circumference =
+      2 * Math.PI * EARTH_RADIUS * Math.cos(THREE.MathUtils.degToRad(config.latitude));
+    this.finestTexelMetres = circumference / (256 * 2 ** maxZoom);
     if (config.mownLawns?.length) this.lawns = new GrassFootprints(config.mownLawns);
     if (config.grassExclusions?.length) this.paving = new GrassFootprints(config.grassExclusions);
     if (config.surfaceDetail === 'urban' && !resource?.hologram)
@@ -341,7 +347,7 @@ export class GeographicMap {
     return geometry;
   }
 
-  private select(camera: THREE.PerspectiveCamera): Node[] {
+  private select(camera: THREE.PerspectiveCamera, supersampled: boolean): Node[] {
     const inverse = this.group.matrixWorld.clone().invert();
     const position = camera.position.clone().applyMatrix4(inverse);
     const earthCamera = this.reference.toEcef(position);
@@ -358,6 +364,17 @@ export class GeographicMap {
     const pixels =
       (this.host.clientHeight * this.sampling.pixelRatio) /
       (2 * Math.tan(THREE.MathUtils.degToRad(camera.getEffectiveFOV() / 2)));
+    // At street height the closest imagery already reaches the source's finest level.
+    // Grow the overview budget as one display pixel beneath the camera spans a source texel.
+    const metresPerPixel = Math.max(0, radius - EARTH_RADIUS) / pixels;
+    const overview = supersampled
+      ? THREE.MathUtils.smoothstep(
+          metresPerPixel,
+          this.finestTexelMetres / 2,
+          this.finestTexelMetres,
+        )
+      : 0;
+    const leafLimit = Math.round(THREE.MathUtils.lerp(MAX_LEAVES, OVERLOOK_LEAVES, overview));
     const visible = (node: Node) =>
       Math.acos(THREE.MathUtils.clamp(node.direction.dot(direction), -1, 1)) <=
         horizon + node.angle &&
@@ -366,7 +383,7 @@ export class GeographicMap {
       (node.width * pixels) / Math.max(1, node.bounds.distanceToPoint(position));
     let leaves = [this.node({ z: 0, x: 0, y: 0 })];
     const blocked = new Set<Node>();
-    for (let pass = 0; pass < MAX_LEAVES * 2; pass++) {
+    for (let pass = 0; pass < leafLimit * 2; pass++) {
       let best: Node | null = null,
         score = 256; // 标准影像瓦片宽 256 纹素，按实际绘制像素选择精度。
       for (const leaf of leaves) {
@@ -380,7 +397,7 @@ export class GeographicMap {
       const next = children(best)
         .map((tile) => this.node(tile))
         .filter(visible);
-      if (leaves.length - 1 + next.length > MAX_LEAVES) {
+      if (leaves.length - 1 + next.length > leafLimit) {
         blocked.add(best);
         continue;
       }
@@ -389,7 +406,7 @@ export class GeographicMap {
     return leaves;
   }
 
-  update(camera: THREE.PerspectiveCamera, force = false): void {
+  update(camera: THREE.PerspectiveCamera, force = false, supersampled = false): void {
     if (this.disposed) return;
     const now = performance.now();
     camera.getWorldQuaternion(this.orientation);
@@ -402,7 +419,7 @@ export class GeographicMap {
       return;
     this.group.updateWorldMatrix(true, false);
     camera.updateMatrixWorld();
-    const viewport = `${this.host.clientWidth}/${this.host.clientHeight}`;
+    const viewport = `${this.host.clientWidth}/${this.host.clientHeight}/${supersampled}`;
     // 镜头静止时由下载完成回调补贴图；仅定期重新选择以重试失败来源。
     if (
       !force &&
@@ -419,7 +436,7 @@ export class GeographicMap {
     this.cameraProjection.copy(camera.projectionMatrix);
     this.group.worldToLocal(this.localEye.copy(camera.position));
     if (this.detail) this.updateAirStrength();
-    this.visible = this.select(camera);
+    this.visible = this.select(camera, supersampled);
     const wanted = new Map<string, Node>();
     const keep = new Set(this.visible.map(tileKey));
     const active = new Map<string, Node>();

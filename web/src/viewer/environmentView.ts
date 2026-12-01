@@ -276,7 +276,11 @@ export class EnvironmentView {
     for (const metal of this.metals) this.lightMetal(metal);
   }
 
-  update(camera: THREE.PerspectiveCamera, orbitalGlobe = false): number | undefined {
+  update(
+    camera: THREE.PerspectiveCamera,
+    orbitalGlobe = false,
+    supersampled = false,
+  ): number | undefined {
     if (!this.map) return;
     this.map.group.updateWorldMatrix(true, false);
     const center = this.map.reference.center.clone().applyMatrix4(this.map.group.matrixWorld);
@@ -288,7 +292,7 @@ export class EnvironmentView {
       camera.updateProjectionMatrix();
     }
     this.map.group.visible = !orbitalGlobe;
-    if (!orbitalGlobe) this.map.update(camera);
+    if (!orbitalGlobe) this.map.update(camera, false, supersampled);
     return origin.y;
   }
 

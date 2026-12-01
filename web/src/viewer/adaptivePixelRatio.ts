@@ -14,6 +14,10 @@ export class AdaptivePixelRatio {
   private nativeLateFraction = 0;
   private moderateWindows = 0;
 
+  get supersampled(): boolean {
+    return this.ratio > this.native;
+  }
+
   configure(enabled: boolean, native: number, width: number, height: number): number | undefined {
     let target = native;
     let highTarget = native;
