@@ -379,8 +379,28 @@ export class GeographicMap {
       Math.acos(THREE.MathUtils.clamp(node.direction.dot(direction), -1, 1)) <=
         horizon + node.angle &&
       (node.z < 10 ? frustum.intersectsSphere(node.sphere) : frustum.intersectsBox(node.bounds));
-    const error = (node: Node) =>
-      (node.width * pixels) / Math.max(1, node.bounds.distanceToPoint(position));
+    const forward = camera.getWorldDirection(new THREE.Vector3()).transformDirection(inverse);
+    const altitude = Math.max(0, radius - EARTH_RADIUS);
+    const toTile = new THREE.Vector3();
+    const priorities = new Map<Node, number>();
+    const error = (node: Node) => {
+      const cached = priorities.get(node);
+      if (cached !== undefined) return cached;
+      const distance = Math.max(1, node.bounds.distanceToPoint(position));
+      const extent = node.width * pixels;
+      const span = extent / distance;
+      let priority = span;
+      if (overview > 0 && node.z >= 10) {
+        // In an oblique view the projected ground area shrinks faster than its longest edge.
+        // Use the square root of that area as a second estimate of visible tile detail.
+        const depth = Math.max(distance, toTile.subVectors(node.center, position).dot(forward));
+        const projectedSpan = extent / depth;
+        const areaSpan = projectedSpan * Math.sqrt(Math.min(1, altitude / depth));
+        priority = THREE.MathUtils.lerp(span, Math.sqrt(span * areaSpan), overview);
+      }
+      priorities.set(node, priority);
+      return priority;
+    };
     let leaves = [this.node({ z: 0, x: 0, y: 0 })];
     const blocked = new Set<Node>();
     for (let pass = 0; pass < leafLimit * 2; pass++) {
