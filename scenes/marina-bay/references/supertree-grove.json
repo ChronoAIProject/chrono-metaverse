@@ -2,9 +2,10 @@
   "sources": [
     "Singapore Land Authority · OneMap 3D, https://www.onemap.gov.sg/3d",
     "Dragonfly Lake, Allie Caulfield, CC BY 2.0, https://commons.wikimedia.org/?curid=20457961",
-    "Supertree Grove from Dragonfly Lake, Dietmar Rabich, CC BY-SA 4.0, https://commons.wikimedia.org/?curid=85563664"
+    "Supertree Grove from Dragonfly Lake, Dietmar Rabich, CC BY-SA 4.0, https://commons.wikimedia.org/?curid=85563664",
+    "Silver Garden crown structure, Ong Chi Hang, CC BY-SA 3.0, https://commons.wikimedia.org/wiki/File:Supertree_@_Silver_Garden_-_panoramio.jpg"
   ],
-  "method": "Heights, upper crown areas and centres sampled from OneMap surfaces in the loaded garden. Coordinates below are in each source GLB. The open steelwork and platform supports approximate the silhouettes in two daylight photographs. Beam sections, branching and colour are estimates.",
+  "method": "Heights, upper crown areas and centres sampled from OneMap surfaces in the loaded garden. Coordinates below are in each source GLB. The open steelwork and platform supports approximate the silhouettes in two daylight photographs. Beam sections, branching and colour are estimates. For the three Silver Garden structures, measure the source envelope at the top four percent of height and check the retained central bowl and open outer frame against the ground photograph.",
   "models": [
     {
       "entityId": "bay.ecc0e40b-014d-4a72-a9d1-c247f9e296be",
@@ -277,6 +278,78 @@
       "daylight": {
         "source": "7269f71d5f18143c42aaa856d1e74a4ce35d46422886d72a129fe33d2281e511",
         "output": "429a865e86667743e26d0468c7998d8f82cbc2824c8514d9a825e599914a48a4"
+      }
+    },
+    {
+      "entityId": "bay.0e72bf1d-f57f-4f7c-a8e5-889ea40c3d1d",
+      "source": "3a444fb4d83d32a50593696587e4f3ca94e9406a5609795ccba7ff3a6064d79f",
+      "sourceOrigin": [
+        -759.635174,
+        -60.101961,
+        824.221284
+      ],
+      "crowns": [
+        {
+          "groundY": 0.0,
+          "centerXZ": [
+            0.0,
+            0.0
+          ],
+          "height": 31.037508010864258,
+          "radius": 14.191486566624505
+        }
+      ],
+      "daylight": {
+        "source": "2733f2d97fdecb215a19933e73037b85d859a9447752d9d5cec617e37769af23",
+        "output": "73a869374703f80385de6a9223c3355752aaf20d66a89c9352e00a435f4877ff"
+      }
+    },
+    {
+      "entityId": "bay.95b3d78c-231c-42d9-ae58-088a3e8657df",
+      "source": "027c8a1be75cefdda2b2d36ed9ba7070f00840019640b8a849b3d38b99051c83",
+      "sourceOrigin": [
+        -743.3991484999999,
+        -60.102687,
+        844.155918
+      ],
+      "crowns": [
+        {
+          "groundY": 0.0,
+          "centerXZ": [
+            0.0,
+            0.0
+          ],
+          "height": 26.177581787109375,
+          "radius": 11.990164364179115
+        }
+      ],
+      "daylight": {
+        "source": "ed1ecb6140fc4fb20be0df180e0781adf76342f55d61176b2026956e02f29148",
+        "output": "666e521e9c4fdd19e27abcc3686541fb171706d72b42d7720d1dde27a5b8dfc0"
+      }
+    },
+    {
+      "entityId": "bay.cbe3a2d7-8dcc-4a99-80dc-02b0d97588cb",
+      "source": "6eeede6d305623307d49a0588b0b19a7cd160c019ae6bf4e84e32d3a729fe97e",
+      "sourceOrigin": [
+        -722.748524,
+        -60.098517,
+        830.513462
+      ],
+      "crowns": [
+        {
+          "groundY": 0.0,
+          "centerXZ": [
+            0.0,
+            0.0
+          ],
+          "height": 31.69746971130371,
+          "radius": 14.200500938660083
+        }
+      ],
+      "daylight": {
+        "source": "05244ffbc75503362f810f46e1421e920c8d321f2be376cdb3d7153be689c1d7",
+        "output": "55f37e92a8a27762345ae2af9fd4b5d17e91dd2224cba4147792da43f23a4c4d"
       }
     }
   ],
