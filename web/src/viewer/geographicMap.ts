@@ -365,16 +365,17 @@ export class GeographicMap {
       (this.host.clientHeight * this.sampling.pixelRatio) /
       (2 * Math.tan(THREE.MathUtils.degToRad(camera.getEffectiveFOV() / 2)));
     // At street height the closest imagery already reaches the source's finest level.
-    // Grow the overview budget as one display pixel beneath the camera spans a source texel.
-    const metresPerPixel = Math.max(0, radius - EARTH_RADIUS) / pixels;
-    const overview = supersampled
-      ? THREE.MathUtils.smoothstep(
-          metresPerPixel,
-          this.finestTexelMetres / 2,
-          this.finestTexelMetres,
-        )
-      : 0;
-    const leafLimit = Math.round(THREE.MathUtils.lerp(MAX_LEAVES, OVERLOOK_LEAVES, overview));
+    // The same view covers the same ground per CSS pixel on standard and dense displays.
+    const metresPerDisplayPixel =
+      (Math.max(0, radius - EARTH_RADIUS) * this.sampling.pixelRatio) / pixels;
+    const overview = THREE.MathUtils.smoothstep(
+      metresPerDisplayPixel,
+      this.finestTexelMetres / 2,
+      this.finestTexelMetres,
+    );
+    const leafLimit = supersampled
+      ? Math.round(THREE.MathUtils.lerp(MAX_LEAVES, OVERLOOK_LEAVES, overview))
+      : MAX_LEAVES;
     const visible = (node: Node) =>
       Math.acos(THREE.MathUtils.clamp(node.direction.dot(direction), -1, 1)) <=
         horizon + node.angle &&
