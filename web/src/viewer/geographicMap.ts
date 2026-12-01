@@ -551,6 +551,9 @@ export class GeographicMap {
                           },
                         }
                       : {}),
+                    ...(survey.shadeBlueGain !== undefined && {
+                      shadeBlueGain: { value: survey.shadeBlueGain },
+                    }),
                     vegetationStops: { value: survey.stops },
                     vegetationSaturation: { value: survey.saturation ?? 1 },
                   }

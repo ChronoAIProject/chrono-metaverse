@@ -71,6 +71,8 @@ export interface GeographicMap extends GeographicReference {
     readonly exposureChannel?: 'green';
     /** Luminance-preserving linear RGB gains weighted by the blue survey channel. */
     readonly chromaScale?: readonly [number, number, number];
+    /** Blue reflectance multiplier for darker foliage in the red survey channel. */
+    readonly shadeBlueGain?: number;
     readonly stops: number;
     readonly saturation?: number;
   };
@@ -404,6 +406,9 @@ export function environmentOf(entity: EntityBody): Environment | null {
             ...coverage,
             stops: vegetation.stops,
             ...(chromaScale?.every((gain) => gain > 0 && gain <= 4) ? { chromaScale } : {}),
+            ...(finite(vegetation.shadeBlueGain, 0, 1)
+              ? { shadeBlueGain: vegetation.shadeBlueGain }
+              : {}),
             ...(vegetation.exposureChannel === 'green'
               ? { exposureChannel: 'green' as const }
               : {}),

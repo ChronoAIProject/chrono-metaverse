@@ -225,6 +225,9 @@ describe('通用环境配置', () => {
     expect(parse({ ...region, exposureChannel: 'blue' })?.vegetationExposure).toEqual(region);
     const tint = { ...region, chromaScale: [0.707, 1, 1.169] };
     expect(parse(tint)?.vegetationExposure).toEqual(tint);
+    const shade = { ...tint, shadeBlueGain: 0.47 };
+    expect(parse(shade)?.vegetationExposure).toEqual(shade);
+    expect(parse({ ...tint, shadeBlueGain: -1 })?.vegetationExposure).toEqual(tint);
     expect(parse({ ...region, chromaScale: [0, 1, 1] })?.vegetationExposure).toEqual(region);
     expect(parse({ ...region, saturation: 1.5 })?.vegetationExposure?.saturation).toBe(1.5);
     expect(parse({ ...region, saturation: -1 })?.vegetationExposure).toEqual(region);
