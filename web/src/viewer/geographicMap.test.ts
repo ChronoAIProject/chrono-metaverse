@@ -117,34 +117,40 @@ describe('地图按镜头选择精度', () => {
     },
   );
 
-  it('uses extra imagery for a supersampled overlook and releases it at native density', () => {
-    const host = document.createElement('div');
-    Object.defineProperty(host, 'clientHeight', { value: 1017 });
-    const map = new GeographicMap(
-      { ...config, sources: [{ ...config.sources[0]!, maxZoom: 20 }] },
-      host,
-    );
-    try {
-      const camera = new THREE.PerspectiveCamera(50, 1920 / 1017, 0.02, 20000000);
-      camera.position.copy(map.reference.point(config.longitude, config.latitude, 210));
-      camera.lookAt(map.reference.point(config.longitude + 0.009, config.latitude, 0));
-      const tileCount = () =>
-        map.group.children.filter((mesh) => mesh.name.startsWith('map:')).length;
-      map.update(camera, true);
-      const native = tileCount();
-      expect(native).toBeLessThanOrEqual(96);
-      map.update(camera, true, true);
-      expect(tileCount()).toBeGreaterThan(native);
-      expect(tileCount()).toBeLessThanOrEqual(128);
-      map.update(camera, true);
-      expect(tileCount()).toBe(native);
-      camera.position.copy(map.reference.point(config.longitude, config.latitude, 2));
-      map.update(camera, true, true);
-      expect(tileCount()).toBeLessThanOrEqual(96);
-    } finally {
-      map.dispose();
-    }
-  });
+  it.each([
+    { width: 1920, height: 1017, minimumTiles: 97 },
+    { width: 3840, height: 2097, minimumTiles: 116 },
+  ])(
+    'uses available terrain detail in a $width px oblique view',
+    ({ width, height, minimumTiles }) => {
+      const host = document.createElement('div');
+      Object.defineProperty(host, 'clientHeight', { value: height });
+      const map = new GeographicMap(
+        { ...config, sources: [{ ...config.sources[0]!, maxZoom: 20 }] },
+        host,
+      );
+      try {
+        const camera = new THREE.PerspectiveCamera(50, width / height, 0.02, 20000000);
+        camera.position.copy(map.reference.point(config.longitude, config.latitude, 210));
+        camera.lookAt(map.reference.point(config.longitude + 0.009, config.latitude, 0));
+        const tileCount = () =>
+          map.group.children.filter((mesh) => mesh.name.startsWith('map:')).length;
+        map.update(camera, true);
+        const native = tileCount();
+        expect(native).toBeLessThanOrEqual(96);
+        map.update(camera, true, true);
+        expect(tileCount()).toBeGreaterThanOrEqual(minimumTiles);
+        expect(tileCount()).toBeLessThanOrEqual(128);
+        map.update(camera, true);
+        expect(tileCount()).toBe(native);
+        camera.position.copy(map.reference.point(config.longitude, config.latitude, 2));
+        map.update(camera, true, true);
+        expect(tileCount()).toBeLessThanOrEqual(96);
+      } finally {
+        map.dispose();
+      }
+    },
+  );
 
   it.each([1.3, 60])('在纬度 %d 的低空保留地平线内地面，剔除远处被地球遮挡的瓦片', (latitude) => {
     const host = document.createElement('div');
