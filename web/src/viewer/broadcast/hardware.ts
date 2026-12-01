@@ -13,6 +13,26 @@ const library = import.meta.glob<string>('../../assets/broadcast/*.glb', {
 
 type LoadEntity = (id: string) => Promise<ArrayBuffer> | undefined;
 
+// Several stops share the same template. Keep their instances attached to one load
+// while the static asset service recovers from a short burst of gateway errors.
+async function loadLibraryModel(loader: GLTFLoader, url: string, signal: AbortSignal) {
+  for (let attempt = 0; ; attempt++) {
+    signal.throwIfAborted();
+    try {
+      return await loader.loadAsync(url);
+    } catch (error) {
+      const response = error instanceof Error && 'response' in error ? error.response : null;
+      if (
+        attempt >= 2 ||
+        !(response instanceof Response) ||
+        !(await retryTransientRead(response, signal, 1_000 * (attempt + 1)))
+      ) {
+        throw error;
+      }
+    }
+  }
+}
+
 /** 同一巡演的设备实例共用解析后的几何与全息材质。模型实体由当前成员的资源接口读取。 */
 export class EquipmentModels {
   private readonly models = new Map<string, Promise<T.Group>>();
@@ -50,18 +70,7 @@ export class EquipmentModels {
       if (typeof ref === 'string') {
         const url = library[`../../assets/broadcast/${ref}.glb`];
         if (!url) throw new Error('设备资源库中没有这个模型');
-        try {
-          model = await loader.loadAsync(url);
-        } catch (error) {
-          const response = error instanceof Error && 'response' in error ? error.response : null;
-          if (
-            !(response instanceof Response) ||
-            !(await retryTransientRead(response, this.abort.signal))
-          ) {
-            throw error;
-          }
-          model = await loader.loadAsync(url);
-        }
+        model = await loadLibraryModel(loader, url, this.abort.signal);
       } else {
         const bytes = await this.loadEntity(ref.entity);
         if (!bytes) throw new Error('当前空间中缺少设备模型实体');
