@@ -68,6 +68,28 @@ describe('optional supersampling', () => {
     expect(window(140, 6)).toEqual([]);
   });
 
+  it('tries 2× after sustained headroom and falls back to the intermediate density under load', () => {
+    const scale = new AdaptivePixelRatio();
+    scale.configure(true, 1, 1536, 801);
+    let sample = run(scale, 0, 1000 / 60, 420);
+    expect(sample.changes).toEqual([1.375, 2]);
+    // Restore a healthy cadence as soon as the larger framebuffer is released.
+    for (let i = 0; i < 30; i++) {
+      sample = run(scale, sample.time, 25, 1);
+      if (sample.changes.length) break;
+    }
+    expect(sample.changes).toEqual([1.375]);
+    sample = run(scale, sample.time, 1000 / 60, 600);
+    expect(sample.changes).toEqual([]);
+    expect(scale.frame(sample.time + 16, false)).toBe(1);
+  });
+
+  it('keeps larger framebuffers at the intermediate density', () => {
+    const scale = new AdaptivePixelRatio();
+    scale.configure(true, 1, 1600, 900);
+    expect(run(scale, 0, 1000 / 60, 600).changes).toEqual([1.25]);
+  });
+
   it('protects the native cadence on high-refresh displays', () => {
     const scale = new AdaptivePixelRatio();
     scale.configure(true, 1, 1390, 747);
