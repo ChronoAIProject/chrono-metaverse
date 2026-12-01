@@ -1,5 +1,6 @@
 import turfScanUrl from '../assets/geography/turf-quilt-color.webp';
 import { OffshoreWater } from './offshoreWater';
+import { surfaceRasterTransform } from './turfSurvey';
 import { grassPatch } from './mapGrass';
 import { GrassFootprints } from './grassFootprints';
 import type { ExternalAccess } from '../core/externalSource';
@@ -86,6 +87,8 @@ export class GeographicMap {
   private readonly groundShadow = new THREE.Color(0.55, 0.61, 0.68);
   readonly offshore?: OffshoreWater;
   private readonly turfMask = { value: null as THREE.Texture | null };
+  private readonly turfSkyMask = { value: null as THREE.Texture | null };
+  private readonly turfSkyTransform?: THREE.Matrix3;
   private readonly turfScan = { value: null as THREE.Texture | null };
   private readonly vegetationMask = { value: null as THREE.Texture | null };
   private readonly detail?: THREE.Texture;
@@ -121,6 +124,14 @@ export class GeographicMap {
         });
       }
       if (config.turfDetailCoverage) {
+        const sky = config.groundSkyOcclusion;
+        if (sky?.strength) {
+          this.turfSkyTransform = surfaceRasterTransform(this.reference, sky.corners);
+          if (this.turfSkyTransform)
+            void this.loadCoverage(sky.texture, loadTexture).then((mask) => {
+              if (mask) this.turfSkyMask.value = mask;
+            });
+        }
         void this.loadCoverage(config.turfDetailCoverage.texture, loadTexture).then(
           async (mask) => {
             if (!mask) return;
@@ -500,6 +511,17 @@ export class GeographicMap {
               turfRect
                 ? {
                     turfMask: this.turfMask,
+                    ...(this.turfSkyTransform && {
+                      turfSkyMask: this.turfSkyMask,
+                      turfSkyTransform: {
+                        value: this.turfSkyTransform
+                          .clone()
+                          .multiply(
+                            new THREE.Matrix3().makeTranslation(node.center.x, -node.center.z),
+                          ),
+                      },
+                      turfSkyStrength: { value: this.config.groundSkyOcclusion!.strength },
+                    }),
                     turfScan: this.turfScan,
                     turfRect: { value: turfRect },
                     lawnChannel: { value: turfCoverage.lawnChannel === 'green' ? 1 : 0 },
@@ -663,6 +685,7 @@ export class GeographicMap {
     this.vegetationMask.value?.dispose();
     this.turfMask.value?.dispose();
     this.turfScan.value?.dispose();
+    this.turfSkyMask.value?.dispose();
     for (const patch of this.patches.values()) {
       disposeGrass(patch.grass);
       patch.mesh.geometry.dispose();
