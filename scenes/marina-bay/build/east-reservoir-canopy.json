@@ -66,5 +66,38 @@
         "intensity": 0.3
       }
     }
+  },
+  {
+    "assetHash": "c8881763fd08a5cbf70b17a2221ee4345d8c701183bd8e42a64f875568faaf65",
+    "bounds": {
+      "max": [
+        -1147.1757481486986,
+        -40.8598194658979,
+        2419.0338703806983
+      ],
+      "min": [
+        -2285.5907518513013,
+        -60.05522,
+        1025.0723496193018
+      ]
+    },
+    "entityId": "bay.east-reservoir-canopy-relief",
+    "kind": "structure",
+    "label": "滨海东岸 · 连片树冠",
+    "layer": "ext",
+    "material": {
+      "shading": "albedo"
+    },
+    "props": {
+      "attribution": "Singapore Land Authority / OneMap aerial imagery | Meta and WRI global canopy height | Copernicus Sentinel-2 L2A",
+      "background": true,
+      "crownSpecular": {
+        "intensity": 0.26,
+        "material": "East reservoir measured crown cover"
+      },
+      "surfaceRole": "landscape",
+      "survey": "Tree height with multi-date vegetation cover. Experimental far-shore canopy geometry."
+    },
+    "regionId": "marina-bay-exterior"
   }
 ]
