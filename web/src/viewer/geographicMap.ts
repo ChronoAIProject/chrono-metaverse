@@ -347,7 +347,7 @@ export class GeographicMap {
     return geometry;
   }
 
-  private select(camera: THREE.PerspectiveCamera, supersampled: boolean): Node[] {
+  private select(camera: THREE.PerspectiveCamera, extraMapDetail: boolean): Node[] {
     const inverse = this.group.matrixWorld.clone().invert();
     const position = camera.position.clone().applyMatrix4(inverse);
     const earthCamera = this.reference.toEcef(position);
@@ -373,7 +373,7 @@ export class GeographicMap {
       this.finestTexelMetres / 2,
       this.finestTexelMetres,
     );
-    const leafLimit = supersampled
+    const leafLimit = extraMapDetail
       ? Math.round(THREE.MathUtils.lerp(MAX_LEAVES, OVERLOOK_LEAVES, overview))
       : MAX_LEAVES;
     const visible = (node: Node) =>
@@ -427,7 +427,7 @@ export class GeographicMap {
     return leaves;
   }
 
-  update(camera: THREE.PerspectiveCamera, force = false, supersampled = false): void {
+  update(camera: THREE.PerspectiveCamera, force = false, extraMapDetail = false): void {
     if (this.disposed) return;
     const now = performance.now();
     camera.getWorldQuaternion(this.orientation);
@@ -440,7 +440,7 @@ export class GeographicMap {
       return;
     this.group.updateWorldMatrix(true, false);
     camera.updateMatrixWorld();
-    const viewport = `${this.host.clientWidth}/${this.host.clientHeight}/${supersampled}`;
+    const viewport = `${this.host.clientWidth}/${this.host.clientHeight}/${extraMapDetail}`;
     // 镜头静止时由下载完成回调补贴图；仅定期重新选择以重试失败来源。
     if (
       !force &&
@@ -457,7 +457,7 @@ export class GeographicMap {
     this.cameraProjection.copy(camera.projectionMatrix);
     this.group.worldToLocal(this.localEye.copy(camera.position));
     if (this.detail) this.updateAirStrength();
-    this.visible = this.select(camera, supersampled);
+    this.visible = this.select(camera, extraMapDetail);
     const wanted = new Map<string, Node>();
     const keep = new Set(this.visible.map(tileKey));
     const active = new Map<string, Node>();
