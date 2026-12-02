@@ -84,7 +84,7 @@ export function withBoatQuay(surroundings: EntityBody): EntityBody {
       if (edits.length > previous.length) water = { waterlineEdits: edits };
     }
   }
-  const { waterSample, rippleWind, multiDateReflectance, daylightColorimetry } = JSON.parse(readFileSync(new URL('../references/marina-reservoir-water.json', import.meta.url), 'utf8'));
+  const { waterSample, daylightWaveSlopes, rippleWind, multiDateReflectance, daylightColorimetry } = JSON.parse(readFileSync(new URL('../references/marina-reservoir-water.json', import.meta.url), 'utf8'));
   const exposedWaterSample = { ...waterSample, rmsRippleSlope: 0.207 };
   const { gravityWaveFrom: _bearing, ...previousWaterSample } = exposedWaterSample;
   const sensorSample = { ...previousWaterSample, reflectance: daylightColorimetry.sourceBandReflectance };
@@ -96,7 +96,8 @@ export function withBoatQuay(surroundings: EntityBody): EntityBody {
   const { rmsGravitySlope: _slope, ...previousSample } = gravitySample;
   const originalRippleSample = { ...gravitySample, rmsRippleSlope: 0.115 };
   if (waterLayer && sources.some(s => s?.url === waterSample.source) &&
-      (!('waterSample' in content) || isDeepStrictEqual(content.waterSample, exposedWaterSample) ||
+      (!('waterSample' in content) || isDeepStrictEqual(content.waterSample, waterSample) ||
+       isDeepStrictEqual(content.waterSample, exposedWaterSample) ||
        isDeepStrictEqual(content.waterSample, previousWaterSample) ||
        isDeepStrictEqual(content.waterSample, sensorSample) ||
        isDeepStrictEqual(content.waterSample, previousDisplaySample) ||
@@ -106,7 +107,7 @@ export function withBoatQuay(surroundings: EntityBody): EntityBody {
        isDeepStrictEqual(content.waterSample, originalRippleSample) ||
        isDeepStrictEqual(content.waterSample, gravitySample) ||
        isDeepStrictEqual(content.waterSample, previousSample))) {
-    water = { ...water, waterSample };
+    water = { ...water, waterSample: { ...waterSample, ...daylightWaveSlopes } };
   }
   if (waterLayer && sources.some(s => s?.url === waterSample.source) && !('rippleWindFrom' in content)) {
     water = { ...water, rippleWindFrom: rippleWind.fromDegrees };
