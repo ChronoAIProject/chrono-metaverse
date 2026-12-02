@@ -1813,7 +1813,7 @@
     "kind": "structure",
     "layer": "ext",
     "regionId": "marina-bay-exterior",
-    "assetHash": "5adee81dddb944cf4072f18eccb5f2d83e393ff7315095f149d636363bdadd57",
+    "assetHash": "5b9bd41cd57ad5e7852cec8e13038cf32cf3f6188e4e8440ce55d1146eb41821",
     "bounds": {
       "min": [
         300.6211410276216,
