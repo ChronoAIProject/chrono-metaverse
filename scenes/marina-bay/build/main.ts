@@ -146,14 +146,33 @@ function withSkylineFacades(surroundings: EntityBody): EntityBody[] {
   if (content.sources[0]?.url !== site.tileSource || !isDeepStrictEqual(content.reference, site.mapReference) || !('excludeBounds' in style) || !Array.isArray(style.excludeBounds)) {
     return [surroundings, ...models];
   }
-  const existing = style.excludeBounds;
-  const additions = site.excludeBounds.filter(bounds => !existing.some(saved => isDeepStrictEqual(saved, bounds)));
-  const props = { ...surroundings.props };
-  // The building keeps the original map note alongside the survey. Preserve any user-edited note.
-  if (props['说明'] === site.entity.props?.['周边矢量底图说明']) delete props['说明'];
-  props.externalContent = { ...content, extrusion: { ...style, excludeBounds: [...existing, ...additions] } };
-  if (Buffer.byteLength(JSON.stringify(props), 'utf8') > 16_384) return [surroundings, ...models];
-  return [{ ...surroundings, props }, ...models, site.entity];
+  const east = JSON.parse(readFileSync(new URL('../references/east-roof-profiles/sources.json', import.meta.url), 'utf8'));
+  const eastRoof: EntityBody = JSON.parse(readFileSync(new URL('./east-surveyed-roofs.json', import.meta.url), 'utf8'));
+  const replacements: { entity: EntityBody; excludeBounds: number[][]; redundantBounds?: number[]; coveredBy?: number[][] }[] = [
+    site, { entity: eastRoof, excludeBounds: east.excludeBounds, redundantBounds: east.redundantBounds, coveredBy: east.coveredBy },
+  ];
+  let existing: unknown[] = style.excludeBounds;
+  let city = surroundings;
+  for (const replacement of replacements) {
+    const props = { ...city.props };
+    const note = replacement.entity.props?.['周边矢量底图说明'];
+    if (note !== undefined && props['说明'] === note) delete props['说明'];
+    const additions = replacement.excludeBounds.filter(b => !existing.some(saved => isDeepStrictEqual(saved, b)));
+    // Replace a redundant rectangle in place only while all of its covering rectangles exist.
+    const redundant = replacement.redundantBounds && replacement.coveredBy?.every(
+      b => existing.some(saved => isDeepStrictEqual(saved, b)),
+    ) ? existing.findIndex(b => isDeepStrictEqual(b, replacement.redundantBounds)) : -1;
+    const bounds = [...existing];
+    if (redundant >= 0) bounds.splice(redundant, 1, ...additions);
+    else bounds.push(...additions);
+    props.externalContent = { ...content, extrusion: { ...style, excludeBounds: bounds } };
+    if (Buffer.byteLength(JSON.stringify(props), 'utf8') <= 16_384) {
+      existing = bounds;
+      city = { ...city, props };
+      models.push(replacement.entity);
+    }
+  }
+  return [city, ...models];
 }
 
 /** Replace the four registered vector lawns and their shared survey mesh together. */
@@ -717,6 +736,8 @@ export default function build(base: BuildBase, kit: Kit) {
     entities.push(...withSkylineFacades(city), ...lawns);
   } else if (surroundings) {
     entities.push(surroundings);
+  } else if (config.quay) {
+    entities.push(JSON.parse(readFileSync(new URL('./east-surveyed-roofs.json', import.meta.url), 'utf8')));
   }
   // Sky visibility belongs to each facade at its surveyed location and to the sampled mesh revision.
   const facadeFinishes = ['district-skylight/survey', 'financial-facade-exposure', 'waterfront-facade-daylight', 'sands-daylight/survey', 'sands-daylight/garden-balconies', 'sands-daylight/skypark-coping', 'financial-skyline-tones', 'waterfront-daylight-contrast', 'bayfront-daylight-materials'].map((name) => {
