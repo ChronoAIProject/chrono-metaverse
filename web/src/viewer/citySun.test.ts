@@ -166,3 +166,30 @@ it('keeps a level skyline view and a ground-level walking view on their orbit ta
     expect(centers[0]).toEqual(centers[1]);
   }
 });
+
+it('redraws a stationary wide shadow when the available sampling tier changes', () => {
+  const sun = new CitySun();
+  const light = new THREE.DirectionalLight();
+  sun.setLight(light);
+  light.shadow.map = new THREE.WebGLRenderTarget(2048, 2048);
+  const renderer = {
+    shadowMap: {},
+    domElement: { width: 3840 },
+    capabilities: { maxTextureSize: 8192 },
+  } as THREE.WebGLRenderer;
+  const eye = new THREE.Vector3(0, 0, 320);
+  const update = (detail: boolean) =>
+    sun.update(renderer, eye, new THREE.Vector3(), false, undefined, undefined, detail);
+  update(false);
+  light.shadow.needsUpdate = false;
+  update(true);
+  expect(light.shadow.mapSize.toArray()).toEqual([4096, 4096]);
+  expect(light.shadow.map.width).toBe(4096);
+  expect(light.shadow.needsUpdate).toBe(true);
+  light.shadow.needsUpdate = false;
+  update(false);
+  expect(light.shadow.mapSize.toArray()).toEqual([2048, 2048]);
+  expect(light.shadow.map.width).toBe(2048);
+  expect(light.shadow.needsUpdate).toBe(true);
+  light.shadow.dispose();
+});

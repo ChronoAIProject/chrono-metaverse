@@ -1,0 +1,28 @@
+{
+  "entityId": "bay.east-surveyed-roofs",
+  "label": "滨海东岸 · 覆草屋顶与分层平台",
+  "kind": "structure",
+  "layer": "ext",
+  "regionId": "marina-bay-exterior",
+  "bounds": {
+    "min": [
+      -1984.955078125,
+      -60.98379898071289,
+      2128.376708984375
+    ],
+    "max": [
+      -1743.6602783203125,
+      -30.814699172973633,
+      2342.181640625
+    ]
+  },
+  "assetHash": "a388083f4b67bab926b4322a0d82cdbeac5781a1cb4d8728908e93fb69435a4d",
+  "material": {
+    "shading": "albedo"
+  },
+  "props": {
+    "background": true,
+    "attribution": "Map Data © Singapore Land Authority, OneMap 3D and OrthoJPG.",
+    "survey": "Two measured OneMap buildings with georeferenced aerial roof colours. The roof turf is calibrated against the adjacent lawn. Cladding and concrete finishes are visual estimates."
+  }
+}

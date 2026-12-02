@@ -146,14 +146,40 @@ function withSkylineFacades(surroundings: EntityBody): EntityBody[] {
   if (content.sources[0]?.url !== site.tileSource || !isDeepStrictEqual(content.reference, site.mapReference) || !('excludeBounds' in style) || !Array.isArray(style.excludeBounds)) {
     return [surroundings, ...models];
   }
-  const existing = style.excludeBounds;
-  const additions = site.excludeBounds.filter(bounds => !existing.some(saved => isDeepStrictEqual(saved, bounds)));
-  const props = { ...surroundings.props };
-  // The building keeps the original map note alongside the survey. Preserve any user-edited note.
-  if (props['说明'] === site.entity.props?.['周边矢量底图说明']) delete props['说明'];
-  props.externalContent = { ...content, extrusion: { ...style, excludeBounds: [...existing, ...additions] } };
-  if (Buffer.byteLength(JSON.stringify(props), 'utf8') > 16_384) return [surroundings, ...models];
-  return [{ ...surroundings, props }, ...models, site.entity];
+  const east = JSON.parse(readFileSync(new URL('../references/east-roof-profiles/sources.json', import.meta.url), 'utf8'));
+  const eastRoof: EntityBody = JSON.parse(readFileSync(new URL('./east-surveyed-roofs.json', import.meta.url), 'utf8'));
+  const barrage = JSON.parse(readFileSync(new URL('../references/marina-barrage/sources.json', import.meta.url), 'utf8'));
+  const barrageRoof: EntityBody = JSON.parse(readFileSync(new URL('./marina-barrage-roof.json', import.meta.url), 'utf8'));
+  const replacements: { entity: EntityBody; excludeBounds: number[][]; redundantBounds?: number[]; coveredBy?: number[][] }[] = [
+    site, { entity: eastRoof, excludeBounds: east.excludeBounds, redundantBounds: east.redundantBounds, coveredBy: east.coveredBy },
+    { entity: barrageRoof, excludeBounds: barrage.excludeBounds },
+  ];
+  let existing: unknown[] = style.excludeBounds;
+  let city = surroundings;
+  for (const replacement of replacements) {
+    const props = { ...city.props };
+    if (replacement.entity === barrageRoof && props['数据来源'] === 'OpenFreeMap / OpenMapTiles / OpenStreetMap') {
+      // Leave room for the footprint selector in the 16 KiB city record.
+      props['数据来源'] = 'OpenFreeMap/OpenMapTiles/OSM';
+    }
+    const note = replacement.entity.props?.['周边矢量底图说明'];
+    if (note !== undefined && props['说明'] === note) delete props['说明'];
+    const additions = replacement.excludeBounds.filter(b => !existing.some(saved => isDeepStrictEqual(saved, b)));
+    // Replace a redundant rectangle in place only while all of its covering rectangles exist.
+    const redundant = replacement.redundantBounds && replacement.coveredBy?.every(
+      b => existing.some(saved => isDeepStrictEqual(saved, b)),
+    ) ? existing.findIndex(b => isDeepStrictEqual(b, replacement.redundantBounds)) : -1;
+    const bounds = [...existing];
+    if (redundant >= 0) bounds.splice(redundant, 1, ...additions);
+    else bounds.push(...additions);
+    props.externalContent = { ...content, extrusion: { ...style, excludeBounds: bounds } };
+    if (Buffer.byteLength(JSON.stringify(props), 'utf8') <= 16_384) {
+      existing = bounds;
+      city = { ...city, props };
+      models.push(replacement.entity);
+    }
+  }
+  return [city, ...models];
 }
 
 /** Replace the four registered vector lawns and their shared survey mesh together. */
@@ -621,8 +647,21 @@ export default function build(base: BuildBase, kit: Kit) {
     .map((entity) => placeExterior(entity, placement))
     .concat(placement.hostEntities, environment ? [environment] : []);
   if (config.quay) {
-    const anchorage: EntityBody = JSON.parse(readFileSync(new URL('./eastern-anchorage.json', import.meta.url), 'utf8'));
-    entities.push(base.entities.find(entity => entity.entityId === anchorage.entityId) ?? anchorage);
+    const anchorage = JSON.parse(readFileSync(new URL('./eastern-anchorage.json', import.meta.url), 'utf8'));
+    const savedAnchorage = base.entities.find(entity => entity.entityId === anchorage.entityId);
+    const content = savedAnchorage?.props?.externalContent;
+    const tileUrl: string = anchorage.props.externalContent.sources[0].url;
+    const previousTileUrls = new Set([
+      'b8c5a8e4a8323f6869d8970cbbc0b8536688d0bf',
+      'df4a1e6e084213d7d81966450b1300fc29af622a',
+    ].map(revision => `https://raw.githubusercontent.com/ChronoAIProject/chrono-metaverse/${revision}/scenes/marina-bay/references/eastern-anchorage/tiles/tileset.json`));
+    if (savedAnchorage && content && typeof content === 'object' && 'sources' in content &&
+        Array.isArray(content.sources) && content.sources.some(source => previousTileUrls.has(source?.url))) {
+      const sources = content.sources.map(source => previousTileUrls.has(source?.url) ? { ...source, url: tileUrl } : source);
+      entities.push({ ...savedAnchorage, props: { ...savedAnchorage.props, externalContent: { ...content, sources } } });
+    } else {
+      entities.push(savedAnchorage ?? anchorage);
+    }
     const finishes = JSON.parse(readFileSync(new URL('../references/waterfront-finishes.json', import.meta.url), 'utf8'));
     entities.push(...waterfront(kit, config.quay, placement, finishes, buildings[0]?.regionId));
     const streetscape: EntityBody[] = JSON.parse(
@@ -649,6 +688,9 @@ export default function build(base: BuildBase, kit: Kit) {
       readFileSync(new URL('./east-reservoir-canopy.json', import.meta.url), 'utf8'),
     ));
     entities.push(JSON.parse(
+      readFileSync(new URL('./east-reservoir-bank.json', import.meta.url), 'utf8'),
+    ));
+    entities.push(JSON.parse(
       readFileSync(new URL('./conservatory-bank-turf.json', import.meta.url), 'utf8'),
     ));
     entities.push(JSON.parse(
@@ -668,6 +710,15 @@ export default function build(base: BuildBase, kit: Kit) {
       readFileSync(new URL('./marina-centre-towers.json', import.meta.url), 'utf8'),
     );
     entities.push(...marinaCentre);
+    entities.push(JSON.parse(
+      readFileSync(new URL('./esplanade-lower-crowns.json', import.meta.url), 'utf8'),
+    ));
+    entities.push(JSON.parse(
+      readFileSync(new URL('./connaught-lawn-edge.json', import.meta.url), 'utf8'),
+    ));
+    entities.push(JSON.parse(
+      readFileSync(new URL('./connaught-access-lanes.json', import.meta.url), 'utf8'),
+    ));
     entities.push(JSON.parse(
       readFileSync(new URL('./queen-elizabeth-park-path.json', import.meta.url), 'utf8'),
     ));
@@ -700,9 +751,13 @@ export default function build(base: BuildBase, kit: Kit) {
     entities.push(...withSkylineFacades(city), ...lawns);
   } else if (surroundings) {
     entities.push(surroundings);
+  } else if (config.quay) {
+    for (const file of ['east-surveyed-roofs', 'marina-barrage-roof']) {
+      entities.push(JSON.parse(readFileSync(new URL('./' + file + '.json', import.meta.url), 'utf8')));
+    }
   }
   // Sky visibility belongs to each facade at its surveyed location and to the sampled mesh revision.
-  const facadeFinishes = ['district-skylight/survey', 'financial-facade-exposure', 'waterfront-facade-daylight', 'sands-daylight/survey', 'sands-daylight/garden-balconies', 'financial-skyline-tones', 'waterfront-daylight-contrast', 'bayfront-daylight-materials'].map((name) => {
+  const facadeFinishes = ['district-skylight/survey', 'financial-facade-exposure', 'waterfront-facade-daylight', 'sands-daylight/survey', 'sands-daylight/garden-balconies', 'sands-daylight/skypark-coping', 'financial-skyline-tones', 'waterfront-daylight-contrast', 'bayfront-daylight-materials'].map((name) => {
     const survey: { buildings: { entityId: string; source: string; output: string; previousOutputs?: string[] }[] } = JSON.parse(
       readFileSync(new URL(`../references/${name}.json`, import.meta.url), 'utf8'),
     );
