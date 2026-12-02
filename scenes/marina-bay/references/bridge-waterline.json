@@ -23,7 +23,11 @@
       "channelSpan": [
         727.4978350109087,
         947.9764359262919
-      ]
+      ],
+      "finish": {
+        "waterlineAsset": "03545d34b69d64cb05dd72b9ba5b85cf03a8422577cff5773e9e667fed939b91",
+        "assetHash": "24a2d90d338229ec603ec968495bd67be2c59c73aaeb2191461d74f6e6758287"
+      }
     },
     {
       "id": "bay.jubilee-bridge",
@@ -46,7 +50,19 @@
       "channelSpan": [
         -950.7874130305321,
         -738.1148530498226
-      ]
+      ],
+      "finish": {
+        "waterlineAsset": "868a6d4982f3f2eb78d8b1ad11f4ea116c966f5c1472c5fd6ce5002e094725c4",
+        "assetHash": "5b9bd41cd57ad5e7852cec8e13038cf32cf3f6188e4e8440ce55d1146eb41821"
+      }
     }
-  ]
+  ],
+  "pierReference": {
+    "url": "https://www.coxarchitecture.com.au/project/jubilee-bridge/",
+    "photographs": [
+      "209139_00_N11",
+      "209139_00_N10"
+    ],
+    "estimate": "Elliptical shaft length and width inferred from the daylight views along both approaches. The current model supplies the pier centres, water elevation and soffit contact surface."
+  }
 }

@@ -127,8 +127,11 @@ def bake():
         digest = hashlib.sha256(blob).hexdigest()
         (ROOT / "assets" / (digest + ".glb")).write_bytes(blob)
         entity = next(e for e in entities if e["entityId"] == row["id"])
-        assert entity["assetHash"] in (row["source"], digest)
-        entity["assetHash"] = digest
+        # Retain the installed plinth or shaft finish when regenerating its input.
+        installed = row["finish"]
+        target = installed["assetHash"] if digest == installed["waterlineAsset"] else digest
+        assert entity["assetHash"] in (row["source"], digest, target)
+        entity["assetHash"] = target
         print(row["id"], digest, len(blob))
     catalog.write_text(json.dumps(entities, ensure_ascii=False, indent=2) + "\n")
 
