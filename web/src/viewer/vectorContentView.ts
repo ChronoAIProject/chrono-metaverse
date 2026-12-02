@@ -456,7 +456,10 @@ export class VectorContentItem {
       tile,
       this.config.extrusion,
       this.roadMaterial ? (this.config.roads ?? true) : false,
-      this.config.waterLayer,
+      this.config.waterLayer && {
+        layer: this.config.waterLayer,
+        excludeFeatureIds: source.excludeWaterFeatureIds,
+      },
       this.groundMaterials.size ? this.config.groundLayers : [],
       this.config.waterlineEdits?.filter((edit) => edit.source === source.url),
       this.config.waterSample?.source === source.url ? this.sampledWaterIds : undefined,

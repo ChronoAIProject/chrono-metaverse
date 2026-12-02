@@ -283,6 +283,26 @@ describe('通用矢量三维内容', () => {
     material.dispose();
   });
 
+  it('excludes only matching water footprints while preserving other uses of the same tile', () => {
+    const ground = {
+      layer: 'shapes',
+      property: 'elevation',
+      values: ['24'],
+      material: 'turf',
+    } as const;
+    const water = { layer: 'shapes', excludeFeatureIds: [0, 3935976072] };
+    for (const id of [3935976072, 0, 2, null]) {
+      const bytes = vectorTileFixture(24, true, undefined, [], 'colour', id);
+      const result = vectorGeometry(bytes, tile, reference, style, false, water, [ground]);
+      expect(Boolean(result.water)).toBe(id === null || id === 2);
+      expect(result.features).toBe(1);
+      expect(result.ground).toHaveLength(1);
+      result.geometry.dispose();
+      result.water?.dispose();
+      result.ground[0]!.geometry.dispose();
+    }
+  });
+
   it('指定的水域图层保留岛屿，缺少图层时沿用航拍影像', () => {
     const tileData = vectorTileFixture(24, true);
     expect(vectorGeometry(tileData, tile, reference, style).water).toBeUndefined();

@@ -1,0 +1,103 @@
+{
+  "tileSource": "https://tiles.openfreemap.org/planet",
+  "tileRevision": "20261122_124456_pt",
+  "layer": "water",
+  "zoom": 14,
+  "imagery": "Copernicus Sentinel-2 Level-2A, 10 m green and near-infrared bands; native scene classification resampled to the analysis grid.",
+  "method": "Sample pixel centers at least 8 m inside each footprint. Keep dates with SCL 4\u20137 in at least half of those cells. Each selected footprint has a negative median NDWI and zero SCL water pixels on all five accepted dates. Other mapped waters are retained. Conditions on the ground were not independently surveyed.",
+  "features": [
+    {
+      "featureId": 1719816592,
+      "interiorCells": 10,
+      "observations": [
+        {
+          "date": "20260817",
+          "medianNDWI": -0.507,
+          "waterFraction": 0.0
+        },
+        {
+          "date": "20260613",
+          "medianNDWI": -0.57,
+          "waterFraction": 0.0
+        },
+        {
+          "date": "20260822",
+          "medianNDWI": -0.53,
+          "waterFraction": 0.0
+        },
+        {
+          "date": "20261001",
+          "medianNDWI": -0.518,
+          "waterFraction": 0.0
+        },
+        {
+          "date": "20261031",
+          "medianNDWI": -0.507,
+          "waterFraction": 0.0
+        }
+      ]
+    },
+    {
+      "featureId": 3935976022,
+      "interiorCells": 17,
+      "observations": [
+        {
+          "date": "20260817",
+          "medianNDWI": -0.21,
+          "waterFraction": 0.0
+        },
+        {
+          "date": "20260613",
+          "medianNDWI": -0.352,
+          "waterFraction": 0.0
+        },
+        {
+          "date": "20260822",
+          "medianNDWI": -0.228,
+          "waterFraction": 0.0
+        },
+        {
+          "date": "20261001",
+          "medianNDWI": -0.179,
+          "waterFraction": 0.0
+        },
+        {
+          "date": "20261031",
+          "medianNDWI": -0.08,
+          "waterFraction": 0.0
+        }
+      ]
+    },
+    {
+      "featureId": 3935976072,
+      "interiorCells": 31,
+      "observations": [
+        {
+          "date": "20260817",
+          "medianNDWI": -0.05,
+          "waterFraction": 0.0
+        },
+        {
+          "date": "20260613",
+          "medianNDWI": -0.102,
+          "waterFraction": 0.0
+        },
+        {
+          "date": "20260822",
+          "medianNDWI": -0.085,
+          "waterFraction": 0.0
+        },
+        {
+          "date": "20261001",
+          "medianNDWI": -0.083,
+          "waterFraction": 0.0
+        },
+        {
+          "date": "20261031",
+          "medianNDWI": -0.072,
+          "waterFraction": 0.0
+        }
+      ]
+    }
+  ]
+}

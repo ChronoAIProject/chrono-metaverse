@@ -252,6 +252,7 @@ function surveyedWaterline(ring: Point[], edits: readonly WaterlineEdit[]): Poin
 function polygonSurface(
   data: VectorTile,
   name: string,
+  excludeFeatureIds: readonly number[] | undefined,
   tile: Tile,
   reference: GeoReference,
   ground?: GroundLayer,
@@ -263,7 +264,7 @@ function polygonSurface(
 ) {
   const layer = data.layers[name];
   if (!layer || tile.z < surfaceZoom || layer.length > 10000) return;
-  const excluded = new Set(ground?.excludeFeatureIds);
+  const excluded = excludeFeatureIds && new Set(excludeFeatureIds);
   const mask: number[] = [];
   const bodyMask: number[] = [];
   const stationMask: number[] = [];
@@ -277,10 +278,10 @@ function polygonSurface(
   for (let i = 0; i < layer.length; i++) {
     const feature = layer.feature(i);
     if (feature.type !== 3 || feature.extent < 1 || feature.extent > 65536) continue;
+    if (feature.id !== undefined && excluded?.has(feature.id)) continue;
     if (
       ground &&
       (!ground.values.includes(String(feature.properties[ground.property])) ||
-        (feature.id !== undefined && excluded.has(feature.id)) ||
         feature.properties.brunnel ||
         Number(feature.properties.layer ?? 0) !== 0)
     )
@@ -371,7 +372,7 @@ export function vectorGeometry(
   reference: GeoReference,
   style: VectorContent['extrusion'],
   groundRoads: RoadLayer | boolean = false,
-  waterLayer?: string,
+  waterLayer?: string | { layer: string; excludeFeatureIds?: readonly number[] },
   groundLayers: readonly GroundLayer[] = [],
   waterlineEdits?: readonly WaterlineEdit[],
   sampledWaterIds?: ReadonlySet<number>,
@@ -534,13 +535,21 @@ export function vectorGeometry(
     geometry,
     features,
     ground: groundLayers.flatMap((layer) => {
-      const surface = polygonSurface(data, layer.layer, tile, reference, layer);
+      const surface = polygonSurface(
+        data,
+        layer.layer,
+        layer.excludeFeatureIds,
+        tile,
+        reference,
+        layer,
+      );
       return surface ? [{ material: layer.material, geometry: surface }] : [];
     }),
     water: waterLayer
       ? polygonSurface(
           data,
-          waterLayer,
+          typeof waterLayer === 'string' ? waterLayer : waterLayer.layer,
+          typeof waterLayer === 'string' ? undefined : waterLayer.excludeFeatureIds,
           tile,
           reference,
           undefined,

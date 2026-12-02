@@ -114,11 +114,16 @@ export interface FacadeReflections {
   readonly buildings: readonly FacadeReflectionBuilding[];
 }
 
+interface VectorSource extends ExternalSource {
+  /** Stable IDs in this source's configured water layer. */
+  readonly excludeWaterFeatureIds?: readonly number[];
+}
+
 export interface VectorContent {
   readonly version: 1;
   readonly format: 'mvt';
   /** 标准 TileJSON 入口；模板与层级从入口读取。 */
-  readonly sources: readonly ExternalSource[];
+  readonly sources: readonly VectorSource[];
   readonly reference: GeographicReference;
   readonly roads?: RoadLayer | false;
   readonly waterLayer?: string;
@@ -279,7 +284,7 @@ export function validWaterSample(value: unknown): value is WaterSample {
   );
 }
 
-function validWaterlineEdit(value: unknown): boolean {
+function validWaterlineEdit(value: unknown): value is WaterlineEdit {
   const edit = record(value);
   if (
     !edit ||
@@ -336,6 +341,42 @@ export function externalContentOf(entity: EntityBody): ExternalContent | null {
     const style = record(raw.extrusion);
     const field = (value: unknown) =>
       typeof value === 'string' && value.length > 0 && value.length <= 100;
+    // Source-local edits omit the repeated TileJSON URL in saved scenes.
+    const waterlineEdits: WaterlineEdit[] = [];
+    if (raw.waterlineEdits !== undefined) {
+      if (
+        !field(raw.waterLayer) ||
+        !Array.isArray(raw.waterlineEdits) ||
+        raw.waterlineEdits.length > 16 ||
+        !raw.waterlineEdits.every(validWaterlineEdit)
+      )
+        return null;
+      waterlineEdits.push(...raw.waterlineEdits);
+    }
+    for (const source of raw.sources) {
+      const ids = source.excludeWaterFeatureIds;
+      if (
+        ids !== undefined &&
+        (!field(raw.waterLayer) ||
+          !Array.isArray(ids) ||
+          !ids.every((id: unknown) => Number.isSafeInteger(id) && Number(id) >= 0))
+      )
+        return null;
+      if (source.waterlineEdits === undefined) continue;
+      if (
+        !field(raw.waterLayer) ||
+        !Array.isArray(source.waterlineEdits) ||
+        source.waterlineEdits.length + waterlineEdits.length > 16
+      )
+        return null;
+      for (const item of source.waterlineEdits) {
+        const local = record(item);
+        if (!local || local.source !== undefined) return null;
+        const edit = { ...local, source: source.url };
+        if (!validWaterlineEdit(edit)) return null;
+        waterlineEdits.push(edit);
+      }
+    }
     const groundLayers = raw.groundLayers;
     if (
       groundLayers !== undefined &&
@@ -402,11 +443,6 @@ export function externalContentOf(entity: EntityBody): ExternalContent | null {
         (style.facade !== 'urban' ||
           !validFacadeReflections(raw.facadeReflections, entity.textures))) ||
       (raw.waterSample !== undefined && (!raw.waterLayer || !validWaterSample(raw.waterSample))) ||
-      (raw.waterlineEdits !== undefined &&
-        (!raw.waterLayer ||
-          !Array.isArray(raw.waterlineEdits) ||
-          raw.waterlineEdits.length > 16 ||
-          !raw.waterlineEdits.every(validWaterlineEdit))) ||
       (raw.waterReflection !== undefined && (raw.waterReflection !== 'scene' || !raw.waterLayer)) ||
       !field(style.heightProperty) ||
       (style.minHeightProperty !== undefined && !field(style.minHeightProperty)) ||
@@ -450,7 +486,7 @@ export function externalContentOf(entity: EntityBody): ExternalContent | null {
       ...(raw.paverGrain !== undefined ? { paverGrain: raw.paverGrain } : {}),
       ...(raw.facadeReflections ? { facadeReflections: raw.facadeReflections } : {}),
       ...(raw.waterSample ? { waterSample: raw.waterSample } : {}),
-      ...(raw.waterlineEdits ? { waterlineEdits: raw.waterlineEdits } : {}),
+      ...(waterlineEdits.length ? { waterlineEdits } : {}),
       ...(raw.waterReflection ? { waterReflection: raw.waterReflection } : {}),
       ...(raw.waterLayer !== undefined ? { waterLayer: raw.waterLayer } : {}),
       ...(raw.rippleWindFrom !== undefined ? { rippleWindFrom: raw.rippleWindFrom } : {}),
