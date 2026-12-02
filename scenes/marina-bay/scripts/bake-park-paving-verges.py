@@ -33,9 +33,14 @@ def edge_texture():
     color = earth * (1 - exposed[..., None]) + turf * exposed[..., None]
     wear = np.clip((.30 - fraction) * 8 + (earth.mean(axis=2) - earth.mean()) / 56, 0, 1)
     color = color * (1 - wear[..., None]) + mineral * wear[..., None]
-    # Chip into the stone and thin into fine grass towards the outer margin.
-    coverage = np.minimum(fraction * 9, (1 - fraction) * 4)
-    alpha = np.clip(coverage + (grass_light - np.median(grass_light)) / 85, 0, 1)
+    # Break the soil/grass boundary across U as well as down the profile.
+    # Broad patches survive minification at eye level. Scan detail supplies the tips.
+    knots = np.random.default_rng(74).uniform(-1, 1, 21)
+    knots[-1] = knots[0]
+    band = np.interp(x[0], np.linspace(0, size[0] - 1, len(knots)), knots)
+    outer = .73 + .21 * band + (grass_light - np.median(grass_light)) / 310
+    inner = .07 + .045 * band + (earth.mean(axis=2) - earth.mean()) / 840
+    alpha = np.minimum((fraction - inner) * 11, (outer - fraction) * 9).clip(0, 1)
     alpha[(y == 0) | (y == size[1] - 1)] = 0
     return Image.fromarray(np.uint8(np.dstack((color.clip(0, 255), alpha * 255))))
 
@@ -60,6 +65,8 @@ def bake():
         patch = .60 * variation(.75) + .40 * variation(3.2)
         chips = variation(.22)
         stretches = variation(2.8)
+        # Carry the ground material across the stone lip only in patches.
+        cover = np.clip((variation(1.8) - .36) / .49, 0, 1)
         phase = random.uniform(0, 6)
         for i, distance in enumerate(stations):
             if lawn[i] < .15:
@@ -67,16 +74,18 @@ def bake():
             anchor = head + (tail - head) * (distance / length)
             spread = (.28 + .65 * patch[i]) * lawn[i]
             growth = np.clip((stretches[i] - .12) / .73, 0, 1)
-            crest = -.024 - (.09 + .09 * chips[i]) * growth
-            # Short tufts and accumulated soil reach the lip in patches.
-            turf_height = -.18 + growth * (.14 + .08 * patch[i])
-            # Positions and heights are relative to the sampled top of the vertical stone face.
+            overlap = .052 + (cover[i] ** 1.6) * (.11 + .22 * chips[i])
+            turf_height = -.23 + growth * (.16 + .075 * patch[i])
+            # The crest is chipped stone in open stretches. Accumulated soil
+            # carries turf and roots over the first few centimetres of paving.
             profile = [
-                (crest, .041, .00, .95), (-.052, .042, .12, .91),
-                (-.011, .039, .23, .82), (.012, turf_height, .45, .70),
-                (spread * .15, turf_height + .018, .60, .77),
-                (spread * .40, -.050, .75, .94),
-                (spread * .72, -.143, .90, .97), (spread, -.338, 1., 1.),
+                (-overlap, .022, .00, .92),
+                (-overlap * .63, .026 + .024 * cover[i], .16 + .27 * cover[i], .87),
+                (-.013, .032 + .046 * cover[i], .29 + .32 * cover[i], .72),
+                (.025, turf_height, .46, .57 + .14 * patch[i]),
+                (spread * .22, turf_height + .028, .60, .72),
+                (spread * .50, -.13, .76, .84),
+                (spread * .75, -.235, .91, .92), (spread, -.338, 1., .99),
             ]
             start = len(points)
             for lateral, height, tex_y, light in profile:
@@ -87,14 +96,15 @@ def bake():
             if growth > .25 and lawn[i] > .42 and tufts.random() < .56:
                 tangent = (tail - head)[[0, 2]] / length
                 for _ in range(tufts.integers(3, 8)):
+                    over_stone = cover[i] > .44 and tufts.random() < cover[i] * .62
                     root = anchor.copy()
-                    root[[0, 2]] += tangent * tufts.uniform(-.14, .14) + outward * tufts.uniform(.028, .09)
-                    root[1] += turf_height + .012
+                    root[[0, 2]] += tangent * tufts.uniform(-.14, .14) + outward * (tufts.uniform(-.59 * overlap, -.018) if over_stone else tufts.uniform(.025, .13))
+                    root[1] += .04 + .04 * cover[i] if over_stone else turf_height + .017
                     angle = tufts.uniform(-np.pi, np.pi)
                     direction = np.array([np.cos(angle), 0, np.sin(angle)])
-                    half_width = np.array([-direction[2], 0, direction[0]]) * tufts.uniform(.003, .009)
+                    half_width = np.array([-direction[2], 0, direction[0]]) * tufts.uniform(.002, .0055)
                     tip = root + direction * tufts.uniform(.025, .095)
-                    tip[1] += tufts.uniform(.038, .105)
+                    tip[1] += tufts.uniform(.024, .075)
                     mid = (root + tip) / 2 + [0, .016, 0]
                     blades.extend((root-half_width, root+half_width, mid+half_width*.7,
                                    root-half_width, mid+half_width*.7, mid-half_width*.7,
