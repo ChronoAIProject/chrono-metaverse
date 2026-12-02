@@ -81,7 +81,8 @@ export function withBoatQuay(surroundings: EntityBody): EntityBody {
     }
   }
   const { waterSample, rippleWind, multiDateReflectance, daylightColorimetry } = JSON.parse(readFileSync(new URL('../references/marina-reservoir-water.json', import.meta.url), 'utf8'));
-  const { gravityWaveFrom: _bearing, ...previousWaterSample } = waterSample;
+  const exposedWaterSample = { ...waterSample, rmsRippleSlope: 0.207 };
+  const { gravityWaveFrom: _bearing, ...previousWaterSample } = exposedWaterSample;
   const sensorSample = { ...previousWaterSample, reflectance: daylightColorimetry.sourceBandReflectance };
   const previousDisplaySample = { ...previousWaterSample, reflectance: [0.018754, 0.029575, 0.012333] };
   const breezySample = { ...sensorSample, rmsRippleSlope: 0.1725 };
@@ -91,7 +92,8 @@ export function withBoatQuay(surroundings: EntityBody): EntityBody {
   const { rmsGravitySlope: _slope, ...previousSample } = gravitySample;
   const originalRippleSample = { ...gravitySample, rmsRippleSlope: 0.115 };
   if (waterLayer && sources.some(s => s?.url === waterSample.source) &&
-      (!('waterSample' in content) || isDeepStrictEqual(content.waterSample, previousWaterSample) ||
+      (!('waterSample' in content) || isDeepStrictEqual(content.waterSample, exposedWaterSample) ||
+       isDeepStrictEqual(content.waterSample, previousWaterSample) ||
        isDeepStrictEqual(content.waterSample, sensorSample) ||
        isDeepStrictEqual(content.waterSample, previousDisplaySample) ||
        isDeepStrictEqual(content.waterSample, breezySample) ||
