@@ -621,6 +621,8 @@ export class GeographicMap {
       if (this.detail && node.texture && node.z >= 18 && node.width < 50) {
         const near = node.bounds.distanceToPoint(this.localEye) < 28;
         if (near && !patch.grass) {
+          const surface = this.config.turfDetailCoverage;
+          const rect = surface && coverageRect(node, surface.rect);
           patch.grass = grassPatch(
             patch.mesh.geometry,
             node.texture,
@@ -629,6 +631,15 @@ export class GeographicMap {
             this.paving,
             this.lawns,
             this.config.mownLawnSurfaceOffset,
+            surface && rect
+              ? {
+                  mask: this.turfMask,
+                  scan: this.turfScan,
+                  rect,
+                  scale: new THREE.Vector3(...(surface.reflectanceScale ?? [1, 1, 1])),
+                  lawnChannel: surface.lawnChannel === 'green',
+                }
+              : undefined,
           );
           patch.mesh.add(...patch.grass);
         }
