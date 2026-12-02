@@ -1,4 +1,4 @@
-import turfScanUrl from '../assets/geography/turf-quilt-color.webp';
+import turfScanUrl from '../assets/geography/turf-park-color.webp';
 import { OffshoreWater } from './offshoreWater';
 import { surfaceRasterTransform } from './turfSurvey';
 import { grassPatch } from './mapGrass';
