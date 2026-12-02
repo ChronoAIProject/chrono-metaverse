@@ -19,6 +19,10 @@
       0.012908
     ]
   },
+  "daylightWaveSlopes": {
+    "rmsGravitySlope": 0.042,
+    "rmsRippleSlope": 0.085
+  },
   "rippleWind": {
     "fromDegrees": 106.6,
     "station": "S111, Scotts Road (3.6 km from the bay centre)",
@@ -36,6 +40,7 @@
   },
   "processing": "Copernicus Sentinel-2 L2A surface reflectance. Use the supplied scale on offset-corrected Earth Search COGs. Within the mapped bay, erode valid SCL water by two 20-m pixels and stay 55 m off the mapped shore. Fit per-date median RGB against each shortwave infrared band with Theil\u2013Sen slopes and take the mean zero-SWIR intercept. The centre comes from pixels classified as water on at least five dates. Shore sampling and the blend radius are described in shoreCoverage. The Singapore River mouth shares the continuous water surface.",
   "waves": {
+    "daylightDisplay": "A 207 m full-view crossing of Jubilee Bridge showed fine crests breaking up the reflected skyline. The daylight display uses a lower short-wave slope and a slightly higher gravity-wave slope so the three towers remain legible across the water as the camera moves.",
     "gravityBearing": {
       "method": "Stabilize three waterfront video segments against fixed shore features. Compare the orientation and concentration of moving crests in open water at two frame lags and three image scales, at two rendered animation phases. Use the crest-normal axis in the first view as the candidate and compare it with two bearings 20 degrees either side. The selected axis reduced the directional error in all three views. The half-turn ambiguity of a crest axis remains. The propagation sign is an estimate.",
       "observations": ["POPTravel walking footage at 35:00 and 42:30", "Merlion waterfront at dusk, LN9267"],
