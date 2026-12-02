@@ -1,0 +1,29 @@
+{
+  "entityId": "bay.esplanade-lower-crowns",
+  "label": "滨海公园与滨海大道 · 雨树低枝",
+  "kind": "structure",
+  "layer": "ext",
+  "regionId": "marina-bay-exterior",
+  "bounds": {
+    "min": [
+      335.962890625,
+      -59.900108337402344,
+      725.8997802734375
+    ],
+    "max": [
+      500.7126770019531,
+      -49.280147552490234,
+      1219.85302734375
+    ]
+  },
+  "assetHash": "1c52f431ab35a271d5c261ab7512f7fcb433930a9ac97ec2c32a2ac4a2355dea",
+  "material": {
+    "shading": "albedo"
+  },
+  "props": {
+    "background": true,
+    "surfaceRole": "landscape",
+    "attribution": "Poly Haven Jacaranda Tree (CC0), Singapore tree census and the existing park stand survey.",
+    "survey": "103 spreading crowns. Lower sprays use two orthographic projections per spatial group. Colour, crown fit and walkway pruning are estimated."
+  }
+}
