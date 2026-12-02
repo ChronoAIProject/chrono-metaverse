@@ -90,6 +90,11 @@ describe('外部数据源协议', () => {
     expect(parse([surveyed], { waterLayer: undefined })).toBeNull();
     expect(parse([{ ...source, waterlineEdits: [prior] }])).toBeNull();
     expect(parse([surveyed], { waterlineEdits: Array(16).fill(prior) })).toBeNull();
+    expect(parse([source], { paverWeatheringStops: 1.3 })).toMatchObject({
+      paverWeatheringStops: 1.3,
+    });
+    for (const invalid of [-0.1, 2.1, '1', NaN])
+      expect(parse([source], { paverWeatheringStops: invalid })).toBeNull();
     for (const change of [
       { rippleWindFrom: 0 },
       { waterLayer: 'water', rippleWindFrom: 361 },
