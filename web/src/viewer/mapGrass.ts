@@ -1,3 +1,4 @@
+import { turfCoordinates } from './turfSurvey';
 import { surfaceNoise } from './surfaceVariation';
 import * as THREE from 'three';
 import type { GrassFootprints } from './grassFootprints';
@@ -97,6 +98,7 @@ function bladeMesh(
       #endif
       uniform sampler2D imagery;
       #ifdef GRASS_TURF_SURVEY
+      ${turfCoordinates}
       uniform sampler2D turfMask, turfScan;
       uniform vec4 turfRect;
       uniform vec3 turfScale;
@@ -159,7 +161,9 @@ function bladeMesh(
           float weight = .75*max(coverChannels.r*turf,coverChannels.g*lawnChannel);
           // Each tuft takes the local average at its root. The terrain already draws the fine blades.
           vec2 metres = (modelMatrix * vec4(root,1.0)).xz;
-          vec3 scan = textureLod(turfScan,metres/4.2,3.0).rgb;
+          vec2 uvA, uvB;
+          float blend = turfCoordinates(metres, uvA, uvB);
+          vec3 scan = mix(textureLod(turfScan,uvA,3.0).rgb,textureLod(turfScan,uvB,3.0).rgb,blend);
           photo = mix(photo,scan*turfScale*mix(1.0,lum/.148,.55),weight);
         }
         #endif
