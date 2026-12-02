@@ -43,9 +43,11 @@ def edge_textures():
 
     roots = .23 * ridge(5) + .15 * ridge(21) + .06 * ridge(71)
     grass_grain = (grass_light - np.median(grass_light)) / 180
-    # The mesh sits above the aerial receiver. In the walking panorama its
-    # sunlit turf reads yellow beside the same grass on the ground shader.
-    turf *= np.array([.76, .79, .85])
+    # The path-side turf is shaded by the raised lip. Across the shoulder
+    # its exposed blades meet the open lawn in the walking panorama.
+    lawn = np.clip((fraction - .34) / .25, 0, 1)
+    lawn = lawn * lawn * (3 - 2 * lawn)
+    turf *= np.array([.76, .79, .85]) + lawn[..., None] * np.array([.27, .22, .13])
     earth *= np.array([.83, .89, .97])
     grass_cover = np.clip((fraction - .41 + roots + grass_grain) * 9, 0, 1)
     stone_grain = (earth.mean(axis=2) - np.median(earth.mean(axis=2))) / 255
