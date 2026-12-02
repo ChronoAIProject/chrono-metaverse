@@ -74,5 +74,5 @@
     -59.95194952883468
   ],
   "groundSource": "938 ray hits on landscape.contact-0-2. Coefficients multiply local X, Z and 1 to give the surface Y in metres.",
-  "asphaltSource": "40615d080e0670cf0dcc8c7ae401e66bc7ebf39e26a2ebd06e385283531b30d7"
+  "materials": ["Poly Haven Asphalt 01 (CC0)", "Existing Straits Boulevard earth scan (CC0)"]
 }
