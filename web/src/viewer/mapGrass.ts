@@ -1,8 +1,17 @@
+import { turfCoordinates } from './turfSurvey';
 import { surfaceNoise } from './surfaceVariation';
 import * as THREE from 'three';
 import type { GrassFootprints } from './grassFootprints';
 import type { Tile } from './geography';
 import { tileGrassCells } from './grassCells';
+
+export interface GrassTurfSurvey {
+  mask: THREE.IUniform<THREE.Texture | null>;
+  scan: THREE.IUniform<THREE.Texture | null>;
+  rect: THREE.Vector4;
+  scale: THREE.Vector3;
+  lawnChannel: boolean;
+}
 
 /** 近处草叶使用瓦片自身的影像决定密度和颜色。每块一次实例绘制。 */
 export function grassPatch(
@@ -13,13 +22,14 @@ export function grassPatch(
   paving?: GrassFootprints,
   lawns?: GrassFootprints,
   mownLawnSurfaceOffset = 0,
+  survey?: GrassTurfSurvey,
 ) {
   const cells = Math.min(144, Math.ceil(width / 0.24));
   const candidates = tileGrassCells(image.image, cells);
   const selected = paving ? paving.filter(tile, cells, candidates) : candidates;
   const mask = lawns?.coverage(tile, cells);
   const patch = (ids: Uint16Array | null, mown: boolean) => {
-    const mesh = bladeMesh(terrain, image, cells, ids, mown);
+    const mesh = bladeMesh(terrain, image, cells, ids, mown, survey);
     if (mown) mesh.position.y = mownLawnSurfaceOffset;
     return mesh;
   };
@@ -38,6 +48,7 @@ function bladeMesh(
   cells: number,
   selected: Uint16Array | null,
   mown: boolean,
+  survey?: GrassTurfSurvey,
 ) {
   const positions = terrain.getAttribute('position');
   const corner = (index: number) => new THREE.Vector3().fromBufferAttribute(positions, index);
@@ -54,10 +65,21 @@ function bladeMesh(
   const material = new THREE.ShaderMaterial({
     side: THREE.DoubleSide,
     toneMapped: false,
-    defines: { ...(sparse ? { SPARSE_GRASS: 1 } : {}), ...(mown ? { MOWN_GRASS: 1 } : {}) },
+    defines: {
+      ...(survey && { GRASS_TURF_SURVEY: 1 }),
+      ...(sparse ? { SPARSE_GRASS: 1 } : {}),
+      ...(mown ? { MOWN_GRASS: 1 } : {}),
+    },
     lights: true,
     uniforms: {
       ...THREE.UniformsUtils.clone(THREE.UniformsLib.lights),
+      ...(survey && {
+        turfMask: survey.mask,
+        turfScan: survey.scan,
+        turfRect: { value: survey.rect },
+        turfScale: { value: survey.scale },
+        lawnChannel: { value: Number(survey.lawnChannel) },
+      }),
       directFraction: { value: 0 },
       time: { value: 0 },
       imagery: { value: image },
@@ -75,6 +97,13 @@ function bladeMesh(
       attribute float grassCell;
       #endif
       uniform sampler2D imagery;
+      #ifdef GRASS_TURF_SURVEY
+      ${turfCoordinates}
+      uniform sampler2D turfMask, turfScan;
+      uniform vec4 turfRect;
+      uniform vec3 turfScale;
+      uniform float lawnChannel;
+      #endif
       uniform vec3 corner, east, south;
       uniform float cells,time;
       varying vec3 bladeColor;
@@ -125,6 +154,19 @@ function bladeMesh(
         vec3 transformedNormal = mat3(viewMatrix) * vec3(0.0, 1.0, 0.0);
         #include <shadowmap_vertex>
         gl_Position = projectionMatrix*(base + modelViewMatrix*vec4(blade,0.0));
+        #ifdef GRASS_TURF_SURVEY
+        vec2 turfUv = turfRect.xy + vec2(uv.x,-uv.y)*turfRect.zw;
+        if (all(greaterThanEqual(turfUv,vec2(0.0))) && all(lessThanEqual(turfUv,vec2(1.0)))) {
+          vec2 coverChannels = textureLod(turfMask,turfUv,0.0).rg;
+          float weight = .75*max(coverChannels.r*turf,coverChannels.g*lawnChannel);
+          // Each tuft takes the local average at its root. The terrain already draws the fine blades.
+          vec2 metres = (modelMatrix * vec4(root,1.0)).xz;
+          vec2 uvA, uvB;
+          float blend = turfCoordinates(metres, uvA, uvB);
+          vec3 scan = mix(textureLod(turfScan,uvA,3.0).rgb,textureLod(turfScan,uvB,3.0).rgb,blend);
+          photo = mix(photo,scan*turfScale*mix(1.0,lum/.148,.55),weight);
+        }
+        #endif
         bladeColor = photo * mix(0.60,1.26,tipLight) * (0.88+random.x*0.24)*mix(vec3(1.08,.99,.82),vec3(.93,1.03,1.02),cover);
         #include <logdepthbuf_vertex>
       }`,

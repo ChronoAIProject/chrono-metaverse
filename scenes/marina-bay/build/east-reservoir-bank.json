@@ -1,0 +1,29 @@
+{
+  "entityId": "bay.east-reservoir-bank",
+  "kind": "structure",
+  "layer": "ext",
+  "regionId": "marina-bay-exterior",
+  "label": "滨海东岸 · 水库草石护岸",
+  "bounds": {
+    "min": [
+      -1839.340462280883,
+      -60.660700000000006,
+      954.516256
+    ],
+    "max": [
+      -945.1594726,
+      -59.63531443312381,
+      1661.7427778865795
+    ]
+  },
+  "assetHash": "f02fe1ebd4407db0342ec96ec9efb4ea0397b4c7b427ea17fee59f444da4ddad",
+  "material": {
+    "shading": "albedo"
+  },
+  "props": {
+    "background": true,
+    "surfaceRole": "landscape",
+    "survey": "OpenStreetMap contributors via OpenFreeMap. Shoreline, rendered water and terrain heights registered. Estimated bank profile, wet stone and planted crest.",
+    "attribution": "Poly Haven granite_tile_04 and existing CC0 turf scan. Contains modified OneMap aerial colour samples (Singapore Land Authority)."
+  }
+}

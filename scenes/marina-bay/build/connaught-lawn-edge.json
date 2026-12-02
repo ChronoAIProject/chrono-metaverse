@@ -1,0 +1,29 @@
+{
+  "entityId": "bay.connaught-lawn-edge",
+  "label": "康乐通道 · 草坪与铺装交界",
+  "kind": "structure",
+  "layer": "ext",
+  "regionId": "marina-bay-exterior",
+  "bounds": {
+    "min": [
+      412.60782362748046,
+      -60.380869999999994,
+      810.7163989160015
+    ],
+    "max": [
+      481.31284012132915,
+      -59.830705851474164,
+      1188.484026916584
+    ]
+  },
+  "assetHash": "2b1f8070dc5999529a067aa0bd97a170f3d99ff7d66dbadbb99f60f7ace11f42",
+  "material": {
+    "shading": "albedo"
+  },
+  "props": {
+    "background": true,
+    "surfaceRole": "landscape",
+    "attribution": "© OpenStreetMap contributors, pedestrian plaza 1015882729. Ground scans from the scene's existing CC0 paving, soil and turf materials.",
+    "survey": "Mapped and rendered plaza boundary. Wear, grass encroachment and contact relief are artistic estimates."
+  }
+}

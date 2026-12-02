@@ -725,6 +725,7 @@ export class SceneView {
       globe,
       animateCanopy ? this.canopyBounds : undefined,
       groundY,
+      this.drawScale.allowsExtraMapDetail,
     );
     // All renderers consume the same world transforms for this frame, including
     // the reflection pass nested inside the WebGL draw and the two DOM overlays.
