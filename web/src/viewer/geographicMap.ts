@@ -28,7 +28,7 @@ import { mapTileImage } from './mapTileCache';
 import { sourceCredit } from './sourceCredit';
 
 const MAX_LEAVES = 96;
-const OVERLOOK_LEAVES = 128;
+const OVERLOOK_LEAVES = 160;
 const MAX_TEXTURES = 192;
 const CONCURRENCY = 6;
 // 两个单位四元数的点积是转角一半的余弦。转过 1° 时，及时补上新露出的地面。

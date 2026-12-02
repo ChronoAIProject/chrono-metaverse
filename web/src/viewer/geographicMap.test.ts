@@ -69,7 +69,7 @@ describe('地图按镜头选择精度', () => {
   });
 
   it.each([
-    { density: 1, supersampled: true, probe: [0.51, -0.67], level: 19, budget: 128 },
+    { density: 1, supersampled: true, probe: [0.51, -0.67], level: 19, budget: 160 },
     { density: 1, supersampled: false, probe: [0.789, -0.23], level: 18, budget: 96 },
     { density: 2, supersampled: false, probe: [0.789, -0.23], level: 18, budget: 96 },
   ])(
@@ -119,7 +119,7 @@ describe('地图按镜头选择精度', () => {
 
   it.each([
     { width: 1920, height: 1017, minimumTiles: 97 },
-    { width: 3840, height: 2097, minimumTiles: 116 },
+    { width: 3840, height: 2097, minimumTiles: 130 },
   ])(
     'uses available terrain detail in a $width px oblique view',
     ({ width, height, minimumTiles }) => {
@@ -140,7 +140,7 @@ describe('地图按镜头选择精度', () => {
         expect(native).toBeLessThanOrEqual(96);
         map.update(camera, true, true);
         expect(tileCount()).toBeGreaterThanOrEqual(minimumTiles);
-        expect(tileCount()).toBeLessThanOrEqual(128);
+        expect(tileCount()).toBeLessThanOrEqual(160);
         map.update(camera, true);
         expect(tileCount()).toBe(native);
         camera.position.copy(map.reference.point(config.longitude, config.latitude, 2));
