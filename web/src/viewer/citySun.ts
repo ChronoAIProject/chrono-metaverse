@@ -47,6 +47,7 @@ export class CitySun {
     globe: boolean,
     movingCanopies?: readonly THREE.Box3[],
     groundY?: number,
+    extraMapDetail = false,
   ) {
     const light = this.light;
     renderer.shadowMap.enabled = !!light && !globe;
@@ -85,6 +86,20 @@ export class CitySun {
         : distance < (trackingRadius === 112 ? 286 : 248)
           ? 112
           : farRadius;
+    // Narrow rail shadows occupy a fraction of one texel across a 720 m span.
+    // Use the existing sustained-detail tier on large canvases with room to draw them.
+    const mapSize =
+      extraMapDetail &&
+      radius >= 360 &&
+      renderer.domElement.width >= 3072 &&
+      renderer.capabilities.maxTextureSize >= 4096
+        ? 4096
+        : 2048;
+    const resized = shadow.mapSize.x !== mapSize;
+    if (resized) {
+      shadow.mapSize.set(mapSize, mapSize);
+      shadow.map?.setSize(mapSize, mapSize);
+    }
     if (radius >= 360) this.center.copy(focus);
     else {
       // Frame the walk and its subject together. Near a tier boundary reserve
@@ -110,7 +125,7 @@ export class CitySun {
     const y = this.center.dot(this.up);
     this.center.addScaledVector(this.right, Math.round(x / texelX) * texelX - x);
     this.center.addScaledVector(this.up, Math.round(y / texelY) * texelY - y);
-    if (previous === radius && this.center.equals(light.target.position)) {
+    if (!resized && previous === radius && this.center.equals(light.target.position)) {
       const age = now - this.last;
       if (age < 100) return;
       // The last drawn frustum still applies while the snapped light and its extent stay put.
