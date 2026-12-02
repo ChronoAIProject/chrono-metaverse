@@ -6,6 +6,7 @@ from pathlib import Path
 import numpy as np
 import trimesh
 from PIL import Image
+from scipy.ndimage import gaussian_filter
 
 ROOT = Path(__file__).resolve().parents[1]
 SCANS = ROOT.parents[1] / "web/src/assets/geography"
@@ -14,9 +15,9 @@ REFERENCE = ROOT / "references/connaught-lawn-edges.json"
 
 def edge_textures():
     # Each row follows one profile position. U spans four metres of ground.
-    size = (2048, 256)
+    size = (2048, 512)
     soil = Image.open(ROOT / "references/straits-boulevard/earth-color.jpg").convert("RGB")
-    grass = Image.open(SCANS / "turf-quilt-color.webp").convert("RGB")
+    grass = Image.open(SCANS / "turf-park-color.webp").convert("RGB")
     stone = Image.open(SCANS / "pavers-color.webp").convert("RGB")
     x, y = np.meshgrid(np.arange(size[0]), np.arange(size[1]))
     fraction = y / (size[1] - 1)
@@ -46,11 +47,19 @@ def edge_textures():
     grass_cover = np.clip((fraction - .41 + roots + grass_grain) * 9, 0, 1)
     stone_grain = (earth.mean(axis=2) - np.median(earth.mean(axis=2))) / 255
     stone_cover = np.clip((.28 - fraction - roots * .67 + stone_grain) * 8, 0, 1)
+    # Turf overhangs the softer soil. Only exposed earth immediately beside
+    # a clump loses ambient light; open, worn stretches stay brighter.
+    root_neighbourhood = gaussian_filter(grass_cover, sigma=(5, 8), mode=("nearest", "wrap"))
+    earth *= (1 - .37 * root_neighbourhood * (1 - grass_cover))[..., None]
     color = earth * (1 - stone_cover[..., None]) + mineral * stone_cover[..., None]
     color = color * (1 - grass_cover[..., None]) + turf * grass_cover[..., None]
     # Fine broken edges sit inside much larger patches that survive mipmapping.
     outer = .77 + .13 * ridge(8) + .06 * ridge(45) + grass_grain * .48
     inner = .14 - .13 * grass_cover - .12 * ridge(12) + stone_grain * .30
+    # Let individual blades open holes towards the lawn. Small holes close
+    # under minification while the larger irregular lobes survive.
+    local_grain = grass_light - gaussian_filter(grass_light, 6, mode=("nearest", "wrap"))
+    outer += .085 * ridge(17) + .10 * np.clip(local_grain / 26, -1, 1)
     alpha = np.minimum((fraction - inner) * 9, (outer - fraction) * 7).clip(0, 1)
     alpha[(y == 0) | (y == size[1] - 1)] = 0
     albedo = Image.fromarray(np.uint8(np.dstack((color.clip(0, 255), alpha * 255))))
@@ -64,9 +73,18 @@ def edge_textures():
     turf_xy = sample(turf_surface, 147, grass.size)[:, :, :2] / 127.5 - 1
     xy = soil_xy + (stone_xy - soil_xy) * stone_cover[..., None]
     xy = (xy + (turf_xy - xy) * grass_cover[..., None]) * .62
+    # Both textures use the same clump boundary. Recessed soil and the
+    # raised turf edge then respond when the sun moves across the path.
+    relief = gaussian_filter(.006 * grass_cover + .002 * stone_cover, 2, mode=("nearest", "wrap"))
+    dx = (np.roll(relief, -1, axis=1) - np.roll(relief, 1, axis=1)) / (2 * 4 / size[0])
+    dy = np.gradient(relief, 1.4 / size[1], axis=0)
     z = np.sqrt(np.maximum(0, 1 - np.sum(xy * xy, axis=2)))
+    xy -= np.stack((dx, dy), axis=2)
+    length = np.sqrt(np.sum(xy * xy, axis=2) + z * z)
+    xy /= length[..., None]
+    z /= length
     normal = Image.fromarray(np.rint((np.dstack((xy, z)) + 1) * 127.5).astype("u1"))
-    normal = normal.resize((1024, 128), Image.Resampling.BOX)
+    normal = normal.resize((1024, 256), Image.Resampling.BOX)
     normal.format = "PNG"
     return albedo, normal
 
@@ -112,19 +130,24 @@ def bake():
             apron = (.68 + .88 * patch[i]) * (.86 + .32 * growth)
             toe = np.interp(overlap, [0, .052, .20, .30], [0, .029, .009, -.027]) + .004
             crest = .033 + cover[i] * (.008 + .032 * chips[i])
-            turf_at_crest = .18 + .50 * cover[i]
             profile = [
-                (-overlap, toe, .00, .96),
-                (-(.052 + overlap) * .5, (crest + toe) * .5, turf_at_crest * .50, .94),
-                (-.052, crest, turf_at_crest, .91),
-                (.0, .005 + .018 * cover[i], turf_at_crest + .04, .88),
-                (apron * .18, -.068 - .035 * (1 - growth), .74, .86),
-                (apron * .46, -.19 - .02 * (1 - growth), .76, .86),
-                (apron * .78, -.315, .90, .94),
-                (apron, -.364, 1., 1.),
+                (-overlap, toe, .96),
+                (-(.052 + overlap) * .5, (crest + toe) * .5, .94),
+                (-.052, crest, .91),
+                (.0, .005 + .018 * cover[i], .88),
+                (apron * .18, -.068 - .035 * (1 - growth), .86),
+                (apron * .46, -.19 - .02 * (1 - growth), .86),
+                (apron * .78, -.315, .94),
+                (apron, -.364, 1.),
             ]
+            # Allocate scan rows by surface distance on each side of the lip.
+            # Keep its material position variable so grass can cross the stone.
+            lengths = np.linalg.norm(np.diff(np.array(profile)[:, :2], axis=0), axis=1)
+            arc = np.r_[0, np.cumsum(lengths)]
+            crest_v = .13 + .42 * cover[i]
+            rows = np.interp(arc, [0, arc[2], arc[-1]], [0, crest_v, 1])
             start = len(points)
-            for lateral, height, tex_y, light in profile:
+            for (lateral, height, light), tex_y in zip(profile, rows):
                 points.append(anchor + [outward[0] * lateral, height, outward[1] * lateral])
                 uv.append([phase + distance / 4, 1 - tex_y])
                 # Below the contact receiver the scene composites shadow
