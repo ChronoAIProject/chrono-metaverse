@@ -29,18 +29,27 @@ def edge_texture():
     turf = sample(grass, 147)
     mineral = sample(stone, 270)
     grass_light = turf.mean(axis=2)
-    exposed = np.clip((fraction - .36) * 3 + (grass_light - np.median(grass_light)) / 55, 0, 1)
-    color = earth * (1 - exposed[..., None]) + turf * exposed[..., None]
-    wear = np.clip((.30 - fraction) * 8 + (earth.mean(axis=2) - earth.mean()) / 56, 0, 1)
-    color = color * (1 - wear[..., None]) + mineral * wear[..., None]
-    # Break the soil/grass boundary across U as well as down the profile.
-    # Broad patches survive minification at eye level. Scan detail supplies the tips.
-    knots = np.random.default_rng(74).uniform(-1, 1, 21)
-    knots[-1] = knots[0]
-    band = np.interp(x[0], np.linspace(0, size[0] - 1, len(knots)), knots)
-    outer = .73 + .21 * band + (grass_light - np.median(grass_light)) / 310
-    inner = .07 + .045 * band + (earth.mean(axis=2) - earth.mean()) / 840
-    alpha = np.minimum((fraction - inner) * 11, (outer - fraction) * 9).clip(0, 1)
+    # The grass mat and the pockets of exposed earth cross the stone in
+    # irregular lobes. Both scales wrap over the four-metre atlas.
+    rng = np.random.default_rng(74)
+
+    def ridge(count):
+        values = rng.uniform(-1, 1, count)
+        return np.interp(x[0], np.linspace(0, size[0], count + 1), np.r_[values, values[0]])
+
+    roots = .23 * ridge(5) + .15 * ridge(21) + .06 * ridge(71)
+    grass_grain = (grass_light - np.median(grass_light)) / 180
+    # Match the exposed turf to the adjacent lawn in the daylight walk.
+    turf *= np.array([.83, .80, .83])
+    grass_cover = np.clip((fraction - .41 + roots + grass_grain) * 9, 0, 1)
+    stone_grain = (earth.mean(axis=2) - np.median(earth.mean(axis=2))) / 255
+    stone_cover = np.clip((.28 - fraction - roots * .67 + stone_grain) * 8, 0, 1)
+    color = earth * (1 - stone_cover[..., None]) + mineral * stone_cover[..., None]
+    color = color * (1 - grass_cover[..., None]) + turf * grass_cover[..., None]
+    # Fine broken edges sit inside much larger patches that survive mipmapping.
+    outer = .77 + .13 * ridge(8) + .06 * ridge(45) + grass_grain * .48
+    inner = .14 - .13 * grass_cover - .12 * ridge(12) + stone_grain * .30
+    alpha = np.minimum((fraction - inner) * 9, (outer - fraction) * 7).clip(0, 1)
     alpha[(y == 0) | (y == size[1] - 1)] = 0
     return Image.fromarray(np.uint8(np.dstack((color.clip(0, 255), alpha * 255))))
 
@@ -58,6 +67,9 @@ def bake():
         stations = np.linspace(0, length, int(np.ceil(length / .32)) + 1)
         lawn = np.interp(stations, np.linspace(0, length, len(segment["lawn"])), segment["lawn"]) / 255
 
+        shade = np.interp(stations, np.linspace(0, length, len(segment["contactShade"])),
+                          segment["contactShade"]) / 255
+
         def variation(spacing):
             knots = np.arange(0, length + spacing, spacing)
             return np.interp(stations, knots, random.random(len(knots)))
@@ -74,24 +86,35 @@ def bake():
             anchor = head + (tail - head) * (distance / length)
             spread = (.28 + .65 * patch[i]) * lawn[i]
             growth = np.clip((stretches[i] - .12) / .73, 0, 1)
-            overlap = .052 + (cover[i] ** 1.6) * (.11 + .22 * chips[i])
-            turf_height = -.23 + growth * (.16 + .075 * patch[i])
-            # The crest is chipped stone in open stretches. Accumulated soil
-            # carries turf and roots over the first few centimetres of paving.
+            # Browser cross sections put the path crown 2.7 cm above this
+            # lip and the opaque lawn about 36 cm below it. Vary how the
+            # shoulder climbs between them, keeping its root on the lawn.
+            overlap = .07 + cover[i] * (.17 + .23 * chips[i])
+            crest = .035 + cover[i] * (.014 + .027 * chips[i])
+            turf_height = -.22 + growth * (.15 + .085 * cover[i])
+            apron = spread * (.85 + .65 * growth)
+            # Set the inner toe down on the existing bevel. Keeping the
+            # whole worn surface at the crest height leaves a floating lip.
+            toe = np.interp(overlap, [0, .052, .20, .30], [0, .029, .009, -.027]) + .003
             profile = [
-                (-overlap, .022, .00, .92),
-                (-overlap * .63, .026 + .024 * cover[i], .16 + .27 * cover[i], .87),
-                (-.013, .032 + .046 * cover[i], .29 + .32 * cover[i], .72),
-                (.025, turf_height, .46, .57 + .14 * patch[i]),
-                (spread * .22, turf_height + .028, .60, .72),
-                (spread * .50, -.13, .76, .84),
-                (spread * .75, -.235, .91, .92), (spread, -.338, 1., .99),
+                (-overlap, toe, .00, .91),
+                (-overlap * .61, (crest + toe) * .5, .19 + .34 * cover[i], .90),
+                (-.012, crest + .014, .31 + .38 * cover[i], .86),
+                (.033, turf_height, .35 + .26 * growth, .54 + .15 * growth),
+                (apron * .22, turf_height - .018, .58 + .10 * growth, .72),
+                (apron * .52, turf_height * .42 - .19, .77, .83),
+                (apron * .80, -.317, .91, .94),
+                (apron, -.364, 1., 1.),
             ]
             start = len(points)
             for lateral, height, tex_y, light in profile:
                 points.append(anchor + [outward[0] * lateral, height, outward[1] * lateral])
                 uv.append([phase + distance / 4, 1 - tex_y])
-                shades.append([light * (.89 + .18 * patch[i])] * 3 + [lawn[i]])
+                # Below the contact receiver the scene composites shadow
+                # directly. Carry its transmittance onto the raised portion.
+                above = np.clip((height + .186) / .045, 0, 1)
+                shadow = 1 - above * shade[i] * .92
+                shades.append([light * shadow * (.89 + .18 * patch[i])] * 3 + [lawn[i]])
             # Bent blades grow in small clusters through the crest. Gaps expose the scanned soil.
             if growth > .25 and lawn[i] > .42 and tufts.random() < .56:
                 tangent = (tail - head)[[0, 2]] / length
@@ -99,7 +122,7 @@ def bake():
                     over_stone = cover[i] > .44 and tufts.random() < cover[i] * .62
                     root = anchor.copy()
                     root[[0, 2]] += tangent * tufts.uniform(-.14, .14) + outward * (tufts.uniform(-.59 * overlap, -.018) if over_stone else tufts.uniform(.025, .13))
-                    root[1] += .04 + .04 * cover[i] if over_stone else turf_height + .017
+                    root[1] += crest + .008 if over_stone else turf_height
                     angle = tufts.uniform(-np.pi, np.pi)
                     direction = np.array([np.cos(angle), 0, np.sin(angle)])
                     half_width = np.array([-direction[2], 0, direction[0]]) * tufts.uniform(.002, .0055)
@@ -109,7 +132,7 @@ def bake():
                     blades.extend((root-half_width, root+half_width, mid+half_width*.7,
                                    root-half_width, mid+half_width*.7, mid-half_width*.7,
                                    mid-half_width*.7, mid+half_width*.7, tip))
-                    tone = tufts.uniform(.72, 1.18)
+                    tone = tufts.uniform(.72, 1.18) * (1 - shade[i] * .92)
                     for gain in (.68, .68, .95, .68, .95, .95, .95, .95, 1.18):
                         blade_colors.append(np.array([.105, .144, .039]) * tone * gain)
             if i and lawn[i - 1] >= .15:
