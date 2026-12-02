@@ -3260,5 +3260,14 @@
       "group": "drive-grove",
       "id": "10530723"
     }
-  ]
+  ],
+  "middleCrown": {
+    "normalizedHeight": [
+      0.54,
+      0.8
+    ],
+    "sourceFronds": 65076,
+    "spatialGroups": 64,
+    "method": "Two views of each spatial group, with the original leaf alpha and branch colours, supersampled at 384 pixels and reduced to 128 pixels per view. The calibrated upper sheets take over near 80% of scan height."
+  }
 }
