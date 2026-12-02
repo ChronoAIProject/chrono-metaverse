@@ -19,6 +19,7 @@ import {
 } from './cityCutout';
 import { AdaptivePixelRatio } from './adaptivePixelRatio';
 import { CitySun } from './citySun';
+import { LocalSunShadow } from './localSunShadow';
 import { cityModelAir } from './mapFacade';
 import { CITY_REFLECTION_LAYER, registerRigidReflection } from './mapReflection';
 import { externalContentOf } from '../core/externalSource';
@@ -390,6 +391,7 @@ export class SceneView {
   private readonly materialCache = new Map<string, THREE.Material>();
   private readonly textures: TextureCache;
   private readonly citySun = new CitySun();
+  private readonly localSun = new LocalSunShadow();
   private daylightCity = false;
   private adaptiveSupersampling = false;
   private modelsReady = false;
@@ -727,6 +729,11 @@ export class SceneView {
       groundY,
       this.drawScale.allowsExtraMapDetail,
     );
+    this.localSun.beginFrame(
+      this.citySun.keyLight,
+      this.camera,
+      !globe && this.drawScale.allowsExtraMapDetail,
+    );
     // All renderers consume the same world transforms for this frame, including
     // the reflection pass nested inside the WebGL draw and the two DOM overlays.
     const autoUpdate = this.scene.matrixWorldAutoUpdate;
@@ -913,6 +920,14 @@ export class SceneView {
     const roof = entity && modelRoofReflectance(entity);
     const occlusion = entity && modelOcclusion(entity);
     const scans = entity?.props?.groundScanMaterials;
+    const detail = entity?.props?.localSunMaterials;
+    const detailed = (m: THREE.Material) =>
+      background &&
+      this.daylightCity &&
+      !styleLook &&
+      Array.isArray(detail) &&
+      detail.includes(m.name) &&
+      m instanceof THREE.MeshStandardMaterial;
     const panes = entity?.props?.thinGlassMaterials;
     const reflectors = entity?.props?.skyReflectionMaterials;
     const applyMaterial = (m: THREE.Material, wind?: THREE.Vector3) =>
@@ -936,6 +951,7 @@ export class SceneView {
         ),
         Array.isArray(reflectors) && reflectors.includes(m.name),
         wind,
+        detailed(m),
       );
     const clone = model.clone(true);
     clone.traverse((object) => {
@@ -962,6 +978,8 @@ export class SceneView {
         Array.isArray(mesh.material)
           ? undefined
           : field;
+      if ((Array.isArray(mesh.material) ? mesh.material : [mesh.material]).some(detailed))
+        this.localSun.add(mesh);
       if (Array.isArray(mesh.material)) mesh.material = mesh.material.map((m) => applyMaterial(m));
       else {
         mesh.material = applyMaterial(mesh.material, wind);
@@ -1012,6 +1030,7 @@ export class SceneView {
     crownSkylight: CrownSkylight = false,
     reflectSky = false,
     wind?: THREE.Vector3,
+    localSun = false,
   ): THREE.Material {
     const lookKey = modelMaterialKey(source, look, styleLook);
     if (lookKey === null && !background) return source;
@@ -1036,7 +1055,7 @@ export class SceneView {
       !source.transparent
         ? roof?.scale
         : undefined;
-    const key = `${lookKey ?? source.uuid}|${background}|${styleLookKey(styleLook)}|${kind}|${air}|${coverage}|${foliage}|${ao ?? ''}|${roofScale ?? ''}|${scatter}|${paving ? JSON.stringify(paving) : ''}|${thinGlass}|${crownSpecular ?? ''}|${crownSkylight}|${reflectSky}|${wind?.toArray().join(',') ?? ''}`;
+    const key = `${lookKey ?? source.uuid}|${background}|${styleLookKey(styleLook)}|${kind}|${air}|${coverage}|${foliage}|${ao ?? ''}|${roofScale ?? ''}|${scatter}|${paving ? JSON.stringify(paving) : ''}|${thinGlass}|${crownSpecular ?? ''}|${crownSkylight}|${reflectSky}|${wind?.toArray().join(',') ?? ''}|${localSun}`;
     let material = this.materialCache.get(key);
     if (material === undefined) {
       material = createModelMaterial(
@@ -1069,6 +1088,7 @@ export class SceneView {
       }
       if (coverage) cityCutout(material, this.renderer.capabilities.getMaxAnisotropy(), foliage);
       if (wind) applyCanopyWind(material, wind, this.canopyClock);
+      if (localSun && material instanceof THREE.MeshStandardMaterial) this.localSun.apply(material);
       this.materialCache.set(key, material);
     }
     return material;
@@ -1320,6 +1340,7 @@ export class SceneView {
     this.broadcast?.dispose();
     this.broadcast = null;
     this.liveScreens.clear();
+    this.localSun.reset();
     this.windMeshes.length = 0;
     this.canopyBounds.length = 0;
     this.lastWindFrame = 0;
@@ -3039,6 +3060,7 @@ export class SceneView {
     for (const material of this.materialCache.values()) material.dispose();
     this.materialCache.clear();
     this.textures.dispose();
+    this.localSun.reset();
     this.citySun.setLight(undefined);
     this.environment.dispose();
     this.externalContent.dispose();

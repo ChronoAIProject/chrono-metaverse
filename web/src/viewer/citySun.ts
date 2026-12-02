@@ -12,6 +12,10 @@ export class CitySun {
   private up = new THREE.Vector3();
   private last = -Infinity;
 
+  get keyLight() {
+    return this.light;
+  }
+
   setLight(light: THREE.DirectionalLight | undefined) {
     if (this.light) this.light.shadow.dispose();
     this.light = light;
