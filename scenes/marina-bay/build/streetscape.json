@@ -1778,7 +1778,7 @@
     "kind": "structure",
     "layer": "ext",
     "regionId": "marina-bay-exterior",
-    "assetHash": "2b2ae8a84fd125b45a34a44ed0829dd18e5e0dbb463d27c26697122bf0c08a02",
+    "assetHash": "b004b8a3e0b2106ca30aac89d6d19e2fb6d1c26f41e2f3e26dbd7c1e3cdde06c",
     "bounds": {
       "min": [
         312.8685085019049,
@@ -1803,7 +1803,8 @@
         "https://commons.wikimedia.org/wiki/File:Singapore_Marina-Bay-Panorama-02.jpg"
       ],
       "桥面与桥墩": "道路与步道按地图定位。桥墩、桥腹、栏杆和桥面坡度参照跨湾实拍估算。",
-      "外装表面": "Poly Haven (CC0): blue_metal_plate, concrete_wall_007."
+      "外装表面": "Poly Haven (CC0): blue_metal_plate, concrete_wall_007.",
+      "花带影像": "Esplanade Bridge 2016 4.jpg · Orderinchaos · CC BY-SA 4.0. Cropped and blended flower texture. https://commons.wikimedia.org/wiki/File:Esplanade_Bridge_2016_4.jpg · https://creativecommons.org/licenses/by-sa/4.0/"
     }
   },
   {
