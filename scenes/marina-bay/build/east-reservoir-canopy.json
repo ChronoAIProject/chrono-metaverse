@@ -68,7 +68,7 @@
     }
   },
   {
-    "assetHash": "c8881763fd08a5cbf70b17a2221ee4345d8c701183bd8e42a64f875568faaf65",
+    "assetHash": "91ec0d765b345b56090cc5de3ea819f5315fc241d9b2153fa512e6ed2459c7d1",
     "bounds": {
       "max": [
         -1147.1757481486986,
@@ -89,7 +89,7 @@
       "shading": "albedo"
     },
     "props": {
-      "attribution": "Singapore Land Authority / OneMap aerial imagery | Meta and WRI global canopy height | Copernicus Sentinel-2 L2A",
+      "attribution": "Singapore Land Authority / OneMap aerial imagery | Meta and WRI global canopy height | Copernicus Sentinel-2 L2A | Poly Haven Tree Small 02, CC0",
       "background": true,
       "crownSpecular": {
         "intensity": 0.26,
