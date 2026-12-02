@@ -7,6 +7,7 @@ import numpy as np
 import trimesh
 from PIL import Image
 from scipy.ndimage import gaussian_filter
+from shapely.geometry import LineString, Point, Polygon
 
 ROOT = Path(__file__).resolve().parents[1]
 SCANS = ROOT.parents[1] / "web/src/assets/geography"
@@ -94,6 +95,75 @@ def edge_textures():
 def stone_height(inset):
     return np.interp(inset, [0, .052, .34, .35], [0, .029, -.009, -.027])
 
+
+
+def exposed_root_soil(segments):
+    paving = Polygon([[s["start"][0], s["start"][2]] for s in segments])
+    ends = np.array([[s["start"], s["end"]] for s in segments])
+    directions = ends[:, 1] - ends[:, 0]
+    survey = json.loads((ROOT / "references/connaught-tree-feet.json").read_text())
+    vertices, colours, opacity, faces = [], [], [], []
+
+    def grade(xz):
+        # Meet the high beveled stone 5 cm inside the mapped lip. On the outside
+        # the grass shoulder descends to the aerial ground, about 36 cm lower.
+        along = ((xz - ends[:, 0, [0, 2]]) * directions[:, [0, 2]]).sum(axis=1)
+        along /= np.square(directions[:, [0, 2]]).sum(axis=1)
+        closest = ends[:, 0] + np.clip(along, 0, 1)[:, None] * directions
+        distances = np.linalg.norm(closest[:, [0, 2]] - xz, axis=1)
+        i = distances.argmin()
+        height, inset = closest[i, 1], distances[i]
+        if paving.covers(Point(xz)):
+            return height + stone_height(inset)
+        return height - min(.36, inset * .58)
+
+    count = 40
+    for outline in survey["footprints"]:
+        root = Polygon(outline)
+        centre = np.asarray(root.centroid.coords[0])
+        first = len(vertices)
+        vertices.append([centre[0], grade(centre) + .115, centre[1]])
+        colours.append(.58)
+        opacity.append(1.)
+        for i in range(count):
+            theta = 2 * np.pi * i / count
+            axis = np.array([np.cos(theta), np.sin(theta)])
+            ray = LineString([centre, centre + axis * 10])
+            reach = ray.intersection(root).length
+            # The soil rises between buttresses, then thins across the outside
+            # of the flare. Give each root its own offset in the repeating scan.
+            shape = .5 + .5 * np.sin(theta * 3 + centre[0]) * np.cos(theta * 2 + centre[1])
+            for distance, rise, shade, cover in [
+                (reach * .65, .105, .63, 1.), (reach + .025, .071, .77, 1.),
+                (reach + .09 + .09 * shape, .025, .90, .93), (reach + .19 + .16 * shape, .005, 1., 0.),
+            ]:
+                xz = centre + axis * distance
+                vertices.append([xz[0], grade(xz) + rise, xz[1]])
+                colours.append(shade)
+                opacity.append(cover)
+        for i in range(count):
+            a = first + 1 + 4 * i
+            b = first + 1 + 4 * ((i + 1) % count)
+            faces.append([first, b, a])
+            for j in range(3):
+                faces.extend([[a+j, b+j, a+j+1], [a+j+1, b+j, b+j+1]])
+
+    points = np.asarray(vertices)
+    earth = ROOT / "references/straits-boulevard"
+    colour = np.asarray(Image.open(earth / "earth-color.jpg").convert("RGB"))
+    grain = colour.mean(axis=2)
+    # Break up the last few centimetres with the same grain visible in the soil.
+    alpha = np.clip(218 + 1.6 * (grain - np.median(grain)), 140, 255)
+    albedo = Image.fromarray(np.dstack((colour, alpha.astype("u1"))))
+    material = trimesh.visual.material.PBRMaterial(
+        name="Connaught root soil", baseColorTexture=albedo, alphaMode="MASK", alphaCutoff=.43,
+        baseColorFactor=[83, 125, 166, 255],
+        normalTexture=Image.open(earth / "earth-normal.jpg"), metallicFactor=0., roughnessFactor=.95)
+    soil = trimesh.Trimesh(points, faces, process=False)
+    soil.visual = trimesh.visual.TextureVisuals(uv=points[:, [0, 2]] / .85, material=material)
+    rgb = np.asarray(colours)[:, None] * [.83, .81, .74]
+    soil.visual.vertex_attributes["color"] = np.rint(255 * np.column_stack((rgb, opacity))).astype("u1")
+    return soil
 
 def bake():
     segments = json.loads(REFERENCE.read_text())["segments"]
@@ -200,6 +270,9 @@ def bake():
     vegetation = np.array(blades)
     low = np.minimum(vertices.min(axis=0), vegetation.min(axis=0))
     high = np.maximum(vertices.max(axis=0), vegetation.max(axis=0))
+    soil = exposed_root_soil(segments)
+    low = np.minimum(low, soil.bounds[0])
+    high = np.maximum(high, soil.bounds[1])
     origin = (low + high) / 2
     origin[1] = low[1]
     mesh = trimesh.Trimesh(vertices - origin, faces, process=False)
@@ -219,6 +292,8 @@ def bake():
     grass_mesh.visual.vertex_attributes["color"] = np.uint8(np.column_stack(
         (np.clip(blade_colors, 0, 1), np.ones(len(blades)))) * 255)
     model.add_geometry(grass_mesh, geom_name="Verge grasses", node_name="Grass tips")
+    soil.apply_translation(-origin)
+    model.add_geometry(soil, geom_name="Soil between exposed roots")
     raw = trimesh.exchange.gltf.export_glb(model, include_normals=True)
     sha = hashlib.sha256(raw).hexdigest()
     assets = ROOT / "assets"
@@ -231,7 +306,7 @@ def bake():
             attribution="© OpenStreetMap contributors, pedestrian plaza 1015882729. Ground scans from the scene's existing CC0 paving, soil and turf materials.",
             survey="Mapped and rendered plaza boundary. Wear, grass encroachment and contact relief are artistic estimates."))
     (ROOT / "build/connaught-lawn-edge.json").write_text(json.dumps(entity, ensure_ascii=False, indent=2) + "\n")
-    print(sha, len(raw), len(faces) + len(blades) // 3)
+    print(sha, len(raw), len(faces) + len(blades) // 3 + len(soil.faces))
 
 
 if __name__ == "__main__":
