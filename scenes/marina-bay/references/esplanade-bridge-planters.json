@@ -6,5 +6,26 @@
   "license": "CC BY-SA 4.0",
   "licenseUrl": "https://creativecommons.org/licenses/by-sa/4.0/",
   "modifications": "The texture is cropped from the flowering bed, resized and feathered along its repeat. The adapted flower texture is distributed under the same CC BY-SA 4.0 licence.",
-  "placement": "From the inner boundary of each modeled footway. Trough dimensions, breaks, growth and bloom density are visual estimates of the photographed flowering season."
+  "placement": "From the inner boundary of each modeled footway. Trough dimensions, breaks, growth and bloom density are visual estimates of the photographed flowering season.",
+  "previousModel": "b004b8a3e0b2106ca30aac89d6d19e2fb6d1c26f41e2f3e26dbd7c1e3cdde06c",
+  "pierBases": {
+    "surfaceHeightCoefficients": [
+      3.333441475559072e-07,
+      0.00613424974,
+      7.577770310452386e-07,
+      -1.4063509372256746
+    ],
+    "channelAxis": [
+      0.0016972303930976001,
+      0.0,
+      0.005894779797875053
+    ],
+    "channelSpan": [
+      727.4978350109087,
+      947.9764359262919
+    ],
+    "offset": 647.7633298338354,
+    "source": "https://commons.wikimedia.org/wiki/File:Singapore_Esplanade_Drive_Bridge_2.jpg",
+    "shape": "Six chamfered concrete plinths flare from the existing pier outlines at the reservoir surface. Width, exposed height, aggregate and wetting are daylight estimates."
+  }
 }
