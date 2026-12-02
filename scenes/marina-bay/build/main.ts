@@ -148,13 +148,20 @@ function withSkylineFacades(surroundings: EntityBody): EntityBody[] {
   }
   const east = JSON.parse(readFileSync(new URL('../references/east-roof-profiles/sources.json', import.meta.url), 'utf8'));
   const eastRoof: EntityBody = JSON.parse(readFileSync(new URL('./east-surveyed-roofs.json', import.meta.url), 'utf8'));
+  const barrage = JSON.parse(readFileSync(new URL('../references/marina-barrage/sources.json', import.meta.url), 'utf8'));
+  const barrageRoof: EntityBody = JSON.parse(readFileSync(new URL('./marina-barrage-roof.json', import.meta.url), 'utf8'));
   const replacements: { entity: EntityBody; excludeBounds: number[][]; redundantBounds?: number[]; coveredBy?: number[][] }[] = [
     site, { entity: eastRoof, excludeBounds: east.excludeBounds, redundantBounds: east.redundantBounds, coveredBy: east.coveredBy },
+    { entity: barrageRoof, excludeBounds: barrage.excludeBounds },
   ];
   let existing: unknown[] = style.excludeBounds;
   let city = surroundings;
   for (const replacement of replacements) {
     const props = { ...city.props };
+    if (replacement.entity === barrageRoof && props['数据来源'] === 'OpenFreeMap / OpenMapTiles / OpenStreetMap') {
+      // Leave room for the footprint selector in the 16 KiB city record.
+      props['数据来源'] = 'OpenFreeMap/OpenMapTiles/OSM';
+    }
     const note = replacement.entity.props?.['周边矢量底图说明'];
     if (note !== undefined && props['说明'] === note) delete props['说明'];
     const additions = replacement.excludeBounds.filter(b => !existing.some(saved => isDeepStrictEqual(saved, b)));
@@ -743,7 +750,9 @@ export default function build(base: BuildBase, kit: Kit) {
   } else if (surroundings) {
     entities.push(surroundings);
   } else if (config.quay) {
-    entities.push(JSON.parse(readFileSync(new URL('./east-surveyed-roofs.json', import.meta.url), 'utf8')));
+    for (const file of ['east-surveyed-roofs', 'marina-barrage-roof']) {
+      entities.push(JSON.parse(readFileSync(new URL('./' + file + '.json', import.meta.url), 'utf8')));
+    }
   }
   // Sky visibility belongs to each facade at its surveyed location and to the sampled mesh revision.
   const facadeFinishes = ['district-skylight/survey', 'financial-facade-exposure', 'waterfront-facade-daylight', 'sands-daylight/survey', 'sands-daylight/garden-balconies', 'sands-daylight/skypark-coping', 'financial-skyline-tones', 'waterfront-daylight-contrast', 'bayfront-daylight-materials'].map((name) => {

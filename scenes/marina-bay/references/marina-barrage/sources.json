@@ -1,0 +1,26 @@
+{
+  "geometry": "OneMap 3D, Singapore Land Authority",
+  "sourceId": "SLA_BLDG2_1ccaf16c-b50b-4906-af81-37cefe841a3b",
+  "archiveTile": "5/21/0_2.b3dm",
+  "tileSha256": "c40f8defa3e13820ba926ee1eb92871cd8822ec4a52d30a981e14adf0f92a273",
+  "ortho": "https://www.onemap.gov.sg/maps/tiles/OrthoJPG/19/{x}/{y}.png",
+  "tileRange": [
+    413413,
+    260277,
+    413417,
+    260280
+  ],
+  "adjacentBuildings": "OpenFreeMap / OpenMapTiles / © OpenStreetMap contributors, planet 20261122_124456_pt. Four associated roofs outside the surveyed building use their level 14 footprints and 5 m map height.",
+  "excludeBounds": [
+    [
+      -1780,
+      520,
+      -1520,
+      635
+    ]
+  ],
+  "selectedParts": {
+    "13": 1,
+    "14": 6
+  }
+}
