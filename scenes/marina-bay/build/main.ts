@@ -313,6 +313,7 @@ function bayDaylight(saved: EntityBody | undefined, configured: EntityBody | nul
     'ed15daa79ace156cf0db282fbeddbff900882d7253580f6e1705e57fd8822400',
   ];
   const presets = [
+    JSON.parse(readFileSync(new URL('../references/waterfront-before-low-clouds.json', import.meta.url), 'utf8')),
     waterfrontSky,
     { ...waterfrontSky, airHalfDistance: 21600 },
     { ...configuredDisplay, airHalfDistance: 21600 },
