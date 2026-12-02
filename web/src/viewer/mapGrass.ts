@@ -150,15 +150,16 @@ function bladeMesh(
         float tipLight=clamp(position.y*8.0,0.0,1.0);
         #endif
         blade.xz+=wind*scale*height*height*sin(time*1.7+root.x*0.38+root.z*0.24);
-        vec4 worldPosition = modelMatrix * vec4(root + blade, 1.0);
-        vec3 transformedNormal = mat3(viewMatrix) * vec3(0.0, 1.0, 0.0);
-        #include <shadowmap_vertex>
-        gl_Position = projectionMatrix*(base + modelViewMatrix*vec4(blade,0.0));
         #ifdef GRASS_TURF_SURVEY
         vec2 turfUv = turfRect.xy + vec2(uv.x,-uv.y)*turfRect.zw;
         if (all(greaterThanEqual(turfUv,vec2(0.0))) && all(lessThanEqual(turfUv,vec2(1.0)))) {
           vec2 coverChannels = textureLod(turfMask,turfUv,0.0).rg;
-          float weight = .75*max(coverChannels.r*turf,coverChannels.g*lawnChannel);
+          float lawnCover = coverChannels.g*lawnChannel;
+          #ifndef MOWN_GRASS
+          // Surveyed park lawns use clipped blades alongside the taller unmown cover.
+          blade *= mix(vec3(1.0),vec3(.42,.48,.42),lawnCover);
+          #endif
+          float weight = .75*max(coverChannels.r*turf,lawnCover);
           // Each tuft takes the local average at its root. The terrain already draws the fine blades.
           vec2 metres = (modelMatrix * vec4(root,1.0)).xz;
           vec2 uvA, uvB;
@@ -167,6 +168,10 @@ function bladeMesh(
           photo = mix(photo,scan*turfScale*mix(1.0,lum/.148,.55),weight);
         }
         #endif
+        vec4 worldPosition = modelMatrix * vec4(root + blade, 1.0);
+        vec3 transformedNormal = mat3(viewMatrix) * vec3(0.0, 1.0, 0.0);
+        #include <shadowmap_vertex>
+        gl_Position = projectionMatrix*(base + modelViewMatrix*vec4(blade,0.0));
         bladeColor = photo * mix(0.60,1.26,tipLight) * (0.88+random.x*0.24)*mix(vec3(1.08,.99,.82),vec3(.93,1.03,1.02),cover);
         #include <logdepthbuf_vertex>
       }`,
