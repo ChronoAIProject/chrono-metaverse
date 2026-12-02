@@ -166,6 +166,21 @@ function withEastParkWater(city: EntityBody): EntityBody {
   return Buffer.byteLength(JSON.stringify(props), 'utf8') <= 16_384 ? { ...city, props } : city;
 }
 
+/** Apply the photographic paving study only to the matching mapped stone surface. */
+function withSurveyedPavingTone(city: EntityBody): EntityBody {
+  const content = city.props?.externalContent;
+  if (!content || typeof content !== 'object' || !('format' in content) || content.format !== 'mvt' ||
+      'paverWeatheringStops' in content || !('sources' in content) || !Array.isArray(content.sources) ||
+      content.sources.length !== 1 || !('groundLayers' in content) || !Array.isArray(content.groundLayers)) return city;
+  const study = JSON.parse(readFileSync(new URL('../references/esplanade-paving.json', import.meta.url), 'utf8'));
+  if (content.sources[0]?.url !== study.tileSource || !('paverGrain' in content) ||
+      content.paverGrain !== study.grain || !content.groundLayers.some(layer =>
+        layer?.layer === 'transportation' && layer.material === 'pavers' &&
+        layer.paverPitchMeters?.[study.featureId] === study.slabMeters)) return city;
+  const props = { ...city.props, externalContent: { ...content, paverWeatheringStops: study.weatheringStops } };
+  return Buffer.byteLength(JSON.stringify(props), 'utf8') <= 16_384 ? { ...city, props } : city;
+}
+
 /** Facade cladding is surveyed against one source in final member coordinates. */
 function withSkylineFacades(surroundings: EntityBody): EntityBody[] {
   const content = surroundings.props?.externalContent;
@@ -787,7 +802,7 @@ export default function build(base: BuildBase, kit: Kit) {
   const [city, ...lawns] = registered;
   if (city) {
     const [skyline, ...models] = withSkylineFacades(city);
-    entities.push(withEastParkWater(skyline!), ...models, ...lawns);
+    entities.push(withSurveyedPavingTone(withEastParkWater(skyline!)), ...models, ...lawns);
   } else if (surroundings) {
     entities.push(surroundings);
   } else if (config.quay) {
