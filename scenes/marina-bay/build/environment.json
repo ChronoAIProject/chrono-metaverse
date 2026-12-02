@@ -33,7 +33,7 @@
   },
   "textures": [
     "7161aacdb92e090770087f960d30d1db5a6c09e2f61453d59b658fd6d21f8637",
-    "389773948e03dcddc68be08c100085c713c77adfdac1781b8b85d4973ba9a05d",
+    "9d8b9e07a3d6b57534dab6b8cc9bafb1ab4255814dafd27b3694237b6da8fc12",
     "4798bac63e9a00df913bfcf64fce5a9d8e4505ebc9cd620f4f12d40a4ff6e780",
     "de101dd7c52544aa5b7e598a8b2f67a9844775f7a3ce5f7ca3cd0aea314b23cc",
     "5cc9540dfa40cca657d733a763264e9cf24e7e424a3b1b20a4a258f6a60db9a7",
@@ -154,7 +154,7 @@
             "maxZoom": 13
           }
         ],
-        "turfDetailCoverage": {"rect": [0.7884665415030538, 0.4964061243541089, 0.7884905181539523, 0.49643026251366096], "texture": "389773948e03dcddc68be08c100085c713c77adfdac1781b8b85d4973ba9a05d", "lawnChannel": "green", "reflectanceScale": [1, 1.01153, 0.466516]},
+        "turfDetailCoverage": {"rect": [0.7884665415030538, 0.4964061243541089, 0.7884905181539523, 0.49643026251366096], "texture": "9d8b9e07a3d6b57534dab6b8cc9bafb1ab4255814dafd27b3694237b6da8fc12", "lawnChannel": "green", "reflectanceScale": [1, 1.01153, 0.466516]},
         "vegetationExposure": {"texture": "4798bac63e9a00df913bfcf64fce5a9d8e4505ebc9cd620f4f12d40a4ff6e780", "rect": [0.7884979959137629, 0.4963984544003462, 0.7885704600133484, 0.4964557968593158], "stops": -2.75, "saturation": 2.4102564, "exposureChannel": "green", "chromaScale": [0.707, 1, 1.169], "shadeBlueGain": 0.4665165},
         "waterReflectanceStation": {"source": "https://tiles.openfreemap.org/planet", "layer": "water", "featureIds": [95421463], "center": [103.8677308, 1.2852738], "radius": 740, "reflectance": [0.033325, 0.052111, 0.027695]},
         "waterBodyColor": {"source": "https://tiles.openfreemap.org/planet", "layer": "water", "featureId": 22958103, "linearRGB": [0.079, 0.099, 0.038], "ripples": {"patchMeters": 4, "rmsSlope": 0.03098}},
