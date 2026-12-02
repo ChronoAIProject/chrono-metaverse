@@ -483,6 +483,11 @@ function surveyedGrassCoverage(environment: EntityBody | null, hasSurveyedCover:
 
 /** 滨海湾扩展引用 OneMap 转换结果，室内沿用已有的重建物件。 */
 // Unstructured grains can be sampled in any direction. The Fullerton paint follows separate road geometry.
+const localSunMaterials: Record<string, string[]> = {
+  'bay.esplanade-road-bridge': ['Esplanade concrete box girders', 'Esplanade pier caps and parapet edge', 'Esplanade rounded waterline plinths'],
+  'bay.jubilee-bridge': ['Jubilee variable-depth concrete girder'],
+};
+
 const groundScanMaterials: Record<string, string[]> = {
   'bay.bayfront-bridge': [
     'Bayfront asphalt',
@@ -852,6 +857,7 @@ export default function build(base: BuildBase, kit: Kit) {
               landmark: savedLandmark ?? entity.props?.landmark ?? overview.landmark,
             }),
             ...(scans && { groundScanMaterials: scans }),
+            ...(config.quay && localSunMaterials[entity.entityId] && { localSunMaterials: localSunMaterials[entity.entityId] }),
             ...(reflectors && { skyReflectionMaterials: reflectors }),
             ...(pavers && { pavingCourseAtlas: pavers }),
           },
