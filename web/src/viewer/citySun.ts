@@ -1,6 +1,9 @@
 import * as THREE from 'three';
 
 const FAR_SHADOW_RADIUS = 760;
+const OVERLOOK_SHADOW_RADIUS = 2 * FAR_SHADOW_RADIUS;
+const SUN_DISTANCE = 1000;
+const SHADOW_FAR = 2100;
 
 /** 跟随地面观察点的平行光阴影，只在相机移出整格或城市内容变化时重画。 */
 export class CitySun {
@@ -33,7 +36,7 @@ export class CitySun {
       top: 360,
       bottom: -360,
       near: 1,
-      far: 2100,
+      far: SHADOW_FAR,
     });
     shadow.camera.updateProjectionMatrix();
     shadow.mapSize.set(2048, 2048);
@@ -52,6 +55,7 @@ export class CitySun {
     movingCanopies?: readonly THREE.Box3[],
     groundY?: number,
     extraMapDetail = false,
+    horizontalSlope = 0,
   ) {
     const light = this.light;
     renderer.shadowMap.enabled = !!light && !globe;
@@ -68,7 +72,7 @@ export class CitySun {
       const scale = Math.max(40, orbitDistance);
       const overhead = THREE.MathUtils.smoothstep(focus.y - groundY, scale * 0.4, scale * 0.8);
       const reach =
-        1 - THREE.MathUtils.smoothstep(groundDistance, 2 * FAR_SHADOW_RADIUS, shadow.camera.far);
+        1 - THREE.MathUtils.smoothstep(groundDistance, 2 * FAR_SHADOW_RADIUS, SHADOW_FAR);
       if (overhead * reach > 0) {
         const projection = ((focus.y - groundY) / descent) * overhead * reach;
         focus = this.groundFocus.subVectors(focus, eye).multiplyScalar(projection).add(focus);
@@ -83,13 +87,22 @@ export class CitySun {
     const trackingRadius = nearby ? previous : 0;
     // 近处的立柱直径约 6 厘米，需要厘米级阴影采样。切换距离留有回差。
     // Long views across water include buildings well behind and beside the focus.
-    const farRadius = distance < (trackingRadius === 360 ? 430 : 390) ? 360 : FAR_SHADOW_RADIUS;
+    // In a high cross-city view the frame can extend well past the ordinary bay map.
+    // Cap its extent near street level, where a long sightline still needs fine sampling.
+    const visibleHalfWidth =
+      groundY === undefined ? 0 : Math.min(distance * horizontalSlope, (eye.y - groundY) * 4);
+    const overview =
+      visibleHalfWidth >
+      FAR_SHADOW_RADIUS * (trackingRadius === OVERLOOK_SHADOW_RADIUS ? 0.9 : 1.1);
+    const farRadius = overview ? OVERLOOK_SHADOW_RADIUS : FAR_SHADOW_RADIUS;
     const radius =
       distance < (trackingRadius === 40 ? 88 : 72)
         ? 40
         : distance < (trackingRadius === 112 ? 286 : 248)
           ? 112
-          : farRadius;
+          : distance < (trackingRadius === 360 ? 430 : 390)
+            ? 360
+            : farRadius;
     // Narrow rail shadows occupy a fraction of one texel across a 720 m span.
     // Use the existing sustained-detail tier on large canvases with room to draw them.
     const mapSize =
@@ -140,14 +153,24 @@ export class CitySun {
         return;
     }
     this.last = now;
+    const extraDepth = Math.max(0, radius - FAR_SHADOW_RADIUS);
     if (previous !== radius) {
-      Object.assign(shadow.camera, { left: -radius, right: radius, top: radius, bottom: -radius });
+      Object.assign(shadow.camera, {
+        left: -radius,
+        right: radius,
+        top: radius,
+        bottom: -radius,
+        far: SHADOW_FAR + 2 * extraDepth,
+      });
       shadow.camera.updateProjectionMatrix();
     }
     // Keep nearby shadows attached to thin railings. At city scale a wider
     // normal offset keeps oblique, sunlit facades from sampling themselves.
     shadow.normalBias = texelX * (radius >= 360 ? 0.65 : 0.34);
-    light.position.copy(this.direction).multiplyScalar(1000).add(this.center);
+    light.position
+      .copy(this.direction)
+      .multiplyScalar(SUN_DISTANCE + extraDepth)
+      .add(this.center);
     light.target.position.copy(this.center);
     light.target.updateMatrixWorld();
     shadow.needsUpdate = true;
