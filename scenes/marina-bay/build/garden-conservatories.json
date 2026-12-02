@@ -19,7 +19,7 @@
   "material": {
     "shading": "albedo"
   },
-  "assetHash": "b66de5534256dc9d9d64157011e507441af6c745b3026310357b3eb2689b1dbf",
+  "assetHash": "584fe24ae0d34b9d23865c7b1bfc25041c575678cbf446ce3d93a4e922802801",
   "props": {
     "background": true,
     "测绘来源": "Map Data © Singapore Land Authority / OneMap · https://github.com/cheeaun/om3d/tree/ac451b84/optimized-tiles/6/41",
@@ -27,6 +27,10 @@
       "SLA_BLDG2_136d04c6-2354-48d0-885e-97b3624ed79d",
       "SLA_BLDG2_442c591c-8282-4f2d-a552-42e3ef8a7c7c"
     ],
-    "屋面影像": "OneMap 正射影像，玻璃表面反射为近似值。"
+    "屋面影像": "OneMap 正射影像，玻璃表面反射为近似值。",
+    "skyReflectionMaterials": [
+      "Flower Dome aerial glazing",
+      "Cloud Forest aerial glazing"
+    ]
   }
 }
