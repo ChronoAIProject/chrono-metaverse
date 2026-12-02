@@ -53,7 +53,7 @@
       "sky": {
         "texture": "790b4c57c2b7f9e1ae58e6bd293f71a763b103af72e9b50366aac8fdea074a29",
         "yaw": -123.4944,
-        "airHalfDistance": 28800,
+        "airHalfDistance": 12800,
         "daylight": {
           "azimuth": 36.051,
           "elevation": 40.1473,
