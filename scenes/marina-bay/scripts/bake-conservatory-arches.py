@@ -5,9 +5,10 @@ import struct
 from pathlib import Path
 
 import numpy as np
-from PIL import Image
+from PIL import Image, ImageDraw
+from scipy.ndimage import distance_transform_edt, gaussian_filter
 
-from facade_atlas import replace_atlas
+from facade_atlas import accessor, glb_blocks, replace_atlas
 
 ROOT = Path(__file__).resolve().parents[1]
 
@@ -27,6 +28,31 @@ def balance_glazing(image, exposure):
     return Image.fromarray(np.rint(encoded * 255).astype(np.uint8))
 
 
+
+def roof_detail(base, photograph, arch_uv):
+    """Restore native pane detail and let the surveyed steel draw its own silhouette."""
+    width, height = photograph.size
+    if (width, height) != (4 * base.width, 4 * base.height):
+        raise ValueError("The roof photograph must cover the original UV extent at zoom 20")
+    photo = np.asarray(photograph.convert("RGB"), dtype=np.float32)
+    enlarged = base.convert("RGB").resize(photograph.size, Image.Resampling.BICUBIC)
+    old = np.asarray(enlarged, dtype=np.float32)
+    # Transfer the existing broad exposure and retain detail within that spatial band.
+    radius = (9, 9, 0)
+    photo = (photo + 4) * (gaussian_filter(old, radius) + 4) / (gaussian_filter(photo, radius) + 4) - 4
+
+    footprint = Image.new("L", photograph.size)
+    draw = ImageDraw.Draw(footprint)
+    for triangle in arch_uv * [width, height]:
+        draw.polygon([tuple(vertex) for vertex in triangle], fill=255)
+    distance = distance_transform_edt(np.asarray(footprint) == 0)
+    nearest = distance_transform_edt(distance < 5, return_indices=True, return_distances=False)
+    glass = gaussian_filter(photo[tuple(nearest)], (1.5, 1.5, 0))
+    excess = (photo - glass) @ np.array([.2126, .7152, .0722])
+    # Feather only the bright photographed arch; dark glass is still valid at its edge.
+    weight = np.clip((excess - 3) / 24, 0, 1) * np.clip(1 - distance / 5, 0, 1)
+    return Image.fromarray(np.rint(photo + weight[:, :, None] * (glass - photo)).clip(0, 255).astype(np.uint8))
+
 def bake():
     survey = json.loads((ROOT / "references/garden-conservatory-arches.json").read_text())
     source = survey["sourceAssetHash"]
@@ -40,6 +66,22 @@ def bake():
 
     for image_index in (0, 1):
         raw = replace_atlas(raw, edit_glass, image_index=image_index, keep_encoding=True)
+    # Read the original tightly packed geometry before splitting its index views.
+    doc, _ = glb_blocks(raw)
+    binary = raw[28 + struct.unpack_from("<I", raw, 12)[0]:]
+    for mesh in doc["meshes"]:
+        name = mesh["name"]
+        primitive, = mesh["primitives"]
+        surface = doc["materials"][primitive["material"]]["pbrMetallicRoughness"]
+        image_index = doc["textures"][surface["baseColorTexture"]["index"]]["source"]
+        uv = accessor(doc, binary, primitive["attributes"]["TEXCOORD_0"])
+        faces = accessor(doc, binary, primitive["indices"]).reshape(-1, 3)
+        arches = np.concatenate([faces[start:start+count] for start, count in survey["faceRanges"][name]])
+        photograph = ROOT / "references/conservatory-roofs" / survey["roofOrthophotos"][name]["image"]
+        with Image.open(photograph) as image:
+            def restore_detail(base):
+                return roof_detail(base, image, uv[arches])
+            raw = replace_atlas(raw, restore_detail, image_index=image_index, jpeg_quality=93)
     header_size = struct.unpack_from("<I", raw, 12)[0]
     model = json.loads(raw[20:20 + header_size])
     binary = bytearray(raw[28 + header_size:])
@@ -55,12 +97,12 @@ def bake():
 
     for mesh in model["meshes"]:
         primitive, = mesh["primitives"]
-        accessor = model["accessors"][primitive["indices"]]
-        view = model["bufferViews"][accessor["bufferView"]]
-        if accessor["componentType"] != 5125 or accessor["count"] % 3 or "byteStride" in view:
+        index_accessor = model["accessors"][primitive["indices"]]
+        view = model["bufferViews"][index_accessor["bufferView"]]
+        if index_accessor["componentType"] != 5125 or index_accessor["count"] % 3 or "byteStride" in view:
             raise ValueError("Expected tightly packed indexed triangles")
-        offset = view.get("byteOffset", 0) + accessor.get("byteOffset", 0)
-        count = accessor["count"] // 3
+        offset = view.get("byteOffset", 0) + index_accessor.get("byteOffset", 0)
+        count = index_accessor["count"] // 3
         faces = list(struct.iter_unpack("<3I", binary[offset:offset + count * 12]))
         arch = bytearray(count)
         for start, length in survey["faceRanges"][mesh["name"]]:

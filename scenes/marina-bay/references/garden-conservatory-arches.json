@@ -1,6 +1,34 @@
 {
   "sourceAssetHash": "b3e59185eb6a75afa91e083f56f1fa1d35e2251ab3fffb32742e2ad74cb12e03",
   "method": "On the registered OneMap mesh, find connected areas across several dihedral-angle limits. Select elongated structural arcs with measured vertical clearance above the glazing. Confirm them on two roof panoramas. Face ranges are zero-based start and count in the original primitive.",
+  "roofOrthophotos": {
+    "Flower Dome": {
+      "image": "flower-dome-ortho.jpg",
+      "boundsAtZoom18": [
+        52916079,
+        33314825,
+        52916385,
+        33315061
+      ],
+      "registrationShiftAtZoom18": [
+        0,
+        -1
+      ]
+    },
+    "Cloud Forest": {
+      "image": "cloud-forest-ortho.jpg",
+      "boundsAtZoom18": [
+        52916368,
+        33314993,
+        52916560,
+        33315173
+      ],
+      "registrationShiftAtZoom18": [
+        0,
+        -1
+      ]
+    }
+  },
   "glazingExposure": {
     "baseColorEV": -0.5,
     "startU": 0.34, "endU": 0.71, "eastSideEV": -3,
