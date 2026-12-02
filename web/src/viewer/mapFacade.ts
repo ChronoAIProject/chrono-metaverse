@@ -15,8 +15,8 @@ const cityAir = /* glsl */ `
         float longitude = atan(direction.y, direction.x) + citySkyYaw;
         vec2 uv = vec2(fract(0.5 + longitude / 6.2831853), 0.505);
         // Average about eight degrees of horizon to keep individual clouds out of the haze.
-        float lod = max(0.0, log2(float(textureSize(citySky, 0).x) / 45.0));
-        horizon = textureLod(citySky, uv, lod).rgb;
+        float lod = max(0.0, log2(float(textureSize(cityAirSky, 0).x) / 45.0));
+        horizon = textureLod(cityAirSky, uv, lod).rgb;
       }
     }
     float transmission = exp2(-max(0.0, meters - 75.0) / cityAirHalfDistance);
@@ -26,6 +26,7 @@ const cityAir = /* glsl */ `
 
 function citySkyUniforms(material: THREE.Material) {
   const panorama = { value: null as THREE.Texture | null };
+  const airSky = { value: null as THREE.Texture | null };
   const hasPanorama = { value: false };
   const yaw = { value: 0 };
   const halfDistance = { value: 4800 };
@@ -39,7 +40,9 @@ function citySkyUniforms(material: THREE.Material) {
       background.mapping === THREE.EquirectangularReflectionMapping
         ? background
         : null;
-    // Reflections and air scattering are mixed before the material's tone mapping.
+    // The displayed horizon and the lighting panorama can have different exposures.
+    // The planar mirror also supplies its own background while it captures the city.
+    airSky.value = display;
     panorama.value =
       display && material.toneMapped ? (skyRadiance.get(display) ?? display) : display;
     hasPanorama.value = !!display;
@@ -48,6 +51,7 @@ function citySkyUniforms(material: THREE.Material) {
   };
   return {
     citySky: panorama,
+    cityAirSky: airSky,
     cityHasSky: hasPanorama,
     citySkyYaw: yaw,
     cityAirHalfDistance: halfDistance,
@@ -55,7 +59,7 @@ function citySkyUniforms(material: THREE.Material) {
 }
 
 const skyDeclarations =
-  'uniform sampler2D citySky;\nuniform bool cityHasSky;\nuniform float citySkyYaw, cityAirHalfDistance;\n';
+  'uniform sampler2D citySky, cityAirSky;\nuniform bool cityHasSky;\nuniform float citySkyYaw, cityAirHalfDistance;\n';
 
 // 日间窗面将多个位置拍摄的半球图保存在零自发光的贴图里，普通 glTF 查看器仍按透明玻璃呈现。
 function facadeProbeUniforms(material: THREE.MeshStandardMaterial) {
@@ -291,8 +295,11 @@ export function cityModelAir(material: THREE.Material, roofScale?: number, thinG
           float fresnel = 0.09 + 0.76 * pow(1.0 - abs(dot(normal,eye)), 5.0);
           outgoingLight = mix(outgoingLight, skyColor, fresnel);
         }\n`
-              : '') +
-            'outgoingLight = cityAir(outgoingLight, cityEye, vec3(0.46,0.55,0.62));\n#include <opaque_fragment>',
+              : '') + '#include <opaque_fragment>',
+        )
+        .replace(
+          '#include <tonemapping_fragment>',
+          '#include <tonemapping_fragment>\ngl_FragColor.rgb = cityAir(gl_FragColor.rgb, cityEye, vec3(0.46,0.55,0.62));',
         );
     if (
       material instanceof THREE.MeshStandardMaterial &&
@@ -477,8 +484,11 @@ export function urbanFacade(
         #endif
         float reflection = paneReflectance(clamp(abs(dot(worldEye,worldN)),0.0,1.0));
         outgoingLight=mix(outgoingLight,skyLight,wall*panes*reflection);
-        outgoingLight=cityAir(outgoingLight,-vViewPosition,mix(vec3(0.46,0.55,0.62),skyLight,0.15));
         #include <opaque_fragment>`,
+        )
+        .replace(
+          '#include <tonemapping_fragment>',
+          '#include <tonemapping_fragment>\ngl_FragColor.rgb = cityAir(gl_FragColor.rgb, -vViewPosition, mix(vec3(0.46,0.55,0.62),skyLight,0.15));',
         );
     facadeShadow(shader);
   };
