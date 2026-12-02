@@ -1,4 +1,4 @@
-import { turfCoordinates } from './turfSurvey';
+import { turfSampling } from './turfSurvey';
 import { surfaceNoise } from './surfaceVariation';
 import * as THREE from 'three';
 import type { GrassFootprints } from './grassFootprints';
@@ -98,7 +98,7 @@ function bladeMesh(
       #endif
       uniform sampler2D imagery;
       #ifdef GRASS_TURF_SURVEY
-      ${turfCoordinates}
+      ${turfSampling}
       uniform sampler2D turfMask, turfScan;
       uniform vec4 turfRect;
       uniform vec3 turfScale;
@@ -164,7 +164,7 @@ function bladeMesh(
           vec2 uvA, uvB;
           float blend = turfCoordinates(metres, uvA, uvB);
           vec3 scan = mix(textureLod(turfScan,uvA,3.0).rgb,textureLod(turfScan,uvB,3.0).rgb,blend);
-          photo = mix(photo,scan*turfScale*mix(1.0,lum/.148,.55),weight);
+          photo = mix(photo,aerialTurfColor(scan, photo)*turfScale*mix(1.0,lum/.148,.55),weight);
         }
         #endif
         bladeColor = photo * mix(0.60,1.26,tipLight) * (0.88+random.x*0.24)*mix(vec3(1.08,.99,.82),vec3(.93,1.03,1.02),cover);
