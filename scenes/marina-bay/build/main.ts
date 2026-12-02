@@ -710,9 +710,9 @@ export default function build(base: BuildBase, kit: Kit) {
       readFileSync(new URL('./marina-centre-towers.json', import.meta.url), 'utf8'),
     );
     entities.push(...marinaCentre);
-    entities.push(JSON.parse(
-      readFileSync(new URL('./esplanade-lower-crowns.json', import.meta.url), 'utf8'),
-    ));
+    for (const file of ['esplanade-lower-crowns', 'esplanade-middle-crowns']) {
+      entities.push(JSON.parse(readFileSync(new URL('./' + file + '.json', import.meta.url), 'utf8')));
+    }
     entities.push(JSON.parse(
       readFileSync(new URL('./connaught-lawn-edge.json', import.meta.url), 'utf8'),
     ));

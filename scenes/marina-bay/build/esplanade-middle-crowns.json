@@ -1,0 +1,29 @@
+{
+  "entityId": "bay.esplanade-middle-crowns",
+  "label": "滨海公园与滨海大道 · 雨树中层树冠",
+  "kind": "structure",
+  "layer": "ext",
+  "regionId": "marina-bay-exterior",
+  "bounds": {
+    "min": [
+      336.3232116699219,
+      -58.7341194152832,
+      724.1109008789062
+    ],
+    "max": [
+      500.0019226074219,
+      -44.58488464355469,
+      1218.0977783203125
+    ]
+  },
+  "assetHash": "5b64614d121a3f5b369657cc08490b1d0559775e42350de74b241d4736ccf5f2",
+  "material": {
+    "shading": "albedo"
+  },
+  "props": {
+    "background": true,
+    "surfaceRole": "landscape",
+    "attribution": "Poly Haven Jacaranda Tree (CC0), Singapore tree census and the existing park stand survey.",
+    "survey": "103 spreading crowns. Middle sprays use two orthographic projections per spatial group. Colour, crown fit and walkway pruning are estimated."
+  }
+}
