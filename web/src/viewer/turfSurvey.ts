@@ -2,6 +2,16 @@ import * as THREE from 'three';
 import type { SurfaceRaster, TurfColorSurvey } from '../core/environment';
 import type { GeoReference } from './geography';
 
+/** Bed colour and grass blades sample the same patch at the same world position. */
+export const turfCoordinates = /* glsl */ `
+  float turfCoordinates(vec2 metres, out vec2 uvA, out vec2 uvB) {
+    vec2 offsets = vec2(surfaceField(metres*.067), surfaceField(metres*.083+19.4));
+    uvA = metres/4.2 + offsets*1.4;
+    uvB = mat2(.6,-.8,.8,.6)*metres/4.2 + offsets.yx*.91;
+    return smoothstep(.22,.78,surfaceField(metres*.21+offsets));
+  }
+`;
+
 /** Polygon UVs are member metres (x, -z), including geographic heading and origin. */
 export function surfaceRasterTransform(reference: GeoReference, corners: SurfaceRaster['corners']) {
   const [origin, east, north] = corners.map(([lon, lat]) => reference.point(lon, lat));

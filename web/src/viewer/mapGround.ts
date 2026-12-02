@@ -1,5 +1,6 @@
 import type { OffshorePatch } from './offshoreWater';
 import { offshoreLight, offshoreRadiance, offshoreSamplers } from './offshoreWater';
+import { turfCoordinates } from './turfSurvey';
 import { surfaceNoise } from './surfaceVariation';
 import * as THREE from 'three';
 import detailUrl from '../assets/geography/surface-detail.webp';
@@ -207,6 +208,7 @@ export function urbanGroundMaterial(detail: THREE.Texture, shadow: THREE.Color) 
       );
     shader.fragmentShader =
       surfaceNoise +
+      turfCoordinates +
       'uniform vec3 groundShadow;\nuniform sampler2D groundDetail;\nvarying vec2 groundMeters;\n' +
       shader.fragmentShader
         .replace(
@@ -243,10 +245,8 @@ export function urbanGroundMaterial(detail: THREE.Texture, shadow: THREE.Color) 
         float inside = float(all(greaterThanEqual(turfUv,vec2(0.0))) && all(lessThanEqual(turfUv,vec2(1.0))));
         float turfCoverage = max(coverage.r * grass, coverage.g * lawnChannel * inside);
         float nearGround = 1.0 - smoothstep(100.0,220.0,length(groundView));
-        vec2 offsets = vec2(surfaceField(groundMeters*.067),surfaceField(groundMeters*.083+19.4));
-        vec2 uvA = groundMeters/4.2 + offsets*1.4;
-        vec2 uvB = mat2(.6,-.8,.8,.6)*groundMeters/4.2 + offsets.yx*.91;
-        float blend = smoothstep(.22,.78,surfaceField(groundMeters*.21+offsets));
+        vec2 uvA, uvB;
+        float blend = turfCoordinates(groundMeters, uvA, uvB);
         vec3 scan = mix(texture2D(turfScan,uvA).rgb,texture2D(turfScan,uvB).rgb,blend);
         // Retain parcel-scale variation from the aerial photo under the scanned surface.
         vec3 scannedTurf = scan * turfReflectanceScale * mix(1.0,luminance/.148,.55);
