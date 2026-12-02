@@ -43,8 +43,10 @@ def edge_textures():
 
     roots = .23 * ridge(5) + .15 * ridge(21) + .06 * ridge(71)
     grass_grain = (grass_light - np.median(grass_light)) / 180
-    # Match the exposed turf to the adjacent lawn in the daylight walk.
-    turf *= np.array([.99, .95, .91])
+    # The mesh sits above the aerial receiver. In the walking panorama its
+    # sunlit turf reads yellow beside the same grass on the ground shader.
+    turf *= np.array([.76, .79, .85])
+    earth *= np.array([.83, .89, .97])
     grass_cover = np.clip((fraction - .41 + roots + grass_grain) * 9, 0, 1)
     stone_grain = (earth.mean(axis=2) - np.median(earth.mean(axis=2))) / 255
     stone_cover = np.clip((.28 - fraction - roots * .67 + stone_grain) * 8, 0, 1)
@@ -199,7 +201,7 @@ def bake():
             # Browser cross sections put the path crown 2.7 cm above this
             # lip and the opaque lawn about 36 cm below it. Vary how the
             # shoulder climbs between them, keeping its root on the lawn.
-            overlap = .12 + cover[i] * (.20 + .22 * chips[i])
+            overlap = .085 + cover[i] * (.21 + .27 * chips[i])
             # The path bevel has its high point 5.2 cm inside the mapped edge.
             # Follow it down to the lawn. A second crest outside the bevel
             # casts a row of triangular shadows when viewed along the path.
@@ -224,7 +226,11 @@ def bake():
             ]
             lengths = np.linalg.norm(np.diff(np.array(profile)[:, :2], axis=0), axis=1)
             arc = np.r_[0, np.cumsum(lengths)]
-            crest_v = .29 + .40 * cover[i]
+            # Expose whole patches of turf or worn mineral at the high point.
+            # This is the part of the slope seen at a grazing angle.
+            # Keep the crest inside the solid part of the atlas. Its outer
+            # cutout belongs down on the lawn, below the stone silhouette.
+            crest_v = .22 + .44 * cover[i]
             rows = np.interp(arc, [0, arc[2], arc[-1]], [0, crest_v, 1])
             start = len(points)
             for (lateral, height, light), tex_y in zip(profile, rows):
