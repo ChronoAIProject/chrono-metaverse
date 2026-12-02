@@ -12,7 +12,7 @@ SCANS = ROOT.parents[1] / "web/src/assets/geography"
 REFERENCE = ROOT / "references/connaught-lawn-edges.json"
 
 
-def edge_texture():
+def edge_textures():
     # Each row follows one profile position. U spans four metres of ground.
     size = (2048, 256)
     soil = Image.open(ROOT / "references/straits-boulevard/earth-color.jpg").convert("RGB")
@@ -21,13 +21,15 @@ def edge_texture():
     x, y = np.meshgrid(np.arange(size[0]), np.arange(size[1]))
     fraction = y / (size[1] - 1)
 
-    def sample(image, offset):
+    def sample(image, offset, color_size):
         data = np.asarray(image, dtype=float)
-        return data[(y + offset) % data.shape[0], x % data.shape[1]]
+        u = (x % color_size[0]) * data.shape[1] // color_size[0]
+        v = ((y + offset) % color_size[1]) * data.shape[0] // color_size[1]
+        return data[v, u]
 
-    earth = sample(soil, 12)
-    turf = sample(grass, 147)
-    mineral = sample(stone, 270)
+    earth = sample(soil, 12, soil.size)
+    turf = sample(grass, 147, grass.size)
+    mineral = sample(stone, 270, stone.size)
     grass_light = turf.mean(axis=2)
     # The grass mat and the pockets of exposed earth cross the stone in
     # irregular lobes. Both scales wrap over the four-metre atlas.
@@ -40,7 +42,7 @@ def edge_texture():
     roots = .23 * ridge(5) + .15 * ridge(21) + .06 * ridge(71)
     grass_grain = (grass_light - np.median(grass_light)) / 180
     # Match the exposed turf to the adjacent lawn in the daylight walk.
-    turf *= np.array([.83, .80, .83])
+    turf *= np.array([.99, .95, .91])
     grass_cover = np.clip((fraction - .41 + roots + grass_grain) * 9, 0, 1)
     stone_grain = (earth.mean(axis=2) - np.median(earth.mean(axis=2))) / 255
     stone_cover = np.clip((.28 - fraction - roots * .67 + stone_grain) * 8, 0, 1)
@@ -51,7 +53,22 @@ def edge_texture():
     inner = .14 - .13 * grass_cover - .12 * ridge(12) + stone_grain * .30
     alpha = np.minimum((fraction - inner) * 9, (outer - fraction) * 7).clip(0, 1)
     alpha[(y == 0) | (y == size[1] - 1)] = 0
-    return Image.fromarray(np.uint8(np.dstack((color.clip(0, 255), alpha * 255))))
+    albedo = Image.fromarray(np.uint8(np.dstack((color.clip(0, 255), alpha * 255))))
+    # The packed ground scans store tangent X/Y in R/G. Reuse the colour
+    # footprints and cover masks so each stone chip and clump catches light.
+    earth_surface = Image.open(ROOT / "references/straits-boulevard/earth-normal.jpg")
+    stone_surface = Image.open(SCANS / "pavers-surface.webp")
+    turf_surface = Image.open(SCANS / "turf-quilt-surface.webp")
+    soil_xy = sample(earth_surface, 12, soil.size)[:, :, :2] / 127.5 - 1
+    stone_xy = sample(stone_surface, 270, stone.size)[:, :, :2] / 127.5 - 1
+    turf_xy = sample(turf_surface, 147, grass.size)[:, :, :2] / 127.5 - 1
+    xy = soil_xy + (stone_xy - soil_xy) * stone_cover[..., None]
+    xy = (xy + (turf_xy - xy) * grass_cover[..., None]) * .62
+    z = np.sqrt(np.maximum(0, 1 - np.sum(xy * xy, axis=2)))
+    normal = Image.fromarray(np.rint((np.dstack((xy, z)) + 1) * 127.5).astype("u1"))
+    normal = normal.resize((1024, 128), Image.Resampling.BOX)
+    normal.format = "PNG"
+    return albedo, normal
 
 
 def bake():
@@ -84,7 +101,6 @@ def bake():
             if lawn[i] < .15:
                 continue
             anchor = head + (tail - head) * (distance / length)
-            spread = (.28 + .65 * patch[i]) * lawn[i]
             growth = np.clip((stretches[i] - .12) / .73, 0, 1)
             # Browser cross sections put the path crown 2.7 cm above this
             # lip and the opaque lawn about 36 cm below it. Vary how the
@@ -93,16 +109,16 @@ def bake():
             # The path bevel has its high point 5.2 cm inside the mapped edge.
             # Follow it down to the lawn. A second crest outside the bevel
             # casts a row of triangular shadows when viewed along the path.
-            apron = (.50 + .50 * patch[i]) * (.86 + .32 * growth)
+            apron = (.68 + .88 * patch[i]) * (.86 + .32 * growth)
             toe = np.interp(overlap, [0, .052, .20, .30], [0, .029, .009, -.027]) + .004
-            crest = .033 + .007 * cover[i]
-            turf_at_crest = .21 + .34 * cover[i]
+            crest = .033 + cover[i] * (.008 + .032 * chips[i])
+            turf_at_crest = .18 + .50 * cover[i]
             profile = [
                 (-overlap, toe, .00, .96),
                 (-(.052 + overlap) * .5, (crest + toe) * .5, turf_at_crest * .50, .94),
                 (-.052, crest, turf_at_crest, .91),
-                (.0, .005, turf_at_crest + .07, .83),
-                (apron * .18, -.068 - .035 * (1 - growth), .65, .79),
+                (.0, .005 + .018 * cover[i], turf_at_crest + .04, .88),
+                (apron * .18, -.068 - .035 * (1 - growth), .74, .86),
                 (apron * .46, -.19 - .02 * (1 - growth), .76, .86),
                 (apron * .78, -.315, .90, .94),
                 (apron, -.364, 1., 1.),
@@ -122,21 +138,21 @@ def bake():
                 for _ in range(tufts.integers(3, 8)):
                     over_stone = cover[i] > .44 and tufts.random() < cover[i] * .62
                     root = anchor.copy()
-                    lateral = tufts.uniform(-.59 * overlap, -.018) if over_stone else tufts.uniform(.025, .13)
+                    lateral = tufts.uniform(-.80 * overlap, -.018) if over_stone else tufts.uniform(-.05, apron * .24)
                     root[[0, 2]] += tangent * tufts.uniform(-.14, .14) + outward * lateral
                     root[1] += np.interp(lateral, [row[0] for row in profile], [row[1] for row in profile])
                     angle = tufts.uniform(-np.pi, np.pi)
                     direction = np.array([np.cos(angle), 0, np.sin(angle)])
-                    half_width = np.array([-direction[2], 0, direction[0]]) * tufts.uniform(.002, .0055)
-                    tip = root + direction * tufts.uniform(.025, .095)
-                    tip[1] += tufts.uniform(.024, .075)
+                    half_width = np.array([-direction[2], 0, direction[0]]) * tufts.uniform(.004, .011)
+                    tip = root + direction * tufts.uniform(.045, .12)
+                    tip[1] += tufts.uniform(.018, .056)
                     mid = (root + tip) / 2 + [0, .016, 0]
                     blades.extend((root-half_width, root+half_width, mid+half_width*.7,
                                    root-half_width, mid+half_width*.7, mid-half_width*.7,
                                    mid-half_width*.7, mid+half_width*.7, tip))
                     tone = tufts.uniform(.72, 1.18) * (1 - shade[i] * .92)
                     for gain in (.68, .68, .95, .68, .95, .95, .95, .95, 1.18):
-                        blade_colors.append(np.array([.105, .144, .039]) * tone * gain)
+                        blade_colors.append(np.array([.137, .165, .049]) * tone * gain)
             if i and lawn[i - 1] >= .15:
                 for j in range(len(profile) - 1):
                     a = start - len(profile) + j
@@ -150,16 +166,19 @@ def bake():
     origin = (low + high) / 2
     origin[1] = low[1]
     mesh = trimesh.Trimesh(vertices - origin, faces, process=False)
+    albedo, normal = edge_textures()
+    # At walking height the far side of this open ground profile falls below
+    # the crest. Lighting its underside draws a dark line across the lawn.
     material = trimesh.visual.material.PBRMaterial(
-        name="Connaught worn grass and stone edge", baseColorTexture=edge_texture(),
-        metallicFactor=0, roughnessFactor=.92, alphaMode="MASK", alphaCutoff=.28, doubleSided=True)
+        name="Connaught worn grass and stone edge", baseColorTexture=albedo, normalTexture=normal,
+        metallicFactor=0, roughnessFactor=.92, alphaMode="MASK", alphaCutoff=.28, doubleSided=False)
     mesh.visual = trimesh.visual.TextureVisuals(uv=uv, material=material)
     mesh.visual.vertex_attributes["color"] = np.uint8(np.clip(shades, 0, 1) * 255)
     model = trimesh.Scene()
     model.add_geometry(mesh, geom_name="Lawn edge", node_name="Connaught Drive lawn edge")
     grass_mesh = trimesh.Trimesh(vegetation - origin, np.arange(len(vegetation)).reshape(-1, 3), process=False)
     grass_mesh.visual = trimesh.visual.TextureVisuals(material=trimesh.visual.material.PBRMaterial(
-        name="Mown grass tips", metallicFactor=0, roughnessFactor=.94, doubleSided=True))
+        name="Mown grass tips", metallicFactor=0, roughnessFactor=.94, doubleSided=False))
     grass_mesh.visual.vertex_attributes["color"] = np.uint8(np.column_stack(
         (np.clip(blade_colors, 0, 1), np.ones(len(blades)))) * 255)
     model.add_geometry(grass_mesh, geom_name="Verge grasses", node_name="Grass tips")
