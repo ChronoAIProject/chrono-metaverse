@@ -90,20 +90,21 @@ def bake():
             # lip and the opaque lawn about 36 cm below it. Vary how the
             # shoulder climbs between them, keeping its root on the lawn.
             overlap = .07 + cover[i] * (.17 + .23 * chips[i])
-            crest = .035 + cover[i] * (.014 + .027 * chips[i])
-            turf_height = -.22 + growth * (.15 + .085 * cover[i])
-            apron = spread * (.85 + .65 * growth)
-            # Set the inner toe down on the existing bevel. Keeping the
-            # whole worn surface at the crest height leaves a floating lip.
-            toe = np.interp(overlap, [0, .052, .20, .30], [0, .029, .009, -.027]) + .003
+            # The path bevel has its high point 5.2 cm inside the mapped edge.
+            # Follow it down to the lawn. A second crest outside the bevel
+            # casts a row of triangular shadows when viewed along the path.
+            apron = (.50 + .50 * patch[i]) * (.86 + .32 * growth)
+            toe = np.interp(overlap, [0, .052, .20, .30], [0, .029, .009, -.027]) + .004
+            crest = .033 + .007 * cover[i]
+            turf_at_crest = .21 + .34 * cover[i]
             profile = [
-                (-overlap, toe, .00, .91),
-                (-overlap * .61, (crest + toe) * .5, .19 + .34 * cover[i], .90),
-                (-.012, crest + .014, .31 + .38 * cover[i], .86),
-                (.033, turf_height, .35 + .26 * growth, .54 + .15 * growth),
-                (apron * .22, turf_height - .018, .58 + .10 * growth, .72),
-                (apron * .52, turf_height * .42 - .19, .77, .83),
-                (apron * .80, -.317, .91, .94),
+                (-overlap, toe, .00, .96),
+                (-(.052 + overlap) * .5, (crest + toe) * .5, turf_at_crest * .50, .94),
+                (-.052, crest, turf_at_crest, .91),
+                (.0, .005, turf_at_crest + .07, .83),
+                (apron * .18, -.068 - .035 * (1 - growth), .65, .79),
+                (apron * .46, -.19 - .02 * (1 - growth), .76, .86),
+                (apron * .78, -.315, .90, .94),
                 (apron, -.364, 1., 1.),
             ]
             start = len(points)
@@ -121,8 +122,9 @@ def bake():
                 for _ in range(tufts.integers(3, 8)):
                     over_stone = cover[i] > .44 and tufts.random() < cover[i] * .62
                     root = anchor.copy()
-                    root[[0, 2]] += tangent * tufts.uniform(-.14, .14) + outward * (tufts.uniform(-.59 * overlap, -.018) if over_stone else tufts.uniform(.025, .13))
-                    root[1] += crest + .008 if over_stone else turf_height
+                    lateral = tufts.uniform(-.59 * overlap, -.018) if over_stone else tufts.uniform(.025, .13)
+                    root[[0, 2]] += tangent * tufts.uniform(-.14, .14) + outward * lateral
+                    root[1] += np.interp(lateral, [row[0] for row in profile], [row[1] for row in profile])
                     angle = tufts.uniform(-np.pi, np.pi)
                     direction = np.array([np.cos(angle), 0, np.sin(angle)])
                     half_width = np.array([-direction[2], 0, direction[0]]) * tufts.uniform(.002, .0055)
