@@ -59,6 +59,37 @@ describe('外部数据源协议', () => {
     expect(
       externalContentOf({ ...entity, props: { background: true, externalContent: water } }),
     ).toMatchObject({ waterLayer: 'water', rippleWindFrom: 0 });
+    const local = {
+      tile: [14, 8, 10],
+      featureId: 1,
+      extent: 4096,
+      from: [
+        [1, 2],
+        [3, 4],
+      ],
+      interior: [],
+    };
+    const alternate = { ...source, url: 'https://other.example.org/tiles.json' };
+    const parse = (sources: unknown[], changes = {}) =>
+      externalContentOf({
+        ...entity,
+        props: { background: true, externalContent: { ...water, sources, ...changes } },
+      });
+    const prior = { ...local, featureId: 4, source: alternate.url };
+    const surveyed = {
+      ...source,
+      excludeWaterFeatureIds: [0, 3935976072],
+      waterlineEdits: [local],
+    };
+    expect(parse([surveyed, alternate], { waterlineEdits: [prior] })).toMatchObject({
+      sources: [surveyed, alternate],
+      waterlineEdits: [prior, { ...local, source: source.url }],
+    });
+    for (const excludeWaterFeatureIds of [true, [-1], [1.5], [Number.MAX_SAFE_INTEGER + 1], ['3']])
+      expect(parse([{ ...source, excludeWaterFeatureIds }])).toBeNull();
+    expect(parse([surveyed], { waterLayer: undefined })).toBeNull();
+    expect(parse([{ ...source, waterlineEdits: [prior] }])).toBeNull();
+    expect(parse([surveyed], { waterlineEdits: Array(16).fill(prior) })).toBeNull();
     for (const change of [
       { rippleWindFrom: 0 },
       { waterLayer: 'water', rippleWindFrom: 361 },

@@ -71,13 +71,17 @@ export function withBoatQuay(surroundings: EntityBody): EntityBody {
   if (waterLayer) {
     const previous = 'waterlineEdits' in content ? content.waterlineEdits : [];
     if (Array.isArray(previous)) {
+      // Keep manually edited segments when their source, tile and original line match.
+      const stored = sources.flatMap(source => Array.isArray(source?.waterlineEdits)
+        ? source.waterlineEdits.map((edit: object) => ({ ...edit, source: source.url })) : []);
+      const saved = [...previous, ...stored];
       const additions = shoreSurveys.filter(survey =>
         sources.some(s => s?.url === survey.source) &&
-        !previous.some(edit => edit?.source === survey.source && edit.featureId === survey.featureId &&
+        !saved.some(edit => edit?.source === survey.source && edit.featureId === survey.featureId &&
           isDeepStrictEqual(edit.tile, survey.tile) && isDeepStrictEqual(edit.from, survey.from)),
       );
-      const available = additions.slice(0, Math.max(0, 16 - previous.length));
-      if (available.length) water = { waterlineEdits: [...previous, ...available] };
+      const edits = [...previous, ...additions.slice(0, Math.max(0, 16 - saved.length))];
+      if (edits.length > previous.length) water = { waterlineEdits: edits };
     }
   }
   const { waterSample, rippleWind, multiDateReflectance, daylightColorimetry } = JSON.parse(readFileSync(new URL('../references/marina-reservoir-water.json', import.meta.url), 'utf8'));
@@ -128,6 +132,38 @@ export function withBoatQuay(surroundings: EntityBody): EntityBody {
   return { ...surroundings, ...textures, props: { ...surroundings.props, ...credit, externalContent: {
     ...content, ...ground, ...water, ...(addReflections ? { facadeReflections } : {}), extrusion: { ...style, excludeBounds, ...towerParts },
   } } };
+}
+
+/** Fit surveyed water and shoreline selectors into the saved city record. */
+function withEastParkWater(city: EntityBody): EntityBody {
+  const content = city.props?.externalContent;
+  if (!content || typeof content !== 'object' || !('format' in content) || content.format !== 'mvt' ||
+      !('sources' in content) || !Array.isArray(content.sources)) return city;
+  const survey: { tileSource: string; layer: string; features: { featureId: number }[] } =
+    JSON.parse(readFileSync(new URL('../references/east-park-water.json', import.meta.url), 'utf8'));
+  if (!('waterLayer' in content) || content.waterLayer !== survey.layer) return city;
+  const edits = 'waterlineEdits' in content ? content.waterlineEdits : [];
+  if (!Array.isArray(edits)) return city;
+  const source = content.sources.find(s => s?.url === survey.tileSource);
+  if (!source || (source.excludeWaterFeatureIds !== undefined && !Array.isArray(source.excludeWaterFeatureIds)) ||
+      (source.waterlineEdits !== undefined && !Array.isArray(source.waterlineEdits))) return city;
+  // A repeated endpoint cannot unambiguously own the legacy source-qualified edits.
+  if (content.sources.filter(s => s?.url === survey.tileSource).length > 1) return city;
+  const ids = new Set<number>(source.excludeWaterFeatureIds);
+  for (const feature of survey.features) ids.add(feature.featureId);
+  const localEdits = edits.filter(edit => edit?.source === survey.tileSource)
+    .map(({ source: _source, ...edit }) => edit);
+  const segments = [...(source.waterlineEdits ?? []), ...localEdits];
+  const updated = { ...source, excludeWaterFeatureIds: [...ids],
+    ...(segments.length ? { waterlineEdits: segments } : {}) };
+  const next = { ...content, sources: content.sources.map(s => s === source ? updated : s) };
+  if ('waterlineEdits' in next) {
+    const remaining = edits.filter(edit => edit?.source !== survey.tileSource);
+    if (remaining.length) next.waterlineEdits = remaining;
+    else delete next.waterlineEdits;
+  }
+  const props = { ...city.props, externalContent: next };
+  return Buffer.byteLength(JSON.stringify(props), 'utf8') <= 16_384 ? { ...city, props } : city;
 }
 
 /** Facade cladding is surveyed against one source in final member coordinates. */
@@ -750,7 +786,8 @@ export default function build(base: BuildBase, kit: Kit) {
   // 线上按视野流式加载的周边楼群独立于离线模型包，由空间保存其图层和保护范围。
   const [city, ...lawns] = registered;
   if (city) {
-    entities.push(...withSkylineFacades(city), ...lawns);
+    const [skyline, ...models] = withSkylineFacades(city);
+    entities.push(withEastParkWater(skyline!), ...models, ...lawns);
   } else if (surroundings) {
     entities.push(surroundings);
   } else if (config.quay) {
