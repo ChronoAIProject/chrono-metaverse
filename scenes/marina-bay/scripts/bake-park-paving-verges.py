@@ -201,19 +201,22 @@ def bake():
             # Browser cross sections put the path crown 2.7 cm above this
             # lip and the opaque lawn about 36 cm below it. Vary how the
             # shoulder climbs between them, keeping its root on the lawn.
-            overlap = .085 + cover[i] * (.21 + .27 * chips[i])
+            # The outward slope is hidden behind the stone in a grazing view.
+            # Carry soil onto the stone top where there is established turf.
+            mat = lawn[i] * (.23 + .77 * cover[i])
+            overlap = .09 + mat * (.29 + .32 * chips[i])
             # The path bevel has its high point 5.2 cm inside the mapped edge.
             # Follow it down to the lawn. A second crest outside the bevel
             # casts a row of triangular shadows when viewed along the path.
             apron = (.68 + .88 * patch[i]) * (.86 + .32 * growth)
             clearance = .004 + .005 * chips[i]
             toe = stone_height(overlap) + clearance
-            crest = .029 + clearance + .009 * cover[i]
+            crest = .029 + clearance + .034 * mat
             mid_inset = (.052 + overlap) * .5
             # Tuck the earth below the bevel where feet have worn the grass.
             # Keep root clumps at the lip in the overgrown stretches.
             fall = apron * (.30 + .16 * growth)
-            soil_top = -.021 + cover[i] * .032
+            soil_top = -.021 + mat * .066
             profile = [
                 (-overlap, toe, .97),
                 (-mid_inset, stone_height(mid_inset) + clearance, .96),
@@ -230,7 +233,7 @@ def bake():
             # This is the part of the slope seen at a grazing angle.
             # Keep the crest inside the solid part of the atlas. Its outer
             # cutout belongs down on the lawn, below the stone silhouette.
-            crest_v = .22 + .44 * cover[i]
+            crest_v = .35 + .30 * mat
             rows = np.interp(arc, [0, arc[2], arc[-1]], [0, crest_v, 1])
             start = len(points)
             for (lateral, height, light), tex_y in zip(profile, rows):
@@ -246,7 +249,7 @@ def bake():
                 tangent = (tail - head)[[0, 2]] / length
                 # A tuft shares a rooted patch. Lean its fine tapered blades
                 # over the edge, with an occasional clump on encroaching turf.
-                lateral = tufts.uniform(-.55 * overlap, -.018) if cover[i] > .68 else tufts.uniform(.01, fall * .24)
+                lateral = tufts.uniform(-.75 * overlap, -.052) if mat > .40 else tufts.uniform(-.052, fall * .10)
                 along = tufts.uniform(-.13, .13)
                 heading = tufts.uniform(-np.pi, np.pi)
                 for _ in range(tufts.integers(6, 13)):

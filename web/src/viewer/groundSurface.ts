@@ -8,7 +8,11 @@ import paversColor from '../assets/geography/pavers-color.webp';
 import paversSurface from '../assets/geography/pavers-surface.webp';
 
 /** 两张贴图还原一套实物材质，线性表面图的 R、G 为切线法线，B 为粗糙度。 */
-export function groundSurfaceMaterial(kind: GroundLayer['material'], paverGrain = 1) {
+export function groundSurfaceMaterial(
+  kind: GroundLayer['material'],
+  paverGrain = 1,
+  weatheringStops = 0,
+) {
   const turf = kind === 'turf';
   const loader = new THREE.TextureLoader();
   let loaded = 0;
@@ -61,9 +65,18 @@ export function groundSurfaceMaterial(kind: GroundLayer['material'], paverGrain 
     };
   }
   const adjustGrain = !turf && paverGrain < 1;
+  const weathered = !turf && weatheringStops > 0;
   material.customProgramCacheKey = () =>
-    'ground:' + kind + (filmSky ? ':film-sky' : '') + (adjustGrain ? ':stone-grain' : '');
+    'ground:' +
+    kind +
+    (filmSky ? ':film-sky' : '') +
+    (adjustGrain ? ':stone-grain' : '') +
+    (weathered ? ':weathering' : '');
   material.onBeforeCompile = (shader) => {
+    if (weathered) {
+      shader.uniforms.paverWeatheringStops = { value: weatheringStops };
+      shader.fragmentShader = 'uniform float paverWeatheringStops;\n' + shader.fragmentShader;
+    }
     if (adjustGrain) {
       shader.uniforms.paverGrain = { value: paverGrain };
       shader.fragmentShader = 'uniform float paverGrain;\n' + shader.fragmentShader;
@@ -139,7 +152,15 @@ export function groundSurfaceMaterial(kind: GroundLayer['material'], paverGrain 
       `
           : ''
       }
-      albedo*=mix(.88,1.13,batch);
+      ${
+        weathered
+          ? `// Continuous surface wear can cross both a joint and its raised edge.
+      float wear=surfaceField(pavingMeters*0.37)-0.5;
+      // Shift part of the per-slab variation into the continuous field.
+      float slabRange=1.0-0.5*min(paverWeatheringStops/1.3,1.0);
+      albedo*=mix(1.0,mix(.88,1.13,batch),slabRange)*exp2(paverWeatheringStops*wear);`
+          : 'albedo*=mix(.88,1.13,batch);'
+      }
       vec4 props=textureGrad(normalMap,uvA+offset,dx,dy);
       float retention=clamp((props.a*255.0-128.0)/124.0,0.0,1.0);
       float moisture=surfaceField(pavingMeters*0.13)*0.72+surfaceField(pavingMeters*0.38)*0.28;

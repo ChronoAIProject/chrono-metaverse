@@ -99,7 +99,10 @@ export class VectorContentItem {
     if (!hologram)
       for (const { material } of config.groundLayers ?? []) {
         if (!this.groundMaterials.has(material))
-          this.groundMaterials.set(material, groundSurfaceMaterial(material, config.paverGrain));
+          this.groundMaterials.set(
+            material,
+            groundSurfaceMaterial(material, config.paverGrain, config.paverWeatheringStops),
+          );
       }
     const occlusion = surfaces?.groundSkyOcclusion;
     if (occlusion?.strength && this.groundMaterials.size && loadTexture) {
@@ -456,7 +459,10 @@ export class VectorContentItem {
       tile,
       this.config.extrusion,
       this.roadMaterial ? (this.config.roads ?? true) : false,
-      this.config.waterLayer,
+      this.config.waterLayer && {
+        layer: this.config.waterLayer,
+        excludeFeatureIds: source.excludeWaterFeatureIds,
+      },
       this.groundMaterials.size ? this.config.groundLayers : [],
       this.config.waterlineEdits?.filter((edit) => edit.source === source.url),
       this.config.waterSample?.source === source.url ? this.sampledWaterIds : undefined,

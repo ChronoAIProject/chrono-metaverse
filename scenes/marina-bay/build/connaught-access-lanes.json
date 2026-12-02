@@ -6,24 +6,24 @@
   "regionId": "marina-bay-exterior",
   "bounds": {
     "min": [
-      379.5547839520147,
-      -60.20859389321688,
-      1171.0485832409279
+      379.53608871541206,
+      -60.20859679551685,
+      1170.810650720654
     ],
     "max": [
-      417.3348750789232,
-      -60.16570630735806,
-      1233.4797350470872
+      417.5176896154725,
+      -60.15300584890814,
+      1233.4978835125623
     ]
   },
-  "assetHash": "49d52b1a9dea80da2d143897ae9cf26d524dfdf48cd3fd393605f00ecc6fc6b9",
+  "assetHash": "90a24c5016575e76ab04f1a2cac71a581efea2b857eda6f629c46c061ef9bb58",
   "material": {
     "shading": "albedo"
   },
   "props": {
     "background": true,
     "surfaceRole": "landscape",
-    "attribution": "© OpenStreetMap contributors. Existing South court asphalt scans.",
+    "attribution": "© OpenStreetMap contributors. Poly Haven Asphalt 01 and the scene’s CC0 soil scan.",
     "survey": "© OpenStreetMap contributors, ODbL-1.0. Surface driveways 256153685 v7 and 737008021 v5, both tagged asphalt. Singapore Land Authority OneMap orthophoto checked at zoom 20. The covered parking aisle is excluded. The width, shoulder wear and dry asphalt colour are visual estimates."
   }
 }

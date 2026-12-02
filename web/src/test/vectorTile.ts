@@ -7,6 +7,7 @@ export function vectorTileFixture(
   propertyValue?: string,
   extraFootprints: number[][][] = [],
   propertyName = 'colour',
+  featureId: number | null = 1,
 ): Uint8Array {
   const bytes = new Pbf();
   bytes.writeMessage(
@@ -24,7 +25,7 @@ export function vectorTileFixture(
       layer.writeMessage(
         2,
         (_, feature) => {
-          feature.writeVarintField(1, 1);
+          if (featureId !== null) feature.writeVarintField(1, featureId);
           feature.writeVarintField(3, 3);
           feature.writePackedVarint(2, propertyValue === undefined ? [0, 0] : [0, 0, 1, 1]);
           const geometry: number[] = [];
