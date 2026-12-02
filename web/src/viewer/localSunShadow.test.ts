@@ -37,12 +37,12 @@ it('only redraws for visible receivers and projects every end of the bridge into
     shadowMap: { enabled: true, type: THREE.PCFShadowMap, render: draw, needsUpdate: false },
   } as unknown as THREE.WebGLRenderer;
   const render = (camera: THREE.Camera) =>
-    deck.material.onBeforeRender(
+    deck.onBeforeRender(
       renderer,
       scene,
       camera,
       deck.geometry,
-      deck,
+      deck.material,
       null as unknown as THREE.Group,
     );
   detail.beginFrame(sun, view, false);

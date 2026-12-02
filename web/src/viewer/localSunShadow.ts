@@ -92,6 +92,14 @@ export class LocalSunShadow {
   }
 
   add(mesh: THREE.Mesh) {
+    const before = mesh.onBeforeRender;
+    const bind = this.bind.bind(this);
+    // A shadow pass writes the caster model-view matrices. Run it before three
+    // computes the color-pass matrices of the receiver being drawn.
+    mesh.onBeforeRender = function (renderer, scene, camera, ...rest) {
+      before.call(this, renderer, scene, camera, ...rest);
+      bind(renderer, scene, camera);
+    };
     this.receivers.add(mesh);
     this.dirty = true;
   }
@@ -150,15 +158,9 @@ export class LocalSunShadow {
   }
 
   apply(material: THREE.MeshStandardMaterial) {
-    const before = material.onBeforeRender;
     const compile = material.onBeforeCompile;
     const programKey = material.customProgramCacheKey();
-    const bind = this.bind.bind(this);
     const uniforms = this.uniforms;
-    material.onBeforeRender = function (renderer, scene, camera, ...rest) {
-      before.call(this, renderer, scene, camera, ...rest);
-      bind(renderer, scene, camera);
-    };
     material.onBeforeCompile = function (shader, renderer) {
       compile.call(this, shader, renderer);
       Object.assign(shader.uniforms, uniforms);
