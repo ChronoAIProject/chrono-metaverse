@@ -89,6 +89,12 @@ def edge_textures():
     return albedo, normal
 
 
+# Offsets are relative to the outer lip, 27 mm above the
+# plaza surface. Register soil to both ends of the inward bevel.
+def stone_height(inset):
+    return np.interp(inset, [0, .052, .34, .35], [0, .029, -.009, -.027])
+
+
 def bake():
     segments = json.loads(REFERENCE.read_text())["segments"]
     points, uv, shades, faces = [], [], [], []
@@ -123,28 +129,32 @@ def bake():
             # Browser cross sections put the path crown 2.7 cm above this
             # lip and the opaque lawn about 36 cm below it. Vary how the
             # shoulder climbs between them, keeping its root on the lawn.
-            overlap = .07 + cover[i] * (.17 + .23 * chips[i])
+            overlap = .12 + cover[i] * (.20 + .22 * chips[i])
             # The path bevel has its high point 5.2 cm inside the mapped edge.
             # Follow it down to the lawn. A second crest outside the bevel
             # casts a row of triangular shadows when viewed along the path.
             apron = (.68 + .88 * patch[i]) * (.86 + .32 * growth)
-            toe = np.interp(overlap, [0, .052, .20, .30], [0, .029, .009, -.027]) + .004
-            crest = .033 + cover[i] * (.008 + .032 * chips[i])
+            clearance = .004 + .005 * chips[i]
+            toe = stone_height(overlap) + clearance
+            crest = .029 + clearance + .009 * cover[i]
+            mid_inset = (.052 + overlap) * .5
+            # Tuck the earth below the bevel where feet have worn the grass.
+            # Keep root clumps at the lip in the overgrown stretches.
+            fall = apron * (.30 + .16 * growth)
+            soil_top = -.021 + cover[i] * .032
             profile = [
-                (-overlap, toe, .96),
-                (-(.052 + overlap) * .5, (crest + toe) * .5, .94),
-                (-.052, crest, .91),
-                (.0, .005 + .018 * cover[i], .88),
-                (apron * .18, -.068 - .035 * (1 - growth), .86),
-                (apron * .46, -.19 - .02 * (1 - growth), .86),
-                (apron * .78, -.315, .94),
-                (apron, -.364, 1.),
+                (-overlap, toe, .97),
+                (-mid_inset, stone_height(mid_inset) + clearance, .96),
+                (-.052, crest, .94),
+                (.0, soil_top, .89),
+                (fall * .22, -.094, .87),
+                (fall * .52, -.229, .94),
+                (fall * .81, -.327, .98),
+                (fall, -.364, 1.),
             ]
-            # Allocate scan rows by surface distance on each side of the lip.
-            # Keep its material position variable so grass can cross the stone.
             lengths = np.linalg.norm(np.diff(np.array(profile)[:, :2], axis=0), axis=1)
             arc = np.r_[0, np.cumsum(lengths)]
-            crest_v = .13 + .42 * cover[i]
+            crest_v = .29 + .40 * cover[i]
             rows = np.interp(arc, [0, arc[2], arc[-1]], [0, crest_v, 1])
             start = len(points)
             for (lateral, height, light), tex_y in zip(profile, rows):
@@ -156,25 +166,29 @@ def bake():
                 shadow = 1 - above * shade[i] * .92
                 shades.append([light * shadow * (.89 + .18 * patch[i])] * 3 + [lawn[i]])
             # Bent blades grow in small clusters through the crest. Gaps expose the scanned soil.
-            if growth > .25 and lawn[i] > .42 and tufts.random() < .56:
+            if growth > .25 and lawn[i] > .42 and tufts.random() < .65:
                 tangent = (tail - head)[[0, 2]] / length
-                for _ in range(tufts.integers(3, 8)):
-                    over_stone = cover[i] > .44 and tufts.random() < cover[i] * .62
+                # A tuft shares a rooted patch. Lean its fine tapered blades
+                # over the edge, with an occasional clump on encroaching turf.
+                lateral = tufts.uniform(-.55 * overlap, -.018) if cover[i] > .68 else tufts.uniform(.01, fall * .24)
+                along = tufts.uniform(-.13, .13)
+                heading = tufts.uniform(-np.pi, np.pi)
+                for _ in range(tufts.integers(6, 13)):
+                    across = lateral + tufts.uniform(-.014, .014)
                     root = anchor.copy()
-                    lateral = tufts.uniform(-.80 * overlap, -.018) if over_stone else tufts.uniform(-.05, apron * .24)
-                    root[[0, 2]] += tangent * tufts.uniform(-.14, .14) + outward * lateral
-                    root[1] += np.interp(lateral, [row[0] for row in profile], [row[1] for row in profile])
-                    angle = tufts.uniform(-np.pi, np.pi)
+                    root[[0, 2]] += tangent * (along + tufts.uniform(-.022, .022)) + outward * across
+                    root[1] += np.interp(across, [row[0] for row in profile], [row[1] for row in profile]) - .004
+                    angle = heading + tufts.uniform(-1.25, 1.25)
                     direction = np.array([np.cos(angle), 0, np.sin(angle)])
-                    half_width = np.array([-direction[2], 0, direction[0]]) * tufts.uniform(.004, .011)
-                    tip = root + direction * tufts.uniform(.045, .12)
-                    tip[1] += tufts.uniform(.018, .056)
-                    mid = (root + tip) / 2 + [0, .016, 0]
+                    half_width = np.array([-direction[2], 0, direction[0]]) * tufts.uniform(.0014, .0037)
+                    tip = root + direction * tufts.uniform(.027, .084)
+                    tip[1] += tufts.uniform(.025, .065)
+                    mid = root + .43 * (tip - root) + [0, .012, 0]
                     blades.extend((root-half_width, root+half_width, mid+half_width*.7,
                                    root-half_width, mid+half_width*.7, mid-half_width*.7,
                                    mid-half_width*.7, mid+half_width*.7, tip))
-                    tone = tufts.uniform(.72, 1.18) * (1 - shade[i] * .92)
-                    for gain in (.68, .68, .95, .68, .95, .95, .95, .95, 1.18):
+                    tone = tufts.uniform(.83, 1.22) * (1 - shade[i] * .84)
+                    for gain in (.62, .62, .96, .62, .96, .96, .96, .96, 1.22):
                         blade_colors.append(np.array([.137, .165, .049]) * tone * gain)
             if i and lawn[i - 1] >= .15:
                 for j in range(len(profile) - 1):
