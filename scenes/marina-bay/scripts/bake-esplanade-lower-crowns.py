@@ -109,11 +109,14 @@ def bake():
     catalog = json.loads(catalog_path.read_bytes())
     placement_path = ROOT / "build/esplanade-lower-crowns.json"
     placement = json.loads(placement_path.read_bytes())
+    bark = json.loads((ROOT / "references/esplanade-bark.json").read_bytes())["models"]
     with np.load(ROOT / "references/esplanade-lower-crown-scan.npz") as template:
         for entity in catalog:
             digest = survey["sourceModels"].get(entity["entityId"])
             if digest:
-                entity["assetHash"] = upper_crown_model(digest, template["top_slice_y"])
+                upper = upper_crown_model(digest, template["top_slice_y"])
+                finish = bark.get(entity["entityId"], {})
+                entity["assetHash"] = finish["output"] if upper == finish.get("source") else upper
         placement["assetHash"], lo, hi = crown_model(template, survey, "Esplanade lower leafy sprays")
     placement["bounds"] = {"min": lo.tolist(), "max": hi.tolist()}
     middle_path = ROOT / "build/esplanade-middle-crowns.json"

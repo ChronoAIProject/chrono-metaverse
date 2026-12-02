@@ -1,0 +1,32 @@
+{
+  "scans": {
+    "jacaranda_tree": {
+      "url": "https://polyhaven.com/a/jacaranda_tree",
+      "license": "CC0",
+      "files": {
+        "jacaranda_tree_1k.gltf": "ba4aa8ab4c3e3741ce3699604d6ec1607cd6b126ae2d32abbcc0d98e8edb3be4",
+        "jacaranda_tree.bin": "4310d1e25db8ac63d6d345afc8154a1df7e85b301dfad228be66d85d6c52bbfc",
+        "textures/jacaranda_tree_trunk_diff_1k.jpg": "e5582fba664a9255252d1ee8088f75ad557f07360aa7f4513f2b2f1577e90be9"
+      }
+    },
+    "island_tree_01": {
+      "url": "https://polyhaven.com/a/island_tree_01",
+      "license": "CC0",
+      "files": {
+        "island_tree_01_1k.gltf": "78e905a40670bfabb2760601d4d9a6c17193a50d68e6271c66893eb7bd75906d",
+        "island_tree_01.bin": "1faa817b46e24ed6fc90d3ec72188a0dc5ac75e82c89b3dd3c5fdaecf7cc005c",
+        "textures/island_tree_01_diff_1k.jpg": "51bff9a3a6ed7d89ff4c73f01708b7267ed8d7a82b0cb12343741894f708218f"
+      }
+    }
+  },
+  "models": {
+    "bay.esplanade-drive-grove": {
+      "source": "9e835e715f9c907ce6c09626d21b58535f814625225c0b17808e1a05665dd8a1",
+      "output": "c73c8788a466684217c9dc393f7f92f60b858ef0cf287925bdd879736f2b1079"
+    },
+    "bay.esplanade-park-stand": {
+      "source": "0170288d44317822a4d776dbfa9b5017ed7e76aa8cffa4427f8ef375bbdd435e",
+      "output": "398bcc9109f3806f578088989fc94d9263ce70237e8880baed5b68b4c6689619"
+    }
+  }
+}
