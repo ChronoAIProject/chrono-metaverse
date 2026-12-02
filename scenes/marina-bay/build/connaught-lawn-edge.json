@@ -12,11 +12,11 @@
     ],
     "max": [
       481.31284012132915,
-      -59.858320932077305,
+      -59.830705851474164,
       1188.484026916584
     ]
   },
-  "assetHash": "96a71f4d486ca2efac1887a54e433c7625850d018881b47ffec566036b96fcd4",
+  "assetHash": "2b1f8070dc5999529a067aa0bd97a170f3d99ff7d66dbadbb99f60f7ace11f42",
   "material": {
     "shading": "albedo"
   },
