@@ -27,8 +27,11 @@ for feature in json.loads((assets / 'civic-lawns.geojson').read_text())['feature
         draw.polygon([project(*position) for position in ring], fill=255 if i == 0 else 0)
 
 lawns = parcels.resize((size, size), Image.Resampling.LANCZOS)
-with Image.open(assets / 'esplanade-lawn-verges.png') as shaded_lawn:
-    lawns = ImageChops.lighter(lawns, shaded_lawn.convert('L'))
+# Stronger evidence in either layer keeps its original coverage.
+for layer in ('esplanade-open-grass.png', 'esplanade-lawn-verges.png', 'connaught-shaded-verges.png'):
+    with Image.open(assets / layer) as coverage:
+        lawns = ImageChops.lighter(lawns, coverage)
+
 with Image.open(assets / 'civic-vegetation.png') as vegetation:
     survey = vegetation.convert('L').resize(lawns.size, Image.Resampling.BILINEAR)
     Image.merge('RGB', (survey, lawns, Image.new('L', lawns.size))).save(assets / 'civic-turf.png')
