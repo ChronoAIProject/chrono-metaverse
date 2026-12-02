@@ -129,6 +129,31 @@ def transfer(doc, blocks, material, scan):
     return encoded.getvalue(), lookup, uv_tree
 
 
+def unit_vectors(vectors):
+    lengths = np.linalg.norm(vectors, axis=-1, keepdims=True)
+    return vectors / np.maximum(lengths, 1e-14)
+
+
+def branch_normals(positions, indices, original):
+    # UV chart boundaries can split a vertex several times at a fork.
+    _, welded = np.unique(positions, axis=0, return_inverse=True)
+    faces = indices.reshape(-1, 3)
+    corners = positions[faces].astype(float)
+    face_normals = unit_vectors(np.cross(corners[:, 1] - corners[:, 0],
+                                         corners[:, 2] - corners[:, 0]))
+    total = np.zeros((welded.max() + 1, 3))
+    for i in range(3):
+        edge_a = unit_vectors(corners[:, (i + 1) % 3] - corners[:, i])
+        edge_b = unit_vectors(corners[:, (i + 2) % 3] - corners[:, i])
+        angle = np.arccos(np.clip((edge_a * edge_b).sum(axis=1), -1, 1))
+        np.add.at(total, welded[faces[:, i]], angle[:, None] * face_normals)
+    normals = unit_vectors(total[welded])
+    usable = np.linalg.norm(normals, axis=1) > 0.5
+    result = original.copy()
+    result[usable] = np.rint(normals[usable] * np.iinfo(original.dtype).max)
+    return result
+
+
 def write_model(raw, maps):
     doc, blocks = glb_blocks(raw)
     arrays = {}
@@ -151,6 +176,11 @@ def write_model(raw, maps):
             for attr, index in prim['attributes'].items():
                 arrays[index] = unique[:, 1:].astype('<u2') if attr == 'TEXCOORD_0' else attribute(doc, blocks, index)[unique[:, 0]]
             arrays[prim['indices']] = inverse.reshape(-1, 1).astype(attribute(doc, blocks, prim['indices']).dtype)
+            if name == 'jacaranda_tree':
+                attrs = prim['attributes']
+                arrays[attrs['NORMAL']] = branch_normals(
+                    arrays[attrs['POSITION']], arrays[prim['indices']], arrays[attrs['NORMAL']]
+                )
         tex.pop('extensions')
     # The quantised stand shares interleaved views across its primitives.
     # Repack each accessor once and discard the superseded vertex rows.
