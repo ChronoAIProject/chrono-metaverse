@@ -1,0 +1,163 @@
+{
+  "geometry": "Singapore Land Authority, OneMap 3D. Recovered from the local optimized-tiles archive originally published at https://github.com/cheeaun/om3d/tree/ac451b84.",
+  "towers": [
+    {
+      "id": "SLA_BLDG2_ac7cff64-c1eb-45cd-bb4f-fe4b47bc092a",
+      "tile": "6/44/4_4.b3dm",
+      "sha256": "d628f7d9e1994bb8aa0797d69eae0af3774d6d3b93505b60840c2e9b57f4e14b",
+      "floors": 27,
+      "height": 81.941,
+      "batch": 7
+    },
+    {
+      "id": "SLA_BLDG2_a7866a81-3ea1-408c-9a27-5fb5669d23c7",
+      "tile": "6/44/4_4.b3dm",
+      "sha256": "d628f7d9e1994bb8aa0797d69eae0af3774d6d3b93505b60840c2e9b57f4e14b",
+      "floors": 27,
+      "height": 81.527,
+      "batch": 8
+    },
+    {
+      "id": "SLA_BLDG2_dc9fe53a-b842-41c2-8a79-983b57be3b25",
+      "tile": "6/44/4_4.b3dm",
+      "sha256": "d628f7d9e1994bb8aa0797d69eae0af3774d6d3b93505b60840c2e9b57f4e14b",
+      "floors": 27,
+      "height": 81.205,
+      "batch": 9
+    },
+    {
+      "id": "SLA_BLDG2_9167d52c-b0cf-445d-83f5-81f5b96cc47b",
+      "tile": "6/44/5_4.b3dm",
+      "sha256": "47c6833e6d0fcf09fff90acfdc2f6e206f10b1db8a327520170866c445e90b9d",
+      "floors": 27,
+      "height": 81.659,
+      "batch": 11
+    },
+    {
+      "id": "SLA_BLDG2_ea556dc3-86d7-46fb-9520-c6614ffde3b3",
+      "tile": "6/44/5_4.b3dm",
+      "sha256": "47c6833e6d0fcf09fff90acfdc2f6e206f10b1db8a327520170866c445e90b9d",
+      "floors": 27,
+      "height": 81.421,
+      "batch": 12
+    },
+    {
+      "id": "SLA_BLDG2_0d10202b-b573-408e-983d-babe2c0d4e26",
+      "tile": "6/44/5_4.b3dm",
+      "sha256": "47c6833e6d0fcf09fff90acfdc2f6e206f10b1db8a327520170866c445e90b9d",
+      "floors": 27,
+      "height": 81.505,
+      "batch": 13
+    }
+  ],
+  "imagery": "https://www.onemap.gov.sg/maps/tiles/OrthoJPG/18/{x}/{y}.png",
+  "aerialTiles": [
+    [
+      206716,
+      130126
+    ],
+    [
+      206716,
+      130127
+    ],
+    [
+      206717,
+      130126
+    ],
+    [
+      206717,
+      130127
+    ],
+    [
+      206718,
+      130126
+    ],
+    [
+      206718,
+      130127
+    ]
+  ],
+  "facadeReference": "https://www.99.co/singapore/condos-apartments/the-waterside",
+  "finish": "Facade proportions and daylight response are visual estimates from the residential courtyard photographs. Photographs are reference only.",
+  "priorParts": [
+    {
+      "bounds": [
+        1128.503,
+        291.24,
+        1148.7,
+        303.4
+      ],
+      "featureId": 167800660,
+      "height": 34,
+      "minHeight": 26
+    },
+    {
+      "bounds": [
+        1019.887,
+        261.661,
+        1037.437,
+        278.712
+      ],
+      "featureId": 167800660,
+      "height": 34,
+      "minHeight": 26
+    },
+    {
+      "bounds": [
+        976.682,
+        261.011,
+        984.238,
+        268.504
+      ],
+      "featureId": 167800660,
+      "height": 34,
+      "minHeight": 26
+    },
+    {
+      "bounds": [
+        1070.42,
+        277.679,
+        1078.164,
+        285.361
+      ],
+      "featureId": 167800660,
+      "height": 34,
+      "minHeight": 26
+    }
+  ],
+  "combinedPart": {
+    "bounds": [
+      976,
+      261,
+      1149,
+      304
+    ],
+    "featureId": 167800660,
+    "height": 34,
+    "minHeight": 26
+  },
+  "excludeBuildingParts": [
+    {
+      "featureId": 4005393540,
+      "height": 85,
+      "minHeight": 0,
+      "bounds": [
+        -2638,
+        2696,
+        -2337,
+        2896
+      ]
+    },
+    {
+      "featureId": 5612692540,
+      "height": 85,
+      "minHeight": 0,
+      "bounds": [
+        -2638,
+        2696,
+        -2337,
+        2896
+      ]
+    }
+  ]
+}

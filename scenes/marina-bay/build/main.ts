@@ -179,6 +179,23 @@ function withSkylineFacades(surroundings: EntityBody): EntityBody[] {
       models.push(replacement.entity);
     }
   }
+  const waterside = JSON.parse(readFileSync(new URL('../references/waterside-towers/sources.json', import.meta.url), 'utf8')) as {
+    priorParts: unknown[]; combinedPart: unknown; excludeBuildingParts: unknown[];
+  };
+  const parts = 'excludeBuildingParts' in style && Array.isArray(style.excludeBuildingParts) ? style.excludeBuildingParts : [];
+  // Four roof sections in the same development use one feature ID and height interval.
+  // Their surveyed combined bound selects the same four parts in the source tiles.
+  const compact = waterside.priorParts.every(prior => parts.some(part => isDeepStrictEqual(prior, part)));
+  const retained = compact ? parts.filter(part => !waterside.priorParts.some(prior => isDeepStrictEqual(prior, part))) : parts;
+  const required = compact ? [waterside.combinedPart, ...waterside.excludeBuildingParts] : waterside.excludeBuildingParts;
+  const additions = required.filter(part => !retained.some(existingPart => isDeepStrictEqual(existingPart, part)));
+  const props = { ...city.props, externalContent: {
+    ...content, extrusion: { ...style, excludeBounds: existing, excludeBuildingParts: [...retained, ...additions] },
+  } };
+  if (Buffer.byteLength(JSON.stringify(props), 'utf8') <= 16_384) {
+    city = { ...city, props };
+    models.push(JSON.parse(readFileSync(new URL('./waterside-towers.json', import.meta.url), 'utf8')));
+  }
   return [city, ...models];
 }
 
@@ -752,7 +769,7 @@ export default function build(base: BuildBase, kit: Kit) {
   } else if (surroundings) {
     entities.push(surroundings);
   } else if (config.quay) {
-    for (const file of ['east-surveyed-roofs', 'marina-barrage-roof']) {
+    for (const file of ['east-surveyed-roofs', 'marina-barrage-roof', 'waterside-towers']) {
       entities.push(JSON.parse(readFileSync(new URL('./' + file + '.json', import.meta.url), 'utf8')));
     }
   }

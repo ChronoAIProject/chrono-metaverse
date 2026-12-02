@@ -1,0 +1,28 @@
+{
+  "entityId": "bay.waterside-towers",
+  "label": "丹戎禺 · The Waterside 六座住宅塔楼",
+  "kind": "structure",
+  "layer": "ext",
+  "regionId": "marina-bay-exterior",
+  "bounds": {
+    "min": [
+      -2635.209716796875,
+      -61.46829605102539,
+      2698.60986328125
+    ],
+    "max": [
+      -2339.257568359375,
+      20.634366989135742,
+      2893.654296875
+    ]
+  },
+  "assetHash": "7a4e650e92db3be1ebacf476af3857e11b38884553db4e7ee24d6df216a4c945",
+  "material": {
+    "shading": "albedo"
+  },
+  "props": {
+    "background": true,
+    "attribution": "OneMap 3D and OrthoJPG, Singapore Land Authority. Painted Plaster Wall by Poly Haven (CC0).",
+    "survey": "Six surveyed buildings. Bay windows, finishes and daylight colour estimated from courtyard photographs."
+  }
+}
