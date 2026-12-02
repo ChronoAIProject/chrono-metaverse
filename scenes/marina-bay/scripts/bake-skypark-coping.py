@@ -1,9 +1,11 @@
 """Fit a textured, rounded finish to the existing SkyPark coping beside the panorama pose."""
 import argparse
 import hashlib
+from io import BytesIO
 from pathlib import Path
 
 import numpy as np
+from PIL import Image
 
 from coastal_finishes import Model, SCANS
 
@@ -11,6 +13,66 @@ ROOT = Path(__file__).resolve().parents[1]
 SOURCE = "a1a067faaea09f01641859044edeb42c6ddbb73a719449b3d1aa0bd3756e8f4e"
 # Browser ray picks on the pinned SLA model. Each two triangles span one section.
 TOP_FACES = [10744, 11191, 11192, 11193, 11194, 11195]
+
+
+# Inner face below the three coping sections, including their tapered ends.
+SIDE_FACES = [10456, *range(10735, 10744)]
+
+
+def finish_inner_wall(model, mesh, shell, faces):
+    doc = model.doc
+    attrs = shell["attributes"]
+    ids, local = np.unique(faces, return_inverse=True)
+    points = model.read(attrs["POSITION"], 3)[ids]
+    normals = model.read(attrs["NORMAL"], 3)[ids]
+    assert np.all(normals[:, 0] > .98) and .98 < np.ptp(points[:, 1]) < 1.02
+
+    # Retain the surveyed wall's broad colour changes, welding duplicated atlas seams.
+    source = doc["materials"][shell["material"]]["pbrMetallicRoughness"]["baseColorTexture"]
+    image = doc["images"][doc["textures"][source["index"]]["source"]]
+    view = doc["bufferViews"][image["bufferView"]]
+    start = view.get("byteOffset", 0)
+    atlas = np.asarray(Image.open(BytesIO(model.data[start:start + view["byteLength"]])).convert("RGB"))
+    uv = model.read(attrs["TEXCOORD_0"], 2)[ids]
+    xy = (uv * [atlas.shape[1], atlas.shape[0]]).astype(int).clip(0, [atlas.shape[1]-1, atlas.shape[0]-1])
+    samples = atlas[xy[:, 1], xy[:, 0]].astype(float)
+    _, weld = np.unique(points, axis=0, return_inverse=True)
+    weld = weld.ravel()
+    samples = np.asarray([samples[weld == i].mean(0) for i in weld])
+    # At chipped atlas boundaries a texel can pick up the adjoining green deck.
+    # Blend the large-scale variation toward the colour measured inside the wall.
+    tint = .35 * samples + .65 * np.array([94., 104., 99.])
+    scans = ROOT / "references/kampong-glam-lanes"
+    neutral = np.median(np.asarray(Image.open(scans / "concrete-colour.jpg")), axis=(0, 1))
+    colours = np.clip(((tint + 14.025) / (neutral + 14.025)) ** 2.4, 0, 1)
+
+    # A sealed mineral finish shows fine aggregate with shallower contrast than the raw scan.
+    colour = Image.open(scans / "concrete-colour.jpg").convert("RGB")
+    neutral_patch = Image.new("RGB", colour.size, tuple(neutral.astype(int)))
+    encoded = BytesIO()
+    Image.blend(neutral_patch, colour, .48).save(encoded, format="JPEG", quality=92)
+    image_view = model.append_view(encoded.getvalue())
+    doc["images"].append({"bufferView": image_view, "mimeType": "image/jpeg"})
+    doc["textures"].append({"source": len(doc["images"]) - 1})
+    colour_map = {"index": len(doc["textures"]) - 1}
+
+    # Use the long axis for U so the grain flows across the three slightly angled panels.
+    upright_uv = np.column_stack([points[:, 2] - points[:, 2].min(),
+                                  points[:, 1].max() - points[:, 1]]) / .88
+    position = model.attribute(points, "VEC3", 5126)
+    doc["accessors"][position].update(min=points.min(0).tolist(), max=points.max(0).tolist())
+    material = {"name": "SkyPark shaded parapet face", "pbrMetallicRoughness": {
+        "baseColorTexture": colour_map, "metallicFactor": 0.,
+        "metallicRoughnessTexture": model.texture("render", "surface"), "roughnessFactor": .86},
+        "normalTexture": {**model.texture("render", "normal"), "scale": .28},
+        "extras": {"finish": "Estimated mineral finish. Concrete Floor 02 by Poly Haven (CC0)."}}
+    mesh["primitives"].append({"attributes": {"POSITION": position,
+        "NORMAL": model.attribute(normals, "VEC3", 5126),
+        "COLOR_0": model.attribute(colours.astype("<f4"), "VEC3", 5126),
+        "TEXCOORD_0": model.attribute(upright_uv.astype("<f4"), "VEC2", 5126)},
+        "indices": model.attribute(local.ravel().astype("<u2"), "SCALAR", 5123),
+        "material": len(doc["materials"])})
+    doc["materials"].append(material)
 
 
 def bake(raw):
@@ -60,7 +122,7 @@ def bake(raw):
         "extras": {"finish": "Estimated painted finish, Poly Haven " + SCANS["render"]["asset"] + " (CC0)"}}
     position = model.attribute(verts, "VEC3", 5126)
     doc["accessors"][position].update(min=verts.min(0).tolist(), max=verts.max(0).tolist())
-    existing = np.delete(triangles, TOP_FACES, axis=0)
+    existing = np.delete(triangles, TOP_FACES + SIDE_FACES, axis=0)
     old_acc = doc["accessors"][shell["indices"]]
     size = existing.nbytes
     view = doc["bufferViews"][old_acc["bufferView"]]
@@ -73,6 +135,7 @@ def bake(raw):
         "TEXCOORD_0": model.attribute(np.asarray(uv, "<f4"), "VEC2", 5126)},
         "indices": model.attribute(faces.ravel(), "SCALAR", 5123), "material": len(doc["materials"])})
     doc["materials"].append(material)
+    finish_inner_wall(model, mesh, shell, triangles[SIDE_FACES])
     return model.finish()
 
 
