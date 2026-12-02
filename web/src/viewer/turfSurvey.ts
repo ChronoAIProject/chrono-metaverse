@@ -3,12 +3,19 @@ import type { SurfaceRaster, TurfColorSurvey } from '../core/environment';
 import type { GeoReference } from './geography';
 
 /** Bed colour and grass blades sample the same patch at the same world position. */
-export const turfCoordinates = /* glsl */ `
+export const turfSampling = /* glsl */ `
   float turfCoordinates(vec2 metres, out vec2 uvA, out vec2 uvB) {
     vec2 offsets = vec2(surfaceField(metres*.067), surfaceField(metres*.083+19.4));
     uvA = metres/4.2 + offsets*1.4;
     uvB = mat2(.6,-.8,.8,.6)*metres/4.2 + offsets.yx*.91;
     return smoothstep(.22,.78,surfaceField(metres*.21+offsets));
+  }
+  vec3 aerialTurfColor(vec3 scan, vec3 photo) {
+    const vec3 luma = vec3(.2126, .7152, .0722);
+    // Centre the red-green difference on the median of the visible lawns and limit the influence of deep aerial shadows.
+    float warmth = clamp((photo.r - photo.g) / max(dot(photo, luma), .015) + .20, -.45, .45);
+    vec3 tinted = scan * (1.0 + warmth * vec3(.95, -.29, -.70));
+    return tinted * (dot(scan, luma) / max(dot(tinted, luma), .000001));
   }
 `;
 

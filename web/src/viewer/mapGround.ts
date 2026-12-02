@@ -1,6 +1,6 @@
 import type { OffshorePatch } from './offshoreWater';
 import { offshoreLight, offshoreRadiance, offshoreSamplers } from './offshoreWater';
-import { turfCoordinates } from './turfSurvey';
+import { turfSampling } from './turfSurvey';
 import { surfaceNoise } from './surfaceVariation';
 import * as THREE from 'three';
 import detailUrl from '../assets/geography/surface-detail.webp';
@@ -208,7 +208,7 @@ export function urbanGroundMaterial(detail: THREE.Texture, shadow: THREE.Color) 
       );
     shader.fragmentShader =
       surfaceNoise +
-      turfCoordinates +
+      turfSampling +
       'uniform vec3 groundShadow;\nuniform sampler2D groundDetail;\nvarying vec2 groundMeters;\n' +
       shader.fragmentShader
         .replace(
@@ -249,7 +249,7 @@ export function urbanGroundMaterial(detail: THREE.Texture, shadow: THREE.Color) 
         float blend = turfCoordinates(groundMeters, uvA, uvB);
         vec3 scan = mix(texture2D(turfScan,uvA).rgb,texture2D(turfScan,uvB).rgb,blend);
         // Retain parcel-scale variation from the aerial photo under the scanned surface.
-        vec3 scannedTurf = scan * turfReflectanceScale * mix(1.0,luminance/.148,.55);
+        vec3 scannedTurf = aerialTurfColor(scan, photo) * turfReflectanceScale * mix(1.0,luminance/.148,.55);
         float scanWeight = .75*turfCoverage*nearGround;
         photo = mix(photo, scannedTurf, scanWeight);
         #ifdef TURF_SKY_OCCLUSION
