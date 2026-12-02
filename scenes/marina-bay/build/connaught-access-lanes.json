@@ -1,0 +1,29 @@
+{
+  "entityId": "bay.connaught-access-lanes",
+  "label": "康乐通道 · 公园车道",
+  "kind": "structure",
+  "layer": "ext",
+  "regionId": "marina-bay-exterior",
+  "bounds": {
+    "min": [
+      379.5547839520147,
+      -60.20859389321688,
+      1171.0485832409279
+    ],
+    "max": [
+      417.3348750789232,
+      -60.16570630735806,
+      1233.4797350470872
+    ]
+  },
+  "assetHash": "49d52b1a9dea80da2d143897ae9cf26d524dfdf48cd3fd393605f00ecc6fc6b9",
+  "material": {
+    "shading": "albedo"
+  },
+  "props": {
+    "background": true,
+    "surfaceRole": "landscape",
+    "attribution": "© OpenStreetMap contributors. Existing South court asphalt scans.",
+    "survey": "© OpenStreetMap contributors, ODbL-1.0. Surface driveways 256153685 v7 and 737008021 v5, both tagged asphalt. Singapore Land Authority OneMap orthophoto checked at zoom 20. The covered parking aisle is excluded. The width, shoulder wear and dry asphalt colour are visual estimates."
+  }
+}
