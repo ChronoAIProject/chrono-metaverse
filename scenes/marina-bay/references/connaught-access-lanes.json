@@ -1,0 +1,78 @@
+{
+  "source": "© OpenStreetMap contributors, ODbL-1.0. Surface driveways 256153685 v7 and 737008021 v5, both tagged asphalt. Singapore Land Authority OneMap orthophoto checked at zoom 20. The covered parking aisle is excluded. The width, shoulder wear and dry asphalt colour are visual estimates.",
+  "longitudeLatitude": [
+    [
+      [
+        103.8544445,
+        1.2913945999999998
+      ],
+      [
+        103.85418159999999,
+        1.2915038
+      ]
+    ],
+    [
+      [
+        103.85418159999999,
+        1.2915038
+      ],
+      [
+        103.85416379999998,
+        1.2915258000000003
+      ],
+      [
+        103.85416259999998,
+        1.2915567
+      ],
+      [
+        103.8542677,
+        1.2918065999999997
+      ],
+      [
+        103.85430199999999,
+        1.2918882
+      ],
+      [
+        103.8543182,
+        1.2920087999999998
+      ]
+    ]
+  ],
+  "localXZ": [
+    [
+      379.703144,
+      1173.105796
+    ],
+    [
+      411.279336,
+      1175.297754
+    ],
+    [
+      413.928511,
+      1176.978214
+    ],
+    [
+      415.136779,
+      1180.176993
+    ],
+    [
+      412.788756,
+      1210.091264
+    ],
+    [
+      412.023994,
+      1219.858543
+    ],
+    [
+      414.535126,
+      1233.078817
+    ]
+  ],
+  "groundHeightPlane": [
+    -6.203391774223843e-05,
+    -0.00018966903686842908,
+    -59.95194952883468
+  ],
+  "groundSource": "938 ray hits on landscape.contact-0-2. Coefficients multiply local X, Z and 1 to give the surface Y in metres.",
+  "asphaltSource": "40615d080e0670cf0dcc8c7ae401e66bc7ebf39e26a2ebd06e385283531b30d7"
+}
