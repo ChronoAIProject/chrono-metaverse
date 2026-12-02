@@ -12,7 +12,7 @@
     "radius": 600,
     "rmsGravitySlope": 0.04,
     "gravityWaveFrom": 198.45,
-    "rmsRippleSlope": 0.207,
+    "rmsRippleSlope": 0.135,
     "reflectance": [
       0.018774,
       0.029661,
@@ -45,7 +45,15 @@
         "https://commons.wikimedia.org/wiki/File:Walking_in_SINGAPORE_-_Suntec_City_to_Marina_Bay_-_4K_60fps_(UHD).webm"
       ]
     },
-    "ripples": "The original short-wave RMS slope of 0.115 was fitted to three daytime photographs. The previous morning setting used 0.1725. At the fully exposed end the slope is now 0.207. A mapped multiplier ramps from 0.58 to 1.20 times the previous slope between 35 and 400 m of upwind water. This fit uses seven daytime views in different weather. Large reflection contrast moved closer in six, while one museum-side view lost contrast. The polygon and upstream building shelter terms still apply. The short-wave strength also varies across elongated wind patches. The 24 m crosswind and 82 m downwind scales and 0.36 to 1.12 gain range are visual estimates. The same gain applies to resolved ripples and their unresolved slope variance.",
+    "ripples": "The original short-wave RMS slope of 0.115 was fitted to three daytime photographs. The previous morning setting used 0.1725. The exposed-water fit from seven photographs used a slope of 0.207. A mapped multiplier ramps from 0.58 to 1.20 times the previous slope between 35 and 400 m of upwind water. This fit uses seven daytime views in different weather. Large reflection contrast moved closer in six, while one museum-side view lost contrast. The polygon and upstream building shelter terms still apply. The short-wave strength also varies across elongated wind patches. The 24 m crosswind and 82 m downwind scales and 0.36 to 1.12 gain range are visual estimates. The same gain applies to resolved ripples and their unresolved slope variance.",
+    "daylightRipples": {
+      "method": "Select a calmer daylight display from full-view trials at 100%, 65% and 35% of the exposed short-wave slope. At 65% the quay and pier reflections read as connected shapes in motion and the foreground still shows short crests. This is a visual choice for the scene weather.",
+      "reference": "https://www.coxarchitecture.com.au/project/jubilee-bridge/",
+      "photographs": [
+        "209139_00_N11",
+        "209139_00_N10"
+      ]
+    },
     "rippleReference": "https://commons.wikimedia.org/?curid=152986183",
     "method": "Fit the metre-scale gravity-wave slope to open-water contrast in 12 windows per photograph. Compare the 1\u20133, 3\u20139 and 9\u201327 pixel bands after local brightness normalization. A slope of 0.04 improves all three bands in both fitted views. This represents one daylight water state over the reflectance sample area.",
     "photographs": [
