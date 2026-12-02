@@ -85,7 +85,11 @@ export function groundSurfaceMaterial(kind: GroundLayer['material'], paverGrain 
            vec3 dryRadiance = radiance;
            #include <lights_fragment_maps>
            iblIrradiance = dryIrradiance;
-           radiance = mix(dryRadiance, radiance, film);`,
+           float reflectedFilm = film;
+           #ifdef HAS_GROUND_SKY
+             reflectedFilm *= groundSkyVisibility;
+           #endif
+           radiance = mix(dryRadiance, radiance, reflectedFilm);`,
         );
       }
     }
@@ -199,15 +203,20 @@ export function applyGroundSkyOcclusion(
         '#include <begin_vertex>\ngroundSkyUv = (groundSkyTransform * vec3(position.x, -position.z, 1.0)).xy;',
       );
     shader.fragmentShader =
-      'uniform sampler2D groundSky;\nuniform float groundSkyStrength;\nvarying vec2 groundSkyUv;\n' +
-      shader.fragmentShader.replace(
-        '#include <aomap_fragment>',
-        `#include <aomap_fragment>
-        vec2 edgeDistance = min(groundSkyUv, 1.0 - groundSkyUv);
-        float cover = smoothstep(0.0, 0.016, min(edgeDistance.x, edgeDistance.y));
-        float blocked = texture2D(groundSky, groundSkyUv).r * cover;
-        reflectedLight.indirectDiffuse *= 1.0 - groundSkyStrength * blocked;`,
-      );
+      '#define HAS_GROUND_SKY\nuniform sampler2D groundSky;\nuniform float groundSkyStrength;\nvarying vec2 groundSkyUv;\n' +
+      shader.fragmentShader
+        .replace(
+          '#include <lights_fragment_begin>',
+          `vec2 edgeDistance = min(groundSkyUv, 1.0 - groundSkyUv);
+           float cover = smoothstep(0.0, 0.016, min(edgeDistance.x, edgeDistance.y));
+           float blocked = texture2D(groundSky, groundSkyUv).r * cover;
+           float groundSkyVisibility = 1.0 - groundSkyStrength * blocked;
+           #include <lights_fragment_begin>`,
+        )
+        .replace(
+          '#include <aomap_fragment>',
+          '#include <aomap_fragment>\nreflectedLight.indirectDiffuse *= groundSkyVisibility;',
+        );
   };
   material.needsUpdate = true;
 }
