@@ -2664,5 +2664,61 @@
       "版权": "Roads © OpenStreetMap contributors (ODbL). Map Data © Singapore Land Authority / OneMap. Asphalt 01 by Poly Haven (CC0).",
       "道路材质": "中心线与车道数取自 OSM。沥青色调参考 OneMap 航片，路宽与标线间距为估值。"
     }
+  },
+  {
+    "entityId": "bay.esplanade-park-lateral-branches",
+    "label": "滨海公园 · 树冠侧枝",
+    "kind": "structure",
+    "regionId": "marina-bay-exterior",
+    "layer": "ext",
+    "assetHash": "1c299f48eff00a873e38f4bf8d74060fba6acec805dad1c41829b9f14728016a",
+    "bounds": {
+      "min": [
+        508.31182264059515,
+        -59.44496374344735,
+        670.9001837084296
+      ],
+      "max": [
+        582.8726673944367,
+        -49.4507377327246,
+        1160.0047212558236
+      ]
+    },
+    "material": {
+      "shading": "albedo"
+    },
+    "props": {
+      "background": true,
+      "surfaceRole": "landscape",
+      "树形素材": "Poly Haven · Jacaranda Tree · CC0。按园区树位、冠幅和朝向配准原扫描的侧枝。"
+    }
+  },
+  {
+    "entityId": "bay.esplanade-drive-lateral-branches",
+    "label": "滨海大道 · 树冠侧枝",
+    "kind": "structure",
+    "regionId": "marina-bay-exterior",
+    "layer": "ext",
+    "assetHash": "10de1803a29812a2a846841c6dff8f515892ec82bc49e128fe31d601a13f088e",
+    "bounds": {
+      "min": [
+        438.32266878023944,
+        -58.87890853815904,
+        835.308064994676
+      ],
+      "max": [
+        517.6845645337017,
+        -49.00585364909847,
+        1110.0915790919344
+      ]
+    },
+    "material": {
+      "shading": "albedo"
+    },
+    "props": {
+      "background": true,
+      "surfaceRole": "landscape",
+      "树形素材": "Poly Haven · Jacaranda Tree · CC0。按园区树位、冠幅和朝向配准原扫描的侧枝。"
+    }
   }
 ]
