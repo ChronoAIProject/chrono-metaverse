@@ -95,7 +95,16 @@ export function applyTurfSurvey(
             float turfCoverage = inSurvey ? clamp((surveySample.a * 255.0 - 128.0) / 127.0, 0.0, 1.0) : 0.0;
             turfGain *= mix(vec3(1.0), turfScale, turfCoverage);
           #endif
-          if (inSurvey) diffuseColor.rgb *= turfGain;`,
+          // Polygon UVs are metres. Compute derivatives before the parcel boundary branch.
+          vec2 dx = dFdx(vMapUv), dy = dFdy(vMapUv);
+          float pixelMetres = sqrt(abs(dx.x * dy.y - dx.y * dy.x));
+          if (inSurvey) {
+            diffuseColor.rgb *= turfGain;
+            // As each pixel covers more grass, let the underlying imagery carry its colour.
+            vec2 edge = min(turfSurveyUv, 1.0 - turfSurveyUv) * vec2(textureSize(turfSurvey, 0));
+            float coverage = smoothstep(0.0, 2.0, min(edge.x, edge.y));
+            diffuseColor.a *= mix(1.0, 0.40, coverage * smoothstep(0.25, 1.25, pixelMetres));
+          }`,
           );
       };
       material.needsUpdate = true;
