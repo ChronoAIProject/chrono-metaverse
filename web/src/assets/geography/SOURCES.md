@@ -21,4 +21,6 @@
 python scenes/marina-bay/scripts/bake-streamed-turf.py web/src/assets/geography scenes/marina-bay/references/ground-cover web/src/assets/geography
 ```
 
+带草坪覆盖图的地形和草叶使用同一张公园草色图。烘焙时将短草、阔叶草的平均线性色值向参考色校正一半（对数尺度），再校准全图平均反射率。局部草种分布与混色强度为美术估计。在上述命令末尾加 `--park-lawn` 可生成 `turf-park-color.webp`。
+
 [Grass 004](https://ambientcg.com/a/Grass004) · [Grass Ground](https://polyhaven.com/a/grass_ground) · [Leafy Grass](https://polyhaven.com/a/leafy_grass)
