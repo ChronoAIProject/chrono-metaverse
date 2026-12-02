@@ -7,8 +7,10 @@ from pathlib import Path
 import numpy as np
 from PIL import Image
 from scipy.ndimage import gaussian_filter
+from scipy.spatial import cKDTree
 
 from coastal_finishes import Model
+from east_crown_margins import append_margin_trees
 
 ROOT = Path(__file__).resolve().parents[1]
 ASSETS = ROOT / "assets"
@@ -60,14 +62,19 @@ def bake():
     attrs = primitive["attributes"]
     points = model.read(attrs["POSITION"], 3)
     colors = model.read(attrs["COLOR_0"], 4)
-    # The original skirt is the lowest 1.7 m of the surveyed envelope.
-    # Crown tops retain their aerial colour. Lower layers admit more branch openings.
-    height = np.clip((points[:, 1] - 1.7) / 4., 0, 1)
-    colors[:, 3] = np.rint(255 * (.62 + .38 * height))
+    # Low outward-facing cells include the space below the nearest crown.
+    # Use the height of adjoining foliage to find the lower edge of each stand.
+    x, y, z = points.T
+    ground_positions = points[:, [0, 2]]
+    neighbours = cKDTree(ground_positions).query_ball_point(ground_positions, 7.0)
+    crown_height = np.array([y[indices].max() for indices in neighbours])
+    relative_height = np.clip(y / np.maximum(crown_height, 1.0), 0, 1)
+    cover = np.clip((relative_height - .20) / .57, 0, 1)
+    cover = cover * cover * (3 - 2 * cover)
+    colors[:, 3] = np.rint(255 * (.26 + .74 * cover))
     attr_index = model.attribute(colors, "VEC4", 5121)
     model.doc["accessors"][attr_index]["normalized"] = True
     attrs["COLOR_0"] = attr_index
-    x, y, z = points.T
     uv = np.column_stack((.89 * x + .46 * z + .49 * y, -.46 * x + .89 * z + .32 * y)) / 16
     attrs["TEXCOORD_0"] = model.attribute(uv.astype("<f4"), "VEC2", 5126)
     model.doc["images"] = [dict(bufferView=model.append_view(cluster_texture()), mimeType="image/png")]
@@ -75,7 +82,7 @@ def bake():
     material = model.doc["materials"][primitive["material"]]
     material.update(alphaMode="MASK", alphaCutoff=.46)
     material["pbrMetallicRoughness"]["baseColorTexture"] = dict(index=0)
-    blob = model.finish()
+    blob = append_margin_trees(model.finish(), (ASSETS / (STAND + ".glb")).read_bytes(), points, colors)
     digest = hashlib.sha256(blob).hexdigest()
     (ASSETS / (digest + ".glb")).write_bytes(blob)
     build = ROOT / "build/east-reservoir-canopy.json"
