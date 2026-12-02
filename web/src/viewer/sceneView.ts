@@ -728,6 +728,7 @@ export class SceneView {
       animateCanopy ? this.canopyBounds : undefined,
       groundY,
       this.drawScale.allowsExtraMapDetail,
+      1 / this.camera.projectionMatrix.elements[0]!,
     );
     this.localSun.beginFrame(
       this.citySun.keyLight,

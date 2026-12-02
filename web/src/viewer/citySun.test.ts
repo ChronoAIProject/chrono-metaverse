@@ -167,6 +167,34 @@ it('keeps a level skyline view and a ground-level walking view on their orbit ta
   }
 });
 
+it('covers the ground across a wide city overlook and returns to the bay map at street level', () => {
+  const lighting = new CitySun();
+  const light = new THREE.DirectionalLight();
+  light.position.set(0.55, 0.74, 0.38);
+  lighting.setLight(light);
+  const renderer = { shadowMap: {} } as THREE.WebGLRenderer;
+  const focus = new THREE.Vector3();
+  lighting.update(
+    renderer,
+    new THREE.Vector3(0, 340, 1520),
+    focus,
+    false,
+    undefined,
+    0,
+    false,
+    0.88,
+  );
+  light.updateMatrixWorld();
+  light.shadow.updateMatrices(light);
+  const farDownSun = light.position.clone().normalize().multiplyScalar(-1200);
+  for (const point of [new THREE.Vector3(1100, 120, 0), farDownSun]) {
+    expect(light.shadow.getFrustum().containsPoint(point)).toBe(true);
+  }
+  lighting.update(renderer, new THREE.Vector3(0, 4, 1520), focus, false, undefined, 0, false, 0.88);
+  expect(light.shadow.camera.right).toBe(760);
+  expect(light.shadow.camera.far).toBe(2100);
+});
+
 it('redraws a stationary wide shadow when the available sampling tier changes', () => {
   const sun = new CitySun();
   const light = new THREE.DirectionalLight();
