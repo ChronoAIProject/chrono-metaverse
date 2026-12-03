@@ -61,6 +61,11 @@ export class CloudLight {
     this.uniforms.cloudReady.value = false;
   }
 
+  applyWater(material: THREE.ShaderMaterial) {
+    Object.assign(material.uniforms, this.uniforms);
+    material.defines.WATER_CLOUD_LIGHT = 1;
+  }
+
   apply(material: THREE.Material, receiver: 'model' | 'aerial' | 'ground' = 'model') {
     const aerial = receiver === 'aerial';
     if (material.userData.waterSurface || (material.transparent && receiver === 'model')) return;
