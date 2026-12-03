@@ -733,6 +733,9 @@ export default function build(base: BuildBase, kit: Kit) {
       readFileSync(new URL('./city-street-trees.json', import.meta.url), 'utf8'),
     );
     entities.push(...streetTrees);
+    entities.push(...JSON.parse(
+      readFileSync(new URL('./inland-public-trees.json', import.meta.url), 'utf8'),
+    ));
     // The coastal survey is already projected into the final member coordinate system.
     const coastalPath: EntityBody[] = JSON.parse(
       readFileSync(new URL('./conservatory-waterfront-path.json', import.meta.url), 'utf8'),
