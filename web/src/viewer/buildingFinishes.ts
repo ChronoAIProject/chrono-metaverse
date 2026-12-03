@@ -145,21 +145,42 @@ export const buildingFinishShader = /* glsl */ `
     }
     return sampleColor;
   }
-  vec3 buildingRoof(vec2 metres, float seed, float lowRise) {
-    float index = seed < .36 ? 7.0 : 9.0;
-    if (lowRise > .5 && seed > .62) index = 8.0;
-    vec2 repeatSize = index == 7.0 ? vec2(6.4,5.0) : (index == 8.0 ? vec2(3.4,3.4) : vec2(5.5));
+  vec3 buildingRoof(vec2 metres, float seed, float height) {
+    // Select a continuous finish for each footprint, including its split tile pieces.
+    uint key = suiteHash(ivec2(0), uint(seed * 1024.0));
+    float choice = float(key & 255u) / 256.0;
+    float tone = float((key >> 8u) & 255u) / 255.0;
+    bool pitchedTile = height < 16.0 && choice < .22;
+    bool sheet = !pitchedTile && choice >= .70;
+    float layer = pitchedTile ? 8.0 : (sheet ? 7.0 : 9.0);
+    vec2 span = finishSpan[int(layer)];
     vec2 phase = vec2(fract(seed*13.0),fract(seed*39.0));
-    // Give each roof one laying direction, shared by all sheet and slate courses.
-    mat2 turn = fract(seed*23.) < .5 ? mat2(0.,1.,-1.,0.) : mat2(1.);
-    vec2 uv = turn*metres/repeatSize+phase;
-    float patches = surfaceField(metres*.10+phase*27.0);
-    vec3 roof = texture(buildingFinishes,vec3(uv,index)).rgb;
-    if (index == 9.0) {
-      vec3 concrete = texture(buildingFinishes,vec3(uv+vec2(.43,.62),index)).rgb;
-      roof = mix(roof,concrete,smoothstep(.27,.72,patches));
+    mat2 turn = (key & 65536u) == 0u ? mat2(0.,1.,-1.,0.) : mat2(1.);
+    vec2 field = turn * metres;
+    vec2 uv = field / span + phase;
+    float patchWeight = surfaceField(field / 17.0 + phase * 27.0);
+    vec3 texel = texture(buildingFinishes, vec3(uv, layer)).rgb;
+    if (!sheet && !pitchedTile) {
+      vec3 second = texture(buildingFinishes, vec3(vec2(-uv.y,uv.x) + phase.yx, layer)).rgb;
+      texel = mix(texel, second, smoothstep(.28,.72,patchWeight));
     }
-    float wear = .68*patches+.32*surfaceField(metres*.34+phase);
-    return roof*(vec3(1.)+(wear-.5)*vec3(.66,.55,.43));
+    // Remove the scan's average dye before applying the roof covering's reflectance.
+    float luma = dot(texel,vec3(.2126,.7152,.0722));
+    float mean = pitchedTile ? .200 : (sheet ? .177 : .170);
+    float grain = mix(1.0,clamp(luma/mean,.35,2.4),pitchedTile ? .70 : .38);
+    vec3 cover;
+    if (pitchedTile) {
+      cover = mix(vec3(.23,.095,.056),vec3(.29,.19,.14),tone);
+    } else if (sheet) {
+      cover = mix(vec3(.16,.19,.20),vec3(.35,.37,.38),tone);
+    } else if (choice < .26) {
+      cover = mix(vec3(.085,.094,.101),vec3(.16,.17,.17),tone);
+    } else if (choice < .53) {
+      cover = mix(vec3(.21,.20,.18),vec3(.34,.32,.28),tone);
+    } else {
+      cover = mix(vec3(.26,.27,.26),vec3(.41,.40,.37),tone);
+    }
+    float wear = .70 * patchWeight + .30 * surfaceField(field / 4.0 + phase);
+    return mix(texel,cover * grain,.68) * mix(.78,1.14,wear);
   }
 `;
