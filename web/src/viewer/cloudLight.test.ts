@@ -2,6 +2,7 @@ import * as THREE from 'three';
 import { expect, it, vi } from 'vitest';
 import { CloudLight } from './cloudLight';
 import { IDENTITY_PLACEMENT, placePoint } from '../core/scene';
+import { applyGroundSkyOcclusion } from './groundSurface';
 import { LocalSunShadow } from './localSunShadow';
 import { urbanGroundMaterial } from './mapGround';
 
@@ -83,7 +84,14 @@ it('modulates direct light in both shadow branches and preserves shaded aerial g
   local.apply(model);
   cloud.apply(model);
   const shader = compile(model).fragmentShader;
-  expect(shader.match(/directLight\.color \*= cloudSunlight\(\)/g)).toHaveLength(2);
+  expect(shader).toContain('reflectedLight.directDiffuse *= solarGain');
+  expect(shader).toContain('reflectedLight.directSpecular *= solarGain');
+  const turf = new THREE.MeshStandardMaterial({ transparent: true });
+  cloud.apply(turf, 'ground');
+  applyGroundSkyOcclusion(turf, new THREE.Texture(), new THREE.Matrix3(), 0.65);
+  const turfShader = compile(turf).fragmentShader;
+  expect(turfShader).toContain('float groundSkyVisibility =');
+  expect(turfShader).toContain('reflectedLight.indirectDiffuse *= groundSkyVisibility;');
   const ground = urbanGroundMaterial(new THREE.Texture(), new THREE.Color());
   cloud.apply(ground, 'aerial');
   expect(compile(ground).fragmentShader).toContain('getShadowMask()*cloudSunlight()');

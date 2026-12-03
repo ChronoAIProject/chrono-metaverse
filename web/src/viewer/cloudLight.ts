@@ -109,10 +109,17 @@ export class CloudLight {
           'outgoingLight *= mix(1.0,cloudSunlight(),cloudDirectFraction);\n#include <opaque_fragment>',
         );
       } else {
-        const anchor = 'getDirectionalLightInfo( directionalLight, directLight );';
-        shader.fragmentShader = shader.fragmentShader
-          .replace('#include <lights_fragment_begin>', THREE.ShaderChunk.lights_fragment_begin)
-          .replaceAll(anchor, anchor + '\ndirectLight.color *= cloudSunlight();');
+        // The daylight setup has one directional source. Attenuate its direct
+        // lobes after either shadow path and keep the chunks available to ground hooks.
+        shader.fragmentShader = shader.fragmentShader.replace(
+          '#include <lights_fragment_end>',
+          `#include <lights_fragment_end>
+          #if NUM_DIR_LIGHTS == 1 && NUM_POINT_LIGHTS == 0 && NUM_SPOT_LIGHTS == 0 && NUM_RECT_AREA_LIGHTS == 0
+            float solarGain = cloudSunlight();
+            reflectedLight.directDiffuse *= solarGain;
+            reflectedLight.directSpecular *= solarGain;
+          #endif`,
+        );
       }
     };
   }
