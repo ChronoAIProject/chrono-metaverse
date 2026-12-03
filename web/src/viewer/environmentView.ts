@@ -1,4 +1,4 @@
-import type { ExternalAccess } from '../core/externalSource';
+import { reliefForMap, type ExternalAccess, type ReliefGrid } from '../core/externalSource';
 import * as THREE from 'three';
 import { decodeSkyRadiance, skyRadiance, waterSkyRadiance } from './skyRadiance';
 import { twilightSky } from './hologram';
@@ -13,6 +13,7 @@ import type { GroundAir } from './mapGround';
 
 export interface MemberSurfaces {
   readonly spaceId: string;
+  readonly relief?: ReliefGrid;
   readonly groundAir?: GroundAir;
   readonly water?: OffshoreWater;
   readonly turf?: TurfColorSurvey;
@@ -127,6 +128,7 @@ export class EnvironmentView {
     this.isCurrent = isCurrent;
     let selected: {
       environment: Environment;
+      terrain?: ReturnType<typeof reliefForMap>;
       spaceId: string;
       placement: Placement;
       entity: string;
@@ -136,8 +138,16 @@ export class EnvironmentView {
       for (const entity of member.view.entities) {
         const environment = environmentOf(entity);
         if (environment) {
+          let terrain: ReturnType<typeof reliefForMap>;
+          if (environment.map) {
+            for (const candidate of member.view.entities) {
+              terrain = reliefForMap(candidate, entity.entityId);
+              if (terrain) break;
+            }
+          }
           selected = {
             environment,
+            terrain,
             spaceId: member.spaceId,
             placement: member.placement,
             entity: entity.entityId,
@@ -166,10 +176,13 @@ export class EnvironmentView {
         this.yaw = THREE.MathUtils.degToRad((environment.sky?.yaw ?? 0) + placement.rotation);
         if (environment.map) {
           this.map = new GeographicMap(
-            environment.map,
+            selected.terrain
+              ? { ...environment.map, relief: selected.terrain.grid }
+              : environment.map,
             this.host,
             {
               entity: selected.entity,
+              reliefCredit: selected.terrain?.credit,
               access: selected.access,
               hologram,
             },
@@ -179,7 +192,8 @@ export class EnvironmentView {
           );
           if (
             !hologram &&
-            (this.map.groundAtmosphere ||
+            (selected.terrain ||
+              this.map.groundAtmosphere ||
               this.map.offshore ||
               environment.map.turfColorSurvey ||
               environment.map.groundSkyOcclusion ||
@@ -189,6 +203,7 @@ export class EnvironmentView {
           ) {
             this.surfaces = {
               spaceId: selected.spaceId,
+              relief: selected.terrain?.grid,
               groundAir: this.map.groundAtmosphere,
               water: this.map.offshore,
               waterBodyColor: environment.map.waterBodyColor,

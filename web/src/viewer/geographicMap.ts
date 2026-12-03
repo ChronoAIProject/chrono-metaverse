@@ -107,7 +107,12 @@ export class GeographicMap {
   constructor(
     private readonly config: MapConfig,
     private readonly host: HTMLElement,
-    private readonly resource?: { entity: string; access?: ExternalAccess; hologram?: boolean },
+    private readonly resource?: {
+      entity: string;
+      access?: ExternalAccess;
+      hologram?: boolean;
+      reliefCredit?: import('../core/externalSource').SourceCredit;
+    },
     providerCreditsHost = host,
     private readonly sampling = { pixelRatio: 1, anisotropy: 4 },
     loadTexture?: (hash: string) => Promise<THREE.Texture>,
@@ -191,6 +196,7 @@ export class GeographicMap {
     heading.textContent = '地图来源';
     this.credit.append(heading);
     for (const source of config.sources) this.credit.append(sourceCredit(source));
+    if (resource?.reliefCredit) this.credit.append(sourceCredit(resource.reliefCredit));
     if (config.turfColorSurvey?.credit)
       this.credit.append(sourceCredit(config.turfColorSurvey.credit));
     providerCreditsHost.append(this.credit);
@@ -284,6 +290,8 @@ export class GeographicMap {
         box.expandByPoint(
           this.reference.point(west + ((east - west) * x) / 4, south + ((north - south) * y) / 4),
         );
+    const relief = this.reference.relief;
+    if (relief?.intersects([west, south, east, north])) box.expandByScalar(relief.peak);
     const direction = ecef((west + east) / 2, (south + north) / 2);
     direction.z *= POLAR_TO_EQUATORIAL_SCALE;
     const value: Node = {
@@ -326,7 +334,9 @@ export class GeographicMap {
   }
 
   private geometry(node: Node): THREE.BufferGeometry {
-    const divisions = node.z < 5 ? 32 : node.z < 10 ? 16 : 4;
+    const base = node.z < 5 ? 32 : node.z < 10 ? 16 : 4;
+    const relief = this.reference.relief;
+    const divisions = relief?.subdivisions(tileBounds(node), base) ?? base;
     const positions: number[] = [],
       uv: number[] = [],
       indices: number[] = [];
@@ -337,7 +347,9 @@ export class GeographicMap {
           node.y + row / divisions,
           node.z,
         );
-        positions.push(...this.reference.point(lon, lat).sub(node.center).toArray());
+        positions.push(
+          ...this.reference.point(lon, lat, relief?.sample(lon, lat)).sub(node.center).toArray(),
+        );
         uv.push(col / divisions, 1 - row / divisions);
       }
     }

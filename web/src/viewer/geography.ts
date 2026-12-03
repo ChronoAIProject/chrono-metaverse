@@ -1,6 +1,6 @@
 import * as THREE from 'three';
 import type { TileSource } from '../core/environment';
-import type { GeographicReference } from '../core/externalSource';
+import type { GeographicReference, ReliefGrid } from '../core/externalSource';
 
 export const EARTH_RADIUS = 6378137;
 const ECCENTRICITY_SQUARED = 6.6943799901413165e-3;
@@ -74,8 +74,55 @@ export function ecef(longitude: number, latitude: number, height = 0): THREE.Vec
   );
 }
 
+/** A small resident field lets ground meshes and building workers sample the same land surface. */
+class RegionalRelief {
+  private readonly samples: string;
+  readonly peak: number;
+  constructor(private readonly grid: ReliefGrid) {
+    this.samples = atob(grid.metres);
+    let peak = 0;
+    for (let i = 0; i < this.samples.length; i++) peak = Math.max(peak, this.samples.charCodeAt(i));
+    this.peak = peak;
+  }
+
+  intersects([west, south, east, north]: readonly [number, number, number, number]) {
+    const b = this.grid.bounds;
+    return west < b[2] && east > b[0] && south < b[3] && north > b[1];
+  }
+
+  subdivisions(bounds: readonly [number, number, number, number], base: number) {
+    if (!this.intersects(bounds)) return base;
+    const g = this.grid,
+      b = g.bounds;
+    const samples = Math.max(
+      ((bounds[2] - bounds[0]) * (g.width - 1)) / (b[2] - b[0]),
+      ((bounds[3] - bounds[1]) * (g.height - 1)) / (b[3] - b[1]),
+    );
+    return Math.max(base, Math.min(32, 2 ** Math.ceil(Math.log2(samples))));
+  }
+
+  sample(lon: number, lat: number): number {
+    const {
+      bounds: [west, south, east, north],
+      width,
+      height,
+    } = this.grid;
+    if (lon < west || lon > east || lat < south || lat > north) return 0;
+    const x = ((lon - west) / (east - west)) * (width - 1),
+      y = ((north - lat) / (north - south)) * (height - 1);
+    const ix = Math.min(width - 2, Math.floor(x)),
+      iy = Math.min(height - 2, Math.floor(y));
+    const i = iy * width + ix,
+      t = x - ix;
+    const row = (k: number) =>
+      THREE.MathUtils.lerp(this.samples.charCodeAt(k), this.samples.charCodeAt(k + 1), t);
+    return THREE.MathUtils.lerp(row(i), row(i + width), y - iy);
+  }
+}
+
 /** WGS84 地心坐标与成员米制坐标共用同一参考，不让地球模型参与主体取景。 */
 export class GeoReference {
+  readonly relief?: RegionalRelief;
   readonly center: THREE.Vector3;
   readonly ecefOrigin: THREE.Vector3;
   readonly rotation: THREE.Matrix4;
@@ -83,6 +130,7 @@ export class GeoReference {
   readonly origin: THREE.Vector3;
 
   constructor(map: GeographicReference & { readonly sources?: readonly TileSource[] }) {
+    if (map.relief) this.relief = new RegionalRelief(map.relief);
     this.origin = new THREE.Vector3(...map.origin);
     this.ecefOrigin = ecef(map.longitude, map.latitude);
     const lon = rad(map.longitude),

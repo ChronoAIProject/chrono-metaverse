@@ -91,8 +91,11 @@ export class VectorContentItem {
     loadTexture?: (hash: string) => Promise<THREE.Texture>,
     private readonly surfaces?: MemberSurfaces,
   ) {
-    this.reference = new GeoReference(config.reference);
-    this.tileService = new VectorTileService(config.reference, this.reference);
+    const reference = surfaces?.relief
+      ? { ...config.reference, relief: surfaces.relief }
+      : config.reference;
+    this.reference = new GeoReference(reference);
+    this.tileService = new VectorTileService(reference, this.reference);
     this.material = new THREE.MeshLambertMaterial({
       color: config.extrusion.color,
       side: THREE.DoubleSide,

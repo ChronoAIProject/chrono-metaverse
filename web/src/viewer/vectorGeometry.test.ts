@@ -1,7 +1,7 @@
 import { describe, expect, it } from 'vitest';
 import * as THREE from 'three';
 import { vectorGeometry, visibleVectorTiles } from './vectorGeometry';
-import { GeoReference, tileCoordinates, tileKey } from './geography';
+import { GeoReference, tileBounds, tileCoordinates, tileKey } from './geography';
 import { vectorTileFixture } from '../test/vectorTile';
 import type { VectorContent, WaterlineEdit } from '../core/externalSource';
 
@@ -18,6 +18,37 @@ const style: VectorContent['extrusion'] = {
 };
 
 describe('通用矢量三维内容', () => {
+  it('grounds the walls on a slope while keeping the roof level and water at sea level', () => {
+    const grid = {
+      width: 2,
+      height: 2,
+      bounds: tileBounds(tile),
+      metres: btoa(String.fromCharCode(0, 32, 0, 32)),
+    };
+    const raised = new GeoReference({
+      longitude,
+      latitude,
+      heading: 37,
+      origin: [4, -60, 8],
+      relief: grid,
+    });
+    const bytes = vectorTileFixture(24);
+    const a = vectorGeometry(bytes, tile, reference, style, false, 'shapes');
+    const b = vectorGeometry(bytes, tile, raised, style, false, 'shapes');
+    expect(b.water!.getAttribute('position').array).toEqual(
+      a.water!.getAttribute('position').array,
+    );
+    const pa = a.geometry.getAttribute('position'),
+      pb = b.geometry.getAttribute('position');
+    const roofRise = Array.from({ length: 4 }, (_, i) => pb.getY(i) - pa.getY(i));
+    for (const y of roofRise) expect(y).toBeCloseTo(16, 1);
+    expect(pb.getY(4) - pa.getY(4)).toBeLessThanOrEqual(16.01);
+    expect(raised.relief!.sample(...tileCoordinates(tile.x - 1, tile.y, tile.z))).toBe(0);
+    a.water!.dispose();
+    b.water!.dispose();
+    a.geometry.dispose();
+    b.geometry.dispose();
+  });
   it('高度、地理配准和孔洞来自输入，保护已有内容且不生成超高几何', () => {
     const solid = vectorGeometry(vectorTileFixture(24), tile, reference, style);
     const hollow = vectorGeometry(vectorTileFixture(24, true), tile, reference, style);
