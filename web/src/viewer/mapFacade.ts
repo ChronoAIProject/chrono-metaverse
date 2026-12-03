@@ -368,10 +368,10 @@ export function urbanFacade(
       });
     const varying =
       '#ifdef LOCAL_FACADE_REFLECTIONS\nvarying vec2 probeRowLevel;\nvarying vec3 probeDirection;\n#endif\n' +
-      'varying vec3 cityPosition;\nvarying vec3 cityNormal;\nvarying vec2 cityFacade;\nvarying vec4 cityPaint;\n';
+      'varying float citySkyVisibility;\nvarying vec3 cityPosition;\nvarying vec3 cityNormal;\nvarying vec2 cityFacade;\nvarying vec4 cityPaint;\n';
     shader.vertexShader =
       '#ifdef LOCAL_FACADE_REFLECTIONS\nattribute vec2 facadeProbe;\n#endif\n' +
-      '#include <colorspace_pars_fragment>\nattribute vec4 facadePaint;\n' +
+      '#include <colorspace_pars_fragment>\nattribute vec4 facadePaint; attribute float facadeSky;\n' +
       varying +
       shader.vertexShader.replace(
         '#include <project_vertex>',
@@ -382,6 +382,7 @@ export function urbanFacade(
           vec3 r = reflect(mvPosition.xyz, normalize(normalMatrix * normal));
           probeDirection = transpose(mat3(modelViewMatrix)) * r;
         #endif
+        citySkyVisibility = facadeSky;
         cityPosition = position;
         cityNormal = normal;
         cityFacade = uv;
@@ -395,6 +396,10 @@ export function urbanFacade(
       facadeFiltering +
       varying +
       shader.fragmentShader
+        .replace(
+          '#include <aomap_fragment>',
+          '#include <aomap_fragment>\nreflectedLight.indirectDiffuse *= citySkyVisibility;',
+        )
         .replace(
           '#include <color_fragment>',
           /* glsl */ `#include <color_fragment>

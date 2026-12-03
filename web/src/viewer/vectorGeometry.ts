@@ -10,6 +10,7 @@ import type {
 } from '../core/externalSource';
 import { GeoReference, tileBounds, tileCoordinates, tileKey, type Tile } from './geography';
 
+import { facadeSkylight } from './facadeSkylight';
 import { continueStackedFacades, type FacadeSection } from './stackedFacades';
 
 export const surfaceZoom = 14;
@@ -380,6 +381,7 @@ export function vectorGeometry(
   oceanRect?: THREE.Vector4,
   coloredWaterId?: number,
   stationIds?: ReadonlySet<number>,
+  bakeFacadeSky = true,
 ) {
   const data = new VectorTile(new Pbf(bytes));
   const layer = data.layers[style.layer];
@@ -526,6 +528,8 @@ export function vectorGeometry(
     geometry.setAttribute('facadePaint', new THREE.Uint8BufferAttribute(paint, 4, true));
   }
   geometry.computeVertexNormals();
+  if (style.facade && bakeFacadeSky)
+    geometry.setAttribute('facadeSky', facadeSkylight(geometry, reference, tile));
   // Accumulate normals in float32, then fit each unit component into a normalized signed short.
   const normals = geometry.getAttribute('normal');
   const packed = Int16Array.from(normals.array, (component) => Math.round(component * 32767));
