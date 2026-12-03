@@ -761,7 +761,7 @@ export default function build(base: BuildBase, kit: Kit) {
     entities.push(JSON.parse(
       readFileSync(new URL('./port-quays.json', import.meta.url), 'utf8'),
     ));
-    for (const file of ['tanjong-pagar-quay', 'south-bay-promenade-edge', 'east-peninsula-low-canopy']) {
+    for (const file of ['tanjong-pagar-quay', 'south-bay-promenade-edge', 'east-peninsula-low-canopy', 'fort-canning-hillside-canopy']) {
       const addition: EntityBody = JSON.parse(
         readFileSync(new URL('./' + file + '.json', import.meta.url), 'utf8'),
       );
