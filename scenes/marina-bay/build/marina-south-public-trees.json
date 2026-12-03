@@ -1,0 +1,30 @@
+[
+  {
+    "entityId": "bay.marina-south-public-trees.0.0",
+    "kind": "object",
+    "label": "滨海南 · 沿路树冠",
+    "layer": "ext",
+    "assetHash": "68b0835166e24b33b1cc46aa18364c98fc07e8490483bbec31a99dce0f79afcc",
+    "bounds": {
+      "min": [
+        -1488.2225634020647,
+        -60.4379,
+        -1200.7736242812139
+      ],
+      "max": [
+        -200.67280811747932,
+        -36.3281,
+        49.2448574192196
+      ]
+    },
+    "regionId": "marina-bay-exterior",
+    "material": {
+      "shading": "albedo"
+    },
+    "props": {
+      "background": true,
+      "surfaceRole": "landscape",
+      "树位数": 1363
+    }
+  }
+]

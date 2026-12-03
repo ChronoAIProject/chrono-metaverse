@@ -1,0 +1,64 @@
+{
+  "inventory": "Singapore NParks public tree census via sgtreesdata",
+  "source": "https://github.com/cheeaun/sgtreesdata/tree/c97d9454adfddfc984f6fa0693c57739b002e79e",
+  "inputDigests": {
+    "trees.csv": "5dd28a89bbbf1bcb71c9070f071a95841172dba9e17facfeb057fba35ba74413",
+    "r117-species.json": "34b9d820f666c6785756b7fb10b3d6f61f3a7b9e590a05a2fc7dcadcb4c43070"
+  },
+  "footprintWgs84": [
+    [
+      103.867907099646,
+      1.2734001390443066
+    ],
+    [
+      103.8635742966919,
+      1.2699699897060277
+    ],
+    [
+      103.858624641274,
+      1.2671516854690323
+    ],
+    [
+      103.85494449932798,
+      1.2676100733434965
+    ],
+    [
+      103.85540103055602,
+      1.2780235548861145
+    ],
+    [
+      103.85699385008796,
+      1.2775842142706821
+    ],
+    [
+      103.85885999421262,
+      1.2775615529993
+    ],
+    [
+      103.8608782748335,
+      1.2763149131845586
+    ],
+    [
+      103.86223165656605,
+      1.2783691221012317
+    ],
+    [
+      103.86318989078977,
+      1.2786640838472776
+    ]
+  ],
+  "coordinates": "Census locations projected into the Marina Bay scene at zero geodetic altitude. Heights use the census estimates. The shared Poly Haven atlas supplies silhouettes according to genus.",
+  "bayCenterXZ": [
+    -95,
+    530
+  ],
+  "selection": "Broadleaf trees 4–45 m tall in the strip between the convention centre and the southern shore. Existing inland, city and coastal tree records and authored stands are excluded. Tree bases avoid mapped buildings, water and surface streets.",
+  "surfaceSource": "OpenFreeMap planet tiles © OpenStreetMap contributors, ODbL 1.0",
+  "surfaceAttribution": "https://www.openstreetmap.org/copyright",
+  "stems": 1363,
+  "rebuild": "python scenes/marina-bay/scripts/bake-inland-public-trees.py marina-south-public-trees",
+  "tileOriginXZ": [
+    -1600,
+    -1300
+  ]
+}
