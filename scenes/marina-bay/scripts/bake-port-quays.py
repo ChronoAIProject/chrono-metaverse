@@ -1,16 +1,18 @@
-"""Bake registered quay cranes into one WGS84 3D Tiles mesh for distant coastal views."""
+"""Bake registered quay cranes and approximate terminal storage for distant coastal views."""
 
 import argparse
 import json
 import math
+import random
 from pathlib import Path
+
 import numpy as np
 import trimesh
-from pyproj import Transformer
-from trimesh.exchange.gltf import export_glb
-
-
 from geo_tiles import enu_frame, write_tileset
+from pyproj import Transformer
+from shapely.geometry import MultiPolygon, Polygon, box
+from shapely.prepared import prep
+from trimesh.exchange.gltf import export_glb
 
 
 def linear(srgb):
@@ -169,6 +171,85 @@ class PortMesh:
             beam((-4, hook, z), (4, hook, z), 1.8, 0.95, [188, 157, 85])
 
 
+def add_storage_yards(geometry, areas, to_earth, origin, frame, site):
+    """Add approximate stacks inside usable terminal areas, aligned to their loading lanes."""
+    palette = [
+        [154, 127, 114],
+        [168, 136, 119],
+        [137, 124, 120],
+        [150, 127, 121],
+        [120, 135, 138],
+        [130, 144, 148],
+        [137, 143, 131],
+        [143, 143, 136],
+        [165, 159, 147],
+        [151, 154, 152],
+        [148, 141, 132],
+    ]
+
+    def local(lon_lat):
+        earth = np.array(to_earth.transform(*lon_lat, 3.0))
+        east, north, up = (earth - origin) @ frame
+        return np.array([east, up, -north])
+
+    site_enu = (site - origin) @ frame
+    viewing_site = site_enu[[0, 2, 1]] * [1, 1, -1]
+    count = 0
+    for terminal in areas["terminals"]:
+        allowed = prep(
+            MultiPolygon(
+                [Polygon(shell, holes) for shell, *holes in terminal["usablePolygons"]]
+            )
+        )
+        corner = local(terminal["origin"])
+        along = local(terminal["rowHeadingPoint"]) - corner
+        along[1] = 0
+        along /= np.linalg.norm(along)
+        across = np.array([-along[2], 0, along[0]])
+        geometry.rotation = np.column_stack([along, [0, 1, 0], across])
+        width, depth = terminal["sizeMeters"]
+        rng = random.Random(terminal["osmWay"])
+        for x in np.arange(12, width, 112):
+            for z in np.arange(9, depth, 31.5):
+                if rng.random() < 0.21:
+                    continue
+                columns = rng.randint(3, 7)
+                lanes = rng.randint(2, 4)
+                offset = rng.uniform(-7, 7)
+                group_paint = rng.randrange(len(palette))
+                for lane in range(lanes):
+                    for column in range(columns):
+                        if rng.random() < 0.17:
+                            continue
+                        u = x + offset + column * 12.48
+                        v = z + lane * 2.69
+                        if not allowed.contains(
+                            box(u - 6.1, v - 1.25, u + 6.1, v + 1.25)
+                        ):
+                            continue
+                        tiers = rng.choices([1, 2, 3, 4, 5], [8, 24, 36, 25, 7])[0]
+                        height = 2.59 * tiers
+                        paint = (
+                            group_paint
+                            if rng.random() < 0.39
+                            else rng.randrange(len(palette))
+                        )
+                        geometry.origin = corner + along * u + across * v
+                        distance = np.linalg.norm(geometry.origin - viewing_site)
+                        geometry.transmission = 2 ** (
+                            -distance / geometry.air_half_distance
+                        )
+                        geometry.beam(
+                            (-6.08, height / 2, 0),
+                            (6.08, height / 2, 0),
+                            2.44,
+                            height,
+                            palette[paint],
+                        )
+                        count += 1
+    return count
+
+
 def bake(source, output):
     data = json.loads(source.read_bytes())
     nodes = data["cranes"]
@@ -207,6 +288,10 @@ def bake(source, output):
         geometry.crane(
             node, p, rotation, np.clip(spacing.min() * 0.32, 5.5, 10.5), distance
         )
+    stacks = 0
+    if "storageAreas" in data:
+        storage = json.loads(source.with_name(data["storageAreas"]).read_bytes())
+        stacks = add_storage_yards(geometry, storage, to_earth, origin, frame, site)
     mesh = trimesh.Trimesh(
         vertices=geometry.positions, faces=geometry.faces, process=False
     )
@@ -229,7 +314,9 @@ def bake(source, output):
         trimesh.Scene(mesh), tree_postprocessor=material, include_normals=False
     )
     write_tileset(output, raw, mesh.vertices, origin, frame)
-    print(len(nodes), len(mesh.faces), len(raw))
+    print(
+        f"{len(nodes)} cranes, {stacks} stacks, {len(mesh.faces)} triangles, {len(raw)} bytes"
+    )
 
 
 if __name__ == "__main__":
