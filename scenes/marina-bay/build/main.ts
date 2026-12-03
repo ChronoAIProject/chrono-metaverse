@@ -838,6 +838,13 @@ export default function build(base: BuildBase, kit: Kit) {
       entities.push(JSON.parse(readFileSync(new URL('./' + file + '.json', import.meta.url), 'utf8')));
     }
   }
+  if (environment && config.quay) {
+    const layer: EntityBody = JSON.parse(readFileSync(new URL('./regional-cloud-light.json', import.meta.url), 'utf8'));
+    const saved = base.entities.find(entity => entity.entityId === layer.entityId);
+    const sky = (environment.props?.environment as { sky?: { texture?: string } } | undefined)?.sky;
+    if (saved) entities.push(saved);
+    else if (sky?.texture === (layer.props?.cloudLayer as { skyTexture: string }).skyTexture) entities.push(layer);
+  }
   // Sky visibility belongs to each facade at its surveyed location and to the sampled mesh revision.
   const facadeFinishes = ['district-skylight/survey', 'financial-facade-exposure', 'waterfront-facade-daylight', 'sands-daylight/survey', 'sands-daylight/garden-balconies', 'sands-daylight/skypark-coping', 'financial-skyline-tones', 'waterfront-daylight-contrast', 'bayfront-daylight-materials'].map((name) => {
     const survey: { buildings: { entityId: string; source: string; output: string; previousOutputs?: string[] }[] } = JSON.parse(

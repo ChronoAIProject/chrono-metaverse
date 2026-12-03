@@ -5,6 +5,7 @@ import { grassPatch } from './mapGrass';
 import { GrassFootprints } from './grassFootprints';
 import type { ExternalAccess } from '../core/externalSource';
 import * as THREE from 'three';
+import type { CloudLight } from './cloudLight';
 import type { GroundAir } from './geographicAir';
 import { groundAir, groundDetailTexture, urbanGroundMaterial } from './mapGround';
 import { hologramMaterial } from './hologram';
@@ -110,6 +111,7 @@ export class GeographicMap {
     private readonly host: HTMLElement,
     private readonly resource?: {
       entity: string;
+      cloud?: CloudLight;
       access?: ExternalAccess;
       hologram?: boolean;
       reliefCredit?: import('../core/externalSource').SourceCredit;
@@ -623,6 +625,7 @@ export class GeographicMap {
                 : undefined,
             );
           }
+          this.resource?.cloud?.apply(mesh.material, 'aerial');
           if (mesh.material instanceof THREE.MeshLambertMaterial) {
             mesh.geometry.computeVertexNormals();
             mesh.receiveShadow = true;
