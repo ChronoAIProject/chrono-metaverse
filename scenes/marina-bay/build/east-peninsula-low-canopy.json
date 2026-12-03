@@ -1,0 +1,29 @@
+{
+  "entityId": "bay.east-peninsula-low-canopy",
+  "kind": "structure",
+  "layer": "ext",
+  "regionId": "marina-bay-exterior",
+  "label": "滨海东 · 连片低林",
+  "assetHash": "7844d06bd64dace649ac9ec963c3734f49b28809856aacc6e956fbac1ba6ded6",
+  "bounds": {
+    "min": [
+      -2287.2604149493436,
+      -61.172315073923684,
+      902.9720993827478
+    ],
+    "max": [
+      -856.146856012052,
+      -41.15344663532499,
+      2515.445316391394
+    ]
+  },
+  "material": {
+    "shading": "albedo"
+  },
+  "props": {
+    "background": true,
+    "surfaceRole": "landscape",
+    "attribution": "Meta / WRI Global Canopy Height, Copernicus Sentinel-2 L2A, OpenStreetMap contributors | Crown scans: Poly Haven, CC0",
+    "survey": "Estimated crowns fill measured dry-land canopy gaps. Crown positions and widths are derived from height samples; individual stems and species are illustrative."
+  }
+}

@@ -758,11 +758,11 @@ export default function build(base: BuildBase, kit: Kit) {
     entities.push(JSON.parse(
       readFileSync(new URL('./port-quays.json', import.meta.url), 'utf8'),
     ));
-    for (const file of ['tanjong-pagar-quay', 'south-bay-promenade-edge']) {
-      const bank: EntityBody = JSON.parse(
+    for (const file of ['tanjong-pagar-quay', 'south-bay-promenade-edge', 'east-peninsula-low-canopy']) {
+      const addition: EntityBody = JSON.parse(
         readFileSync(new URL('./' + file + '.json', import.meta.url), 'utf8'),
       );
-      entities.push(base.entities.find(entity => entity.entityId === bank.entityId) ?? bank);
+      entities.push(base.entities.find(entity => entity.entityId === addition.entityId) ?? addition);
     }
     entities.push(JSON.parse(
       readFileSync(new URL('./east-coast-canopy.json', import.meta.url), 'utf8'),
