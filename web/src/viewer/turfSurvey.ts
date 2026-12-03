@@ -87,24 +87,20 @@ export function applyTurfSurvey(
             '#include <clipping_planes_fragment>',
             `
           #include <clipping_planes_fragment>
-          bool inSurvey = all(greaterThanEqual(turfSurveyUv, vec2(0.0))) &&
-                          all(lessThanEqual(turfSurveyUv, vec2(1.0)));
+          vec2 edge = min(turfSurveyUv, 1.0 - turfSurveyUv) * vec2(textureSize(turfSurvey, 0));
+          float surveyWeight = smoothstep(0.0, 2.0, min(edge.x, edge.y));
           vec4 surveySample = texture2D(turfSurvey, turfSurveyUv);
           vec3 turfGain = surveySample.rgb * (255.0 / 128.0);
           #ifdef HAS_TURF_COVERAGE
-            float turfCoverage = inSurvey ? clamp((surveySample.a * 255.0 - 128.0) / 127.0, 0.0, 1.0) : 0.0;
+            float turfCoverage = surveyWeight * clamp((surveySample.a * 255.0 - 128.0) / 127.0, 0.0, 1.0);
             turfGain *= mix(vec3(1.0), turfScale, turfCoverage);
           #endif
-          // Polygon UVs are metres. Compute derivatives before the parcel boundary branch.
+          diffuseColor.rgb *= mix(vec3(1.0), turfGain, surveyWeight);
+          // A distant pixel covers the same ground area on either side of the survey boundary.
+          // Polygon UVs are in metres, so use their footprint to reveal the underlying map.
           vec2 dx = dFdx(vMapUv), dy = dFdy(vMapUv);
           float pixelMetres = sqrt(abs(dx.x * dy.y - dx.y * dy.x));
-          if (inSurvey) {
-            diffuseColor.rgb *= turfGain;
-            // As each pixel covers more grass, let the underlying imagery carry its colour.
-            vec2 edge = min(turfSurveyUv, 1.0 - turfSurveyUv) * vec2(textureSize(turfSurvey, 0));
-            float coverage = smoothstep(0.0, 2.0, min(edge.x, edge.y));
-            diffuseColor.a *= mix(1.0, 0.40, coverage * smoothstep(0.25, 1.25, pixelMetres));
-          }`,
+          diffuseColor.a *= mix(1.0, 0.40, smoothstep(0.25, 1.25, pixelMetres));`,
           );
       };
       material.needsUpdate = true;
