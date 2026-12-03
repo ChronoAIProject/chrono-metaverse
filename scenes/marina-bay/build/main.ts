@@ -751,6 +751,10 @@ export default function build(base: BuildBase, kit: Kit) {
     entities.push(JSON.parse(
       readFileSync(new URL('./port-quays.json', import.meta.url), 'utf8'),
     ));
+    const vehicleTerminal: EntityBody = JSON.parse(
+      readFileSync(new URL('./tanjong-pagar-quay.json', import.meta.url), 'utf8'),
+    );
+    entities.push(base.entities.find(entity => entity.entityId === vehicleTerminal.entityId) ?? vehicleTerminal);
     entities.push(JSON.parse(
       readFileSync(new URL('./east-coast-canopy.json', import.meta.url), 'utf8'),
     ));
