@@ -1,0 +1,25 @@
+{
+  "entityId": "bay.tanjong-pagar-quay",
+  "kind": "object",
+  "label": "丹戎巴葛 · 港池驳岸、货列与靠泊滚装船",
+  "layer": "ext",
+  "regionId": "marina-bay-exterior",
+  "assetHash": "c24b2baef9945bfd2f783500f7a5838a110bc47a40c2a08125a9394c6c84c90b",
+  "bounds": {
+    "min": [
+      -272.84925680887676,
+      -61.16496929492669,
+      -1789.853909
+    ],
+    "max": [
+      442.49,
+      -26.243656651982864,
+      -868.9
+    ]
+  },
+  "props": {
+    "background": true,
+    "依据": "驳岸走向取自 OpenStreetMap 的港区与水面边界。货列分布与色系取自场景既有地表。堆叠高度、岸顶高差、护舷与停靠船为场景估值。",
+    "attribution": "© OpenStreetMap contributors (ODbL). Illustrative vessel and finishes."
+  }
+}
