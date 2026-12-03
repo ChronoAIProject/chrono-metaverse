@@ -1,0 +1,64 @@
+{
+  "bounds": {
+    "max": [
+      8.09,
+      -60.98,
+      8.09
+    ],
+    "min": [
+      8.07,
+      -61,
+      8.07
+    ]
+  },
+  "entityId": "bay.southern-container-terminals",
+  "kind": "object",
+  "label": "吉宝与布拉尼 · 远港岸桥",
+  "layer": "ext",
+  "props": {
+    "background": true,
+    "externalContent": {
+      "format": "3d-tiles",
+      "version": 1,
+      "reference": {
+        "heading": 18.454586711764804,
+        "latitude": 1.2801706774251347,
+        "longitude": 103.85419949862057,
+        "origin": [
+          12.698957563907662,
+          -60.257,
+          -12.785997359593134
+        ]
+      },
+      "sources": [
+        {
+          "url": "https://raw.githubusercontent.com/ChronoAIProject/chrono-metaverse/dev/scenes/marina-bay/references/port-quays/tiles/9d32a73604dabf8fd76c68f188e58747db562a8cbe98ce3f3e224896cce64c35.json",
+          "attribution": "© OpenStreetMap contributors",
+          "page": "https://www.openstreetmap.org/copyright",
+          "license": {
+            "label": "ODbL 1.0",
+            "url": "https://opendatacommons.org/licenses/odbl/1-0/"
+          }
+        }
+      ]
+    },
+    "依据": "岸桥位置和岸线取自 OpenStreetMap。设备高度、涂装和吊臂姿态为远景近似。"
+  },
+  "regionId": "marina-bay-exterior",
+  "shape": {
+    "size": [
+      0.02,
+      0.02,
+      0.02
+    ],
+    "transform": {
+      "position": [
+        8.08,
+        -61,
+        8.08
+      ]
+    },
+    "type": "box"
+  },
+  "textures": []
+}
