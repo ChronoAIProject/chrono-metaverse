@@ -32,23 +32,24 @@ def sunny_panorama(image, cloud_source, daylight):
     neutral, blue = gaussian_filter1d(np.percentile(chroma, [8, 92], axis=1), 16, axis=1)
     cloud = np.clip((blue[:, None] - chroma) / np.maximum(.12, (blue-neutral)[:, None]), 0, 1)
     cloud = (cloud * cloud * (3-2*cloud))[:, :, None]
-    # Low-angle scattered light softens cloud contrast toward the horizon.
-    low_sky = np.clip((altitude + .6) / 8, 0, 1)
-    low_sky = (low_sky * low_sky * (3 - 2*low_sky))[:, None, None]
-    cloud *= .24 + .76*low_sky
+    # Thin the veil below the low clouds. The densest parts stay opaque
+    # while the gaps transmit the blue of the clear sky behind them.
+    low_sky = sky_tools.clouds.smooth_step((altitude + 1) / 6)[:, None, None]
+    cloud *= .40 + .60 * low_sky
     rgb = np.asarray(image, dtype=np.float32)
-    angles = [0, 5, 15, 35, 65, 90]
-    colours = np.array([[143, 184, 210], [110, 170, 216], [74, 150, 220],
-                        [51, 131, 213], [45, 118, 202], [49, 113, 195]])
+    angles = [0, 4, 12, 30, 65, 90]
+    colours = np.array([[142, 181, 209], [105, 164, 212], [65, 140, 209],
+                        [45, 119, 201], [43, 113, 195], [48, 108, 188]])
     clear = np.stack([np.interp(altitude, angles, channel) for channel in colours.T], axis=1)
     luminance = sky_tools.clouds.exposure.display_rgb(light * 2.7) @ sky_tools.clouds.LUMA
     typical = gaussian_filter1d(np.percentile(luminance, 34, axis=1), 16)
-    clear = clear[:, None, :] + (.25 + .42*low_sky)*(luminance-typical[:, None])[:, :, None]
+    # Broad skylight variations are gentle. Cloud relief is carried separately.
+    clear = clear[:, None, :] + (.12 + .24*low_sky)*(luminance-typical[:, None])[:, :, None]
     # Keep sunlit cloud structure below display white.
-    white = 1.11*luminance + 15
+    white = 1.08*luminance + 22
     shoulder = 220 + 35 * -np.expm1(-np.maximum(white-220, 0)/22)
     white = np.where(white > 220, shoulder, white)[:, :, None]
-    cloud_colour = white * np.array([1.0, .998, .994])
+    cloud_colour = white * np.array([1.0, .998, .993])
     sunny = clear*(1-cloud) + cloud_colour*cloud
     # Keep the HDR relief of bright cloud lobes visible through the shoulder.
     log_light = np.log2(np.maximum(light @ sky_tools.clouds.LUMA, .0001))
