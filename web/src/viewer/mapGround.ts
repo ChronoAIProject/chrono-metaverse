@@ -167,8 +167,9 @@ export function groundAir(
         )
         .replace('#include <common>', '#include <common>\n' + (offshore ? offshoreRadiance : ''))
         .replace(
-          '#include <opaque_fragment>',
-          /* glsl */ `
+          '#include <tonemapping_fragment>',
+          // The horizon is display-linear even when the receiving surface uses tone mapping.
+          /* glsl */ `#include <tonemapping_fragment>
           float path = max(0.0, length(groundView) - 250.0);
           if (path > 0.0 && groundAirStrength > 0.0) {
             vec3 ray = inverseTransformDirection(normalize(groundView), viewMatrix);
@@ -179,9 +180,8 @@ export function groundAir(
             vec3 horizon = texture2D(groundSky, equirectUv(normalize(vec3(ray.x, 0.012, ray.z)))).rgb;
             ${offshore ? offshoreLight : ''}
             float scatter = (1.0 - exp2(-opticalPath / groundAirHalfDistance)) * groundAirStrength;
-            outgoingLight = mix(outgoingLight, horizon, scatter);
-          }
-          #include <opaque_fragment>`,
+            gl_FragColor.rgb = mix(gl_FragColor.rgb, horizon, scatter);
+          }`,
         );
   };
 }

@@ -4,6 +4,7 @@ import { applyTurfSurvey, surfaceRasterTransform } from './turfSurvey';
 import { MapReflection, CITY_REFLECTION_LAYER } from './mapReflection';
 import { applyGroundSkyOcclusion, groundSurfaceMaterial } from './groundSurface';
 import { mapWaterMaterial } from './mapWater';
+import { groundAir } from './mapGround';
 import { urbanFacade } from './mapFacade';
 import { hologramMaterial } from './hologram';
 import * as THREE from 'three';
@@ -104,6 +105,8 @@ export class VectorContentItem {
             groundSurfaceMaterial(material, config.paverGrain, config.paverWeatheringStops),
           );
       }
+    if (surfaces?.groundAir)
+      for (const material of this.groundMaterials.values()) groundAir(material, surfaces.groundAir);
     const occlusion = surfaces?.groundSkyOcclusion;
     if (occlusion?.strength && this.groundMaterials.size && loadTexture) {
       const transform = surfaceRasterTransform(this.reference, occlusion.corners);

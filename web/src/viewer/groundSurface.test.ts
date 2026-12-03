@@ -1,6 +1,7 @@
 import * as THREE from 'three';
 import { expect, it } from 'vitest';
 import { applyGroundSkyOcclusion, groundSurfaceMaterial } from './groundSurface';
+import { groundAir } from './mapGround';
 import { skyRadiance } from './skyRadiance';
 
 it('follows the calibrated panorama for paving through late loading and scene changes', () => {
@@ -59,3 +60,31 @@ it('follows the calibrated panorama for paving through late loading and scene ch
   pavers.dispose();
   turf.dispose();
 });
+
+it.each(['turf', 'pavers'] as const)(
+  'keeps the %s horizon and occlusion textures distinct',
+  (kind) => {
+    const material = groundSurfaceMaterial(kind);
+    const horizon = new THREE.Texture();
+    const occlusion = new THREE.Texture();
+    const air = {
+      groundSky: { value: horizon },
+      groundSkyYaw: { value: 0 },
+      groundAirStrength: { value: 1 },
+      groundAirHalfDistance: { value: 5200 },
+    };
+    groundAir(material, air);
+    applyGroundSkyOcclusion(material, occlusion, new THREE.Matrix3(), 0.5);
+    const shader = {
+      ...THREE.ShaderLib.standard,
+      uniforms: THREE.UniformsUtils.clone(THREE.ShaderLib.standard.uniforms),
+    } as Parameters<typeof material.onBeforeCompile>[0];
+    material.onBeforeCompile(shader, {} as THREE.WebGLRenderer);
+    expect(shader.uniforms.groundSky).toBe(air.groundSky);
+    expect(shader.uniforms.groundOcclusionMask?.value).toBe(occlusion);
+    expect(shader.fragmentShader.match(/uniform sampler2D groundSky;/g)).toHaveLength(1);
+    material.dispose();
+    horizon.dispose();
+    occlusion.dispose();
+  },
+);

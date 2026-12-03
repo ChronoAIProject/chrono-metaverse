@@ -112,6 +112,6 @@ export const offshoreLight = /* glsl */ `
         float detail = dot(diffuseColor.rgb,luma) - localMean;
         sea *= clamp(1.0 + detail / max(localMean,0.015),0.55,1.55);
       #endif
-      outgoingLight = mix(outgoingLight,sea,coverage);
+      gl_FragColor.rgb = mix(gl_FragColor.rgb,sea,coverage);
     }
   }`;
