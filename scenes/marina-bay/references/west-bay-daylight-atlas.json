@@ -1,0 +1,12 @@
+{
+  "method": "Apply the waterfront blue-cast correction in linear light to the surveyed base-colour atlas. Three visible facade samples across the west-bank panorama identify the same material.",
+  "buildings": [
+    {
+      "entityId": "bay.d22d5a6f-c5c5-4979-9e78-39502269b04f",
+      "label": "MARINA BAY RESIDENCES",
+      "source": "c6b0760f52c61493deb2d07bcf45ab0c2e9139eae77d46548e569bc3bda18685",
+      "output": "f3984e10908a9aa8b6881648c22c9c07459a05232e683edb3a355bd5a58afda1",
+      "material": "dc2400285"
+    }
+  ]
+}
