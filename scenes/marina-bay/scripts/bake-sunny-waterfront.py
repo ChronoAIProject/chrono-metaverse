@@ -37,17 +37,24 @@ def sunny_panorama(image, morning, cloud_source, daylight):
     neutral, blue = gaussian_filter1d(np.percentile(chroma, [8, 92], axis=1), 16, axis=1)
     cloud = np.clip((blue[:, None] - chroma) / np.maximum(.12, (blue-neutral)[:, None]), 0, 1)
     cloud = (cloud * cloud * (3-2*cloud))[:, :, None]
+    # Low-angle scattered light softens cloud contrast toward the horizon.
+    low_sky = np.clip((altitude + .6) / 8, 0, 1)
+    low_sky = (low_sky * low_sky * (3 - 2*low_sky))[:, None, None]
+    cloud *= .24 + .76*low_sky
     rgb = np.asarray(image, dtype=np.float32)
     angles = [0, 5, 15, 35, 65, 90]
-    colours = np.array([[171, 197, 215], [142, 183, 217], [103, 165, 222],
-                        [73, 146, 217], [65, 132, 208], [65, 127, 200]])
+    colours = np.array([[143, 184, 210], [110, 170, 216], [74, 150, 220],
+                        [51, 131, 213], [45, 118, 202], [49, 113, 195]])
     clear = np.stack([np.interp(altitude, angles, channel) for channel in colours.T], axis=1)
     luminance = sky_tools.clouds.exposure.display_rgb(light * 2.7) @ sky_tools.clouds.LUMA
     typical = gaussian_filter1d(np.percentile(luminance, 34, axis=1), 16)
-    clear = clear[:, None, :] + .68*(luminance-typical[:, None])[:, :, None]
+    clear = clear[:, None, :] + (.25 + .42*low_sky)*(luminance-typical[:, None])[:, :, None]
     # Preserve the dark undersides and the existing sun disk as the cloud tops brighten.
-    white = np.clip(1.15*luminance + 11, 0, 255)[:, :, None]
-    cloud_colour = white * np.array([.986, .996, 1.0])
+    # Keep sunlit cloud structure below display white.
+    white = 1.18*luminance + 11
+    shoulder = 220 + 35 * -np.expm1(-np.maximum(white-220, 0)/22)
+    white = np.where(white > 220, shoulder, white)[:, :, None]
+    cloud_colour = white * np.array([1.0, .998, .994])
     sunny = clear*(1-cloud) + cloud_colour*cloud
     sun = np.clip(((rgb @ sky_tools.clouds.LUMA)-220)/31, 0, 1)[:, :, None]
     sunny += sun*(np.maximum(rgb, sunny)-sunny)
@@ -77,8 +84,8 @@ def bake(assets, output, morning, clouds):
     original = source(sky["texture"], ".jpeg")
     display = sunny_panorama(original, morning, clouds, sky["daylight"])
     sky["texture"] = store(display, ".jpeg", quality=93, subsampling=0, optimize=True)
-    sky["airHalfDistance"] = 25600
-    sky["daylight"]["directFraction"] = .65
+    sky["airHalfDistance"] = 36000
+    sky["daylight"]["directFraction"] = .70
     for key in ("texture", "waterTexture"):
         image = source(sky['radiance'][key], ".png")
         old_display = sky_tools.linear(original.resize(image.size, Image.Resampling.BOX))
