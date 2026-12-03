@@ -327,6 +327,7 @@ function bayDaylight(saved: EntityBody | undefined, configured: EntityBody | nul
     'ed15daa79ace156cf0db282fbeddbff900882d7253580f6e1705e57fd8822400',
   ];
   const presets = [
+    JSON.parse(readFileSync(new URL('../references/waterfront-before-clear-horizon.json', import.meta.url), 'utf8')),
     JSON.parse(readFileSync(new URL('../references/waterfront-before-sunny.json', import.meta.url), 'utf8')),
     JSON.parse(readFileSync(new URL('../references/waterfront-before-low-clouds.json', import.meta.url), 'utf8')),
     waterfrontSky,
@@ -857,9 +858,12 @@ export default function build(base: BuildBase, kit: Kit) {
     const sky = (environment.props?.environment as { sky?: { texture?: string } } | undefined)?.sky;
     const next = layer.props?.cloudLayer as { skyTexture: string; texture: string };
     const prior = saved?.props?.cloudLayer as { skyTexture?: string; texture?: string } | undefined;
-    if (saved && sky?.texture === next.skyTexture &&
-        prior?.skyTexture === '790b4c57c2b7f9e1ae58e6bd293f71a763b103af72e9b50366aac8fdea074a29' &&
-        prior.texture === 'd0abe7c673cc78ddfb358bafecfb91abfdc065a464bce070a17c0090c993d421') {
+    const knownClouds = [
+      ['790b4c57c2b7f9e1ae58e6bd293f71a763b103af72e9b50366aac8fdea074a29', 'd0abe7c673cc78ddfb358bafecfb91abfdc065a464bce070a17c0090c993d421'],
+      ['52899efee2cc15901f5647dcc80970b50273fae2c8cbbd86ffef5e6a435e2a9c', 'ebf1b9896f18744097f3982ecf3ced86172573e599c0458628f267949eb09d74'],
+    ];
+    if (saved && prior && sky?.texture === next.skyTexture &&
+        knownClouds.some(([display, mask]) => prior.skyTexture === display && prior.texture === mask)) {
       entities.push({
         ...saved,
         textures: saved.textures?.map(hash => hash === prior.texture ? next.texture : hash),
