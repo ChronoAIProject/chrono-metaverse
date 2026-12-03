@@ -1,0 +1,28 @@
+{
+  "parks": [
+    {
+      "feature": 168925502,
+      "base": 12.07,
+      "peakRise": 39.4,
+      "areaSqKm": 0.309
+    },
+    {
+      "feature": 394308562,
+      "base": 21.79,
+      "peakRise": 31.55,
+      "areaSqKm": 0.097
+    }
+  ],
+  "bounds": [
+    103.8338888888889,
+    1.2783333333333335,
+    103.85361111111112,
+    1.3019444444444446
+  ],
+  "source": "Copernicus DEM GLO-30 N01 E103; OpenFreeMap / OpenStreetMap landcover and hydrography",
+  "dem": "https://copernicus-dem-30m.s3.amazonaws.com/Copernicus_DSM_COG_10_N01_00_E103_00_DEM/Copernicus_DSM_COG_10_N01_00_E103_00_DEM.tif",
+  "sha256": "fe2cf9dbc8a06ac328fb6d3d11a3764adac203e91adfae6cb066e07390480417",
+  "outlines": "https://www.openstreetmap.org/copyright",
+  "attribution": "Produced using Copernicus WorldDEM-90 © DLR e.V. 2010–2014 and © Airbus Defence and Space GmbH 2014–2018 provided under COPERNICUS by the European Union and ESA; all rights reserved. Park elevations from Copernicus WorldDEM-30 (same providers and dates). Park outlines and water © OpenStreetMap contributors via OpenFreeMap.",
+  "method": "Local relief above the filtered boundary of each park, tapered to street level and resampled at the existing coastal grid spacing. Trees use the elevation at the centre of each crown."
+}
