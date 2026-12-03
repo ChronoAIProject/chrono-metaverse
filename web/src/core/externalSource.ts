@@ -131,6 +131,8 @@ interface VectorSource extends ExternalSource {
 export interface VectorContent {
   readonly version: 1;
   readonly format: 'mvt';
+  /** Draw only the selected tiles of the named vector layer in this same member. */
+  readonly tilesFrom?: string;
   /** 标准 TileJSON 入口；模板与层级从入口读取。 */
   readonly sources: readonly VectorSource[];
   readonly reference: GeographicReference;
@@ -392,6 +394,14 @@ export function externalContentOf(entity: EntityBody): ExternalContent | null {
   const reference = raw.reference === undefined ? undefined : geographicReference(raw.reference);
   if (reference === null) return null;
   if (raw.format === 'mvt') {
+    if (
+      raw.tilesFrom !== undefined &&
+      (typeof raw.tilesFrom !== 'string' ||
+        raw.tilesFrom.length < 1 ||
+        raw.tilesFrom.length > 160 ||
+        raw.tilesFrom === entity.entityId)
+    )
+      return null;
     const style = record(raw.extrusion);
     const field = (value: unknown) =>
       typeof value === 'string' && value.length > 0 && value.length <= 100;
@@ -534,6 +544,7 @@ export function externalContentOf(entity: EntityBody): ExternalContent | null {
     return {
       version: 1,
       format: 'mvt',
+      ...(raw.tilesFrom ? { tilesFrom: raw.tilesFrom } : {}),
       sources: raw.sources,
       reference,
       extrusion: style,
