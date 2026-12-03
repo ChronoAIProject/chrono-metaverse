@@ -235,6 +235,13 @@ export class VectorContentItem {
           ? {
               center: new THREE.Vector3(stationPoint.x, stationPoint.z, station.radius),
               reflectance: new THREE.Color().fromArray(station.reflectance),
+              additionalSamples: station.additionalSamples?.map((entry) => {
+                const p = this.reference.point(...entry.center, 0);
+                return {
+                  center: new THREE.Vector3(p.x, p.z, entry.radius),
+                  reflectance: new THREE.Color().fromArray(entry.reflectance),
+                };
+              }),
             }
           : undefined,
         this.waterBodyColor?.ripples,

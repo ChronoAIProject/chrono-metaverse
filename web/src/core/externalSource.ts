@@ -90,13 +90,16 @@ export interface WaterlineEdit {
   readonly interior: readonly (readonly [number, number])[];
 }
 
-export interface WaterSample {
-  readonly source: string;
-  readonly featureIds: readonly number[];
+export interface WaterReflectanceSample {
   readonly center: readonly [number, number];
-  /** Blend into the surrounding water over the outer fifth of the sample radius in metres. */
+  /** Distance in metres over which the measured colour blends into the surrounding water. */
   readonly radius: number;
   readonly reflectance: readonly [number, number, number];
+}
+
+export interface WaterSample extends WaterReflectanceSample {
+  readonly source: string;
+  readonly featureIds: readonly number[];
   /** Root-mean-square slope of the metre-scale gravity waves. */
   readonly rmsGravitySlope?: number;
   /** True bearing in degrees from which the gravity waves arrive. */
@@ -317,26 +320,34 @@ function validBuildingPart(item: unknown): boolean {
   );
 }
 
-export function validWaterSample(value: unknown): value is WaterSample {
+export function validWaterReflectanceSample(value: unknown): value is WaterReflectanceSample {
   const sample = record(value);
   return (
     !!sample &&
-    publicHttps(sample.source) &&
-    Array.isArray(sample.featureIds) &&
-    sample.featureIds.length > 0 &&
-    sample.featureIds.length <= 32 &&
-    sample.featureIds.every((n) => Number.isSafeInteger(n) && n >= 0) &&
     Array.isArray(sample.center) &&
     sample.center.length === 2 &&
     finite(sample.center[0], -180, 180) &&
     finite(sample.center[1], -85.05113, 85.05113) &&
     finite(sample.radius, 1, 50000) &&
-    (sample.rmsGravitySlope === undefined || finite(sample.rmsGravitySlope, 0, 1)) &&
-    (sample.gravityWaveFrom === undefined || finite(sample.gravityWaveFrom, 0, 360)) &&
-    (sample.rmsRippleSlope === undefined || finite(sample.rmsRippleSlope, 0, 1)) &&
     Array.isArray(sample.reflectance) &&
     sample.reflectance.length === 3 &&
     sample.reflectance.every((n) => finite(n, 0, 1))
+  );
+}
+
+export function validWaterSample(value: unknown): value is WaterSample {
+  const sample = record(value);
+  return (
+    !!sample &&
+    validWaterReflectanceSample(sample) &&
+    publicHttps(sample.source) &&
+    Array.isArray(sample.featureIds) &&
+    sample.featureIds.length > 0 &&
+    sample.featureIds.length <= 32 &&
+    sample.featureIds.every((n) => Number.isSafeInteger(n) && n >= 0) &&
+    (sample.rmsGravitySlope === undefined || finite(sample.rmsGravitySlope, 0, 1)) &&
+    (sample.gravityWaveFrom === undefined || finite(sample.gravityWaveFrom, 0, 360)) &&
+    (sample.rmsRippleSlope === undefined || finite(sample.rmsRippleSlope, 0, 1))
   );
 }
 

@@ -143,6 +143,16 @@ describe('通用环境配置', () => {
         },
       })?.map;
     expect(parse(station)?.waterReflectanceStation).toEqual(station);
+    const additional = { center: [-120, 35.01], radius: 600, reflectance: [0.04, 0.08, 0.05] };
+    const cluster = { ...station, additionalSamples: [additional] };
+    expect(parse(cluster)?.waterReflectanceStation).toEqual(cluster);
+    for (const additionalSamples of [
+      [],
+      [{ ...additional, radius: -1 }],
+      Array(8).fill(additional),
+    ]) {
+      expect(parse({ ...station, additionalSamples })?.waterReflectanceStation).toEqual(station);
+    }
     for (const patch of [
       { layer: '' },
       { center: [190, 35] },
