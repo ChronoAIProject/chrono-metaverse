@@ -1,0 +1,23 @@
+{
+  "method": "Project separate concrete scans onto roofs and vertical walls. Recessed louvre bays, their sizes and their placement are illustrative.",
+  "buildings": [
+    {
+      "entityId": "bay.3b2c3f12-5d43-4274-ace0-a4a32608288d",
+      "label": "ONE GEORGE STREET",
+      "source": "7d5986275fb7493922b562096f5fb2778aa573749ddff043e672c979d6eb013a",
+      "output": "1f1e01eb592ac5dea50d0353af1e8dd61f27149f5d8115a08627e25e249ef7d4"
+    },
+    {
+      "entityId": "bay.729ab0b3-79a3-4d1b-bf5f-736f299bb54c",
+      "label": "PARKROYAL ON PICKERING",
+      "source": "9977d0870f0f38a3170aa4884087b04399883279d3be2d294dd39e81588154aa",
+      "output": "5b4e03e5d19f14b69800081a8ac435fe9623e089f3c56b219cde098c596cef38"
+    },
+    {
+      "entityId": "bay.98a165d8-1d2e-4025-a98b-7cd6deacc9e5",
+      "label": "ONE UPPER PICKERING",
+      "source": "eb59f8c869b6039c45b21c9293a3094db1c3d8c6dd534dff11628029344c1a3d",
+      "output": "ff2d38debeadccbc34ea116b0b00dfff4739954cbb0223fc8031594c14ccf62c"
+    }
+  ]
+}

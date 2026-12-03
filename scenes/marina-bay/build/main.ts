@@ -565,6 +565,13 @@ const pavedSurfaces: Record<string, Record<string, number[] | typeof squareGrani
   'bay.sands-skypark-gardens': { 'SkyPark garden pavers': squareGranite },
 };
 
+function readFacadeFinishes(name: string) {
+  const survey: { buildings: { entityId: string; source: string; output: string; previousOutputs?: string[] }[] } = JSON.parse(
+    readFileSync(new URL(`../references/${name}.json`, import.meta.url), 'utf8'),
+  );
+  return new Map(survey.buildings.map((row) => [row.entityId, row]));
+}
+
 export default function build(base: BuildBase, kit: Kit) {
   const buildings: EntityBody[] = JSON.parse(
     readFileSync(new URL('./onemap-entities.json', import.meta.url), 'utf8'),
@@ -876,13 +883,12 @@ export default function build(base: BuildBase, kit: Kit) {
     } else if (saved) entities.push(saved);
     else if (sky?.texture === next.skyTexture) entities.push(layer);
   }
-  // Sky visibility belongs to each facade at its surveyed location and to the sampled mesh revision.
-  const facadeFinishes = ['district-skylight/survey', 'financial-facade-exposure', 'waterfront-facade-daylight', 'sands-daylight/survey', 'sands-daylight/garden-balconies', 'sands-daylight/skypark-coping', 'financial-skyline-tones', 'waterfront-daylight-contrast', 'bayfront-daylight-materials', 'west-bay-daylight-atlas'].map((name) => {
-    const survey: { buildings: { entityId: string; source: string; output: string; previousOutputs?: string[] }[] } = JSON.parse(
-      readFileSync(new URL(`../references/${name}.json`, import.meta.url), 'utf8'),
-    );
-    return new Map(survey.buildings.map((row) => [row.entityId, row]));
-  });
+  const podiumFinishes = readFacadeFinishes('financial-district-podiums');
+  const facadeFinishes = ['district-skylight/survey', 'financial-facade-exposure', 'waterfront-facade-daylight', 'sands-daylight/survey', 'sands-daylight/garden-balconies', 'sands-daylight/skypark-coping', 'financial-skyline-tones', 'waterfront-daylight-contrast', 'bayfront-daylight-materials', 'west-bay-daylight-atlas'].map(readFacadeFinishes);
+  facadeFinishes.push(podiumFinishes);
+  const savedPodiumAssets = new Map(base.entities
+    .filter(entity => podiumFinishes.has(entity.entityId))
+    .map(entity => [entity.entityId, entity.assetHash]));
   if (environment && surroundings) {
     const saved = base.entities.find(entity => entity.entityId === 'bay.southern-coastal-relief');
     const terrain = riverValleyRelief(saved);
@@ -908,6 +914,7 @@ export default function build(base: BuildBase, kit: Kit) {
       ...entities.map((entity) => {
         let assetHash = entity.assetHash;
         if (config.quay && assetHash) {
+          assetHash = savedPodiumAssets.get(entity.entityId) ?? assetHash;
           for (const finishes of facadeFinishes) {
             const finish = finishes.get(entity.entityId);
             if (finish && (finish.source === assetHash || finish.previousOutputs?.includes(assetHash))) {
