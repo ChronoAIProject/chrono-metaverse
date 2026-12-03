@@ -1,7 +1,6 @@
 """Bake registered quay cranes into one WGS84 3D Tiles mesh for distant coastal views."""
 
 import argparse
-import hashlib
 import json
 import math
 from pathlib import Path
@@ -11,11 +10,7 @@ from pyproj import Transformer
 from trimesh.exchange.gltf import export_glb
 
 
-def enu_frame(lon, lat):
-    a, b = np.radians([lon, lat])
-    east = [-np.sin(a), np.cos(a), 0]
-    north = [-np.sin(b) * np.cos(a), -np.sin(b) * np.sin(a), np.cos(b)]
-    return np.array([east, north, np.cross(east, north)]).T
+from geo_tiles import enu_frame, write_tileset
 
 
 def linear(srgb):
@@ -233,28 +228,7 @@ def bake(source, output):
     raw = export_glb(
         trimesh.Scene(mesh), tree_postprocessor=material, include_normals=False
     )
-    glb_name = hashlib.sha256(raw).hexdigest() + ".glb"
-    (output / glb_name).write_bytes(raw)
-    enu = mesh.vertices[:, [0, 2, 1]] * [1, -1, 1]
-    lo = enu.min(0)
-    hi = enu.max(0)
-    transform = np.eye(4)
-    transform[:3, :3] = frame
-    transform[:3, 3] = origin
-    box = ((lo + hi) * 0.5).tolist() + np.diag((hi - lo) * 0.5 + 0.1).ravel().tolist()
-    tiles = dict(
-        asset={"version": "1.1"},
-        geometricError=0,
-        root=dict(
-            boundingVolume={"box": box},
-            geometricError=0,
-            refine="ADD",
-            transform=transform.T.ravel().tolist(),
-            content={"uri": glb_name},
-        ),
-    )
-    index = (json.dumps(tiles, indent=2) + "\n").encode()
-    (output / (hashlib.sha256(index).hexdigest() + ".json")).write_bytes(index)
+    write_tileset(output, raw, mesh.vertices, origin, frame)
     print(len(nodes), len(mesh.faces), len(raw))
 
 
