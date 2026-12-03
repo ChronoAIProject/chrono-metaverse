@@ -57,6 +57,12 @@ it('按成员变换放置相机，手动拉远选择距离带，回到室内恢�
     change,
     () => undefined,
   );
+  const sourcePanel = new T.Mesh();
+  sourcePanel.castShadow = true;
+  const projectedPanel = sourcePanel.clone(false);
+  venue.setMirror(projectedPanel);
+  expect(projectedPanel.castShadow).toBe(false);
+  expect(sourcePanel.castShadow).toBe(true);
   const camera = new T.PerspectiveCamera();
   const pose = venue.camera('pier', 2)!;
   expect(pose.to.x).toBeCloseTo(171);
