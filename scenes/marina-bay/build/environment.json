@@ -39,9 +39,9 @@
     "b4d282645f0852dcb4360a215e623c7289fb0c942151463b27e6f4c843000e1d",
     "23369957d48967d6a5b7ad3636db95dde38cf61005564f1e66f2ce6ef24d2be1",
     "810bdbd714177bceead786339cbbe28f65d86533b2d5b928f09cbc6fec83732c",
-    "790b4c57c2b7f9e1ae58e6bd293f71a763b103af72e9b50366aac8fdea074a29",
-    "c0ed78e7a832eeaa5d5a8f422c8382673737eb32824642bc2f2349c4e8a0285b",
-    "5c34db6243757243bd14f76d8665031d08fa4ebba874fddf9accd495093aba9e"
+    "52899efee2cc15901f5647dcc80970b50273fae2c8cbbd86ffef5e6a435e2a9c",
+    "5ec520983983713c728f8a9392f0f2010aad1754d38423c7e4966ba02c7310ed",
+    "01594f06528bdb6ab7718e2cc6f3d242eaeab9e7a23de60a9cb16a784e6c0ae2"
   ],
   "props": {
     "background": true,
@@ -51,13 +51,13 @@
       "multisampleCutouts": true,
       "adaptiveSupersampling": true,
       "sky": {
-        "texture": "790b4c57c2b7f9e1ae58e6bd293f71a763b103af72e9b50366aac8fdea074a29",
+        "texture": "52899efee2cc15901f5647dcc80970b50273fae2c8cbbd86ffef5e6a435e2a9c",
         "yaw": -123.4944,
-        "airHalfDistance": 12800,
+        "airHalfDistance": 25600,
         "daylight": {
           "azimuth": 36.051,
           "elevation": 40.1473,
-          "directFraction": 0.5,
+          "directFraction": 0.65,
           "sunColor": [
             1.06352,
             0.99158,
@@ -69,38 +69,38 @@
             1.48862
           ],
           "diffuseProbe": [
-            0.7406225,
-            0.857247,
-            1.0790071,
-            0.1610506,
-            0.292192,
-            0.5517653,
-            0.1732217,
-            0.2106281,
-            0.2631484,
-            0.2449096,
-            0.2996,
-            0.3768552,
-            0.233009,
-            0.2844158,
-            0.3679557,
-            0.1663521,
-            0.2007575,
-            0.2567539,
-            -0.0055963,
-            -0.0103361,
-            -0.0285792,
-            0.160889,
-            0.1896544,
-            0.2337558,
-            0.0828494,
-            0.0979073,
-            0.0989224
+            0.7802486,
+            0.975863,
+            1.3243988,
+            0.1799535,
+            0.3571118,
+            0.7199288,
+            0.2402329,
+            0.2965516,
+            0.3606472,
+            0.3271551,
+            0.4139688,
+            0.5144921,
+            0.3004902,
+            0.3695394,
+            0.4700259,
+            0.2251175,
+            0.2689375,
+            0.3302701,
+            0.0112969,
+            0.022964,
+            0.0025127,
+            0.2317315,
+            0.2678905,
+            0.3066149,
+            0.1043054,
+            0.1567797,
+            0.1760844
           ]
         },
         "radiance": {
-          "texture": "c0ed78e7a832eeaa5d5a8f422c8382673737eb32824642bc2f2349c4e8a0285b",
-          "waterTexture": "5c34db6243757243bd14f76d8665031d08fa4ebba874fddf9accd495093aba9e",
+          "texture": "5ec520983983713c728f8a9392f0f2010aad1754d38423c7e4966ba02c7310ed",
+          "waterTexture": "01594f06528bdb6ab7718e2cc6f3d242eaeab9e7a23de60a9cb16a784e6c0ae2",
           "scale": 32
         }
       },
@@ -200,6 +200,6 @@
       "title": "Qwantani Mid Morning (Pure Sky)",
       "page": "https://polyhaven.com/a/qwantani_mid_morning_puresky"
     },
-    "日间照明": "晨空供反射与漫射。太阳高度40.15°，真方位88°，水平直射50%。"
+    "日间照明": "晴天，水平直射65%。蓝天与白云同步用于楼群照明和水面反射。"
   }
 }
