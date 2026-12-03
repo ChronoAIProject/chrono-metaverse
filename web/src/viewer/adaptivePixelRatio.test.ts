@@ -109,6 +109,24 @@ describe('optional supersampling', () => {
     expect(run(scale, 60000, 1000 / 60, 800).changes).toEqual([]);
   });
 
+  it('retries a proven full HD tier after one healthy native window, and backs off if it fails', () => {
+    const scale = new AdaptivePixelRatio();
+    scale.configure(true, 1, 1920, 1017);
+    let sample = run(scale, 0, 1000 / 60, 1500);
+    expect(sample.changes).toEqual([1.5]);
+    sample = run(scale, sample.time, 25, 30);
+    expect(sample.changes).toEqual([1]);
+    sample = run(scale, sample.time, 1000 / 60, 300);
+    expect(sample.changes).toEqual([]);
+    sample = run(scale, sample.time, 1000 / 60, 100);
+    expect(sample.changes).toEqual([1.5]);
+    sample = run(scale, sample.time, 25, 44);
+    expect(sample.changes).toEqual([1]);
+    sample = run(scale, sample.time, 1000 / 60, 1400);
+    expect(sample.changes).toEqual([]);
+    expect(run(scale, sample.time, 1000 / 60, 550).changes).toEqual([1.5]);
+  });
+
   it('protects the native cadence on high-refresh displays', () => {
     const scale = new AdaptivePixelRatio();
     scale.configure(true, 1, 1390, 747);

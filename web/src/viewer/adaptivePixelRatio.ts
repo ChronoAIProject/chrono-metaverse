@@ -7,6 +7,7 @@ export class AdaptivePixelRatio {
   private nativeDetailTrial = false;
   private extraNativeDetail = false;
   private highAt = 0;
+  private stableHighMs = 0;
   private previous = NaN;
   private elapsed = 0;
   private frames = 0;
@@ -49,6 +50,7 @@ export class AdaptivePixelRatio {
     this.target = target;
     this.highTarget = highTarget;
     this.highAt = 0;
+    this.stableHighMs = 0;
     this.retryAt = 0;
     this.moderateWindows = 0;
     this.nativeLateFraction = 0;
@@ -65,6 +67,7 @@ export class AdaptivePixelRatio {
     this.previous = now;
     if (!visible || delta > 100) {
       this.moderateWindows = 0;
+      this.stableHighMs = 0;
       this.resetWindow();
       if (boosted) return this.lower(now);
       return;
@@ -78,7 +81,8 @@ export class AdaptivePixelRatio {
     const nativeWindow = wideTrial ? 6100 : 1300;
     if (this.elapsed < (boosted ? 600 : nativeWindow)) return;
 
-    const average = this.elapsed / this.frames;
+    const windowMs = this.elapsed;
+    const average = windowMs / this.frames;
     const lateFraction = this.late / this.frames;
     this.resetWindow();
     const stable = average < 1000 / 57 && lateFraction < 0.05;
@@ -86,11 +90,18 @@ export class AdaptivePixelRatio {
       const missedBudget = lateFraction > Math.max(0.13, this.nativeLateFraction + 0.09);
       if (average > this.referenceMs / 0.9 || missedBudget) {
         if (this.ratio > this.target) {
-          this.highAt = now + 30000;
+          // After a sustained high-resolution run, a brief hitch only needs one
+          // healthy native window before retrying. A failed trial keeps the long backoff.
+          const recoveredBefore = wideTrial && this.stableHighMs >= 12000;
+          this.highAt = now + (recoveredBefore ? nativeWindow : 30000);
+          this.stableHighMs = 0;
           this.ratio = this.target;
           return this.ratio;
         }
         return this.lower(now);
+      }
+      if (wideTrial && this.ratio > this.native) {
+        this.stableHighMs = stable ? this.stableHighMs + windowMs : 0;
       }
       if (!stable) this.highAt = Math.max(this.highAt, now + 4800);
       if (
