@@ -213,7 +213,7 @@ export function applyGroundSkyOcclusion(
   material.customProgramCacheKey = () => key() + '|ground-sky';
   material.onBeforeCompile = (shader, renderer) => {
     compile(shader, renderer);
-    shader.uniforms.groundSky = { value: texture };
+    shader.uniforms.groundOcclusionMask = { value: texture };
     shader.uniforms.groundSkyTransform = { value: transform };
     shader.uniforms.groundSkyStrength = { value: strength };
     shader.vertexShader =
@@ -224,13 +224,13 @@ export function applyGroundSkyOcclusion(
         '#include <begin_vertex>\ngroundSkyUv = (groundSkyTransform * vec3(position.x, -position.z, 1.0)).xy;',
       );
     shader.fragmentShader =
-      '#define HAS_GROUND_SKY\nuniform sampler2D groundSky;\nuniform float groundSkyStrength;\nvarying vec2 groundSkyUv;\n' +
+      '#define HAS_GROUND_SKY\nuniform sampler2D groundOcclusionMask;\nuniform float groundSkyStrength;\nvarying vec2 groundSkyUv;\n' +
       shader.fragmentShader
         .replace(
           '#include <lights_fragment_begin>',
           `vec2 edgeDistance = min(groundSkyUv, 1.0 - groundSkyUv);
            float cover = smoothstep(0.0, 0.016, min(edgeDistance.x, edgeDistance.y));
-           float blocked = texture2D(groundSky, groundSkyUv).r * cover;
+           float blocked = texture2D(groundOcclusionMask, groundSkyUv).r * cover;
            float groundSkyVisibility = 1.0 - groundSkyStrength * blocked;
            #include <lights_fragment_begin>`,
         )

@@ -223,6 +223,10 @@ export class GeographicMap {
     this.updateAirStrength();
   }
 
+  get groundAtmosphere(): GroundAir | undefined {
+    return this.detail ? this.air : undefined;
+  }
+
   private updateAirStrength() {
     const altitude =
       this.localEye.distanceTo(this.reference.center) -

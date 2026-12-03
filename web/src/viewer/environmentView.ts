@@ -9,9 +9,11 @@ import { EARTH_RADIUS } from './geography';
 import type { OffshoreWater } from './offshoreWater';
 import type { GeographicMap as MapConfig, TurfColorSurvey } from '../core/environment';
 import { GeographicMap } from './geographicMap';
+import type { GroundAir } from './mapGround';
 
 export interface MemberSurfaces {
   readonly spaceId: string;
+  readonly groundAir?: GroundAir;
   readonly water?: OffshoreWater;
   readonly turf?: TurfColorSurvey;
   readonly groundSkyOcclusion?: MapConfig['groundSkyOcclusion'];
@@ -177,7 +179,8 @@ export class EnvironmentView {
           );
           if (
             !hologram &&
-            (this.map.offshore ||
+            (this.map.groundAtmosphere ||
+              this.map.offshore ||
               environment.map.turfColorSurvey ||
               environment.map.groundSkyOcclusion ||
               environment.map.rippleShelter ||
@@ -186,6 +189,7 @@ export class EnvironmentView {
           ) {
             this.surfaces = {
               spaceId: selected.spaceId,
+              groundAir: this.map.groundAtmosphere,
               water: this.map.offshore,
               waterBodyColor: environment.map.waterBodyColor,
               waterReflectanceStation: environment.map.waterReflectanceStation,
