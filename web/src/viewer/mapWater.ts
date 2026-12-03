@@ -552,11 +552,14 @@ export function mapWaterMaterial(
         #endif
         #ifdef WATER_SAMPLE
           vec3 measured = waterReflectance * horizontalDiffuse / (0.84 + 0.12 * max(sunlight.y,0.0));
-          bodyColor = mix(bodyColor, measured, weight);
+          // A colour sample represents its centre. Blend into the surrounding water
+          // across the full footprint so a station does not draw a ring across a channel.
+          float colorWeight = samplePosition.z * (1.0 - smoothstep(0.0, waterSampleArea.z, sampleRange));
+          bodyColor = mix(bodyColor, measured, colorWeight);
         #endif
         #ifdef REGIONAL_WATER_SAMPLE
           float stationDistance = distance(stationPosition.xy, stationArea.xy);
-          float stationWeight = stationPosition.z * (1.0 - smoothstep(0.8*stationArea.z, stationArea.z, stationDistance));
+          float stationWeight = stationPosition.z * (1.0 - smoothstep(0.0, stationArea.z, stationDistance));
           vec3 stationColor = stationReflectance * horizontalDiffuse / (0.84 + 0.12*max(sunlight.y,0.0));
           bodyColor = mix(bodyColor, stationColor, stationWeight);
         #endif
