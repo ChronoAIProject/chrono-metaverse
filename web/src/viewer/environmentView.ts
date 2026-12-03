@@ -9,7 +9,7 @@ import { EARTH_RADIUS } from './geography';
 import type { OffshoreWater } from './offshoreWater';
 import type { GeographicMap as MapConfig, TurfColorSurvey } from '../core/environment';
 import { GeographicMap } from './geographicMap';
-import type { GroundAir } from './mapGround';
+import type { GroundAir } from './geographicAir';
 
 export interface MemberSurfaces {
   readonly spaceId: string;

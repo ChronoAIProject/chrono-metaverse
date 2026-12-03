@@ -1,3 +1,4 @@
+import { geographicAirShader, type GroundAir } from './geographicAir';
 import { offshoreRadiance, offshoreSamplers, type OffshoreWater } from './offshoreWater';
 import { surfaceNoise } from './surfaceVariation';
 import * as THREE from 'three';
@@ -28,6 +29,7 @@ export function mapWaterMaterial(
   bodyColor?: THREE.Color,
   station?: ReflectanceSample & { additionalSamples?: readonly ReflectanceSample[] },
   bodyRipples?: { patchMeters: number; rmsSlope: number },
+  air?: GroundAir,
 ) {
   // The wave field's +Y axis in the water plane points along world (-0.60, 0.80).
   const rotation = downwindHeading === undefined ? 0 : -Math.atan2(0.6, 0.8) - downwindHeading;
@@ -59,6 +61,7 @@ export function mapWaterMaterial(
     depthWrite: false,
     uniforms: {
       ...offshore,
+      ...air,
       ...(sample || station ? { horizontalDiffuse: { value: new THREE.Color(1, 1, 1) } } : {}),
       ...(station
         ? {
@@ -181,6 +184,7 @@ export function mapWaterMaterial(
       }`,
     fragmentShader: /* glsl */ `
       #include <common>
+      ${air ? geographicAirShader(air) : ''}
       #ifdef OFFSHORE_WATER
         varying vec2 seaUv;
         varying float isOcean;
@@ -674,6 +678,18 @@ export function mapWaterMaterial(
           }
         #endif
         #include <tonemapping_fragment>
+        ${
+          air
+            ? `
+          vec3 airRay = surfacePosition - cameraPosition;
+          float airDistance = length(airRay);
+          if (airDistance > 250.0 && groundAirStrength > 0.0) {
+            airRay /= airDistance;
+            vec4 airlight = geographicAirlight(airRay, airDistance);
+            gl_FragColor.rgb = mix(gl_FragColor.rgb, airlight.rgb, airlight.a);
+          }`
+            : ''
+        }
         #include <colorspace_fragment>
       }`,
   });

@@ -245,6 +245,7 @@ export class VectorContentItem {
             }
           : undefined,
         this.waterBodyColor?.ripples,
+        hologram ? undefined : surfaces?.groundAir,
       );
       const shelter = surfaces?.rippleShelter;
       if (
