@@ -205,6 +205,11 @@ export function mapWaterMaterial(
         uniform float bodyRipplePatch, bodyRippleRms;
       #endif
       uniform float directFraction;
+      #ifdef WATER_CLOUD_LIGHT
+        uniform vec4 cloudU, cloudV;
+        uniform sampler2D cloudSheet;
+        uniform bool cloudReady;
+      #endif
       uniform float time;
       uniform vec4 shortWaveNumbers;
       #ifdef WATER_SPECTRUM
@@ -346,7 +351,7 @@ export function mapWaterMaterial(
       #ifdef WATER_SPECTRUM
         uniform vec2 waterPixelStep;
       #endif
-      vec4 sampleWater(vec3 point) {
+      vec4 sampleWater(vec3 point, float solarGain) {
         vec2 p = point.xz;
         vec3 toEye = cameraPosition - point;
         float range = length(toEye);
@@ -605,6 +610,7 @@ export function mapWaterMaterial(
           }
         #endif
         // 遮挡只衰减直射照亮的水体与太阳高光，镜像相机已记录岸楼自身的明暗。
+        visibility *= solarGain;
         water *= mix(1.0 - directFraction, 1.0, visibility);
         vec3 color = mix(water,sky,fresnel) + sunColor * shine * visibility;
         float distanceFade = 1.0 - smoothstep(fadeRange.x, fadeRange.y, range);
@@ -612,6 +618,14 @@ export function mapWaterMaterial(
       }
       void main() {
         #include <logdepthbuf_fragment>
+        float solarGain = 1.0;
+        #ifdef WATER_CLOUD_LIGHT
+          if (cloudReady) {
+            vec4 receiver = vec4(surfacePosition, 1.0);
+            vec2 uv = vec2(dot(cloudU, receiver), dot(cloudV, receiver));
+            solarGain = texture2D(cloudSheet, uv).r * (255.0 / 128.0);
+          }
+        #endif
         #ifdef WATER_SPECTRUM
           // Intersect a quarter-pixel camera offset with the horizontal water plane.
           // Computing it from the projection keeps the wave textures' implicit derivatives valid.
@@ -620,9 +634,9 @@ export function mapWaterMaterial(
           float height = max(abs(ray.y), max(2.0 * abs(shift.y), 1e-5));
           vec2 offset = shift.xz - ray.xz * (sign(ray.y) * shift.y / height);
           vec3 delta = vec3(offset.x, 0.0, offset.y);
-          gl_FragColor = 0.5 * (sampleWater(surfacePosition - delta) + sampleWater(surfacePosition + delta));
+          gl_FragColor = 0.5 * (sampleWater(surfacePosition - delta, solarGain) + sampleWater(surfacePosition + delta, solarGain));
         #else
-          gl_FragColor = sampleWater(surfacePosition);
+          gl_FragColor = sampleWater(surfacePosition, solarGain);
         #endif
         #ifdef OFFSHORE_WATER
           vec3 offshoreRay = surfacePosition - cameraPosition;

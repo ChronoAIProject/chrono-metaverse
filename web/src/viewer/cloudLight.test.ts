@@ -37,6 +37,10 @@ it('projects a surface toward the sun in the placed member frame', async () => {
   const m = new THREE.MeshLambertMaterial();
   cloud.apply(m);
   const shader = compile(m);
+  const water = new THREE.ShaderMaterial();
+  cloud.applyWater(water);
+  expect(water.defines.WATER_CLOUD_LIGHT).toBe(1);
+  expect(water.uniforms.cloudSheet).toBe(shader.uniforms.cloudSheet);
   const p = new THREE.Vector4(...placePoint(placement, [40, 50, -20]), 1);
   expect(shader.uniforms.cloudU!.value.dot(p)).toBeCloseTo(0.55);
   expect(shader.uniforms.cloudV!.value.dot(p)).toBeCloseTo(0.525);
@@ -47,6 +51,8 @@ it('projects a surface toward the sun in the placed member frame', async () => {
   shader.uniforms.cloudSheet!.value.addEventListener('dispose', disposed);
   cloud.clear();
   expect(disposed).toHaveBeenCalledOnce();
+  expect(water.uniforms.cloudReady!.value).toBe(false);
+  water.dispose();
   expect(shader.uniforms.cloudReady!.value).toBe(false);
 });
 

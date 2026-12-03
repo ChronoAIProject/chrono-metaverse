@@ -259,6 +259,7 @@ export class VectorContentItem {
         this.waterBodyColor?.ripples,
         hologram ? undefined : surfaces?.groundAir,
       );
+      if (!hologram) surfaces?.cloud?.applyWater(this.waterMaterial);
       const shelter = surfaces?.rippleShelter;
       if (
         shelter &&
