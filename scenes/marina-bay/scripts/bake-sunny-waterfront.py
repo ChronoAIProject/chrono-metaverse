@@ -1,0 +1,118 @@
+"""Grade the bay's cloud panorama for clear daylight and match its reflection maps."""
+import argparse
+import hashlib
+import io
+from importlib import import_module
+import json
+from pathlib import Path
+
+import numpy as np
+from PIL import Image
+from scipy.ndimage import gaussian_filter, gaussian_filter1d
+
+sky_tools = import_module("bake-strait-low-clouds")
+cloud_light = import_module("bake-cloud-light")
+SCENE = Path(__file__).resolve().parents[1]
+
+
+def sunny_panorama(image, morning, cloud_source, daylight):
+    width, height = image.size
+    altitude = 90 - (np.arange(height) + .5) * 180 / height
+    lat = np.radians(altitude)
+    lon = ((np.arange(width) + .5) / width - .5) * 2 * np.pi
+    weights = np.cos(lat) * np.maximum(np.sin(lat), 0) * (2*np.pi**2 / height)
+    sources = [(morning, "e403ba6805b2e6b7da51a13a4aaab898", daylight["azimuth"], daylight["elevation"], .54),
+               (cloud_source, "816340c969d2e60d659051d13ac3c4dc", 34.2568, 47.8848, .46)]
+    light = np.zeros((height, width, 3), dtype=np.float32)
+    for path, digest, azimuth, elevation, fraction in sources:
+        if hashlib.md5(path.read_bytes()).hexdigest() != digest:
+            raise ValueError(f"Unexpected 4K sky capture: {path.name}")
+        radiance, _, _ = sky_tools.clouds.read_sky(path, azimuth, elevation, lat, lon)
+        offset = round((daylight["azimuth"]-azimuth)*width/360)
+        irradiance = weights @ radiance.mean(axis=1, dtype=float) @ sky_tools.clouds.LUMA
+        light += np.roll(radiance, offset, axis=1) * (fraction/irradiance)
+    # Resolve cloud shape in high dynamic range before encoding the display panorama.
+    chroma = (light[:, :, 2] - light[:, :, 0]) / np.maximum(light[:, :, 2], .0001)
+    chroma = gaussian_filter(chroma, 1.5, mode=("nearest", "wrap"))
+    neutral, blue = gaussian_filter1d(np.percentile(chroma, [8, 92], axis=1), 16, axis=1)
+    cloud = np.clip((blue[:, None] - chroma) / np.maximum(.12, (blue-neutral)[:, None]), 0, 1)
+    cloud = (cloud * cloud * (3-2*cloud))[:, :, None]
+    rgb = np.asarray(image, dtype=np.float32)
+    angles = [0, 5, 15, 35, 65, 90]
+    colours = np.array([[171, 197, 215], [142, 183, 217], [103, 165, 222],
+                        [73, 146, 217], [65, 132, 208], [65, 127, 200]])
+    clear = np.stack([np.interp(altitude, angles, channel) for channel in colours.T], axis=1)
+    luminance = sky_tools.clouds.exposure.display_rgb(light * 2.7) @ sky_tools.clouds.LUMA
+    typical = gaussian_filter1d(np.percentile(luminance, 34, axis=1), 16)
+    clear = clear[:, None, :] + .68*(luminance-typical[:, None])[:, :, None]
+    # Preserve the dark undersides and the existing sun disk as the cloud tops brighten.
+    white = np.clip(1.15*luminance + 11, 0, 255)[:, :, None]
+    cloud_colour = white * np.array([.986, .996, 1.0])
+    sunny = clear*(1-cloud) + cloud_colour*cloud
+    sun = np.clip(((rgb @ sky_tools.clouds.LUMA)-220)/31, 0, 1)[:, :, None]
+    sunny += sun*(np.maximum(rgb, sunny)-sunny)
+    t = np.clip((altitude+4)/6, 0, 1)
+    blend = (.94*t*t*(3-2*t))[:, None, None]
+    return Image.fromarray(np.rint(np.clip(rgb + blend*(sunny-rgb), 0, 255)).astype('uint8'))
+
+
+def bake(assets, output, morning, clouds):
+    sky = json.loads((SCENE/'references/waterfront-before-sunny.json').read_text())
+    output.mkdir(parents=True, exist_ok=True)
+
+    def source(digest, suffix):
+        file = assets/(digest+suffix)
+        if hashlib.sha256(file.read_bytes()).hexdigest() != digest:
+            raise ValueError(f'Unexpected sky texture {digest}')
+        return Image.open(file)
+
+    def store(image, suffix, **options):
+        stream = io.BytesIO()
+        image.save(stream, format="JPEG" if suffix == ".jpeg" else "PNG", **options)
+        data = stream.getvalue()
+        digest = hashlib.sha256(data).hexdigest()
+        (output/(digest+suffix)).write_bytes(data)
+        return digest
+
+    original = source(sky["texture"], ".jpeg")
+    display = sunny_panorama(original, morning, clouds, sky["daylight"])
+    sky["texture"] = store(display, ".jpeg", quality=93, subsampling=0, optimize=True)
+    sky["airHalfDistance"] = 25600
+    sky["daylight"]["directFraction"] = .65
+    for key in ("texture", "waterTexture"):
+        image = source(sky['radiance'][key], ".png")
+        old_display = sky_tools.linear(original.resize(image.size, Image.Resampling.BOX))
+        new_display = sky_tools.linear(display.resize(image.size, Image.Resampling.BOX))
+        gain = np.clip(new_display / np.maximum(old_display, .01), .32, 1.65)
+        before = sky_tools.linear(image)
+        reflection = sky_tools.encoded(before * gain)
+        sky["radiance"][key] = store(reflection, ".png")
+        if key == "texture":
+            after = sky_tools.linear(reflection)
+            lat = (.5-(np.arange(image.height)+.5)/image.height)*np.pi
+            weights = np.maximum(np.sin(lat), 0)*np.cos(lat)
+            mean = (before @ sky_tools.clouds.LUMA).mean(axis=1)
+            irradiance = 2*np.pi**2/image.height*np.sum(mean*weights)
+            probe = sky_tools.clouds.diffuse_probe
+            delta = np.asarray(probe(after/irradiance))-probe(before/irradiance)
+            day = sky["daylight"]
+            day["diffuseProbe"] = (np.asarray(day["diffuseProbe"])+delta).round(7).tolist()
+    layer = json.loads((SCENE/'build/regional-cloud-light.json').read_text())["props"]["cloudLayer"]
+    env = json.loads((SCENE/'build/environment.json').read_text())["props"]["environment"]
+    height = layer["center"][1] - env["cameraArea"]["floor"]
+    sheet = cloud_light.bake(cloud_light.cloud_coverage(display), sky, height, layer["width"])
+    # Keep cloud shadows on the land and water while admitting more diffuse daylight.
+    transmittance = 128 + .64*(np.asarray(sheet, dtype=float)-128)
+    cloud_hash = store(Image.fromarray(np.rint(transmittance).astype("uint8")), ".png", optimize=True)
+    (output/'sky.json').write_text(json.dumps(sky, indent=2)+'\n')
+    (output/'cloud.json').write_text(json.dumps({"texture": cloud_hash})+'\n')
+
+
+if __name__ == "__main__":
+    parser = argparse.ArgumentParser(description=__doc__)
+    parser.add_argument("output", type=Path)
+    parser.add_argument("--assets", type=Path, default=SCENE/"assets")
+    parser.add_argument("morning", type=Path, help="Poly Haven Qwantani Mid Morning (Pure Sky), 4K HDR")
+    parser.add_argument("clouds", type=Path, help="Poly Haven Kloofendal 48d Partly Cloudy (Pure Sky), 4K HDR")
+    args = parser.parse_args()
+    bake(args.assets, args.output, args.morning, args.clouds)

@@ -327,6 +327,7 @@ function bayDaylight(saved: EntityBody | undefined, configured: EntityBody | nul
     'ed15daa79ace156cf0db282fbeddbff900882d7253580f6e1705e57fd8822400',
   ];
   const presets = [
+    JSON.parse(readFileSync(new URL('../references/waterfront-before-sunny.json', import.meta.url), 'utf8')),
     JSON.parse(readFileSync(new URL('../references/waterfront-before-low-clouds.json', import.meta.url), 'utf8')),
     waterfrontSky,
     { ...waterfrontSky, airHalfDistance: 21600 },
@@ -854,8 +855,18 @@ export default function build(base: BuildBase, kit: Kit) {
     const layer: EntityBody = JSON.parse(readFileSync(new URL('./regional-cloud-light.json', import.meta.url), 'utf8'));
     const saved = base.entities.find(entity => entity.entityId === layer.entityId);
     const sky = (environment.props?.environment as { sky?: { texture?: string } } | undefined)?.sky;
-    if (saved) entities.push(saved);
-    else if (sky?.texture === (layer.props?.cloudLayer as { skyTexture: string }).skyTexture) entities.push(layer);
+    const next = layer.props?.cloudLayer as { skyTexture: string; texture: string };
+    const prior = saved?.props?.cloudLayer as { skyTexture?: string; texture?: string } | undefined;
+    if (saved && sky?.texture === next.skyTexture &&
+        prior?.skyTexture === '790b4c57c2b7f9e1ae58e6bd293f71a763b103af72e9b50366aac8fdea074a29' &&
+        prior.texture === 'd0abe7c673cc78ddfb358bafecfb91abfdc065a464bce070a17c0090c993d421') {
+      entities.push({
+        ...saved,
+        textures: saved.textures?.map(hash => hash === prior.texture ? next.texture : hash),
+        props: { ...saved.props, cloudLayer: { ...prior, skyTexture: next.skyTexture, texture: next.texture } },
+      });
+    } else if (saved) entities.push(saved);
+    else if (sky?.texture === next.skyTexture) entities.push(layer);
   }
   // Sky visibility belongs to each facade at its surveyed location and to the sampled mesh revision.
   const facadeFinishes = ['district-skylight/survey', 'financial-facade-exposure', 'waterfront-facade-daylight', 'sands-daylight/survey', 'sands-daylight/garden-balconies', 'sands-daylight/skypark-coping', 'financial-skyline-tones', 'waterfront-daylight-contrast', 'bayfront-daylight-materials', 'west-bay-daylight-atlas'].map((name) => {
