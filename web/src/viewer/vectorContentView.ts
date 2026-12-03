@@ -479,6 +479,7 @@ export class VectorContentItem {
         : undefined,
       this.waterBodyColor?.source === source.url ? this.waterBodyColor.featureId : undefined,
       this.surfaces?.waterReflectanceStation?.source === source.url ? this.stationIds : undefined,
+      !!this.exteriorMaterial,
     );
     signal.throwIfAborted();
     const size =
