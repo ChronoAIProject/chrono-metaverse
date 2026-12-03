@@ -1,0 +1,22 @@
+{
+  "method": "Crown centres and heights inferred from the Meta / WRI 1 m canopy-height product on Sentinel-2 vegetated dry land. Excludes mapped water, roads, buildings, extant nearby crowns, and positions within 17 m of the plot limits. The shape field selects an atlas row, not a botanical determination.",
+  "groundReference": "Marina Bay scene-local metres, extracted from WGS84 at zero height.",
+  "heightSource": "https://registry.opendata.aws/dataforgood-fb-forests/",
+  "landCover": "Copernicus Sentinel-2C 48NUG, 2026-08-22",
+  "features": "© OpenStreetMap contributors",
+  "crownAtlas": "Poly Haven, CC0",
+  "bayCenterXZ": [
+    12.698957563907662,
+    -12.785997359593134
+  ],
+  "randomState": {
+    "bit_generator": "PCG64",
+    "state": {
+      "state": 330734720991804542677226821730224058257,
+      "inc": 335831313429865496933785046181460750699
+    },
+    "has_uint32": 0,
+    "uinteger": 0
+  },
+  "count": 3153
+}
