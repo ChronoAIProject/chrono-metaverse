@@ -1,0 +1,28 @@
+{
+  "count": 921,
+  "grid": "Meta/WRI global canopy heights",
+  "vegetation": "Sentinel-2C 2026-08-22 NDVI and SCL",
+  "park": 168925502,
+  "basinCenter": [
+    12.698957563907662,
+    -12.785997359593134
+  ],
+  "state": {
+    "bit_generator": "PCG64",
+    "state": {
+      "state": 189205512849465315724375272112673283909,
+      "inc": 240688519016123677915460762062956682145
+    },
+    "has_uint32": 0,
+    "uinteger": 0
+  },
+  "heightRange": [
+    4.507254893421519,
+    33.73972977401326
+  ],
+  "riseRange": [
+    0.0,
+    38.12920703686343
+  ],
+  "minimumExistingTreeDistance": 6.001130849448503
+}
