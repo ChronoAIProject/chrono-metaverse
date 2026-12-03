@@ -3,6 +3,7 @@ import { isDeepStrictEqual } from 'node:util';
 import type { BuildBase, EntityBody, Kit } from '@chrono-metaverse/sdk';
 import { placeExterior, type Placement } from './placement.ts';
 import { waterfront } from './waterfront.ts';
+import { placeParkModels, riverValleyRelief } from './riverValleyRelief.ts';
 
 /** Keep the saved tile source and suppress the footprints replaced by the quay model. */
 export function withBoatQuay(surroundings: EntityBody): EntityBody {
@@ -846,7 +847,9 @@ export default function build(base: BuildBase, kit: Kit) {
   });
   if (environment && surroundings) {
     const saved = base.entities.find(entity => entity.entityId === 'bay.southern-coastal-relief');
-    entities.push(saved ?? JSON.parse(readFileSync(new URL('./southern-relief.json', import.meta.url), 'utf8')));
+    const terrain = riverValleyRelief(saved);
+    entities.push(terrain.entity);
+    if (terrain.parks && config.quay) placeParkModels(entities, base.entities);
   }
   if (surroundings) {
     const existing = base.entities.find(entity => entity.entityId === 'bay.distant-district-heights');

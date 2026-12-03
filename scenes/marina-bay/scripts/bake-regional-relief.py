@@ -9,6 +9,22 @@ import rasterio
 from scipy.ndimage import distance_transform_edt, gaussian_filter, percentile_filter
 
 
+def add_river_parks(samples, bounds, patch):
+    west, south, east, north = bounds
+    dx = (east - west) / (samples.shape[1] - 1)
+    dy = (north - south) / (samples.shape[0] - 1)
+    w, s, e, n = patch["extent"]
+    merged = np.zeros((round((n - s) / dy) + 1, round((e - w) / dx) + 1), dtype="uint8")
+    for data, x, y in [(samples, west, north), (
+        np.frombuffer(base64.b64decode(patch["metres"]), dtype="uint8").reshape(patch["height"], patch["width"]),
+        patch["bounds"][0], patch["bounds"][3],
+    )]:
+        row, col = round((n - y) / dy), round((x - w) / dx)
+        dest = merged[row:row + data.shape[0], col:col + data.shape[1]]
+        np.maximum(dest, data, out=dest)
+    return merged
+
+
 def bake(source, output):
     with rasterio.open(source) as dataset:
         if dataset.crs.to_epsg() != 4326:
@@ -35,11 +51,17 @@ def bake(source, output):
     grid = np.maximum(broad - 4, 0) * coast * np.clip(border / 6, 0, 1)
     grid *= transition * transition * (3 - 2 * transition)
     samples = np.rint(grid).clip(0, 255).astype("uint8")
-    result = dict(bounds=[west, south, east, north], width=width, height=height,
+    reference = Path(__file__).resolve().parents[1] / "references"
+    parks = json.loads((reference / "river-valley-relief/heights.json").read_bytes())
+    samples = add_river_parks(samples, [west, south, east, north], parks)
+    height, width = samples.shape
+    result = dict(bounds=parks["extent"], width=width, height=height,
                   metres=base64.b64encode(samples.tobytes()).decode("ascii"))
     template = Path(__file__).resolve().parents[1] / "references/southern-relief/entity.json"
     entity = json.loads(template.read_bytes())
     entity["props"]["regionalRelief"]["grid"] = result
+    source = json.loads((reference / "river-valley-relief/source.json").read_bytes())
+    entity["props"]["regionalRelief"]["credit"]["attribution"] = source["attribution"]
     output.write_text(json.dumps(entity, ensure_ascii=False, indent=2) + "\n")
 
 
