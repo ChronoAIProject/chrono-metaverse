@@ -352,7 +352,9 @@ export function urbanFacade(
     scale: number;
     rows: number;
   },
+  district?: THREE.Vector4,
 ) {
+  if (district) material.defines = { ...material.defines, DISTRICT_GROUND_REFLECTION: 1 };
   if (reflections) {
     material.defines = { ...material.defines, LOCAL_FACADE_REFLECTIONS: 1 };
   }
@@ -360,6 +362,7 @@ export function urbanFacade(
   const finishMap = buildingFinishUniforms(material);
   material.onBeforeCompile = (shader) => {
     Object.assign(shader.uniforms, sky, finishMap);
+    if (district) shader.uniforms.districtGround = { value: district };
     if (reflections)
       Object.assign(shader.uniforms, {
         facadeReflectionMap: reflections.map,
@@ -392,6 +395,7 @@ export function urbanFacade(
       skyDeclarations +
       cityAir +
       '#ifdef LOCAL_FACADE_REFLECTIONS\nuniform sampler2D facadeReflectionMap;\nuniform bool facadeReflectionReady;\nuniform vec2 facadeReflectionLayout;\n#endif\n' +
+      '#ifdef DISTRICT_GROUND_REFLECTION\nuniform vec4 districtGround;\n#endif\n' +
       buildingFinishShader +
       facadeFiltering +
       varying +
@@ -471,8 +475,17 @@ export function urbanFacade(
         vec3 ray=reflect(-worldEye,worldN);
         float co=cos(citySkyYaw), si=sin(citySkyYaw);
         ray.xz=mat2(co,si,-si,co)*ray.xz;
+        #ifdef DISTRICT_GROUND_REFLECTION
+          float belowHorizon = -ray.y;
+        #endif
         ray.y=max(0.015,ray.y);
         vec3 skyLight=cityHasSky ? texture2D(citySky,equirectUv(normalize(ray)),2.0).rgb : vec3(0.34,0.46,0.55);
+        #ifdef DISTRICT_GROUND_REFLECTION
+          if (cityHasSky) {
+            float groundWeight = smoothstep(0.0, 1.0, belowHorizon * districtGround.w);
+            skyLight = mix(skyLight, districtGround.rgb, groundWeight);
+          }
+        #endif
         #ifdef LOCAL_FACADE_REFLECTIONS
           if (cityHasSky && facadeReflectionReady && probeRowLevel.x > .5 && wall > 0.0) {
             // One gutter texel on either longitude edge wraps the panorama at the seam.
