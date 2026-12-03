@@ -19,7 +19,7 @@ import {
   type VectorContent,
 } from '../core/externalSource';
 import { backgroundView } from './background';
-import { GeoReference, tileKey, type Tile } from './geography';
+import { tileBounds, GeoReference, tileKey, type Tile } from './geography';
 import { sourceResponse } from './externalResource';
 import { sourceCredit } from './sourceCredit';
 import {
@@ -72,6 +72,10 @@ export class VectorContentItem {
   private readonly projection = new THREE.Matrix4();
   private wanted = new Set<string>();
   private nextRequestTiles?: Tile[];
+  private selectedTiles: Tile[] = [];
+  private previousSelection?: Tile[];
+  private minZoom = 0;
+  private tileBounds?: readonly [number, number, number, number];
   private lastRequestUpdate = -Infinity;
   private queue: Tile[] = [];
   private sourceIndex = 0;
@@ -90,6 +94,7 @@ export class VectorContentItem {
     hologram = false,
     loadTexture?: (hash: string) => Promise<THREE.Texture>,
     private readonly surfaces?: MemberSurfaces,
+    private readonly tileParent?: VectorContentItem,
   ) {
     const reference = surfaces?.relief
       ? { ...config.reference, relief: surfaces.relief }
@@ -321,6 +326,32 @@ export class VectorContentItem {
           throw new Error('TileJSON 内容无效');
         }
         if (this.disposed) return;
+        if (this.tileParent) {
+          const minZoom = data.minzoom ?? 0;
+          if (
+            !Number.isInteger(minZoom) ||
+            Number(minZoom) < 0 ||
+            Number(minZoom) > Number(data.maxzoom)
+          )
+            throw new Error('Invalid supplemental TileJSON zoom range');
+          this.minZoom = Number(minZoom);
+          if (data.bounds !== undefined) {
+            const b = data.bounds;
+            if (
+              !Array.isArray(b) ||
+              b.length !== 4 ||
+              !b.every((n) => typeof n === 'number' && Number.isFinite(n)) ||
+              b[0] < -180 ||
+              b[2] > 180 ||
+              b[1] < -85.052 ||
+              b[3] > 85.052 ||
+              b[0] >= b[2] ||
+              b[1] >= b[3]
+            )
+              throw new Error('Invalid supplemental TileJSON bounds');
+            this.tileBounds = b as [number, number, number, number];
+          }
+        }
         this.sourceIndex = index;
         this.zoom = Number(data.maxzoom);
         // Distant tiles below the surface zoom contain no rendered water polygons.
@@ -353,13 +384,22 @@ export class VectorContentItem {
       const focus = new THREE.Vector3(...this.view.focus).applyMatrix4(this.group.matrixWorld);
       const distance = camera.position.distanceTo(focus);
       this.group.visible = distance >= this.view.min && distance < this.view.max;
-      if (!this.group.visible) return;
+      if (!this.group.visible) {
+        if (this.selectedTiles.length) {
+          this.selectedTiles = [];
+          this.lastUpdate = -Infinity;
+        }
+        return;
+      }
     }
     const now = performance.now();
     const requestsDue = now - this.lastRequestUpdate >= 250;
+    const parentTiles = this.tileParent?.selectedTiles;
+    const selectionChanged = parentTiles !== this.previousSelection;
     camera.getWorldQuaternion(this.orientation);
     if (
       !requestsDue &&
+      !selectionChanged &&
       Math.abs(this.orientation.dot(this.lastOrientation)) > refreshTurnDot &&
       this.projection.equals(camera.projectionMatrix)
     )
@@ -370,6 +410,7 @@ export class VectorContentItem {
       camera.updateProjectionMatrix();
     }
     if (
+      selectionChanged ||
       now - this.lastUpdate >= 30000 ||
       !this.cameraWorld.equals(camera.matrixWorld) ||
       !this.projection.equals(camera.projectionMatrix)
@@ -379,15 +420,19 @@ export class VectorContentItem {
       this.cameraWorld.copy(camera.matrixWorld);
       this.projection.copy(camera.projectionMatrix);
       this.group.worldToLocal(this.localEye.copy(camera.position));
-      this.nextRequestTiles = visibleVectorTiles(
-        camera,
-        this.group.matrixWorld,
-        this.reference,
-        this.zoom,
-        this.config.extrusion.maxDistance,
-        this.config.extrusion.distantZoom,
-      );
-      this.wanted = new Set(this.nextRequestTiles.map(tileKey));
+      this.previousSelection = parentTiles;
+      this.selectedTiles = parentTiles
+        ? parentTiles.filter((tile) => this.covers(tile))
+        : visibleVectorTiles(
+            camera,
+            this.group.matrixWorld,
+            this.reference,
+            this.zoom,
+            this.config.extrusion.maxDistance,
+            this.config.extrusion.distantZoom,
+          );
+      this.nextRequestTiles = this.selectedTiles;
+      this.wanted = new Set(this.selectedTiles.map(tileKey));
       for (const [key, node] of this.nodes) {
         node.mesh.visible = this.wanted.has(key);
         if (node.mesh.visible) {
@@ -409,6 +454,21 @@ export class VectorContentItem {
     this.nextRequestTiles = undefined;
     this.pump();
     this.paint();
+  }
+
+  private covers(tile: Tile) {
+    if (tile.z < this.minZoom || tile.z > this.zoom) return false;
+    const b = this.tileBounds;
+    if (!b) return true;
+    const [west, south, east, north] = tileBounds(tile);
+    // Bounds from a decimal TileJSON may differ from the tile edge by a few ulps.
+    const epsilon = 1e-10;
+    return (
+      east > b[0] + epsilon &&
+      west < b[2] - epsilon &&
+      north > b[1] + epsilon &&
+      south < b[3] - epsilon
+    );
   }
 
   private buildingMaterial(geometry: THREE.BufferGeometry) {

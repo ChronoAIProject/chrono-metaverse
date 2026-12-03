@@ -1,0 +1,16 @@
+{
+  "tilejson": "3.0.0",
+  "name": "Singapore distant district heights",
+  "minzoom": 13,
+  "maxzoom": 13,
+  "bounds": [
+    103.623046875,
+    1.0106897682409097,
+    104.1064453125,
+    1.5379012374314915
+  ],
+  "attribution": "OpenStreetMap contributors, OpenMapTiles and OpenFreeMap",
+  "tiles": [
+    "https://raw.githubusercontent.com/ChronoAIProject/chrono-metaverse/dev/scenes/marina-bay/references/distant-districts/tiles/5f9fe1ef8d9731b812cc/{z}/{x}/{y}.pbf"
+  ]
+}

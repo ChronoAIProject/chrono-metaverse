@@ -85,3 +85,91 @@ it('转动或缩放镜头后，在当前帧选择新视野的楼群', async () =
     vi.restoreAllMocks();
   }
 });
+
+it('only fetches the supplemental tiles at the parent layer’s visible levels and within its source bounds', async () => {
+  const primaryUrl = 'https://base.example.org/index.json';
+  const extraUrl = 'https://height.example.org/index.json';
+  const select = vi.spyOn(geometry, 'visibleVectorTiles').mockReturnValue([
+    { z: 13, x: 6459, y: 4066 },
+    { z: 14, x: 12918, y: 8132 },
+    { z: 13, x: 900, y: 4066 },
+  ]);
+  const transport = vi.mocked(sourceResponse);
+  transport.mockClear();
+  transport.mockImplementation((_source, _access, req) =>
+    req.url.endsWith('index.json')
+      ? Promise.resolve(
+          Response.json(
+            req.url === extraUrl
+              ? {
+                  tilejson: '3.0.0',
+                  minzoom: 13,
+                  maxzoom: 13,
+                  bounds: [103, 0, 105, 2],
+                  tiles: ['https://height.example.org/{z}/{x}/{y}.pbf'],
+                }
+              : {
+                  tilejson: '3.0.0',
+                  minzoom: 0,
+                  maxzoom: 14,
+                  tiles: ['https://base.example.org/{z}/{x}/{y}.pbf'],
+                },
+          ),
+        )
+      : new Promise<Response>(() => undefined),
+  );
+  const options = (url: string) => ({
+    version: 1 as const,
+    format: 'mvt' as const,
+    sources: [{ url, attribution: 'OSM', page: 'https://example.org/' }],
+    reference: { longitude: 103.85, latitude: 1.28, heading: 0, origin: [0, 0, 0] as const },
+    extrusion: {
+      layer: 'building',
+      heightProperty: 'h',
+      defaultHeight: 8,
+      maxHeight: 1000,
+      maxDistance: 20000,
+      color: '#aabbcc',
+    },
+  });
+  const host = document.createElement('div');
+  const parent = new VectorContentItem(
+    options(primaryUrl),
+    { entityId: 'base', layer: 'ext', kind: 'object' },
+    IDENTITY_PLACEMENT,
+    host,
+  );
+  const extra = new VectorContentItem(
+    { ...options(extraUrl), tilesFrom: 'base' },
+    { entityId: 'heights', layer: 'ext', kind: 'object' },
+    IDENTITY_PLACEMENT,
+    host,
+    undefined,
+    false,
+    undefined,
+    undefined,
+    parent,
+  );
+  try {
+    await vi.waitFor(() => expect(host.querySelectorAll('[data-zoom]')).toHaveLength(2));
+    const clock = vi.spyOn(performance, 'now').mockReturnValue(1000);
+    const camera = new THREE.PerspectiveCamera(50, 1.86, 0.02, 25000);
+    parent.update(camera);
+    extra.update(camera);
+    const requests = transport.mock.calls.filter(
+      (c) => c[2].url.startsWith('https://height.example.org/') && c[2].url.endsWith('.pbf'),
+    );
+    expect(requests.map((r) => r[2].url)).toEqual(['https://height.example.org/13/6459/4066.pbf']);
+    expect(select).toHaveBeenCalledTimes(1);
+    select.mockReturnValue([{ z: 14, x: 12918, y: 8132 }]);
+    clock.mockReturnValue(1350);
+    camera.rotateY(0.3);
+    parent.update(camera);
+    extra.update(camera);
+    expect(requests[0]![3].aborted).toBe(true);
+  } finally {
+    extra.dispose();
+    parent.dispose();
+    vi.restoreAllMocks();
+  }
+});

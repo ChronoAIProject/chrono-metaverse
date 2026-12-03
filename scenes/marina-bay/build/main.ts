@@ -837,6 +837,10 @@ export default function build(base: BuildBase, kit: Kit) {
     const saved = base.entities.find(entity => entity.entityId === 'bay.southern-coastal-relief');
     entities.push(saved ?? JSON.parse(readFileSync(new URL('./southern-relief.json', import.meta.url), 'utf8')));
   }
+  if (surroundings) {
+    const existing = base.entities.find(entity => entity.entityId === 'bay.distant-district-heights');
+    entities.push(existing ?? JSON.parse(readFileSync(new URL('./distant-district-heights.json', import.meta.url), 'utf8')));
+  }
   const ids = new Set(entities.map((entity) => entity.entityId));
   return {
     message: config.message,

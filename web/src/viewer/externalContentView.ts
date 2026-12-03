@@ -316,7 +316,17 @@ export class ExternalContentView {
     this.key = key;
     if (!selected.length) return;
     this.providerCreditsHost.append(this.credit);
+    const parents = new Map<string, VectorContentItem>();
+    // Build the primary vector layers first, even when an author placed their supplements first.
+    selected.sort(
+      (a, b) =>
+        Number(a.config.format === 'mvt' && !!a.config.tilesFrom) -
+        Number(b.config.format === 'mvt' && !!b.config.tilesFrom),
+    );
     for (const { config, spaceId, entity, placement, access, hologram } of selected) {
+      const sourceId = config.format === 'mvt' ? config.tilesFrom : undefined;
+      const parent = sourceId ? parents.get(JSON.stringify([spaceId, sourceId])) : undefined;
+      if (sourceId && !parent) continue;
       const item =
         config.format === 'mvt'
           ? new VectorContentItem(
@@ -328,6 +338,7 @@ export class ExternalContentView {
               hologram,
               this.loadTexture,
               surfaces?.spaceId === spaceId ? surfaces : undefined,
+              parent,
             )
           : new ExternalItem(
               config,
@@ -340,6 +351,8 @@ export class ExternalContentView {
               access,
               hologram,
             );
+      if (item instanceof VectorContentItem && !sourceId)
+        parents.set(JSON.stringify([spaceId, entity.entityId]), item);
       this.items.push(item);
       this.scene.add(item.group);
     }
