@@ -327,6 +327,7 @@ function bayDaylight(saved: EntityBody | undefined, configured: EntityBody | nul
     'ed15daa79ace156cf0db282fbeddbff900882d7253580f6e1705e57fd8822400',
   ];
   const presets = [
+    JSON.parse(readFileSync(new URL('../references/waterfront-before-scattered-cumulus.json', import.meta.url), 'utf8')),
     JSON.parse(readFileSync(new URL('../references/waterfront-before-clear-horizon.json', import.meta.url), 'utf8')),
     JSON.parse(readFileSync(new URL('../references/waterfront-before-sunny.json', import.meta.url), 'utf8')),
     JSON.parse(readFileSync(new URL('../references/waterfront-before-low-clouds.json', import.meta.url), 'utf8')),
@@ -872,6 +873,7 @@ export default function build(base: BuildBase, kit: Kit) {
     const next = layer.props?.cloudLayer as { skyTexture: string; texture: string };
     const prior = saved?.props?.cloudLayer as { skyTexture?: string; texture?: string } | undefined;
     const knownClouds = [
+      ['373dccefb5e4e0ec32247ee47ea2363f05e52e2cf277d3ef9937aad8f33bb7ab', 'de40390637bf9aa6ab88c7daaf9e456653d862aa7ffb8d65439c2d0cca7668c7'],
       ['790b4c57c2b7f9e1ae58e6bd293f71a763b103af72e9b50366aac8fdea074a29', 'd0abe7c673cc78ddfb358bafecfb91abfdc065a464bce070a17c0090c993d421'],
       ['52899efee2cc15901f5647dcc80970b50273fae2c8cbbd86ffef5e6a435e2a9c', 'ebf1b9896f18744097f3982ecf3ced86172573e599c0458628f267949eb09d74'],
     ];

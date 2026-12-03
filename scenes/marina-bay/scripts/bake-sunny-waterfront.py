@@ -63,16 +63,23 @@ def sunny_panorama(image, morning, cloud_source, daylight):
     return Image.fromarray(np.rint(np.clip(rgb + blend*(sunny-rgb), 0, 255)).astype('uint8'))
 
 
+def read_asset(assets, digest, suffix):
+    file = assets/(digest+suffix)
+    if hashlib.sha256(file.read_bytes()).hexdigest() != digest:
+        raise ValueError(f'Unexpected sky texture {digest}')
+    return Image.open(file)
+
+
 def bake(assets, output, morning, clouds):
     sky = json.loads((SCENE/'references/waterfront-before-sunny.json').read_text())
     output.mkdir(parents=True, exist_ok=True)
 
-    def source(digest, suffix):
-        file = assets/(digest+suffix)
-        if hashlib.sha256(file.read_bytes()).hexdigest() != digest:
-            raise ValueError(f'Unexpected sky texture {digest}')
-        return Image.open(file)
+    original = read_asset(assets, sky["texture"], ".jpeg")
+    display = sunny_panorama(original, morning, clouds, sky["daylight"])
+    save_daylight(assets, output, original, display, sky)
 
+
+def save_daylight(assets, output, original, display, sky):
     def store(image, suffix, **options):
         stream = io.BytesIO()
         image.save(stream, format="JPEG" if suffix == ".jpeg" else "PNG", **options)
@@ -81,13 +88,11 @@ def bake(assets, output, morning, clouds):
         (output/(digest+suffix)).write_bytes(data)
         return digest
 
-    original = source(sky["texture"], ".jpeg")
-    display = sunny_panorama(original, morning, clouds, sky["daylight"])
     sky["texture"] = store(display, ".jpeg", quality=93, subsampling=0, optimize=True)
     sky["airHalfDistance"] = 36000
     sky["daylight"]["directFraction"] = .70
     for key in ("texture", "waterTexture"):
-        image = source(sky['radiance'][key], ".png")
+        image = read_asset(assets, sky["radiance"][key], ".png")
         old_display = sky_tools.linear(original.resize(image.size, Image.Resampling.BOX))
         new_display = sky_tools.linear(display.resize(image.size, Image.Resampling.BOX))
         gain = np.clip(new_display / np.maximum(old_display, .01), .32, 1.65)
