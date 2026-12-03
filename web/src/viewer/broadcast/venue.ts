@@ -109,6 +109,8 @@ export class BroadcastVenue {
     this.root.updateMatrixWorld(true);
   }
   setMirror(mesh: T.Mesh) {
+    // The relay projects a scaled copy of the source panel into the scene.
+    mesh.castShadow = false;
     this.panel.add(mesh);
   }
 
