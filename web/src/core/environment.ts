@@ -5,6 +5,8 @@ import {
   publicHttps,
   validSource,
   validWaterSample,
+  validWaterReflectanceSample,
+  type WaterReflectanceSample,
   type WaterSample,
   geographicReference,
   type SourceCredit,
@@ -59,7 +61,7 @@ export interface GeographicMap extends GeographicReference {
   readonly waterReflectanceStation?: Pick<
     WaterSample,
     'source' | 'featureIds' | 'center' | 'radius' | 'reflectance'
-  > & { readonly layer: string };
+  > & { readonly layer: string; readonly additionalSamples?: readonly WaterReflectanceSample[] };
   readonly turfDetailCoverage?: MapCoverage & {
     /** Green channel contains independently mapped lawn polygons. */
     readonly lawnChannel?: 'green';
@@ -412,6 +414,7 @@ export function environmentOf(entity: EntityBody): Environment | null {
         : undefined;
     const station = record(value.waterReflectanceStation);
     const layer = station?.layer;
+    const additionalSamples = station?.additionalSamples;
     const waterReflectanceStation =
       typeof layer === 'string' && layer.length > 0 && validWaterSample(station)
         ? {
@@ -420,6 +423,12 @@ export function environmentOf(entity: EntityBody): Environment | null {
             center: station.center,
             radius: station.radius,
             reflectance: station.reflectance,
+            ...(Array.isArray(additionalSamples) &&
+            additionalSamples.length > 0 &&
+            additionalSamples.length <= 7 &&
+            additionalSamples.every(validWaterReflectanceSample)
+              ? { additionalSamples }
+              : {}),
             layer,
           }
         : undefined;

@@ -289,6 +289,144 @@
     ],
     "photoCredit": "RFNirmala, CC BY 4.0. Recorded positions and true bearings, equivalent focal length and the mapped opposite shore were used for registration. Mean residuals on held-out bank points were 1.77 and 1.75 pixels at 960\u00d7540."
   },
+  "kallangBasin": {
+    "featureId": 95421463,
+    "date": "2026-08-22",
+    "itemId": "S2C_48NUG_20260822_0_L2A",
+    "sampleBoundsWGS84": [
+      103.8588,
+      1.2913,
+      103.8757,
+      1.3114
+    ],
+    "gridMetres": 20,
+    "clearCells": 810,
+    "centerWGS84": [
+      103.8687006,
+      1.300013
+    ],
+    "displayRadiusMetres": 1010,
+    "linearSRGB": [
+      0.027839,
+      0.038247,
+      0.015129
+    ],
+    "method": "Intersect the sampling box with Marina Reservoir relation 9542146, inset 55 m from the bank. Erode the Sentinel-2 water class twice on the 20 m grid. Average the two SWIR glint corrections per cell and take the median of positive finite corrected bands. Apply daylightColorimetry to the representative date. Centre the rendering footprint at the cell centroid; add 15 m to the farthest centre distance and round up to 10 m. This radius estimates a gradual colour transition within the mapped water feature.",
+    "observations": [
+      {
+        "item": "S2A_48NUG_20260903_0_L2A",
+        "cells": 826,
+        "rho": [
+          0.021974,
+          0.044556,
+          0.0334
+        ],
+        "linearRGB": [
+          0.030393,
+          0.042896,
+          0.024541
+        ]
+      },
+      {
+        "item": "S2B_48NUG_20260817_0_L2A",
+        "cells": 611,
+        "rho": [
+          0.031873,
+          0.063002,
+          0.05075
+        ],
+        "linearRGB": [
+          0.042613,
+          0.061551,
+          0.038452
+        ]
+      },
+      {
+        "item": "S2B_48NUG_20261006_0_L2A",
+        "cells": 773,
+        "rho": [
+          0.073171,
+          0.103756,
+          0.116821
+        ],
+        "linearRGB": [
+          0.078729,
+          0.111492,
+          0.09599
+        ]
+      },
+      {
+        "item": "S2C_48NUG_20260613_0_L2A",
+        "cells": 708,
+        "rho": [
+          0.022428,
+          0.045965,
+          0.030555
+        ],
+        "linearRGB": [
+          0.032426,
+          0.043228,
+          0.021173
+        ]
+      },
+      {
+        "item": "S2C_48NUG_20260812_0_L2A",
+        "cells": 805,
+        "rho": [
+          0.016185,
+          0.045571,
+          0.023442
+        ],
+        "linearRGB": [
+          0.026959,
+          0.0414,
+          0.013975
+        ]
+      },
+      {
+        "item": "S2C_48NUG_20260822_0_L2A",
+        "cells": 810,
+        "rho": [
+          0.017968,
+          0.041631,
+          0.023784
+        ],
+        "linearRGB": [
+          0.027839,
+          0.038247,
+          0.015129
+        ]
+      },
+      {
+        "item": "S2C_48NUG_20261001_0_L2A",
+        "cells": 518,
+        "rho": [
+          0.011427,
+          0.023565,
+          0.016473
+        ],
+        "linearRGB": [
+          0.016274,
+          0.022383,
+          0.01171
+        ]
+      },
+      {
+        "item": "S2C_48NUG_20261031_0_L2A",
+        "cells": 821,
+        "rho": [
+          0.024401,
+          0.047635,
+          0.039455
+        ],
+        "linearRGB": [
+          0.032167,
+          0.046818,
+          0.030219
+        ]
+      }
+    ]
+  },
   "daylightColorimetry": {
     "measurementDate": "2026-08-22",
     "sensor": "Sentinel-2C MSI",

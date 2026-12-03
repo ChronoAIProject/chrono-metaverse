@@ -588,10 +588,13 @@ export default function build(base: BuildBase, kit: Kit) {
     }
     const station = authoredMap.waterReflectanceStation;
     if (station) {
-      const sampledStation = { ...station, reflectance: [0.022933, 0.054399, 0.038646] };
-      const previousDisplayStation = { ...station, reflectance: [0.033412, 0.051943, 0.026718] };
+      const singleStation = { ...station };
+      delete singleStation.additionalSamples;
+      const sampledStation = { ...singleStation, reflectance: [0.022933, 0.054399, 0.038646] };
+      const previousDisplayStation = { ...singleStation, reflectance: [0.033412, 0.051943, 0.026718] };
       const originalFootprint = { ...sampledStation, center: [103.8686293, 1.2852784], radius: 640 };
       if (map.waterReflectanceStation === undefined ||
+          isDeepStrictEqual(map.waterReflectanceStation, singleStation) ||
           isDeepStrictEqual(map.waterReflectanceStation, sampledStation) ||
           isDeepStrictEqual(map.waterReflectanceStation, previousDisplayStation) ||
           isDeepStrictEqual(map.waterReflectanceStation, originalFootprint)) {
@@ -660,12 +663,20 @@ export default function build(base: BuildBase, kit: Kit) {
         textures.add(authoredMap[key].texture);
       }
     }
+    const previousCredits = new Set([
+      '天空使用 Poly Haven 的三幅 CC0 全景。Qwantani Mid Morning、Kloofendal 48d Partly Cloudy 和 Kloofendal 38d Partly Cloudy 的拍摄与处理来自 Greg Zaal、Jarod Guest。https://polyhaven.com/a/qwantani_mid_morning_puresky https://polyhaven.com/a/kloofendal_48d_partly_cloudy_puresky https://polyhaven.com/a/kloofendal_38d_partly_cloudy_puresky 。地图来源在查看器常驻署名。',
+      'Poly Haven 三幅天空全景，CC0。Greg Zaal、Jarod Guest。Qwantani Mid Morning 见来源字段。https://polyhaven.com/a/kloofendal_48d_partly_cloudy_puresky https://polyhaven.com/a/kloofendal_38d_partly_cloudy_puresky',
+    ]);
+    const previousDaylightNotes = new Set([
+      '太阳仰角 40.15°，真北顺时针 88°，水平直射光占 50%。天空、水面反射与漫射光照使用同一组晨间辐射数据。',
+      '太阳仰角40.15°，真北顺时针88°，水平直射占50%。天空、倒影与漫射共用晨间辐射。',
+    ]);
     currentEnvironment = { ...currentEnvironment, textures: [...textures],
       props: {
         ...currentEnvironment.props,
-        ...(currentEnvironment.props?.版权 === '天空使用 Poly Haven 的三幅 CC0 全景。Qwantani Mid Morning、Kloofendal 48d Partly Cloudy 和 Kloofendal 38d Partly Cloudy 的拍摄与处理来自 Greg Zaal、Jarod Guest。https://polyhaven.com/a/qwantani_mid_morning_puresky https://polyhaven.com/a/kloofendal_48d_partly_cloudy_puresky https://polyhaven.com/a/kloofendal_38d_partly_cloudy_puresky 。地图来源在查看器常驻署名。' && configured?.props?.版权
+        ...(previousCredits.has(String(currentEnvironment.props?.版权)) && configured?.props?.版权
           ? { 版权: configured.props.版权 } : {}),
-        ...(currentEnvironment.props?.日间照明 === '太阳仰角 40.15°，真北顺时针 88°，水平直射光占 50%。天空、水面反射与漫射光照使用同一组晨间辐射数据。' &&
+        ...(previousDaylightNotes.has(String(currentEnvironment.props?.日间照明)) &&
           configured?.props?.日间照明 ? { 日间照明: configured.props.日间照明 } : {}),
         ...(currentEnvironment.props?.说明 === '按地理参考持续加载海陆影像，天空采用渲染器背景，无球壳边界' &&
           map.waterBodyColor?.ripples ? { 说明: configured?.props?.说明 } : {}),

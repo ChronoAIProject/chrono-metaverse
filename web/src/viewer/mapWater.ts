@@ -10,6 +10,8 @@ import gravityPhase from '../assets/geography/reservoir-gravity-phase.webp';
 import ripplePhase from '../assets/geography/reservoir-ripples-phase.webp';
 import reservoirReflectance from '../assets/geography/reservoir-reflectance.png';
 
+type ReflectanceSample = { center: THREE.Vector3; reflectance: THREE.Color };
+
 /** 同一片水域共用米制波纹坐标；像素覆盖超过波长时逐渐滤掉细纹。 */
 export function mapWaterMaterial(
   hologram: boolean,
@@ -24,7 +26,7 @@ export function mapWaterMaterial(
   downwindHeading?: number,
   offshore?: OffshoreWater['uniforms'],
   bodyColor?: THREE.Color,
-  station?: { center: THREE.Vector3; reflectance: THREE.Color },
+  station?: ReflectanceSample & { additionalSamples?: readonly ReflectanceSample[] },
   bodyRipples?: { patchMeters: number; rmsSlope: number },
 ) {
   // The wave field's +Y axis in the water plane points along world (-0.60, 0.80).
@@ -32,6 +34,7 @@ export function mapWaterMaterial(
   const origin = new THREE.Vector2();
   const first = new THREE.Vector2(-11.4, 27.1).rotateAround(origin, rotation);
   const second = new THREE.Vector2(9.4, 20.2).rotateAround(origin, rotation);
+  const additionalSamples = station?.additionalSamples;
   const measuredRipples = sample?.rmsRippleSlope;
   // Rotate the sample coordinates into the wave frame and slopes back into the water plane.
   const gravityRotation =
@@ -47,6 +50,7 @@ export function mapWaterMaterial(
       ...(bodyColor ? { LOCAL_WATER_COLOR: 1 } : {}),
       ...(bodyColor && bodyRipples && measuredRipples !== undefined ? { LOCAL_RIPPLES: 1 } : {}),
       ...(station ? { REGIONAL_WATER_SAMPLE: 1 } : {}),
+      ...(additionalSamples?.length ? { ADDITIONAL_WATER_SAMPLES: additionalSamples.length } : {}),
       ...(reflection ? { WATER_SHORE_SHADOW: 1 } : {}),
       ...(sample ? { WATER_SAMPLE: 1 } : {}),
       ...(measuredRipples !== undefined ? { WATER_SPECTRUM: 1 } : {}),
@@ -60,6 +64,14 @@ export function mapWaterMaterial(
         ? {
             stationArea: { value: station.center },
             stationReflectance: { value: station.reflectance },
+            ...(additionalSamples?.length
+              ? {
+                  additionalAreas: { value: additionalSamples.map((entry) => entry.center) },
+                  additionalReflectances: {
+                    value: additionalSamples.map((entry) => entry.reflectance),
+                  },
+                }
+              : {}),
           }
         : {}),
       ...(bodyColor ? { localBodyColor: { value: bodyColor } } : {}),
@@ -233,6 +245,10 @@ export function mapWaterMaterial(
       #ifdef REGIONAL_WATER_SAMPLE
         varying vec3 stationPosition;
         uniform vec3 stationArea, stationReflectance;
+        #ifdef ADDITIONAL_WATER_SAMPLES
+          uniform vec3 additionalAreas[ADDITIONAL_WATER_SAMPLES];
+          uniform vec3 additionalReflectances[ADDITIONAL_WATER_SAMPLES];
+        #endif
       #endif
       #if defined(WATER_SAMPLE) || defined(REGIONAL_WATER_SAMPLE)
         uniform vec3 horizontalDiffuse;
@@ -560,7 +576,19 @@ export function mapWaterMaterial(
         #ifdef REGIONAL_WATER_SAMPLE
           float stationDistance = distance(stationPosition.xy, stationArea.xy);
           float stationWeight = stationPosition.z * (1.0 - smoothstep(0.0, stationArea.z, stationDistance));
-          vec3 stationColor = stationReflectance * horizontalDiffuse / (0.84 + 0.12*max(sunlight.y,0.0));
+          vec3 reflectance = stationReflectance;
+          #ifdef ADDITIONAL_WATER_SAMPLES
+            vec3 weightedReflectance = reflectance * stationWeight;
+            for (int i = 0; i < ADDITIONAL_WATER_SAMPLES; i++) {
+              vec3 area = additionalAreas[i];
+              float weight = stationPosition.z * (1.0 - smoothstep(0.0, area.z, distance(stationPosition.xy, area.xy)));
+              weightedReflectance += additionalReflectances[i] * weight;
+              stationWeight += weight;
+            }
+            reflectance = weightedReflectance / max(stationWeight, 0.00001);
+            stationWeight = min(1.0, stationWeight);
+          #endif
+          vec3 stationColor = reflectance * horizontalDiffuse / (0.84 + 0.12*max(sunlight.y,0.0));
           bodyColor = mix(bodyColor, stationColor, stationWeight);
         #endif
         vec3 water = bodyColor*(0.84 + 0.12*swell.y + 0.12*max(dot(normal,sunlight),0.0));
