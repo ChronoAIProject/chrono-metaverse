@@ -149,7 +149,7 @@ function roadLines(data: VectorTile, tile: Tile, reference: GeoReference, mappin
           tile.y + p.y / f.extent,
           tile.z,
         );
-        const next = reference.point(lon, lat, 0.65);
+        const next = reference.point(lon, lat, 0.65 + (reference.relief?.sample(lon, lat) ?? 0));
         if (previous) positions.push(...previous.toArray(), ...next.toArray());
         previous = next;
       }
@@ -313,7 +313,8 @@ function polygonSurface(
           tile.z,
         );
         // 14 级瓦片对角线的弦高小于 0.25 米，略微抬高以免水面与影像交错。
-        const point = reference.point(lon, lat, height);
+        const surfaceHeight = ground ? (reference.relief?.sample(lon, lat) ?? 0) : 0;
+        const point = reference.point(lon, lat, height + surfaceHeight);
         positions.push(...point.toArray());
         if (ground) uv.push(point.x, -point.z);
         if (oceanRect) {
@@ -383,6 +384,7 @@ export function vectorGeometry(
   stationIds?: ReadonlySet<number>,
   bakeFacadeSky = true,
 ) {
+  const relief = reference.relief?.intersects(tileBounds(tile)) ? reference.relief : undefined;
   const data = new VectorTile(new Pbf(bytes));
   const layer = data.layers[style.layer];
   const positions: number[] = [];
@@ -420,6 +422,24 @@ export function vectorGeometry(
       const clipped = polygon.map((ring) => clip(ring, feature.extent));
       if (!clipped[0] || clipped[0].length < 3) continue;
       const valid = [clipped[0], ...clipped.slice(1).filter((ring) => ring.length >= 3)];
+      // An unclipped footprint has a single roof datum. Tile-edge vertices must agree
+      // with the adjacent tile even when its clipped feature has a different centroid.
+      const ring = polygon[0]!;
+      let roofGround: number | undefined;
+      if (
+        relief &&
+        ring.every((p) => p.x > 0 && p.x < feature.extent && p.y > 0 && p.y < feature.extent)
+      ) {
+        const bounds = new THREE.Box2();
+        for (const p of ring) bounds.expandByPoint(new THREE.Vector2(p.x, p.y));
+        const mid = bounds.getCenter(new THREE.Vector2());
+        const ll = tileCoordinates(
+          tile.x + mid.x / feature.extent,
+          tile.y + mid.y / feature.extent,
+          tile.z,
+        );
+        roofGround = relief.sample(...ll);
+      }
       const bottom: THREE.Vector3[][] = [],
         top: THREE.Vector3[][] = [];
       const box = new THREE.Box3();
@@ -432,8 +452,11 @@ export function vectorGeometry(
             tile.y + p.y / feature.extent,
             tile.z,
           );
-          const a = reference.point(lon, lat, minHeight),
-            b = reference.point(lon, lat, height);
+          const ground = relief?.sample(lon, lat) ?? 0;
+          const datum = roofGround ?? ground;
+          const foot = minHeight > 0 ? datum + minHeight : Math.min(datum, ground);
+          const a = reference.point(lon, lat, foot),
+            b = reference.point(lon, lat, datum + height);
           low.push(a);
           high.push(b);
           box.expandByPoint(a);

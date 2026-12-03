@@ -38,7 +38,16 @@ export interface ExternalSource extends SourceCredit, SourceDelivery {
   readonly cache?: SourceCache;
 }
 
+/** Lowland relief in metres, north-up; bounds locate the outer sample centres. */
+export interface ReliefGrid {
+  readonly bounds: readonly [number, number, number, number];
+  readonly width: number;
+  readonly height: number;
+  readonly metres: string;
+}
+
 export interface GeographicReference {
+  readonly relief?: ReliefGrid;
   readonly latitude: number;
   readonly longitude: number;
   readonly origin: readonly [number, number, number];
@@ -209,12 +218,54 @@ export function validSource(value: Record<string, unknown>): boolean {
   );
 }
 
+function validRelief(value: unknown): value is ReliefGrid {
+  const r = record(value);
+  if (
+    !r ||
+    !finite(r.width, 2, 256) ||
+    !Number.isInteger(r.width) ||
+    !finite(r.height, 2, 256) ||
+    !Number.isInteger(r.height) ||
+    !Array.isArray(r.bounds) ||
+    r.bounds.length !== 4 ||
+    typeof r.metres !== 'string'
+  )
+    return false;
+  const [west, south, east, north] = r.bounds;
+  if (
+    !finite(west, -180, 180) ||
+    !finite(east, west, 180) ||
+    east <= west ||
+    !finite(south, -85, 85) ||
+    !finite(north, south, 85) ||
+    north <= south
+  )
+    return false;
+  const count = r.width * r.height;
+  if (r.metres.length !== 4 * Math.ceil(count / 3)) return false;
+  try {
+    return atob(r.metres).length === count;
+  } catch {
+    return false;
+  }
+}
+
+export function reliefForMap(entity: EntityBody, mapEntity: string) {
+  if (entity.props?.background !== true) return;
+  const r = record(entity.props.regionalRelief);
+  const credit = record(r?.credit);
+  if (r?.mapEntity === mapEntity && validRelief(r.grid) && credit && validSource(credit)) {
+    return { grid: r.grid, credit: credit as unknown as SourceCredit };
+  }
+}
+
 export function geographicReference(value: unknown): GeographicReference | null {
   const raw = record(value);
   if (
     !raw ||
     !finite(raw.latitude, -85, 85) ||
     !finite(raw.longitude, -180, 180) ||
+    (raw.relief !== undefined && !validRelief(raw.relief)) ||
     !finite(raw.heading ?? 0, -360, 360) ||
     !Array.isArray(raw.origin) ||
     raw.origin.length !== 3 ||
@@ -222,6 +273,7 @@ export function geographicReference(value: unknown): GeographicReference | null 
   )
     return null;
   return {
+    ...(raw.relief ? { relief: raw.relief } : {}),
     latitude: raw.latitude,
     longitude: raw.longitude,
     origin: raw.origin as [number, number, number],

@@ -1,3 +1,4 @@
+import { geographicReference, reliefForMap } from './externalSource';
 import { describe, expect, it } from 'vitest';
 import { externalContentOf, validWaterSample } from './externalSource';
 import { environmentOf } from './environment';
@@ -178,4 +179,33 @@ describe('外部数据源协议', () => {
       }),
     ).toMatchObject({ map: { sources: [tile] } });
   });
+});
+
+it('accepts bounded metre grids and rejects invalid dimensions, extents and truncated payloads', () => {
+  const reference = { latitude: 1, longitude: 103, heading: 0, origin: [0, 0, 0] };
+  const grid = { width: 2, height: 2, bounds: [103, 1, 104, 2], metres: btoa('abcd') };
+  expect(geographicReference({ ...reference, relief: grid })?.relief).toEqual(grid);
+  for (const relief of [
+    { ...grid, width: 1 },
+    { ...grid, width: 257 },
+    { ...grid, width: 2.5 },
+    { ...grid, bounds: [104, 1, 103, 2] },
+    { ...grid, metres: 'invalid!' },
+    { ...grid, metres: btoa('abcde') },
+  ]) {
+    expect(geographicReference({ ...reference, relief })).toBeNull();
+  }
+});
+
+it('attaches a credited relief field only to its own map', () => {
+  const grid = { width: 2, height: 2, bounds: [103, 1, 104, 2], metres: btoa('abcd') };
+  const regionalRelief = {
+    mapEntity: 'main-map',
+    grid,
+    credit: { attribution: 'DEM provider', page: 'https://example.org/dem' },
+  };
+  const terrain = { ...entity, props: { background: true, regionalRelief } };
+  expect(reliefForMap(terrain, 'main-map')).toEqual({ grid, credit: regionalRelief.credit });
+  expect(reliefForMap(terrain, 'other-map')).toBeUndefined();
+  expect(reliefForMap({ ...terrain, props: { regionalRelief } }, 'main-map')).toBeUndefined();
 });
