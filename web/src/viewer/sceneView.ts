@@ -18,6 +18,7 @@ import {
   softenCrownSpecular,
 } from './cityCutout';
 import { AdaptivePixelRatio } from './adaptivePixelRatio';
+import type { CloudLight } from './cloudLight';
 import { CitySun } from './citySun';
 import { LocalSunShadow } from './localSunShadow';
 import { cityModelAir } from './mapFacade';
@@ -913,6 +914,7 @@ export class SceneView {
     styleLook?: StyleLook,
     kind: 'structure' | 'object' = 'object',
     placement?: Placement,
+    cloud?: CloudLight,
   ): THREE.Object3D {
     const field =
       placement &&
@@ -960,6 +962,7 @@ export class SceneView {
         Array.isArray(reflectors) && reflectors.includes(m.name),
         wind,
         detailed(m),
+        cloud,
       );
     const clone = model.clone(true);
     clone.traverse((object) => {
@@ -1039,6 +1042,7 @@ export class SceneView {
     reflectSky = false,
     wind?: THREE.Vector3,
     localSun = false,
+    cloud?: CloudLight,
   ): THREE.Material {
     const lookKey = modelMaterialKey(source, look, styleLook);
     if (lookKey === null && !background) return source;
@@ -1063,7 +1067,7 @@ export class SceneView {
       !source.transparent
         ? roof?.scale
         : undefined;
-    const key = `${lookKey ?? source.uuid}|${background}|${styleLookKey(styleLook)}|${kind}|${air}|${coverage}|${foliage}|${ao ?? ''}|${roofScale ?? ''}|${scatter}|${paving ? JSON.stringify(paving) : ''}|${thinGlass}|${crownSpecular ?? ''}|${crownSkylight}|${reflectSky}|${wind?.toArray().join(',') ?? ''}|${localSun}`;
+    const key = `${lookKey ?? source.uuid}|${background}|${styleLookKey(styleLook)}|${kind}|${air}|${coverage}|${foliage}|${ao ?? ''}|${roofScale ?? ''}|${scatter}|${paving ? JSON.stringify(paving) : ''}|${thinGlass}|${crownSpecular ?? ''}|${crownSkylight}|${reflectSky}|${wind?.toArray().join(',') ?? ''}|${localSun}|${!!cloud}`;
     let material = this.materialCache.get(key);
     if (material === undefined) {
       material = createModelMaterial(
@@ -1097,6 +1101,7 @@ export class SceneView {
       if (coverage) cityCutout(material, this.renderer.capabilities.getMaxAnisotropy(), foliage);
       if (wind) applyCanopyWind(material, wind, this.canopyClock);
       if (localSun && material instanceof THREE.MeshStandardMaterial) this.localSun.apply(material);
+      if (air) cloud?.apply(material);
       this.materialCache.set(key, material);
     }
     return material;
@@ -1591,6 +1596,9 @@ export class SceneView {
                 surfaceLook(member.view.styleLook ?? member.styleLook, entity, background),
                 entity.kind === 'structure' ? 'structure' : 'object',
                 member.placement,
+                background && this.environment.surfaces?.spaceId === member.spaceId
+                  ? this.environment.surfaces.cloud
+                  : undefined,
               );
               placeRotatedModel(clone, entity.transform, box ?? undefined);
               holder.add(fitModelInto(clone, fit));

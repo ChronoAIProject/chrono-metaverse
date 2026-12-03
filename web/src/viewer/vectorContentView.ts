@@ -141,6 +141,9 @@ export class VectorContentItem {
           });
       }
     }
+    if (surfaces?.cloud)
+      for (const material of this.groundMaterials.values())
+        surfaces.cloud.apply(material, 'ground');
     const turf = this.groundMaterials.get('turf');
     if (turf && surfaces?.turf && loadTexture)
       applyTurfSurvey(turf, this.reference, surfaces.turf, loadTexture);
@@ -162,6 +165,8 @@ export class VectorContentItem {
       this.districtReflection = district;
       urbanFacade(this.exteriorMaterial, reflections, district);
       urbanFacade(this.material, reflections, district);
+      surfaces?.cloud?.apply(this.material);
+      surfaces?.cloud?.apply(this.exteriorMaterial);
       if (atlas && reflections && loadTexture) {
         void loadTexture(atlas.texture)
           .then((source) => {

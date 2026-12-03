@@ -1,0 +1,51 @@
+{
+  "entityId": "bay.regional-cloud-light",
+  "layer": "ext",
+  "regionId": "marina-bay-exterior",
+  "kind": "object",
+  "label": "滨海湾 · 跨城区日照",
+  "bounds": {
+    "min": [
+      8.11,
+      -61,
+      8.11
+    ],
+    "max": [
+      8.13,
+      -60.98,
+      8.13
+    ]
+  },
+  "shape": {
+    "type": "box",
+    "size": [
+      0.02,
+      0.02,
+      0.02
+    ],
+    "transform": {
+      "position": [
+        8.12,
+        -61,
+        8.12
+      ]
+    }
+  },
+  "textures": [
+    "d0abe7c673cc78ddfb358bafecfb91abfdc065a464bce070a17c0090c993d421"
+  ],
+  "props": {
+    "background": true,
+    "cloudLayer": {
+      "environment": "bay.environment",
+      "skyTexture": "790b4c57c2b7f9e1ae58e6bd293f71a763b103af72e9b50366aac8fdea074a29",
+      "texture": "d0abe7c673cc78ddfb358bafecfb91abfdc065a464bce070a17c0090c993d421",
+      "center": [
+        -95,
+        1340.3,
+        530
+      ],
+      "width": 36000
+    }
+  }
+}

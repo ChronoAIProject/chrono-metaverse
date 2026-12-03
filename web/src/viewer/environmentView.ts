@@ -1,8 +1,14 @@
 import { reliefForMap, type ExternalAccess, type ReliefGrid } from '../core/externalSource';
 import * as THREE from 'three';
 import { decodeSkyRadiance, skyRadiance, waterSkyRadiance } from './skyRadiance';
+import { CloudLight } from './cloudLight';
 import { twilightSky } from './hologram';
-import { environmentOf, type Environment } from '../core/environment';
+import {
+  cloudLayerForSky,
+  environmentOf,
+  type CloudLayer,
+  type Environment,
+} from '../core/environment';
 import { GRID_UNIT } from '../core/chunk';
 import type { Placement, SceneContent } from '../core/scene';
 import { EARTH_RADIUS } from './geography';
@@ -13,6 +19,7 @@ import type { GroundAir } from './geographicAir';
 
 export interface MemberSurfaces {
   readonly spaceId: string;
+  readonly cloud?: CloudLight;
   readonly relief?: ReliefGrid;
   readonly groundAir?: GroundAir;
   readonly water?: OffshoreWater;
@@ -30,6 +37,7 @@ export class EnvironmentView {
   private map: GeographicMap | null = null;
   private sky: THREE.Texture | null = null;
   private metalSky: THREE.Texture | null = null;
+  private readonly clouds = new CloudLight();
   private readonly metals = new Set<THREE.MeshStandardMaterial>();
   private daylightCity = false;
   private generation = 0;
@@ -129,6 +137,7 @@ export class EnvironmentView {
     let selected: {
       environment: Environment;
       terrain?: ReturnType<typeof reliefForMap>;
+      layer?: CloudLayer;
       spaceId: string;
       placement: Placement;
       entity: string;
@@ -139,15 +148,19 @@ export class EnvironmentView {
         const environment = environmentOf(entity);
         if (environment) {
           let terrain: ReturnType<typeof reliefForMap>;
+          let layer: CloudLayer | undefined;
           if (environment.map) {
             for (const candidate of member.view.entities) {
-              terrain = reliefForMap(candidate, entity.entityId);
-              if (terrain) break;
+              terrain ??= reliefForMap(candidate, entity.entityId);
+              if (daylightCity && environment.sky?.daylight)
+                layer ??= cloudLayerForSky(candidate, entity.entityId, environment.sky.texture);
+              if (terrain && (layer || !daylightCity || !environment.sky?.daylight)) break;
             }
           }
           selected = {
             environment,
             terrain,
+            layer,
             spaceId: member.spaceId,
             placement: member.placement,
             entity: entity.entityId,
@@ -174,6 +187,12 @@ export class EnvironmentView {
         const { environment, placement } = selected;
         this.host.dataset.environment = 'true';
         this.yaw = THREE.MathUtils.degToRad((environment.sky?.yaw ?? 0) + placement.rotation);
+        const sky = environment.sky;
+        let cloud: CloudLight | undefined;
+        if (selected.layer && sky?.daylight && this.loadTexture) {
+          cloud = this.clouds;
+          cloud.set(selected.layer, sky.daylight, sky.yaw, placement, this.loadTexture);
+        }
         if (environment.map) {
           this.map = new GeographicMap(
             selected.terrain
@@ -183,6 +202,7 @@ export class EnvironmentView {
             {
               entity: selected.entity,
               reliefCredit: selected.terrain?.credit,
+              cloud,
               access: selected.access,
               hologram,
             },
@@ -203,6 +223,7 @@ export class EnvironmentView {
           ) {
             this.surfaces = {
               spaceId: selected.spaceId,
+              cloud,
               relief: selected.terrain?.grid,
               groundAir: this.map.groundAtmosphere,
               water: this.map.offshore,
@@ -320,6 +341,7 @@ export class EnvironmentView {
     this.map?.dispose();
     this.map = null;
     this.surfaces = undefined;
+    this.clouds.clear();
     if (this.sky) {
       for (const maps of [skyRadiance, waterSkyRadiance]) {
         maps.get(this.sky)?.dispose();

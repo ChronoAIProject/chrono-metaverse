@@ -1,5 +1,5 @@
 import { describe, expect, it } from 'vitest';
-import { environmentOf } from './environment';
+import { cloudLayerForSky, environmentOf } from './environment';
 import type { EntityBody } from './api/types';
 
 const hash = 'b'.repeat(64);
@@ -26,6 +26,26 @@ const entity: EntityBody = {
 };
 
 describe('通用环境配置', () => {
+  it('只把云影配给同一空间中的登记天空与已声明的贴图', () => {
+    const sky = 'a'.repeat(64);
+    const layer = {
+      environment: 'outdoor',
+      skyTexture: sky,
+      texture: hash,
+      center: [30, 1400, -50],
+      width: 36000,
+    };
+    const marker = { ...entity, props: { background: true, cloudLayer: layer } };
+    expect(cloudLayerForSky(marker, 'outdoor', sky)).toEqual({
+      texture: hash,
+      center: layer.center,
+      width: layer.width,
+    });
+    expect(cloudLayerForSky(marker, 'another', sky)).toBeUndefined();
+    expect(cloudLayerForSky(marker, 'outdoor', hash)).toBeUndefined();
+    expect(cloudLayerForSky({ ...marker, textures: [] }, 'outdoor', sky)).toBeUndefined();
+  });
+
   it('识别日间 AgX 配置，未知的色调映射保留默认值', () => {
     const sky = { texture: hash };
     const parse = (daylightToneMapping: string) =>

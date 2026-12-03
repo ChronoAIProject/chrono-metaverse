@@ -189,6 +189,41 @@ function skyDaylight(value: unknown): SkyDaylight | undefined {
   };
 }
 
+export interface CloudLayer {
+  readonly texture: string;
+  /** Centre of the projected cloud plane in member metres and its horizontal width. */
+  readonly center: [number, number, number];
+  readonly width: number;
+}
+
+/** A registered daylight sheet only applies to the environment and panorama that produced it. */
+export function cloudLayerForSky(
+  entity: EntityBody,
+  environment: string,
+  skyTexture: string,
+): CloudLayer | undefined {
+  const layer = record(entity.props?.cloudLayer);
+  if (
+    entity.props?.background !== true ||
+    !layer ||
+    layer.environment !== environment ||
+    layer.skyTexture !== skyTexture ||
+    typeof layer.texture !== 'string' ||
+    !/^[a-f0-9]{64}$/.test(layer.texture) ||
+    !entity.textures?.includes(layer.texture) ||
+    !Array.isArray(layer.center) ||
+    layer.center.length !== 3 ||
+    !layer.center.every((n) => typeof n === 'number' && Number.isFinite(n)) ||
+    !finite(layer.width, 1, 1000000)
+  )
+    return;
+  return {
+    texture: layer.texture,
+    center: layer.center as [number, number, number],
+    width: layer.width,
+  };
+}
+
 export interface Environment {
   readonly version: 1;
   /** Playable camera cylinder in member metres, centered on the XZ plane. */
