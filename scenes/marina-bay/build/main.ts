@@ -722,6 +722,9 @@ export default function build(base: BuildBase, kit: Kit) {
     } else {
       entities.push(savedAnchorage ?? anchorage);
     }
+    entities.push(JSON.parse(
+      readFileSync(new URL('./port-quays.json', import.meta.url), 'utf8'),
+    ));
     const finishes = JSON.parse(readFileSync(new URL('../references/waterfront-finishes.json', import.meta.url), 'utf8'));
     entities.push(...waterfront(kit, config.quay, placement, finishes, buildings[0]?.regionId));
     const streetscape: EntityBody[] = JSON.parse(

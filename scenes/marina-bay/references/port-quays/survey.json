@@ -1,0 +1,448 @@
+{
+  "positions": "© OpenStreetMap contributors, ODbL 1.0",
+  "source": "https://www.openstreetmap.org/copyright",
+  "terminals": {
+    "Keppel Terminal": 75483216,
+    "Brani Terminal": 428878457
+  },
+  "cranes": [
+    {
+      "osmNode": 4244069855,
+      "longitude": 103.8246978,
+      "latitude": 1.2602114,
+      "terminal": "Brani Terminal",
+      "seawardDegrees": 330.89,
+      "quayDistanceMetres": 16.5
+    },
+    {
+      "osmNode": 4244069856,
+      "longitude": 103.8248941,
+      "latitude": 1.2603233,
+      "terminal": "Brani Terminal",
+      "seawardDegrees": 330.89,
+      "quayDistanceMetres": 16.4
+    },
+    {
+      "osmNode": 4244069857,
+      "longitude": 103.8253541,
+      "latitude": 1.2605778,
+      "terminal": "Brani Terminal",
+      "seawardDegrees": 330.89,
+      "quayDistanceMetres": 16.9
+    },
+    {
+      "osmNode": 4244069858,
+      "longitude": 103.8256929,
+      "latitude": 1.2607571,
+      "terminal": "Brani Terminal",
+      "seawardDegrees": 330.89,
+      "quayDistanceMetres": 18.0
+    },
+    {
+      "osmNode": 4244069859,
+      "longitude": 103.8259751,
+      "latitude": 1.2609074,
+      "terminal": "Brani Terminal",
+      "seawardDegrees": 330.89,
+      "quayDistanceMetres": 18.9
+    },
+    {
+      "osmNode": 4244069860,
+      "longitude": 103.8261989,
+      "latitude": 1.2610392,
+      "terminal": "Brani Terminal",
+      "seawardDegrees": 330.89,
+      "quayDistanceMetres": 18.3
+    },
+    {
+      "osmNode": 4244069861,
+      "longitude": 103.8268797,
+      "latitude": 1.2614194,
+      "terminal": "Brani Terminal",
+      "seawardDegrees": 330.89,
+      "quayDistanceMetres": 18.7
+    },
+    {
+      "osmNode": 4244069862,
+      "longitude": 103.8272462,
+      "latitude": 1.261634,
+      "terminal": "Brani Terminal",
+      "seawardDegrees": 330.89,
+      "quayDistanceMetres": 17.9
+    },
+    {
+      "osmNode": 4244069863,
+      "longitude": 103.8285127,
+      "latitude": 1.2623529,
+      "terminal": "Brani Terminal",
+      "seawardDegrees": 330.89,
+      "quayDistanceMetres": 17.5
+    },
+    {
+      "osmNode": 4244069864,
+      "longitude": 103.8290616,
+      "latitude": 1.2627009,
+      "terminal": "Brani Terminal",
+      "seawardDegrees": 330.89,
+      "quayDistanceMetres": 13.8
+    },
+    {
+      "osmNode": 4244069865,
+      "longitude": 103.8293468,
+      "latitude": 1.2628618,
+      "terminal": "Brani Terminal",
+      "seawardDegrees": 330.89,
+      "quayDistanceMetres": 13.8
+    },
+    {
+      "osmNode": 4244069866,
+      "longitude": 103.8309031,
+      "latitude": 1.2635378,
+      "terminal": "Brani Terminal",
+      "seawardDegrees": 357.98,
+      "quayDistanceMetres": 12.6
+    },
+    {
+      "osmNode": 4244069867,
+      "longitude": 103.8321895,
+      "latitude": 1.2635501,
+      "terminal": "Brani Terminal",
+      "seawardDegrees": 357.98,
+      "quayDistanceMetres": 16.4
+    },
+    {
+      "osmNode": 4244069868,
+      "longitude": 103.8312557,
+      "latitude": 1.2635516,
+      "terminal": "Brani Terminal",
+      "seawardDegrees": 357.98,
+      "quayDistanceMetres": 12.5
+    },
+    {
+      "osmNode": 4244069869,
+      "longitude": 103.8325973,
+      "latitude": 1.2635532,
+      "terminal": "Brani Terminal",
+      "seawardDegrees": 357.98,
+      "quayDistanceMetres": 17.6
+    },
+    {
+      "osmNode": 4244069870,
+      "longitude": 103.8339359,
+      "latitude": 1.2636191,
+      "terminal": "Brani Terminal",
+      "seawardDegrees": 357.98,
+      "quayDistanceMetres": 15.6
+    },
+    {
+      "osmNode": 4244069871,
+      "longitude": 103.8343698,
+      "latitude": 1.263636,
+      "terminal": "Brani Terminal",
+      "seawardDegrees": 357.98,
+      "quayDistanceMetres": 15.5
+    },
+    {
+      "osmNode": 4244069872,
+      "longitude": 103.8346596,
+      "latitude": 1.2636451,
+      "terminal": "Brani Terminal",
+      "seawardDegrees": 357.98,
+      "quayDistanceMetres": 15.6
+    },
+    {
+      "osmNode": 4244069873,
+      "longitude": 103.8354263,
+      "latitude": 1.263685,
+      "terminal": "Brani Terminal",
+      "seawardDegrees": 357.98,
+      "quayDistanceMetres": 14.2
+    },
+    {
+      "osmNode": 4244069874,
+      "longitude": 103.8264672,
+      "latitude": 1.2645802,
+      "terminal": "Keppel Terminal",
+      "seawardDegrees": 150.86,
+      "quayDistanceMetres": 35.5
+    },
+    {
+      "osmNode": 4244069875,
+      "longitude": 103.826684,
+      "latitude": 1.2646929,
+      "terminal": "Keppel Terminal",
+      "seawardDegrees": 150.86,
+      "quayDistanceMetres": 34.6
+    },
+    {
+      "osmNode": 4244069876,
+      "longitude": 103.8268938,
+      "latitude": 1.264802,
+      "terminal": "Keppel Terminal",
+      "seawardDegrees": 150.86,
+      "quayDistanceMetres": 33.7
+    },
+    {
+      "osmNode": 4244069877,
+      "longitude": 103.8271172,
+      "latitude": 1.2649181,
+      "terminal": "Keppel Terminal",
+      "seawardDegrees": 150.86,
+      "quayDistanceMetres": 32.7
+    },
+    {
+      "osmNode": 4244069878,
+      "longitude": 103.8273489,
+      "latitude": 1.2650386,
+      "terminal": "Keppel Terminal",
+      "seawardDegrees": 150.86,
+      "quayDistanceMetres": 31.7
+    },
+    {
+      "osmNode": 4244069879,
+      "longitude": 103.8281585,
+      "latitude": 1.2655076,
+      "terminal": "Keppel Terminal",
+      "seawardDegrees": 150.86,
+      "quayDistanceMetres": 32.8
+    },
+    {
+      "osmNode": 4244069880,
+      "longitude": 103.8284375,
+      "latitude": 1.2656579,
+      "terminal": "Keppel Terminal",
+      "seawardDegrees": 150.86,
+      "quayDistanceMetres": 32.1
+    },
+    {
+      "osmNode": 4244069881,
+      "longitude": 103.8291244,
+      "latitude": 1.2660748,
+      "terminal": "Keppel Terminal",
+      "seawardDegrees": 150.86,
+      "quayDistanceMetres": 34.9
+    },
+    {
+      "osmNode": 4244069882,
+      "longitude": 103.8295783,
+      "latitude": 1.2663232,
+      "terminal": "Keppel Terminal",
+      "seawardDegrees": 150.86,
+      "quayDistanceMetres": 34.1
+    },
+    {
+      "osmNode": 4244069883,
+      "longitude": 103.8302867,
+      "latitude": 1.2666757,
+      "terminal": "Keppel Terminal",
+      "seawardDegrees": 150.86,
+      "quayDistanceMetres": 29.5
+    },
+    {
+      "osmNode": 4244069884,
+      "longitude": 103.8307559,
+      "latitude": 1.2669762,
+      "terminal": "Keppel Terminal",
+      "seawardDegrees": 150.86,
+      "quayDistanceMetres": 32.9
+    },
+    {
+      "osmNode": 4244069885,
+      "longitude": 103.8312342,
+      "latitude": 1.267246,
+      "terminal": "Keppel Terminal",
+      "seawardDegrees": 150.86,
+      "quayDistanceMetres": 32.9
+    },
+    {
+      "osmNode": 4244069886,
+      "longitude": 103.8315992,
+      "latitude": 1.2674698,
+      "terminal": "Keppel Terminal",
+      "seawardDegrees": 150.86,
+      "quayDistanceMetres": 34.6
+    },
+    {
+      "osmNode": 4244069887,
+      "longitude": 103.8327369,
+      "latitude": 1.2676844,
+      "terminal": "Keppel Terminal",
+      "seawardDegrees": 178.55,
+      "quayDistanceMetres": 28.6
+    },
+    {
+      "osmNode": 4244069888,
+      "longitude": 103.8330803,
+      "latitude": 1.2676997,
+      "terminal": "Keppel Terminal",
+      "seawardDegrees": 178.55,
+      "quayDistanceMetres": 29.3
+    },
+    {
+      "osmNode": 4244069989,
+      "longitude": 103.8336231,
+      "latitude": 1.2677273,
+      "terminal": "Keppel Terminal",
+      "seawardDegrees": 178.55,
+      "quayDistanceMetres": 30.8
+    },
+    {
+      "osmNode": 4244069990,
+      "longitude": 103.8356317,
+      "latitude": 1.2677917,
+      "terminal": "Keppel Terminal",
+      "seawardDegrees": 178.12,
+      "quayDistanceMetres": 32.2
+    },
+    {
+      "osmNode": 4244069991,
+      "longitude": 103.835908,
+      "latitude": 1.2678009,
+      "terminal": "Keppel Terminal",
+      "seawardDegrees": 177.94,
+      "quayDistanceMetres": 32.1
+    },
+    {
+      "osmNode": 4244069992,
+      "longitude": 103.8361779,
+      "latitude": 1.2678099,
+      "terminal": "Keppel Terminal",
+      "seawardDegrees": 177.94,
+      "quayDistanceMetres": 32.0
+    },
+    {
+      "osmNode": 4244069993,
+      "longitude": 103.8398084,
+      "latitude": 1.2678131,
+      "terminal": "Keppel Terminal",
+      "seawardDegrees": 222.73,
+      "quayDistanceMetres": 41.7
+    },
+    {
+      "osmNode": 4244069994,
+      "longitude": 103.8375844,
+      "latitude": 1.2678569,
+      "terminal": "Keppel Terminal",
+      "seawardDegrees": 177.94,
+      "quayDistanceMetres": 31.5
+    },
+    {
+      "osmNode": 4244069995,
+      "longitude": 103.8379705,
+      "latitude": 1.2678698,
+      "terminal": "Keppel Terminal",
+      "seawardDegrees": 177.94,
+      "quayDistanceMetres": 31.4
+    },
+    {
+      "osmNode": 4244069996,
+      "longitude": 103.838299,
+      "latitude": 1.2678807,
+      "terminal": "Keppel Terminal",
+      "seawardDegrees": 177.94,
+      "quayDistanceMetres": 31.3
+    },
+    {
+      "osmNode": 4244069997,
+      "longitude": 103.8388455,
+      "latitude": 1.267899,
+      "terminal": "Keppel Terminal",
+      "seawardDegrees": 177.94,
+      "quayDistanceMetres": 31.1
+    },
+    {
+      "osmNode": 6824651284,
+      "longitude": 103.8447337,
+      "latitude": 1.2631469,
+      "terminal": "Keppel Terminal",
+      "seawardDegrees": 222.73,
+      "quayDistanceMetres": 37.1
+    },
+    {
+      "osmNode": 6824652640,
+      "longitude": 103.840599,
+      "latitude": 1.2669788,
+      "terminal": "Keppel Terminal",
+      "seawardDegrees": 222.73,
+      "quayDistanceMetres": 34.1
+    },
+    {
+      "osmNode": 6824672555,
+      "longitude": 103.843643,
+      "latitude": 1.2641511,
+      "terminal": "Keppel Terminal",
+      "seawardDegrees": 222.73,
+      "quayDistanceMetres": 35.8
+    },
+    {
+      "osmNode": 6824674942,
+      "longitude": 103.8444996,
+      "latitude": 1.2633687,
+      "terminal": "Keppel Terminal",
+      "seawardDegrees": 222.73,
+      "quayDistanceMetres": 37.4
+    },
+    {
+      "osmNode": 6824677686,
+      "longitude": 103.8442777,
+      "latitude": 1.2635412,
+      "terminal": "Keppel Terminal",
+      "seawardDegrees": 222.73,
+      "quayDistanceMetres": 34.5
+    },
+    {
+      "osmNode": 6824678928,
+      "longitude": 103.8411227,
+      "latitude": 1.266449,
+      "terminal": "Keppel Terminal",
+      "seawardDegrees": 222.73,
+      "quayDistanceMetres": 30.9
+    },
+    {
+      "osmNode": 6824679076,
+      "longitude": 103.840334,
+      "latitude": 1.2671883,
+      "terminal": "Keppel Terminal",
+      "seawardDegrees": 222.73,
+      "quayDistanceMetres": 31.0
+    },
+    {
+      "osmNode": 6824680191,
+      "longitude": 103.8414555,
+      "latitude": 1.2661841,
+      "terminal": "Keppel Terminal",
+      "seawardDegrees": 222.73,
+      "quayDistanceMetres": 34.6
+    },
+    {
+      "osmNode": 6824680192,
+      "longitude": 103.8419854,
+      "latitude": 1.2656666,
+      "terminal": "Keppel Terminal",
+      "seawardDegrees": 222.73,
+      "quayDistanceMetres": 32.9
+    },
+    {
+      "osmNode": 6824687804,
+      "longitude": 103.8434335,
+      "latitude": 1.2643482,
+      "terminal": "Keppel Terminal",
+      "seawardDegrees": 222.73,
+      "quayDistanceMetres": 35.9
+    }
+  ],
+  "daylight": {
+    "trueAzimuthDegrees": 87.99999,
+    "elevationDegrees": 40.1473,
+    "airHalfDistanceMetres": 12800
+  },
+  "geometry": "The source records identify port cranes but do not specify individual dimensions. Approximate quay crane frames use local row spacing and quay direction. Terminal family controls rail gauge and outreach. Machinery colour, height and working or raised boom poses are illustrative.",
+  "boundsLonLat": [
+    103.82,
+    1.253,
+    103.855,
+    1.277
+  ],
+  "extracted": "2026-12-03",
+  "selection": "Mapped man_made=crane points inside or within 12 m of the two container terminal polygons. Bearings follow a 26 m segment of the nearest coastline, turned perpendicular and towards the water."
+}
