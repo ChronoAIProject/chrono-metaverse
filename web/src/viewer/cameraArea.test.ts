@@ -6,6 +6,32 @@ import { CameraArea } from './cameraArea';
 const area = { center: [12, -4] as [number, number], floor: -3, radius: 20, height: 16 };
 
 describe('authored camera area', () => {
+  it('lights the ground seen beneath a high boundary-clipped pivot without moving the camera', () => {
+    const volume = new CameraArea(
+      { center: [0, 0], radius: 850, floor: -60, height: 360 },
+      IDENTITY_PLACEMENT,
+    );
+    const eye = new Vector3(0, 280, 800);
+    const pivot = new Vector3(0, -620, 9800);
+    volume.fitDestination(eye, pivot);
+    const original = pivot.clone();
+    const slope = Math.tan((Math.PI * 25) / 180);
+    const sunFocus = volume.overlookShadowFocus(eye, pivot, -60, slope);
+    expect(sunFocus.y).toBeCloseTo(-60);
+    expect(sunFocus.z).toBeCloseTo(eye.z + 340 / Math.tan(Math.atan(0.1) + Math.atan(0.5 * slope)));
+    expect(pivot).toEqual(original);
+    expect(eye.toArray()).toEqual([0, 280, 800]);
+
+    for (const [position, look] of [
+      [eye, new Vector3(0, 270, 810)],
+      [new Vector3(0, -57, 800), new Vector3(0, -57, 849.95)],
+      [eye, new Vector3(0, -60, 849.95)],
+      [new Vector3(0, 120, 840), new Vector3(0, 235, 849.95)],
+    ] as const) {
+      expect(volume.overlookShadowFocus(position, look, -60, slope)).toBe(look);
+    }
+  });
+
   it('keeps an in-bounds pose exact and contains a distant orbit and its pivot', () => {
     const volume = new CameraArea(area, IDENTITY_PLACEMENT);
     const eye = new Vector3(11, 8, 3);

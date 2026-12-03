@@ -720,10 +720,17 @@ export class SceneView {
       this.canopyClock.value.set(((this.windTime % 60) * Math.PI) / 3, Number(animateCanopy));
       this.lastWindFrame = now;
     }
+    const shadowFocus =
+      this.cameraArea?.overlookShadowFocus(
+        this.camera.position,
+        this.controls.target,
+        groundY,
+        1 / this.camera.projectionMatrix.elements[5]!,
+      ) ?? this.controls.target;
     this.citySun.update(
       this.renderer,
       this.camera.position,
-      this.controls.target,
+      shadowFocus,
       globe,
       animateCanopy ? this.canopyBounds : undefined,
       groundY,

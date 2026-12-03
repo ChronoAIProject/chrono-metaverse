@@ -57,6 +57,39 @@ export class CameraArea {
     target.lerpVectors(eye, target, inside);
   }
 
+  /** A constrained orbit pivot can sit in open air while the lower frame shows a whole district. */
+  overlookShadowFocus(
+    eye: Vector3,
+    pivot: Vector3,
+    groundY: number | undefined,
+    verticalSlope: number,
+  ): Vector3 {
+    if (groundY === undefined || eye.y <= groundY || verticalSlope <= 0) return pivot;
+    const altitude = eye.y - groundY;
+    const limit = this.radius - this.pivotMargin;
+    const radial = Math.hypot(pivot.x - this.center.x, pivot.z - this.center.z);
+    const atEdge = MathUtils.smoothstep(radial, limit * 0.98, limit - 1e-6);
+    const weight =
+      atEdge *
+      MathUtils.smoothstep(altitude, 100, 180) *
+      MathUtils.smoothstep((pivot.y - groundY) / altitude, 0.32, 0.5);
+    if (weight === 0) return pivot;
+
+    const dx = pivot.x - eye.x,
+      dz = pivot.z - eye.z;
+    const horizontal = Math.hypot(dx, dz);
+    if (horizontal === 0) return pivot;
+    // Halfway from the centre to the bottom of the frame stays on nearby receivers
+    // even when the centre ray points at the horizon several kilometres away.
+    const dip = Math.atan2(eye.y - pivot.y, horizontal) + Math.atan(0.5 * verticalSlope);
+    if (dip <= 0 || dip >= Math.PI / 2) return pivot;
+    const reach = altitude / Math.tan(dip);
+    const blend = weight * (1 - MathUtils.smoothstep(reach, 2500, 3200));
+    if (blend === 0) return pivot;
+    this.offset.set(eye.x + (dx / horizontal) * reach, groundY, eye.z + (dz / horizontal) * reach);
+    return this.offset.lerp(pivot, 1 - blend);
+  }
+
   /** In first person the controls' target is the eye and their object only stores the look direction. */
   constrain(position: Vector3, target: Vector3, firstPerson = false): boolean {
     this.offset.copy(target);
