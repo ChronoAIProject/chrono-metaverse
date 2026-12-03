@@ -438,7 +438,7 @@ export function urbanFacade(
           panes = finish.a;
           glass = diffuseColor.rgb;
         } else if (buildingFinishesReady) {
-          diffuseColor.rgb = buildingRoof(cityPosition.xz, variant, step(3.0,style));
+          diffuseColor.rgb = buildingRoof(cityPosition.xz, variant, cityFacade.x);
         }
         `,
         )
