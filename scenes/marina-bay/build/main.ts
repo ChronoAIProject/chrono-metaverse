@@ -141,8 +141,12 @@ function withEastParkWater(city: EntityBody): EntityBody {
   const content = city.props?.externalContent;
   if (!content || typeof content !== 'object' || !('format' in content) || content.format !== 'mvt' ||
       !('sources' in content) || !Array.isArray(content.sources)) return city;
-  const survey: { tileSource: string; layer: string; features: { featureId: number }[] } =
-    JSON.parse(readFileSync(new URL('../references/east-park-water.json', import.meta.url), 'utf8'));
+  const survey: {
+    tileSource: string;
+    layer: string;
+    features: { featureId: number }[];
+    terrainPonds: { featureIds: number[] };
+  } = JSON.parse(readFileSync(new URL('../references/east-park-water.json', import.meta.url), 'utf8'));
   if (!('waterLayer' in content) || content.waterLayer !== survey.layer) return city;
   const edits = 'waterlineEdits' in content ? content.waterlineEdits : [];
   if (!Array.isArray(edits)) return city;
@@ -153,18 +157,26 @@ function withEastParkWater(city: EntityBody): EntityBody {
   if (content.sources.filter(s => s?.url === survey.tileSource).length > 1) return city;
   const ids = new Set<number>(source.excludeWaterFeatureIds);
   for (const feature of survey.features) ids.add(feature.featureId);
+  for (const id of survey.terrainPonds.featureIds) ids.add(id);
   const localEdits = edits.filter(edit => edit?.source === survey.tileSource)
     .map(({ source: _source, ...edit }) => edit);
   const segments = [...(source.waterlineEdits ?? []), ...localEdits];
   const updated = { ...source, excludeWaterFeatureIds: [...ids],
     ...(segments.length ? { waterlineEdits: segments } : {}) };
+  const props = { ...city.props };
+  // Keep the provider names in the visible source credit and fit the 16 KiB city record.
+  if (props['数据来源'] === 'OpenFreeMap/OpenMapTiles/OSM' &&
+      source.attribution === '© OpenMapTiles · Data from OpenStreetMap') {
+    updated.attribution = 'OpenFreeMap · © OpenMapTiles · © OpenStreetMap';
+    delete props['数据来源'];
+  }
   const next = { ...content, sources: content.sources.map(s => s === source ? updated : s) };
   if ('waterlineEdits' in next) {
     const remaining = edits.filter(edit => edit?.source !== survey.tileSource);
     if (remaining.length) next.waterlineEdits = remaining;
     else delete next.waterlineEdits;
   }
-  const props = { ...city.props, externalContent: next };
+  props.externalContent = next;
   return Buffer.byteLength(JSON.stringify(props), 'utf8') <= 16_384 ? { ...city, props } : city;
 }
 

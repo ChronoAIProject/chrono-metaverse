@@ -3,6 +3,10 @@
   "tileRevision": "20261122_124456_pt",
   "layer": "water",
   "zoom": 14,
+  "terrainPonds": {
+    "featureIds": [128407283, 3935976002, 3935976012, 3935976042, 3935976052],
+    "rendering": "Show the existing ground map through these five pond footprints. On the wide turn from Marina Bay toward the strait, the ground shows their dark beds and margins while the vector surfaces cover them with flat sky reflections."
+  },
   "imagery": "Copernicus Sentinel-2 Level-2A, 10 m green and near-infrared bands; native scene classification resampled to the analysis grid.",
   "method": "Sample pixel centers at least 8 m inside each footprint. Keep dates with SCL 4\u20137 in at least half of those cells. Each selected footprint has a negative median NDWI and zero SCL water pixels on all five accepted dates. Other mapped waters are retained. Conditions on the ground were not independently surveyed.",
   "features": [
