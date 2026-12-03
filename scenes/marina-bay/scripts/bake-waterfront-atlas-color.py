@@ -1,4 +1,4 @@
-"""Reduce the baked blue cast across the Sands waterfront in linear light."""
+"""Reduce the baked blue cast in waterfront building atlases in linear light."""
 import argparse
 import hashlib
 from pathlib import Path
@@ -8,12 +8,13 @@ from PIL import Image
 
 from facade_atlas import replace_atlas
 
-# Limit this calibration to the surveyed colour atlases used for the six cross-bay views.
+# Source atlases identified on the buildings facing the bay.
 SOURCE_MODELS = {
     "a58c31f771221a1f0e72b56bc358b76521dfe18e2c561852d94490c3f9e5e883": "MARINA BAY SANDS (MICE)",
     "034831095e90f6c45c0154f2f05e944bd442e500c657f96a130a823064fc7b76": "MARINA BAY SANDS (THEATRE)",
     "3c26a6fd4f04a5f1e5d66d40061396ea9bb0c7087690f7f3be8e6b63fb4b07b8": "THE SHOPPES AT MARINA BAY SANDS",
-    "2120f0f7b40b26370bad7698cdfc37a3a986a3c19aeb3d33c7aca4d3163d3609": "MARINA BAY SANDS (CASINO)"
+    "2120f0f7b40b26370bad7698cdfc37a3a986a3c19aeb3d33c7aca4d3163d3609": "MARINA BAY SANDS (CASINO)",
+    "c6b0760f52c61493deb2d07bcf45ab0c2e9139eae77d46548e569bc3bda18685": "MARINA BAY RESIDENCES",
 }
 
 
