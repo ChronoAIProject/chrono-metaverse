@@ -35,10 +35,14 @@ def sunny_panorama(image, cloud_source, daylight):
     # Thin the veil below the low clouds. The densest parts stay opaque
     # while the gaps transmit the blue of the clear sky behind them.
     low_sky = sky_tools.clouds.smooth_step((altitude + 1) / 6)[:, None, None]
-    cloud *= .40 + .60 * low_sky
+    # Thin lower-opacity cloud edges where distant clouds overlap on the horizon.
+    # An opaque core retains its full weight as thinner edges reveal more sky.
+    elevation_mix = sky_tools.clouds.smooth_step((altitude - 2) / 19)[:, None, None]
+    cloud = cloud ** (2.7 - 1.1 * elevation_mix)
+    cloud *= .30 + .70 * low_sky
     rgb = np.asarray(image, dtype=np.float32)
     angles = [0, 4, 12, 30, 65, 90]
-    colours = np.array([[142, 181, 209], [105, 164, 212], [65, 140, 209],
+    colours = np.array([[130, 176, 211], [87, 155, 213], [56, 136, 211],
                         [45, 119, 201], [43, 113, 195], [48, 108, 188]])
     clear = np.stack([np.interp(altitude, angles, channel) for channel in colours.T], axis=1)
     luminance = sky_tools.clouds.exposure.display_rgb(light * 2.7) @ sky_tools.clouds.LUMA
