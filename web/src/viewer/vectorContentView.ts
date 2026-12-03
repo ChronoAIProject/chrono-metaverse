@@ -6,6 +6,7 @@ import { applyGroundSkyOcclusion, groundSurfaceMaterial } from './groundSurface'
 import { mapWaterMaterial } from './mapWater';
 import { groundAir } from './mapGround';
 import { urbanFacade } from './mapFacade';
+import { sampleDistrictReflection } from './districtReflection';
 import { hologramMaterial } from './hologram';
 import * as THREE from 'three';
 import type { EntityBody } from '../core/api/types';
@@ -52,6 +53,7 @@ export class VectorContentItem {
   private readonly exteriorMaterial?: THREE.MeshLambertMaterial;
   private readonly localEye = new THREE.Vector3();
   private reflectionAtlas?: THREE.Texture;
+  private readonly districtReflection?: THREE.Vector4;
   private groundSkyTexture?: THREE.Texture;
   private readonly waterBodyColor?: MemberSurfaces['waterBodyColor'];
   private readonly stationIds?: ReadonlySet<number>;
@@ -155,8 +157,11 @@ export class VectorContentItem {
               rows: atlas.buildings.length,
             }
           : undefined;
-      urbanFacade(this.exteriorMaterial, reflections);
-      urbanFacade(this.material, reflections);
+      const district =
+        atlas && reflections ? new THREE.Vector4(0, 0, 0, 0) : this.tileParent?.districtReflection;
+      this.districtReflection = district;
+      urbanFacade(this.exteriorMaterial, reflections, district);
+      urbanFacade(this.material, reflections, district);
       if (atlas && reflections && loadTexture) {
         void loadTexture(atlas.texture)
           .then((source) => {
@@ -178,9 +183,11 @@ export class VectorContentItem {
             this.reflectionAtlas = texture;
             reflections.map.value = texture;
             reflections.ready.value = true;
+            if (district)
+              sampleDistrictReflection(source.image, reflections.rows, atlas.scale, district);
           })
           .catch(() => {
-            /* Continue with the live sky when the baked atlas is unavailable. */
+            /* A live sky or a registered panorama can still supply the reflection. */
           });
       }
     }
