@@ -1353,7 +1353,7 @@
     "kind": "structure",
     "layer": "ext",
     "regionId": "marina-bay-exterior",
-    "assetHash": "4a4957410d0fdf7184c1d5d7023abfbaca2218c2a30b9a1d75e59ed9270883dc",
+    "assetHash": "93ff733524aa2cd5805ad38021077067c70bf39e72e5e28f44369d157f05f013",
     "label": "高街中心 · 塔楼立面",
     "bounds": {
       "min": [
@@ -1391,7 +1391,7 @@
     "kind": "structure",
     "layer": "ext",
     "regionId": "marina-bay-exterior",
-    "assetHash": "df86fc11fde06908fe7fe698b1dadc4073b72668e45e9ef7119d9168fa69fcd3",
+    "assetHash": "bf5ff1178b5e7cde9617a6aeb5b5853cf4d50d4973b90f77b2a630a2264a685b",
     "label": "半岛广场 · 塔楼立面",
     "bounds": {
       "min": [
