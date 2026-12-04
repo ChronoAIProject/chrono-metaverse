@@ -80,7 +80,7 @@ def bake(assets, output, morning, clouds):
 
 
 def save_daylight(assets, output, original, display, sky, sunlit_ground=None,
-                  air_half_distance=36000, direct_fraction=.70, water_sky=None):
+                  air_half_distance=36000, direct_fraction=.70, water_sky=None, diffuse_gain=1.0):
     def store(image, suffix, **options):
         stream = io.BytesIO()
         image.save(stream, format="JPEG" if suffix == ".jpeg" else "PNG", **options)
@@ -124,7 +124,7 @@ def save_daylight(assets, output, original, display, sky, sunlit_ground=None,
                 # A uniform lower hemisphere contributes only these two SH coefficients.
                 coefficients[0] += (2 * np.pi * .282095) * incoming
                 coefficients[1] -= (np.pi * .488603) * incoming
-            day["diffuseProbe"] = coefficients.round(7).ravel().tolist()
+            day["diffuseProbe"] = (coefficients * diffuse_gain).round(7).ravel().tolist()
     layer = json.loads((SCENE/'build/regional-cloud-light.json').read_text())["props"]["cloudLayer"]
     env = json.loads((SCENE/'build/environment.json').read_text())["props"]["environment"]
     height = layer["center"][1] - env["cameraArea"]["floor"]
