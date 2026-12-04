@@ -3477,7 +3477,7 @@
     "kind": "object",
     "label": "MARINA BAY SANDS (ARTSCIENCE MUSEUM)",
     "regionId": "marina-bay-exterior",
-    "assetHash": "225a6fd266bb183c389e5f584f38a360c42f038d27d7f6ef74fb734a9d8e83da",
+    "assetHash": "318c9191207f44d61a85912cc754b731606ef049b56825cb22a037535adda9c3",
     "bounds": {
       "min": [
         -266.013858,
@@ -8111,7 +8111,7 @@
     "kind": "object",
     "label": "THE RITZ-CARLTON MILLENIA SINGAPORE",
     "regionId": "marina-bay-exterior",
-    "assetHash": "0654f6b89a8d5a6cb2c09981d1a71b9487c86dccbf42dce685ae514e08402059",
+    "assetHash": "7b0fa30b40d80c93c9c27562d0b049916e5ee3ae4a4ae1c386cb0d896c9a25ba",
     "bounds": {
       "min": [
         -152.705061,

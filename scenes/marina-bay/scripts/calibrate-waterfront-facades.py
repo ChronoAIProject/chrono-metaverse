@@ -35,6 +35,11 @@ def wall_regions(document, binary, record):
             bins = np.floor(angles + .5).astype(int) % 16
             gains = np.array([record["gains"].get(str(i), 0) for i in bins])
             gains[np.abs(normals[:, 1]) >= .35] = 0
+            if "maximumVertexY" in record:
+                # The hotel shares one atlas between its podium and tower.
+                # Select complete faces below the overhang, excluding tall piers.
+                heights = accessor(document, binary, attributes["POSITION"])[indices, 1]
+                gains[heights.max(axis=1) > record["maximumVertexY"]] = 0
             if material["name"] != record["material"]:
                 gains[:] = 0
             regions.setdefault(image, []).extend(zip(uv, gains, strict=True))
