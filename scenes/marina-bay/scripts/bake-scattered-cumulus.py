@@ -40,6 +40,16 @@ def sunny_panorama(image, cloud_source, daylight):
     elevation_mix = sky_tools.clouds.smooth_step((altitude - 2) / 19)[:, None, None]
     cloud = cloud ** (2.7 - 1.1 * elevation_mix)
     cloud *= .30 + .70 * low_sky
+    # Estimate the angular depth of cloud on the hemisphere. A broad cumulus core
+    # remains opaque; a narrow veil between cores transmits more of the blue sky.
+    mass = gaussian_filter(cloud[:, :, 0], (9.,17.), mode=("nearest","wrap"))
+    depth = sky_tools.clouds.smooth_step((mass-.40)/.50)
+    low_band = 1 - sky_tools.clouds.smooth_step((altitude-18)/26)
+    threshold = (.09 + .34*(1-depth))*low_band[:,None]*sky_tools.clouds.smooth_step((altitude[:,None]-1)/5)
+    # Subtract the optical depth of thin cloud at its perimeter. Keeping both endpoints
+    # anchored retains opaque white lobes and leaves genuinely clear gaps between them.
+    transmitted = np.maximum(cloud - threshold[:,:,None], 0) / (1-threshold[:,:,None])
+    cloud = .16*cloud + .84*transmitted
     rgb = np.asarray(image, dtype=np.float32)
     angles = [0, 4, 12, 30, 65, 90]
     colours = np.array([[130, 176, 211], [87, 155, 213], [56, 136, 211],
