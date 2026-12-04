@@ -12,16 +12,22 @@ from PIL import Image
 ROOT = Path(__file__).resolve().parents[1]
 
 
-def expose_image(data, mime_type, stops):
+def expose_image(data, mime_type, stops, *, preserve_highlights=False):
     with Image.open(io.BytesIO(data)) as source:
         rgba = np.asarray(source.convert("RGBA")) / 255
     rgb = rgba[:, :, :3]
     linear = np.where(rgb < .04045, rgb / 12.92, ((rgb + .055) / 1.055) ** 2.4)
-    luminance = linear @ [.2126, .7152, .0722]
-    # Keep the brightest lettering and cladding within the original daylight range.
-    weight = np.clip((.85 - luminance) / .55, 0, 1)
-    weight = weight * weight * (3 - 2 * weight)
-    linear = np.clip(linear * 2 ** (stops * weight[:, :, None]), 0, 1)
+    if preserve_highlights:
+        # Apply one gain per pixel. Roll off as the strongest channel approaches
+        # white so sunlit panels retain their detail and glass keeps its tint.
+        gain = 2 ** stops
+        linear *= gain / (1 + (gain - 1) * linear.max(axis=2, keepdims=True))
+    else:
+        luminance = linear @ [.2126, .7152, .0722]
+        # Keep the brightest lettering and cladding within the original daylight range.
+        weight = np.clip((.85 - luminance) / .55, 0, 1)
+        weight = weight * weight * (3 - 2 * weight)
+        linear = np.clip(linear * 2 ** (stops * weight[:, :, None]), 0, 1)
     srgb = np.where(linear < .0031308, 12.92 * linear, 1.055 * linear ** (1 / 2.4) - .055)
     image = Image.fromarray(np.rint(255 * np.dstack([srgb, rgba[:, :, 3]])).astype("u1"))
     result = io.BytesIO()
@@ -66,7 +72,10 @@ def bake(raw, record):
             image = doc["images"][index]
             view = doc["bufferViews"][image["bufferView"]]
             offset = view.get("byteOffset", 0)
-            pixels = expose_image(binary[offset:offset + view["byteLength"]], image["mimeType"], record["stops"])
+            pixels = expose_image(
+                binary[offset:offset + view["byteLength"]], image["mimeType"], record["stops"],
+                preserve_highlights=record.get("preserveHighlights", False),
+            )
             binary.extend(bytes(-len(binary) % 4))
             image_view = len(doc["bufferViews"])
             doc["bufferViews"].append(dict(buffer=0, byteOffset=len(binary), byteLength=len(pixels)))
