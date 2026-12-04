@@ -34,7 +34,7 @@ interface CrownDaylight {
   daylight: { azimuth: number; elevation: number; directFraction: number };
 }
 
-const bakedSky: CrownDaylight = JSON.parse(
+const bakedSky: CrownDaylight & { compatibleDirectFractions: readonly number[] } = JSON.parse(
   readFileSync(new URL('../fort-canning-hillside-canopy/crown-daylight.json', reference), 'utf8'),
 );
 const crownLight: Omit<RaisedModel, 'top'>[] = JSON.parse(
@@ -82,7 +82,9 @@ export function placeParkModels(entities: EntityBody[], base: readonly EntityBod
   // Use the sun shadows for the authored daylight, including on a saved elevated park.
   const sky = (environment.props?.environment as { sky?: Partial<CrownDaylight> } | undefined)?.sky;
   const sunny = sky?.yaw === bakedSky.yaw && sky.daylight?.azimuth === bakedSky.daylight.azimuth &&
-    sky.daylight.elevation === bakedSky.daylight.elevation && sky.daylight.directFraction === bakedSky.daylight.directFraction;
+    sky.daylight.elevation === bakedSky.daylight.elevation &&
+    (sky.daylight.directFraction === bakedSky.daylight.directFraction ||
+      bakedSky.compatibleDirectFractions.includes(sky.daylight.directFraction));
   for (const finish of crownLight) {
     const index = entities.findIndex(entity => entity.entityId === finish.entityId);
     const tree = entities[index];

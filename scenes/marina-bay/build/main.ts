@@ -345,6 +345,7 @@ function bayDaylight(saved: EntityBody | undefined, configured: EntityBody | nul
     'ed15daa79ace156cf0db282fbeddbff900882d7253580f6e1705e57fd8822400',
   ];
   const presets = [
+    JSON.parse(readFileSync(new URL('../references/waterfront-before-bright-strait.json', import.meta.url), 'utf8')),
     JSON.parse(readFileSync(new URL('../references/waterfront-before-cloud-body-grade.json', import.meta.url), 'utf8')),
     JSON.parse(readFileSync(new URL('../references/waterfront-before-directional-sky.json', import.meta.url), 'utf8')),
     JSON.parse(readFileSync(new URL('../references/waterfront-before-sunlit-ground.json', import.meta.url), 'utf8')),
@@ -913,6 +914,7 @@ export default function build(base: BuildBase, kit: Kit) {
     const next = layer.props?.cloudLayer as { skyTexture: string; texture: string };
     const prior = saved?.props?.cloudLayer as { skyTexture?: string; texture?: string } | undefined;
     const knownClouds = [
+      ['99d1e9b150f613172c201c4c96f83544a3d9a277b56dfbf8d2e92822253f3ad4', '4394d96c8f6bcb89c10b32cf6a45754ca885eea4ec783e7c95f00d8917e8074c'],
       ['ae8a181aa683b2fc2df32f89f8b3d1a94893027b4c084e995d3be329aef79897', '453595d51fb2d7bca1c8018245969d46133d7175c10a1b966aab45c81003648e'],
       ['31ef7b62bb658a628e8f717e0f29fea53451bd01f06187efb5cc7bd42e3d38dd', '89133382dd29c4b04a0961d8e41b2dab9dd6a49c7ca865f36ef8b185aee3a1e1'],
       ['76b0661a13b9c2a904991b4fed2213fb3c48fcff4ad87d8dfc3df270e251cb77', '8fddd1d5df699fd6b7b8b946c72ef978edd17b402eb5324a56c27ab4fd6ab525'],

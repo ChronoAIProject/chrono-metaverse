@@ -72,8 +72,8 @@ def sunny_panorama(image, cloud_source, daylight):
     cloud = np.maximum(cloud, core[:, :, None])
     rgb = np.asarray(image, dtype=np.float32)
     angles = [0, 4, 12, 30, 65, 90]
-    colours = np.array([[130, 176, 211], [87, 155, 213], [56, 136, 211],
-                        [45, 119, 201], [43, 113, 195], [48, 108, 188]])
+    colours = np.array([[108, 164, 210], [63, 143, 211], [40, 121, 204],
+                        [34, 106, 193], [33, 100, 186], [39, 97, 181]])
     clear = np.stack([np.interp(altitude, angles, channel) for channel in colours.T], axis=1)
     luminance = sky_tools.clouds.exposure.display_rgb(light * 2.7) @ sky_tools.clouds.LUMA
     typical = gaussian_filter1d(np.percentile(luminance, 34, axis=1), 16)
@@ -100,12 +100,16 @@ def sunny_panorama(image, cloud_source, daylight):
     halo = np.clip(stops / 1.2, 0, 1)
     above_horizon = sky_tools.clouds.smooth_step((altitude + 1) / 10)
     halo *= (.35 + .65 * above_horizon[:, None])
-    clear += .21 * halo[:, :, None] * (np.array([250., 249., 244.]) - clear)
+    clear += .16 * halo[:, :, None] * (np.array([250., 249., 244.]) - clear)
     # Keep sunlit cloud structure below display white.
     white = 1.08*luminance + 22
     shoulder = 220 + 35 * -np.expm1(-np.maximum(white-220, 0)/22)
     white = np.where(white > 220, shoulder, white)[:, :, None]
     cloud_colour = white * np.array([1.0, .998, .993])
+    # Neutralize blue spill in the lit body. Thin wisps and shaded gaps
+    # still transmit the underlying sky, especially near the horizon.
+    sunlit = sky_tools.clouds.smooth_step((luminance - 140) / 78)[:, :, None]
+    cloud += .65 * sunlit * cloud * (1 - cloud)
     sunny = clear*(1-cloud) + cloud_colour*cloud
     # Keep the HDR relief of bright cloud lobes visible through the shoulder.
     log_light = np.log2(np.maximum(light @ sky_tools.clouds.LUMA, .0001))
@@ -117,7 +121,7 @@ def sunny_panorama(image, cloud_source, daylight):
     radius = np.rad2deg(np.arccos(np.clip(cosine, -1, 1)))
     sun = (1-sky_tools.clouds.smooth_step((radius-.7)/3.5))[:, :, None]
     sunny += sun*(np.maximum(rgb,sunny)-sunny)
-    t = np.clip((altitude+4)/6, 0, 1)
+    t = np.clip((altitude+5)/5, 0, 1)
     blend = (t*t*(3-2*t))[:, None, None]
     return Image.fromarray(np.rint(np.clip(rgb + blend*(sunny-rgb), 0, 255)).astype('uint8'))
 
@@ -128,7 +132,8 @@ def bake(assets, output, clouds):
     display = sunny_panorama(original, clouds, sky["daylight"])
     output.mkdir(parents=True, exist_ok=True)
     # Effective ground reflectance for the open waterfront and paved city blocks.
-    sunny.save_daylight(assets, output, original, display, sky, sunlit_ground=(.18, .175, .156))
+    sunny.save_daylight(assets, output, original, display, sky, sunlit_ground=(.18, .175, .156),
+                        air_half_distance=52000, direct_fraction=.73)
 
 
 if __name__ == "__main__":

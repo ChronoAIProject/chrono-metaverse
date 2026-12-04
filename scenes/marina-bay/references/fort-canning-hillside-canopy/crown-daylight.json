@@ -14,5 +14,8 @@
       0.99158,
       0.8964
     ]
-  }
+  },
+  "compatibleDirectFractions": [
+    0.73
+  ]
 }

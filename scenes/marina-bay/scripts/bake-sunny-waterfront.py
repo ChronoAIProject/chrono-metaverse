@@ -79,7 +79,8 @@ def bake(assets, output, morning, clouds):
     save_daylight(assets, output, original, display, sky)
 
 
-def save_daylight(assets, output, original, display, sky, sunlit_ground=None):
+def save_daylight(assets, output, original, display, sky, sunlit_ground=None,
+                  air_half_distance=36000, direct_fraction=.70):
     def store(image, suffix, **options):
         stream = io.BytesIO()
         image.save(stream, format="JPEG" if suffix == ".jpeg" else "PNG", **options)
@@ -89,8 +90,8 @@ def save_daylight(assets, output, original, display, sky, sunlit_ground=None):
         return digest
 
     sky["texture"] = store(display, ".jpeg", quality=93, subsampling=0, optimize=True)
-    sky["airHalfDistance"] = 36000
-    sky["daylight"]["directFraction"] = .70
+    sky["airHalfDistance"] = air_half_distance
+    sky["daylight"]["directFraction"] = direct_fraction
     for key in ("texture", "waterTexture"):
         image = read_asset(assets, sky["radiance"][key], ".png")
         old_display = sky_tools.linear(original.resize(image.size, Image.Resampling.BOX))
