@@ -595,7 +595,7 @@ export default function build(base: BuildBase, kit: Kit) {
     ? withPromontoryLawns(withBoatQuay(surroundings), daylight)
     : [];
   let currentEnvironment = surveyedGrassCoverage(daylight, registered.length > 1);
-  type SurfaceMap = { sources?: unknown[]; origin?: number[]; heading?: number; waterReflectanceStation?: Record<string, unknown>; waterBodyColor?: { source: string; layer: string; featureId: number; ripples?: { patchMeters: number; rmsSlope: number } }; longitude?: number; latitude?: number; offshore?: { texture: string }; marineAir?: { texture: string }; turfColorSurvey?: { texture: string; reflectanceScale?: readonly number[] }; vegetationExposure?: { texture: string }; turfDetailCoverage?: { texture: string; lawnChannel?: 'green'; reflectanceScale?: readonly number[] }; rippleShelter?: { texture: string }; groundSkyOcclusion?: { texture: string } };
+  type SurfaceMap = { sources?: unknown[]; origin?: number[]; heading?: number; waterReflectanceStation?: Record<string, unknown>; waterBodyColor?: { source: string; layer: string; featureId: number; ripples?: { patchMeters: number; rmsSlope: number } }; longitude?: number; latitude?: number; offshore?: { texture: string; photoChannel?: 'green' }; marineAir?: { texture: string }; turfColorSurvey?: { texture: string; reflectanceScale?: readonly number[] }; vegetationExposure?: { texture: string }; turfDetailCoverage?: { texture: string; lawnChannel?: 'green'; reflectanceScale?: readonly number[] }; rippleShelter?: { texture: string }; groundSkyOcclusion?: { texture: string } };
   const authoredMap = (configured?.props?.environment as { map?: SurfaceMap } | undefined)?.map;
   const savedEnvironment = currentEnvironment?.props?.environment as { map?: SurfaceMap } | undefined;
   // Published coordinates can differ by a few floating-point units after a JSON round trip.
@@ -636,6 +636,15 @@ export default function build(base: BuildBase, kit: Kit) {
       }
     }
     const textures = new Set(currentEnvironment.textures);
+    const previousSeaMask = 'b4d282645f0852dcb4360a215e623c7289fb0c942151463b27e6f4c843000e1d';
+    if (authoredMap.offshore && map.offshore?.texture === previousSeaMask) {
+      const { photoChannel, ...coverage } = authoredMap.offshore;
+      if (photoChannel === 'green' && isDeepStrictEqual(map.offshore, { ...coverage, texture: previousSeaMask })) {
+        map.offshore = authoredMap.offshore;
+        textures.delete(previousSeaMask);
+        textures.add(authoredMap.offshore.texture);
+      }
+    }
     const oldTurfColor = '8db5c83ef94f65039b1528b6d55c5980c4aaaf2060c72e89d26b3adc82edabcb';
     if (authoredMap.turfColorSurvey?.texture && map.turfColorSurvey) {
       const { reflectanceScale, ...currentSurvey } = authoredMap.turfColorSurvey;
