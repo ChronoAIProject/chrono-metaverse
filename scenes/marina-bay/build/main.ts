@@ -915,6 +915,16 @@ export default function build(base: BuildBase, kit: Kit) {
   const podiumFinishes = readFacadeFinishes('financial-district-podiums');
   const facadeFinishes = ['district-skylight/survey', 'financial-facade-exposure', 'waterfront-facade-daylight', 'sands-daylight/survey', 'sands-daylight/garden-balconies', 'sands-daylight/skypark-coping', 'financial-skyline-tones', 'waterfront-daylight-contrast', 'bayfront-daylight-materials', 'west-bay-daylight-atlas'].map(readFacadeFinishes);
   facadeFinishes.push(podiumFinishes);
+  const capture: { sky: unknown; buildings: { entityId: string; source: string; output: string }[] } = JSON.parse(
+    readFileSync(new URL('../references/west-waterfront-reflections/capture.json', import.meta.url), 'utf8'),
+  );
+  const reflections = new Map(capture.buildings.map(row => [row.entityId, row]));
+  const useCapturedSky = isDeepStrictEqual(
+    (environment?.props?.environment as { sky?: unknown } | undefined)?.sky, capture.sky,
+  );
+  const savedReflections = new Map(base.entities
+    .filter(entity => reflections.has(entity.entityId))
+    .map(entity => [entity.entityId, entity]));
   const savedPodiumAssets = new Map(base.entities
     .filter(entity => podiumFinishes.has(entity.entityId))
     .map(entity => [entity.entityId, entity.assetHash]));
@@ -941,14 +951,30 @@ export default function build(base: BuildBase, kit: Kit) {
         )
         .map((entity) => kit.removeEntity(entity.entityId)),
       ...entities.map((entity) => {
+        const placed = entity;
+        const reflection = config.quay ? reflections.get(entity.entityId) : undefined;
+        const saved = reflection && savedReflections.get(entity.entityId);
+        if (saved) entity = saved;
         let assetHash = entity.assetHash;
         if (config.quay && assetHash) {
-          assetHash = savedPodiumAssets.get(entity.entityId) ?? assetHash;
+          assetHash = saved?.assetHash ?? savedPodiumAssets.get(entity.entityId) ?? assetHash;
           for (const finishes of facadeFinishes) {
             const finish = finishes.get(entity.entityId);
             if (finish && (finish.source === assetHash || finish.previousOutputs?.includes(assetHash))) {
               assetHash = finish.output;
             }
+          }
+        }
+        if (reflection) {
+          const compatible = useCapturedSky && isDeepStrictEqual(entity.material, placed.material) &&
+            isDeepStrictEqual(entity.transform, placed.transform) && entity.bounds.min.every((n, i) => Math.abs(n - placed.bounds.min[i]!) < 1e-6) &&
+            entity.bounds.max.every((n, i) => Math.abs(n - placed.bounds.max[i]!) < 1e-6);
+          if (assetHash === reflection.source && compatible) assetHash = reflection.output;
+          if (assetHash === reflection.output && !compatible) assetHash = reflection.source;
+          const occlusion = entity.props?.modelOcclusion as { sourceAsset?: string } | undefined;
+          if (occlusion?.sourceAsset && (occlusion.sourceAsset === reflection.source || occlusion.sourceAsset === reflection.output) &&
+              (assetHash === reflection.source || assetHash === reflection.output)) {
+            entity = { ...entity, props: { ...entity.props, modelOcclusion: { ...occlusion, sourceAsset: assetHash } } };
           }
         }
         const reflectors = config.quay && skyReflectionMaterials[entity.entityId];
