@@ -788,6 +788,7 @@ export default function build(base: BuildBase, kit: Kit) {
     const content = savedAnchorage?.props?.externalContent;
     const tileUrl: string = anchorage.props.externalContent.sources[0].url;
     const previousTileUrls = new Set([
+      '7c744d2f449f32495b61752b57639ae03fffcb49',
       'b8c5a8e4a8323f6869d8970cbbc0b8536688d0bf',
       'df4a1e6e084213d7d81966450b1300fc29af622a',
     ].map(revision => `https://raw.githubusercontent.com/ChronoAIProject/chrono-metaverse/${revision}/scenes/marina-bay/references/eastern-anchorage/tiles/tileset.json`));

@@ -39,7 +39,7 @@
       "format": "3d-tiles",
       "sources": [
         {
-          "url": "https://raw.githubusercontent.com/ChronoAIProject/chrono-metaverse/7c744d2f449f32495b61752b57639ae03fffcb49/scenes/marina-bay/references/eastern-anchorage/tiles/tileset.json",
+          "url": "https://raw.githubusercontent.com/ChronoAIProject/chrono-metaverse/5d6e98771d69f2ba5d8e2449d9c02f351eb6aedd/scenes/marina-bay/references/eastern-anchorage/tiles/tileset.json",
           "attribution": "Contains modified Copernicus Sentinel data (2023).",
           "page": "https://dataspace.copernicus.eu/",
           "license": {
