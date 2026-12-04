@@ -1,4 +1,5 @@
 import * as THREE from 'three';
+import { cloudSampling } from './cloudDrift';
 import { MapReflection } from './mapReflection';
 
 /** 在泳池的米制 UV 上移动两组小波，已滤掉的细纹不再扰动远处的倒影。 */
@@ -59,6 +60,7 @@ export function poolWater(
 }
 
 const declarations = /* glsl */ `
+  ${cloudSampling}
   uniform sampler2D citySky;
   uniform bool cityHasSky;
   uniform float citySkyYaw;
@@ -107,7 +109,7 @@ const reflection = /* glsl */ `
     float c = cos(citySkyYaw), s = sin(citySkyYaw);
     ray.xz = mat2(c,s,-s,c)*ray.xz;
     ray.y = max(0.008,ray.y);
-    vec3 sky = texture2D(citySky, equirectUv(normalize(ray))).rgb;
+    vec3 sky = texture2D(citySky, equirectUv(cloudRay(normalize(ray)))).rgb;
     if (poolReflection > 0.0) {
       vec3 worldEye = inverseTransformDirection(eye, viewMatrix);
       vec3 flatRay = vec3(-worldEye.x,worldEye.y,-worldEye.z);

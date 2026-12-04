@@ -5,6 +5,9 @@ import { placePoint, type Placement } from '../core/scene';
 /** A sheet of relative sunlight, registered in member metres. Code 128 is neutral. */
 export class CloudLight {
   private revision = 0;
+  private driftScale = 0;
+  private readonly heading = new THREE.Vector2();
+  private readonly originUv = new THREE.Vector2();
   private readonly uniforms = {
     cloudSheet: { value: null as THREE.Texture | null },
     cloudReady: { value: false },
@@ -19,6 +22,7 @@ export class CloudLight {
     skyYaw: number,
     placement: Placement,
     load: (hash: string) => Promise<THREE.Texture>,
+    groundHeight = 0,
   ) {
     this.clear();
     const revision = this.revision;
@@ -36,6 +40,12 @@ export class CloudLight {
       axis.multiplyScalar(1 / layer.width);
       axis.w = 0.5 - axis.dot(origin);
     }
+    this.originUv.set(cloudU.value.w, cloudV.value.w);
+    this.heading.set(
+      Math.cos(THREE.MathUtils.degToRad(skyYaw)),
+      Math.sin(THREE.MathUtils.degToRad(skyYaw)),
+    );
+    this.driftScale = Math.max(0, layer.center[1] - groundHeight) / layer.width;
     void load(layer.texture)
       .then((source) => {
         if (revision !== this.revision) return;
@@ -52,6 +62,13 @@ export class CloudLight {
       .catch(() => {
         /* Keep the configured daylight when the optional sheet is unavailable. */
       });
+  }
+
+  drift(x: number, z: number) {
+    // Convert the panorama-plane offset back into the registered member sheet.
+    const { cloudU, cloudV } = this.uniforms;
+    cloudU.value.w = this.originUv.x + (this.heading.x * x + this.heading.y * z) * this.driftScale;
+    cloudV.value.w = this.originUv.y + (-this.heading.y * x + this.heading.x * z) * this.driftScale;
   }
 
   clear() {

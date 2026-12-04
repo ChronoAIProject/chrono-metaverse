@@ -1,4 +1,5 @@
 import * as THREE from 'three';
+import { cloudField, cloudSampling } from './cloudDrift';
 import { buildingFinishShader, buildingFinishUniforms } from './buildingFinishes';
 import { facadeShadow } from './facadeShadow';
 import { poolWater } from './poolWater';
@@ -29,6 +30,7 @@ function citySkyUniforms(material: THREE.Material) {
   const airSky = { value: null as THREE.Texture | null };
   const hasPanorama = { value: false };
   const yaw = { value: 0 };
+  const drift = { value: new THREE.Vector4() };
   const halfDistance = { value: 4800 };
   const beforeRender = material.onBeforeRender;
   material.onBeforeRender = function (...args) {
@@ -48,17 +50,20 @@ function citySkyUniforms(material: THREE.Material) {
     hasPanorama.value = !!display;
     halfDistance.value = display?.userData.airHalfDistance ?? 4800;
     yaw.value = scene.backgroundRotation.y;
+    drift.value = cloudField(scene);
   };
   return {
     citySky: panorama,
     cityAirSky: airSky,
     cityHasSky: hasPanorama,
     citySkyYaw: yaw,
+    cloudDrift: drift,
     cityAirHalfDistance: halfDistance,
   };
 }
 
 const skyDeclarations =
+  cloudSampling +
   'uniform sampler2D citySky, cityAirSky;\nuniform bool cityHasSky;\nuniform float citySkyYaw, cityAirHalfDistance;\n';
 
 // 日间窗面将多个位置拍摄的半球图保存在零自发光的贴图里，普通 glTF 查看器仍按透明玻璃呈现。
@@ -291,7 +296,7 @@ export function cityModelAir(material: THREE.Material, roofScale?: number, thinG
           float c = cos(citySkyYaw), s = sin(citySkyYaw);
           reflected.xz = mat2(c,s,-s,c) * reflected.xz;
           reflected.y = max(0.014, reflected.y);
-          vec3 skyColor = texture2D(citySky, equirectUv(normalize(reflected)), 2.0).rgb;
+          vec3 skyColor = texture2D(citySky, equirectUv(cloudRay(normalize(reflected))), 2.0).rgb;
           float fresnel = 0.09 + 0.76 * pow(1.0 - abs(dot(normal,eye)), 5.0);
           outgoingLight = mix(outgoingLight, skyColor, fresnel);
         }\n`
@@ -479,7 +484,7 @@ export function urbanFacade(
           float belowHorizon = -ray.y;
         #endif
         ray.y=max(0.015,ray.y);
-        vec3 skyLight=cityHasSky ? texture2D(citySky,equirectUv(normalize(ray)),2.0).rgb : vec3(0.34,0.46,0.55);
+        vec3 skyLight=cityHasSky ? texture2D(citySky,equirectUv(cloudRay(normalize(ray))),2.0).rgb : vec3(0.34,0.46,0.55);
         #ifdef DISTRICT_GROUND_REFLECTION
           if (cityHasSky) {
             float groundWeight = smoothstep(0.0, 1.0, belowHorizon * districtGround.w);

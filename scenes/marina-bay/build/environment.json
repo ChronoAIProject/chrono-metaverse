@@ -53,6 +53,7 @@
       "sky": {
         "texture": "0e30eb622f5f4208c040da98f2e35aff99a7452b5a93f73b48161bc321a4b859",
         "yaw": -123.4944,
+        "cloudDriftRate": 0.00105,
         "airHalfDistance": 78000,
         "daylight": {
           "azimuth": 36.051,

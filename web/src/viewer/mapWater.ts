@@ -2,6 +2,7 @@ import { geographicAirShader, type GroundAir } from './geographicAir';
 import { offshoreRadiance, offshoreSamplers, type OffshoreWater } from './offshoreWater';
 import { surfaceNoise } from './surfaceVariation';
 import * as THREE from 'three';
+import { cloudField, cloudSampling } from './cloudDrift';
 import type { MapReflection } from './mapReflection';
 import { waterReflectionSky } from './skyRadiance';
 import { KEY_LIGHT } from './lighting';
@@ -131,6 +132,7 @@ export function mapWaterMaterial(
       hasSky: { value: false },
       skyWeight: { value: 0.72 },
       skyYaw: { value: 0 },
+      cloudDrift: { value: new THREE.Vector4() },
       deep: { value: new THREE.Color(hologram ? '#174351' : '#325553') },
       horizon: { value: new THREE.Color(hologram ? '#a999b4' : '#acc6ce') },
     },
@@ -246,6 +248,7 @@ export function mapWaterMaterial(
       uniform bool hasSky;
       uniform float skyWeight;
       uniform float skyYaw;
+      ${cloudSampling}
       #ifdef WATER_SAMPLE
         varying vec3 samplePosition;
         uniform vec3 waterSampleArea, waterReflectance;
@@ -487,7 +490,7 @@ export function mapWaterMaterial(
           float c = cos(skyYaw), s = sin(skyYaw);
           vec3 skyRay = vec3(reflected.x, max(0.025,reflected.y), reflected.z);
           skyRay.xz = mat2(c,s,-s,c)*skyRay.xz;
-          sky = mix(horizon, texture2D(skyMap, equirectUv(normalize(skyRay))).rgb, skyWeight);
+          sky = mix(horizon, texture2D(skyMap, equirectUv(cloudRay(normalize(skyRay)))).rgb, skyWeight);
         }
         if (hasReflection) {
           // 在世界坐标中偏转反射光线，再投到镜像相机。近处可看清波纹切开的楼影，
@@ -687,7 +690,7 @@ export function mapWaterMaterial(
               reflected.y = abs(reflected.y);
               float cs = cos(skyYaw), sn = sin(skyYaw);
               reflected.xz = mat2(cs,sn,-sn,cs) * reflected.xz;
-              gl_FragColor.rgb = mix(gl_FragColor.rgb,openSeaRadiance(reflected,cosine,deep,surfacePosition.xz),seaCoverage);
+              gl_FragColor.rgb = mix(gl_FragColor.rgb,openSeaRadiance(cloudRay(reflected),cosine,deep,surfacePosition.xz),seaCoverage);
             }
           }
         #endif
@@ -782,6 +785,7 @@ export function mapWaterMaterial(
     material.uniforms.skyWeight!.value = radiance ? 1 : 0.72;
     material.uniforms.hasSky!.value = hasSky;
     material.uniforms.skyYaw!.value = scene.backgroundRotation.y;
+    material.uniforms.cloudDrift!.value = cloudField(scene);
   };
   return material;
 }

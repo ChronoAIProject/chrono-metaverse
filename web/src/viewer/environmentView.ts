@@ -1,6 +1,7 @@
 import { reliefForMap, type ExternalAccess, type ReliefGrid } from '../core/externalSource';
 import * as THREE from 'three';
 import { decodeSkyRadiance, skyRadiance, waterSkyRadiance } from './skyRadiance';
+import { CloudDrift } from './cloudDrift';
 import { CloudLight } from './cloudLight';
 import { twilightSky } from './hologram';
 import {
@@ -47,6 +48,7 @@ export class EnvironmentView {
   private backgroundColor?: string;
   private isCurrent: () => boolean = () => true;
   private yaw = 0;
+  private drift?: CloudDrift;
 
   constructor(
     private readonly scene: THREE.Scene,
@@ -176,6 +178,7 @@ export class EnvironmentView {
     const key = JSON.stringify([
       selected && { ...selected, access: selected.access?.key },
       hologram,
+      selected?.environment.sky?.cloudDriftRate ? daylightCity : undefined,
     ]);
     if (key !== this.key) {
       this.clear();
@@ -189,10 +192,20 @@ export class EnvironmentView {
         this.host.dataset.environment = 'true';
         this.yaw = THREE.MathUtils.degToRad((environment.sky?.yaw ?? 0) + placement.rotation);
         const sky = environment.sky;
+        if (daylightCity && !hologram && sky?.daylight && sky.cloudDriftRate) {
+          this.drift = new CloudDrift(this.scene, sky.daylight, this.yaw, sky.cloudDriftRate);
+        }
         let cloud: CloudLight | undefined;
         if (selected.layer && sky?.daylight && this.loadTexture) {
           cloud = this.clouds;
-          cloud.set(selected.layer, sky.daylight, sky.yaw, placement, this.loadTexture);
+          cloud.set(
+            selected.layer,
+            sky.daylight,
+            sky.yaw,
+            placement,
+            this.loadTexture,
+            environment.cameraArea?.floor,
+          );
         }
         if (environment.map) {
           this.map = new GeographicMap(
@@ -270,6 +283,7 @@ export class EnvironmentView {
           this.sky = texture.clone();
           this.sky.mapping = THREE.EquirectangularReflectionMapping;
           this.sky.userData.airHalfDistance = selected?.environment.sky?.airHalfDistance;
+          if (this.drift) this.sky.wrapS = THREE.RepeatWrapping;
           this.sky.colorSpace = THREE.SRGBColorSpace;
           this.sky.needsUpdate = true;
           this.host.dataset.sky = 'ready';
@@ -323,7 +337,15 @@ export class EnvironmentView {
     camera: THREE.PerspectiveCamera,
     orbitalGlobe = false,
     extraMapDetail = false,
+    animationTime?: number,
   ): number | undefined {
+    if (this.drift) {
+      const offset = this.drift.update(
+        !!this.sky && !this.backgroundColor && !orbitalGlobe,
+        animationTime,
+      );
+      this.clouds.drift(offset.x, offset.y);
+    }
     if (!this.map) return;
     this.map.group.updateWorldMatrix(true, false);
     const center = this.map.reference.center.clone().applyMatrix4(this.map.group.matrixWorld);
@@ -345,6 +367,8 @@ export class EnvironmentView {
     this.map = null;
     this.surfaces = undefined;
     this.clouds.clear();
+    this.drift?.dispose();
+    this.drift = undefined;
     if (this.sky) {
       for (const maps of [skyRadiance, waterSkyRadiance]) {
         maps.get(this.sky)?.dispose();

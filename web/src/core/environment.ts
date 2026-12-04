@@ -236,6 +236,8 @@ export interface Environment {
   readonly multisampleCutouts?: boolean;
   readonly adaptiveSupersampling?: boolean;
   readonly sky?: {
+    /** Apparent cloud-plane wind, radians per second at the zenith. */
+    readonly cloudDriftRate?: number;
     readonly texture: string;
     readonly yaw: number;
     /** 米。经过这段空气后，地物与地平线之间的亮度差减半。 */
@@ -342,6 +344,9 @@ export function environmentOf(entity: EntityBody): Environment | null {
           }
         : {}),
       texture: value.texture,
+      ...(finite(value.cloudDriftRate, 0.00001, 0.005)
+        ? { cloudDriftRate: value.cloudDriftRate }
+        : {}),
       yaw: (value.yaw as number | undefined) ?? 0,
       ...(finite(value.airHalfDistance, 1, 100000)
         ? { airHalfDistance: value.airHalfDistance }
