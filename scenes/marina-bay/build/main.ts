@@ -184,14 +184,15 @@ function withEastParkWater(city: EntityBody): EntityBody {
 function withSurveyedPavingTone(city: EntityBody): EntityBody {
   const content = city.props?.externalContent;
   if (!content || typeof content !== 'object' || !('format' in content) || content.format !== 'mvt' ||
-      'paverWeatheringStops' in content || !('sources' in content) || !Array.isArray(content.sources) ||
+      !('sources' in content) || !Array.isArray(content.sources) ||
       content.sources.length !== 1 || !('groundLayers' in content) || !Array.isArray(content.groundLayers)) return city;
   const study = JSON.parse(readFileSync(new URL('../references/esplanade-paving.json', import.meta.url), 'utf8'));
   if (content.sources[0]?.url !== study.tileSource || !('paverGrain' in content) ||
       content.paverGrain !== study.grain || !content.groundLayers.some(layer =>
         layer?.layer === 'transportation' && layer.material === 'pavers' &&
         layer.paverPitchMeters?.[study.featureId] === study.slabMeters)) return city;
-  const props = { ...city.props, externalContent: { ...content, paverWeatheringStops: study.weatheringStops } };
+  if ('paverWeatheringStops' in content && content.paverWeatheringStops !== study.weatheringStops) return city;
+  const props = { ...city.props, externalContent: { ...content, paverWeatheringStops: study.waterfrontWeatheringStops } };
   return Buffer.byteLength(JSON.stringify(props), 'utf8') <= 16_384 ? { ...city, props } : city;
 }
 
@@ -618,7 +619,7 @@ export default function build(base: BuildBase, kit: Kit) {
     ? withPromontoryLawns(withBoatQuay(surroundings), daylight, base.entities.find(entity => entity.entityId === 'bay.promontory-lawns'))
     : [];
   let currentEnvironment = surveyedGrassCoverage(daylight, registered.length > 1);
-  type SurfaceMap = { sources?: unknown[]; origin?: number[]; heading?: number; waterReflectanceStation?: Record<string, unknown>; waterBodyColor?: { source: string; layer: string; featureId: number; ripples?: { patchMeters: number; rmsSlope: number } }; longitude?: number; latitude?: number; offshore?: { texture: string; photoChannel?: 'green' }; marineAir?: { texture: string }; turfColorSurvey?: { texture: string; reflectanceScale?: readonly number[] }; vegetationExposure?: { texture: string }; turfDetailCoverage?: { texture: string; lawnChannel?: 'green'; reflectanceScale?: readonly number[] }; rippleShelter?: { texture: string }; groundSkyOcclusion?: { texture: string } };
+  type SurfaceMap = { paverFaceDampness?: number; sources?: unknown[]; origin?: number[]; heading?: number; waterReflectanceStation?: Record<string, unknown>; waterBodyColor?: { source: string; layer: string; featureId: number; ripples?: { patchMeters: number; rmsSlope: number } }; longitude?: number; latitude?: number; offshore?: { texture: string; photoChannel?: 'green' }; marineAir?: { texture: string }; turfColorSurvey?: { texture: string; reflectanceScale?: readonly number[] }; vegetationExposure?: { texture: string }; turfDetailCoverage?: { texture: string; lawnChannel?: 'green'; reflectanceScale?: readonly number[] }; rippleShelter?: { texture: string }; groundSkyOcclusion?: { texture: string } };
   const authoredMap = (configured?.props?.environment as { map?: SurfaceMap } | undefined)?.map;
   const savedEnvironment = currentEnvironment?.props?.environment as { map?: SurfaceMap } | undefined;
   // Published coordinates can differ by a few floating-point units after a JSON round trip.
@@ -628,6 +629,9 @@ export default function build(base: BuildBase, kit: Kit) {
       sameCoordinate(savedEnvironment.map.longitude, authoredMap.longitude) &&
       sameCoordinate(savedEnvironment.map.latitude, authoredMap.latitude)) {
     const map = { ...savedEnvironment.map };
+    if (map.paverFaceDampness === undefined && authoredMap.paverFaceDampness !== undefined) {
+      map.paverFaceDampness = authoredMap.paverFaceDampness;
+    }
     // The bounded reservoir mosaic precedes the original two sources.
     // Upgrade that exact source list so spaces with their own imagery keep their ordering and credits.
     const previousImagery = JSON.parse(readFileSync(new URL('../references/before-reservoir-imagery.json', import.meta.url), 'utf8'));

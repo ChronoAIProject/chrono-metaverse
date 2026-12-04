@@ -7,6 +7,8 @@
   "slabMeters": 0.6,
   "grain": 0.45,
   "weatheringStops": 1.3,
+  "waterfrontWeatheringStops": 0.4,
+  "waterfrontObservation": "In a wide view from across the bay, the park-path weathering produced dark patches across the promenade. The waterfront grade retains slab-scale variation while reducing the contrast of the continuous field.",
   "weatheringMeasurement": "Registered park path photograph, ground distance 6–13 m. The 20th–80th percentile spread of log2 luminance filtered at 8–26 cm was 0.125 stops in the photograph and 0.164 in the original render. At 26–96 cm the spreads were 0.294 and 0.150. Reducing independent slab tint and adding continuous variation gave 0.147 and 0.198 stops in the render. The photographed and rendered paving polygons differ and the illumination is approximate. The field represents an aesthetic estimate of weathering.",
   "grainMeasurement": "Rectified pavement in the Connaught Drive photograph at 100 pixels per metre. The daylight reference shows less variation inside each granite slab in the 2–7 cm and 7–22 cm filter bands. Preserve the joint profile and variation between slabs.",
   "measurement": "Perspective rectification of the path photograph gave 0.62 to 0.65 m between neighbouring longitudinal joints. With the same ground plane and camera, the original 0.4 m scene module appeared approximately 0.44 m wide. The 1.5 scale factor uses the square granite scan."

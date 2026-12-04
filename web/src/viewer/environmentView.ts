@@ -24,6 +24,7 @@ export interface MemberSurfaces {
   readonly groundAir?: GroundAir;
   readonly water?: OffshoreWater;
   readonly turf?: TurfColorSurvey;
+  readonly paverFaceDampness?: number;
   readonly groundSkyOcclusion?: MapConfig['groundSkyOcclusion'];
   readonly waterBodyColor?: MapConfig['waterBodyColor'];
   readonly waterReflectanceStation?: MapConfig['waterReflectanceStation'];
@@ -216,6 +217,7 @@ export class EnvironmentView {
               this.map.groundAtmosphere ||
               this.map.offshore ||
               environment.map.turfColorSurvey ||
+              environment.map.paverFaceDampness !== undefined ||
               environment.map.groundSkyOcclusion ||
               environment.map.rippleShelter ||
               environment.map.waterBodyColor ||
@@ -230,6 +232,7 @@ export class EnvironmentView {
               waterBodyColor: environment.map.waterBodyColor,
               waterReflectanceStation: environment.map.waterReflectanceStation,
               turf: environment.map.turfColorSurvey,
+              paverFaceDampness: environment.map.paverFaceDampness,
               groundSkyOcclusion: environment.map.groundSkyOcclusion,
               rippleShelter: environment.map.rippleShelter,
             };

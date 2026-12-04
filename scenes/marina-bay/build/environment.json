@@ -105,6 +105,7 @@
         }
       },
       "map": {
+        "paverFaceDampness": 0.1,
         "surfaceDetail": "urban",
         "groundSkyOcclusion": {
           "texture": "810bdbd714177bceead786339cbbe28f65d86533b2d5b928f09cbc6fec83732c",
