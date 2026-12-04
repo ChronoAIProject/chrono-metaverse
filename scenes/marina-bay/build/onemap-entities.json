@@ -6386,7 +6386,7 @@
     "kind": "object",
     "label": "THE FULLERTON HOTEL",
     "regionId": "marina-bay-exterior",
-    "assetHash": "38fcd947672d82fadac8ade69270ff005d0961d013b020443a1d6bdb29fa0973",
+    "assetHash": "2ec76e798f87c8dd042fe0052c7d9f623e38e61b8cdddd2233785fa6e5c89242",
     "bounds": {
       "min": [
         358.72023,
@@ -6409,7 +6409,7 @@
       "官方测量高度（米）": 50.69,
       "三角形数": 11964,
       "modelOcclusion": {
-        "sourceAsset": "38fcd947672d82fadac8ade69270ff005d0961d013b020443a1d6bdb29fa0973",
+        "sourceAsset": "2ec76e798f87c8dd042fe0052c7d9f623e38e61b8cdddd2233785fa6e5c89242",
         "material": "dc2400281",
         "texture": "5c29936c7b79d88696f21d9dd2d94e210efaad9dcc2508064692ec2bcb5491fb"
       },

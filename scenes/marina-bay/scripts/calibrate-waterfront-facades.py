@@ -49,7 +49,7 @@ def bake(source, output, record):
     document = json.loads(raw[20:20 + header])
     for index, regions in wall_regions(document, raw[28 + header:], record).items():
         if any(stops for _, stops in regions):
-            raw = replace_atlas(raw, lambda image: balance(image, regions), image_index=index,
+            raw = replace_atlas(raw, lambda image: balance(image, regions, record.get("whitePoint")), image_index=index,
                                 keep_encoding=True)
     digest = hashlib.sha256(raw).hexdigest()
     (output / (digest + ".glb")).write_bytes(raw)

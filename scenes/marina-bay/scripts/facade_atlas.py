@@ -65,7 +65,7 @@ def replace_atlas(raw, edit, credit=None, *, jpeg_quality=None, keep_encoding=Fa
     return pack_glb(doc, blocks)
 
 
-def balance(image, regions):
+def balance(image, regions, white_point=None):
     from scipy.ndimage import distance_transform_edt
 
     masks = {}
@@ -87,7 +87,13 @@ def balance(image, regions):
     gain[gutter] = gain[nearest[0][gutter], nearest[1][gutter]]
     srgb = np.asarray(image.convert("RGB"), dtype=np.float32) / 255
     linear = np.where(srgb <= .04045, srgb / 12.92, ((srgb + .055) / 1.055) ** 2.4)
-    linear *= np.exp2(gain[:, :, None])
+    multiplier = np.exp2(gain[:, :, None])
+    if white_point is not None:
+        if not 0 < white_point <= 1:
+            raise ValueError("Linear highlight pivot must be in (0, 1]")
+        peak = np.minimum(linear.max(axis=2, keepdims=True) / white_point, 1)
+        multiplier = multiplier / (1 + (multiplier - 1) * peak)
+    linear *= multiplier
     encoded = np.where(linear <= .0031308, linear * 12.92, 1.055 * linear ** (1 / 2.4) - .055)
     result = Image.fromarray(np.uint8(np.rint(255 * np.clip(encoded, 0, 1))))
     if image.mode == "RGBA":
