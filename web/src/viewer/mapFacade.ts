@@ -330,16 +330,16 @@ const facadeFiltering = /* glsl */ `
     return clamp(panes.x * panes.y, 0.0, 1.0);
   }
 
-  // Ordinary uncoated window glass. Sum the internal reflections at the
-  // two faces of a pane for each polarization, then average for daylight.
-  float paneReflectance(float cosine) {
+  // Sum incoherent reflections at the parallel air/glass interfaces separately
+  // for each polarization. A single pane has two interfaces, double glazing four.
+  float paneReflectance(float cosine, float interfaces) {
     const float ior = 1.52;
     float transmitted = sqrt(1.0 - (1.0 - cosine * cosine) / (ior * ior));
     float rs = (cosine - ior * transmitted) / (cosine + ior * transmitted);
     float rp = (ior * cosine - transmitted) / (ior * cosine + transmitted);
     vec2 reflectance = vec2(rs * rs, rp * rp);
-    vec2 pane = reflectance / (1.0 + reflectance);
-    return pane.x + pane.y;
+    vec2 stack = interfaces * reflectance / (1.0 + (interfaces - 1.0) * reflectance);
+    return 0.5 * (stack.x + stack.y);
   }
 `;
 
@@ -500,7 +500,9 @@ export function urbanFacade(
             skyLight = facadeReflectionLayout.x * mix(a,b,fract(level));
           }
         #endif
-        float reflection = paneReflectance(clamp(abs(dot(worldEye,worldN)),0.0,1.0));
+        // The ribbon and curtain-wall families represent insulated office glazing.
+        float interfaces = 2.0 + 2.0 * ribbon * (1.0 - step(3.0,style));
+        float reflection = paneReflectance(clamp(abs(dot(worldEye,worldN)),0.0,1.0),interfaces);
         outgoingLight=mix(outgoingLight,skyLight,wall*panes*reflection);
         #include <opaque_fragment>`,
         )
