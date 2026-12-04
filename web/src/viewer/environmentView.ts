@@ -48,6 +48,11 @@ export class EnvironmentView {
   private backgroundColor?: string;
   private isCurrent: () => boolean = () => true;
   private yaw = 0;
+  private roomProbe?: THREE.Texture;
+  private roomPending?: Promise<THREE.Texture | null>;
+  get showsGrid(): boolean {
+    return !this.map && !this.roomPending;
+  }
   private drift?: CloudDrift;
 
   constructor(
@@ -254,6 +259,9 @@ export class EnvironmentView {
           this.map.group.position.fromArray(placement.offset).multiplyScalar(GRID_UNIT);
           this.scene.add(this.map.group);
         }
+        if (!hologram && environment.roomProbe && this.loadTexture) {
+          this.roomPending = this.loadTexture(environment.roomProbe.texture).catch(() => null);
+        }
         if (!hologram && environment.sky && this.loadTexture) {
           this.host.dataset.sky = 'loading';
           this.skyPending = this.loadTexture(environment.sky.texture);
@@ -275,6 +283,19 @@ export class EnvironmentView {
     }
     const generation = ++this.generation;
     this.applyBackground();
+    const probeConfig = selected?.environment.roomProbe;
+    if (probeConfig && this.roomPending && !this.roomProbe) {
+      void this.roomPending.then((source) => {
+        if (!source || generation !== this.generation || !this.isCurrent()) return;
+        this.roomProbe = source.clone();
+        this.roomProbe.mapping = THREE.EquirectangularReflectionMapping;
+        this.roomProbe.colorSpace = THREE.SRGBColorSpace;
+        this.roomProbe.needsUpdate = true;
+        this.scene.environment = this.roomProbe;
+        this.scene.environmentIntensity = probeConfig.intensity;
+        this.scene.environmentRotation.y = this.yaw;
+      });
+    }
     if (this.skyPending && !this.sky) {
       void this.skyPending
         .then((texture) => {
@@ -380,6 +401,14 @@ export class EnvironmentView {
     this.sky = null;
     this.metalSky?.dispose();
     this.metalSky = null;
+    this.roomPending = undefined;
+    if (this.roomProbe) {
+      this.scene.environment = null;
+      this.scene.environmentIntensity = 1;
+      this.scene.environmentRotation.set(0, 0, 0);
+      this.roomProbe.dispose();
+      this.roomProbe = undefined;
+    }
     this.skyPending = null;
     this.yaw = 0;
     delete this.host.dataset.environment;
