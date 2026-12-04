@@ -1,0 +1,48 @@
+{
+  "buildings": [
+    {
+      "entityId": "bay.08072a9f-809e-4a62-8517-0ec0efc1b4a2",
+      "label": "OUE BAYFRONT",
+      "source": "5649e097ad677bf335bf571756f7eab381bdae8bcb79d2a90b32edf531cc44f4",
+      "materials": [
+        "dc2400418"
+      ],
+      "stops": 2.8,
+      "preserveHighlights": true,
+      "output": "87949265db92f788232586cd5b9839ed7dd92d492d4e7f7ab08ada266f6a86bc"
+    },
+    {
+      "entityId": "bay.b9aecaf4-78d3-44ff-92d3-693911f1b93a",
+      "label": "THE SAIL @ MARINA BAY",
+      "source": "fc3f104fcb92c4a676cf4a47f56cebd35f5c68078aac131fadb5f1e799e5f593",
+      "materials": [
+        "dc2400602"
+      ],
+      "stops": 1.85,
+      "preserveHighlights": true,
+      "output": "9784e48f41e1010832e2039df427af27b69079c98b13d5fc23546a09f30138df"
+    },
+    {
+      "entityId": "bay.eb0b5645-2ff0-4639-8499-3ff115b9e23b",
+      "label": "ONE RAFFLES QUAY (NORTH TOWER)",
+      "source": "982354c3a54bc32966a32a95819c176886ee6223b8432d5ed0dc85ae6c0dcdae",
+      "materials": [
+        "dc2400800"
+      ],
+      "stops": 1.95,
+      "preserveHighlights": true,
+      "output": "f5a1490b952410df8e98d844c3bc5ee11e74cd541188321422ba7c66bd1464d6"
+    },
+    {
+      "entityId": "bay.f33c2190-ea1b-4444-a898-468a85101c8b",
+      "label": "ONE MARINA BOULEVARD",
+      "source": "270f7973e1300d4dfa9b7fbb5eebd8c1197c1d7154897073a48383d17ecb2067",
+      "materials": [
+        "dc2400211"
+      ],
+      "stops": 1.45,
+      "preserveHighlights": true,
+      "output": "9f2ded4d4230b9d7fbcebe396b673a7a1abf4479bddd2f64b5e1614bd8ec5c7e"
+    }
+  ]
+}
