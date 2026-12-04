@@ -101,11 +101,28 @@ def sunny_panorama(image, cloud_source, daylight):
     above_horizon = sky_tools.clouds.smooth_step((altitude + 1) / 10)
     halo *= (.35 + .65 * above_horizon[:, None])
     clear += .16 * halo[:, :, None] * (np.array([250., 249., 244.]) - clear)
-    # Keep sunlit cloud structure below display white.
-    white = 1.08*luminance + 22
-    shoulder = 220 + 35 * -np.expm1(-np.maximum(white-220, 0)/22)
-    white = np.where(white > 220, shoulder, white)[:, :, None]
-    cloud_colour = white * np.array([1.0, .998, .993])
+    # Set the white point from opaque cumulus above the marine horizon.
+    # Recover the original luminance differences before the display shoulder.
+    log_light = np.log2(np.maximum(light @ sky_tools.clouds.LUMA, .0001))
+    cores = (cloud[:, :, 0] > .78) & (altitude[:, None] > 7)
+    middle, bright = np.percentile(log_light[cores], [42, 95])
+    # Account for the change in cloud illumination with view direction. Fit
+    # a broad azimuthal white point only where the column contains cloud.
+    azimuth_bins = 32
+    samples = np.array_split(np.arange(width), azimuth_bins)
+    peaks = np.array([np.percentile(log_light[:, cols][cores[:, cols]], 90)
+                      if cores[:, cols].sum() > 32 else np.nan for cols in samples])
+    centres = np.array([cols.mean() for cols in samples])
+    measured = np.isfinite(peaks)
+    if measured.any():
+        local_peak = np.interp(np.arange(width), centres[measured], peaks[measured], period=width)
+        local_peak = gaussian_filter1d(local_peak, width / 48, mode="wrap")
+    else:
+        local_peak = bright
+    compensation = np.clip(bright - local_peak, 0, 1.4)
+    relative = (log_light + compensation - middle) / max(.5, bright - middle)
+    white = 236 + 18 * np.tanh(1.65 * relative)
+    cloud_colour = white[:, :, None] * np.array([1., .998, .993])
     # Neutralize blue spill in the lit body. Thin wisps and shaded gaps
     # still transmit the underlying sky, especially near the horizon.
     sunlit = sky_tools.clouds.smooth_step((luminance - 140) / 78)[:, :, None]
@@ -119,12 +136,11 @@ def sunny_panorama(image, cloud_source, daylight):
     shallow = (1 - depth) * (1 - sky_tools.clouds.smooth_step((altitude - 10) / 30))[:, None]
     cloud = cloud ** (1 + 1.8 * shallow[:, :, None])
     cloud += .55 * sunlit * depth[:, :, None] * cloud * (1 - cloud)
+    # Thick shaded cloud scatters neutral skylight through its base. The
+    # HDR interior coverage distinguishes these bases from thin wisps.
+    interior = depth * body * np.sqrt(ungraded)
+    cloud = np.maximum(cloud, (interior * horizon_visibility[:, None])[:, :, None])
     sunny = clear*(1-cloud) + cloud_colour*cloud
-    # Keep the HDR relief of bright cloud lobes visible through the shoulder.
-    log_light = np.log2(np.maximum(light @ sky_tools.clouds.LUMA, .0001))
-    local = gaussian_filter(log_light, (8, 12), mode=("nearest", "wrap"))
-    relief = np.clip((log_light-local)*8, -13, 3)
-    sunny += cloud * relief[:, :, None]
     # Resolve the star and near-disc glare from their registered direction.
     # Bright cloud masses elsewhere carry the shape of this one cloud field.
     radius = np.rad2deg(np.arccos(np.clip(cosine, -1, 1)))

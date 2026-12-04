@@ -32,14 +32,14 @@
     }
   },
   "textures": [
-    "e68a3e8e540ca601c1f4aa0900d439f4f18f9df63cb1312fb0c77448e3cd8d47"
+    "c8e529692bae622dac95add62d3455a0d35d258cdc43830c9eeb5857a2c5d6ad"
   ],
   "props": {
     "background": true,
     "cloudLayer": {
       "environment": "bay.environment",
-      "skyTexture": "1436aa3963971951fd86b3d0e6fcb610ef8d8393ad74b9fd198d6abb4a33157b",
-      "texture": "e68a3e8e540ca601c1f4aa0900d439f4f18f9df63cb1312fb0c77448e3cd8d47",
+      "skyTexture": "0e30eb622f5f4208c040da98f2e35aff99a7452b5a93f73b48161bc321a4b859",
+      "texture": "c8e529692bae622dac95add62d3455a0d35d258cdc43830c9eeb5857a2c5d6ad",
       "center": [
         -95,
         1340.3,
