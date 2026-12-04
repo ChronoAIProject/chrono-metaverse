@@ -12,7 +12,7 @@ from PIL import Image
 ROOT = Path(__file__).resolve().parents[1]
 
 
-def expose_image(data, mime_type, stops, *, preserve_highlights=False):
+def expose_image(data, mime_type, stops, *, preserve_highlights=False, white_point=1.0):
     with Image.open(io.BytesIO(data)) as source:
         rgba = np.asarray(source.convert("RGBA")) / 255
     rgb = rgba[:, :, :3]
@@ -21,7 +21,11 @@ def expose_image(data, mime_type, stops, *, preserve_highlights=False):
         # Apply one gain per pixel. Roll off as the strongest channel approaches
         # white so sunlit panels retain their detail and glass keeps its tint.
         gain = 2 ** stops
-        linear *= gain / (1 + (gain - 1) * linear.max(axis=2, keepdims=True))
+        peak = linear.max(axis=2, keepdims=True)
+        if not 0 < white_point <= 1:
+            raise ValueError("Linear white point must be in (0, 1]")
+        # A lower pivot leaves sunlit roof panels at their original exposure.
+        linear *= gain / (1 + (gain - 1) * np.minimum(peak / white_point, 1))
     else:
         luminance = linear @ [.2126, .7152, .0722]
         # Keep the brightest lettering and cladding within the original daylight range.
@@ -75,6 +79,7 @@ def bake(raw, record):
             pixels = expose_image(
                 binary[offset:offset + view["byteLength"]], image["mimeType"], record["stops"],
                 preserve_highlights=record.get("preserveHighlights", False),
+                white_point=record.get("whitePoint", 1.0),
             )
             binary.extend(bytes(-len(binary) % 4))
             image_view = len(doc["bufferViews"])

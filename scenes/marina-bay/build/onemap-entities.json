@@ -5,7 +5,7 @@
     "kind": "object",
     "label": "THE SHOPPES AT MARINA BAY SANDS",
     "regionId": "marina-bay-exterior",
-    "assetHash": "bb851d72481c6004660c91b6a9477a693656817fa21e42d2f4b759de45385ff9",
+    "assetHash": "cfba0d7c9b0b727e08573a23998468f4b99f4ebaf285aa578eb0780c70ea6679",
     "bounds": {
       "min": [
         -396.044722,
@@ -2999,7 +2999,7 @@
     "kind": "object",
     "label": "MARINA BAY SANDS (MICE)",
     "regionId": "marina-bay-exterior",
-    "assetHash": "418086ed544fd874d5e37bee5117c7378e581ff5e0164c1a19e8b964169b9cd9",
+    "assetHash": "d9baf5c7974f9813bfc9d25581e713d736178cf3ab100605ec7fd684720aa21f",
     "bounds": {
       "min": [
         -391.398759,
