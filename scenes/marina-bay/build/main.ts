@@ -249,18 +249,36 @@ function withSkylineFacades(surroundings: EntityBody): EntityBody[] {
   return [city, ...models];
 }
 
+const promontoryFinishes: { surfaces: { entityId: string; source: string; output: string }[] } = JSON.parse(
+  readFileSync(new URL('../references/promontory-surface-finish.json', import.meta.url), 'utf8'),
+);
+
+function finishPromontorySurface(authored: EntityBody, saved?: EntityBody): EntityBody {
+  const surface = saved ?? authored;
+  const finish = promontoryFinishes.surfaces.find(row => row.entityId === authored.entityId);
+  if (!finish || !isDeepStrictEqual(surface.material, authored.material)) return surface;
+  return surface.assetHash === finish.source ? { ...surface, assetHash: finish.output } : surface;
+}
+
 /** Replace the four registered vector lawns and their shared survey mesh together. */
-function withPromontoryLawns(surroundings: EntityBody, environment: EntityBody | null): EntityBody[] {
+function withPromontoryLawns(surroundings: EntityBody, environment: EntityBody | null, saved?: EntityBody): EntityBody[] {
   const content = surroundings.props?.externalContent;
   const map = (environment?.props?.environment as { map?: {
     origin?: unknown; longitude?: number; latitude?: number; heading?: number;
-    sources?: { urlTemplate?: string }[]; surfaceDetail?: string;
+    sources?: { urlTemplate?: string; bounds?: [number, number, number, number] }[]; surfaceDetail?: string;
   } } | undefined)?.map;
   if (!map || map.surfaceDetail !== 'urban' || !content || typeof content !== 'object' ||
       !('groundLayers' in content) || !Array.isArray(content.groundLayers)) return [surroundings];
   const survey = JSON.parse(readFileSync(new URL('../references/promontory-turf.json', import.meta.url), 'utf8'));
   const ref = survey.reference;
-  if (map.sources?.[0]?.urlTemplate !== survey.imagery || !isDeepStrictEqual(map.origin, ref.origin) ||
+  const footprint: number[][] = survey.features.flatMap((feature: { rings: number[][][] }) => feature.rings.flat());
+  const longitude = footprint.map(point => point[0]!);
+  const latitude = footprint.map(point => point[1]!);
+  const west = Math.min(...longitude), east = Math.max(...longitude);
+  const south = Math.min(...latitude), north = Math.max(...latitude);
+  const image = map.sources?.find(({ bounds }) => !bounds ||
+    (bounds[0] <= east && bounds[2] >= west && bounds[1] <= north && bounds[3] >= south));
+  if (image?.urlTemplate !== survey.imagery || !isDeepStrictEqual(map.origin, ref.origin) ||
       map.heading !== ref.heading || Math.abs((map.longitude ?? Infinity) - ref.longitude) > 1e-9 ||
       Math.abs((map.latitude ?? Infinity) - ref.latitude) > 1e-9 ||
       !('sources' in content) || !Array.isArray(content.sources) || content.sources.length !== 1 ||
@@ -276,7 +294,7 @@ function withPromontoryLawns(surroundings: EntityBody, environment: EntityBody |
   const groundLayers = content.groundLayers.map(layer =>
     layer === eligible ? { ...layer, excludeFeatureIds: [...ids] } : layer);
   const mesh: EntityBody = JSON.parse(readFileSync(new URL('./promontory-turf.json', import.meta.url), 'utf8'));
-  return [{ ...surroundings, props: { ...surroundings.props, externalContent: { ...content, groundLayers } } }, mesh];
+  return [{ ...surroundings, props: { ...surroundings.props, externalContent: { ...content, groundLayers } } }, finishPromontorySurface(mesh, saved)];
 }
 
 /** Only migrate skies previously distributed with the scene. */
@@ -327,6 +345,7 @@ function bayDaylight(saved: EntityBody | undefined, configured: EntityBody | nul
     'ed15daa79ace156cf0db282fbeddbff900882d7253580f6e1705e57fd8822400',
   ];
   const presets = [
+    JSON.parse(readFileSync(new URL('../references/waterfront-before-cloud-body-grade.json', import.meta.url), 'utf8')),
     JSON.parse(readFileSync(new URL('../references/waterfront-before-directional-sky.json', import.meta.url), 'utf8')),
     JSON.parse(readFileSync(new URL('../references/waterfront-before-sunlit-ground.json', import.meta.url), 'utf8')),
     JSON.parse(readFileSync(new URL('../references/waterfront-before-inner-bay-cumulus.json', import.meta.url), 'utf8')),
@@ -593,7 +612,7 @@ export default function build(base: BuildBase, kit: Kit) {
   const config = JSON.parse(readFileSync(new URL('../context.json', import.meta.url), 'utf8'));
   const surroundings = base.entities.find((entity) => entity.entityId === 'bay.city-surroundings');
   const registered = surroundings && config.quay
-    ? withPromontoryLawns(withBoatQuay(surroundings), daylight)
+    ? withPromontoryLawns(withBoatQuay(surroundings), daylight, base.entities.find(entity => entity.entityId === 'bay.promontory-lawns'))
     : [];
   let currentEnvironment = surveyedGrassCoverage(daylight, registered.length > 1);
   type SurfaceMap = { sources?: unknown[]; origin?: number[]; heading?: number; waterReflectanceStation?: Record<string, unknown>; waterBodyColor?: { source: string; layer: string; featureId: number; ripples?: { patchMeters: number; rmsSlope: number } }; longitude?: number; latitude?: number; offshore?: { texture: string; photoChannel?: 'green' }; marineAir?: { texture: string }; turfColorSurvey?: { texture: string; reflectanceScale?: readonly number[] }; vegetationExposure?: { texture: string }; turfDetailCoverage?: { texture: string; lawnChannel?: 'green'; reflectanceScale?: readonly number[] }; rippleShelter?: { texture: string }; groundSkyOcclusion?: { texture: string } };
@@ -784,7 +803,7 @@ export default function build(base: BuildBase, kit: Kit) {
       const addition: EntityBody = JSON.parse(
         readFileSync(new URL('./' + file + '.json', import.meta.url), 'utf8'),
       );
-      entities.push(base.entities.find(entity => entity.entityId === addition.entityId) ?? addition);
+      entities.push(finishPromontorySurface(addition, base.entities.find(entity => entity.entityId === addition.entityId)));
     }
     entities.push(JSON.parse(
       readFileSync(new URL('./east-coast-canopy.json', import.meta.url), 'utf8'),
@@ -894,6 +913,7 @@ export default function build(base: BuildBase, kit: Kit) {
     const next = layer.props?.cloudLayer as { skyTexture: string; texture: string };
     const prior = saved?.props?.cloudLayer as { skyTexture?: string; texture?: string } | undefined;
     const knownClouds = [
+      ['ae8a181aa683b2fc2df32f89f8b3d1a94893027b4c084e995d3be329aef79897', '453595d51fb2d7bca1c8018245969d46133d7175c10a1b966aab45c81003648e'],
       ['31ef7b62bb658a628e8f717e0f29fea53451bd01f06187efb5cc7bd42e3d38dd', '89133382dd29c4b04a0961d8e41b2dab9dd6a49c7ca865f36ef8b185aee3a1e1'],
       ['76b0661a13b9c2a904991b4fed2213fb3c48fcff4ad87d8dfc3df270e251cb77', '8fddd1d5df699fd6b7b8b946c72ef978edd17b402eb5324a56c27ab4fd6ab525'],
       ['3cfc96665693b757a8f92519a701c5f711d8ee82cba92ac91430d9cc34d243f9', 'bfaa235da0f87bb69fb42a83357515dc80ad1a67054e0b6ddfff92464633942f'],
@@ -915,13 +935,12 @@ export default function build(base: BuildBase, kit: Kit) {
   const podiumFinishes = readFacadeFinishes('financial-district-podiums');
   const facadeFinishes = ['district-skylight/survey', 'financial-facade-exposure', 'waterfront-facade-daylight', 'sands-daylight/survey', 'sands-daylight/garden-balconies', 'sands-daylight/skypark-coping', 'financial-skyline-tones', 'waterfront-daylight-contrast', 'bayfront-daylight-materials', 'west-bay-daylight-atlas'].map(readFacadeFinishes);
   facadeFinishes.push(podiumFinishes);
-  const capture: { sky: unknown; buildings: { entityId: string; source: string; output: string }[] } = JSON.parse(
+  const capture: { sky: unknown; compatibleSkies?: unknown[]; buildings: { entityId: string; source: string; output: string }[] } = JSON.parse(
     readFileSync(new URL('../references/west-waterfront-reflections/capture.json', import.meta.url), 'utf8'),
   );
   const reflections = new Map(capture.buildings.map(row => [row.entityId, row]));
-  const useCapturedSky = isDeepStrictEqual(
-    (environment?.props?.environment as { sky?: unknown } | undefined)?.sky, capture.sky,
-  );
+  const sceneSky = (environment?.props?.environment as { sky?: unknown } | undefined)?.sky;
+  const useCapturedSky = [capture.sky, ...(capture.compatibleSkies ?? [])].some(sky => isDeepStrictEqual(sky, sceneSky));
   const savedReflections = new Map(base.entities
     .filter(entity => reflections.has(entity.entityId))
     .map(entity => [entity.entityId, entity]));

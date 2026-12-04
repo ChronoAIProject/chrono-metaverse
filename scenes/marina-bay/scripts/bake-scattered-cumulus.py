@@ -32,6 +32,7 @@ def sunny_panorama(image, cloud_source, daylight):
     neutral, blue = gaussian_filter1d(np.percentile(chroma, [8, 92], axis=1), 16, axis=1)
     cloud = np.clip((blue[:, None] - chroma) / np.maximum(.12, (blue-neutral)[:, None]), 0, 1)
     cloud = (cloud * cloud * (3-2*cloud))[:, :, None]
+    ungraded = cloud[:, :, 0].copy()
     # Thin the veil below the low clouds. The densest parts stay opaque
     # while the gaps transmit the blue of the clear sky behind them.
     low_sky = sky_tools.clouds.smooth_step((altitude + 1) / 6)[:, None, None]
@@ -50,6 +51,25 @@ def sunny_panorama(image, cloud_source, daylight):
     # anchored retains opaque white lobes and leaves genuinely clear gaps between them.
     transmitted = np.maximum(cloud - threshold[:,:,None], 0) / (1-threshold[:,:,None])
     cloud = .16*cloud + .84*transmitted
+    # Sunlit rims surround a cooler, denser core. Estimate the interior
+    # across short gaps in the rolled panorama before grading its opacity.
+    # Gaps outside a cloud group retain their original clear-sky contribution.
+    rim = cloud[:, :, 0]
+    # Soft dilation and erosion over the same Gaussian angular footprint avoid
+    # axis-aligned ledges in a curved cloud silhouette. The logarithm controls
+    # how strongly a bright rim contributes to its shaded surroundings.
+    footprint = (13., 15.)
+    peak = 9.
+    blurred = gaussian_filter(np.exp(peak * rim), footprint, mode=("nearest", "wrap"))
+    envelope = -np.log(gaussian_filter(1. / blurred, footprint, mode=("nearest", "wrap"))) / peak
+    # A nearby lit rim is an optical-depth prior, bounded by the original HDR
+    # chromaticity and neighbourhood coverage. Preserve the low marine air.
+    body = sky_tools.clouds.smooth_step((envelope - .13) / .68)
+    body *= sky_tools.clouds.smooth_step((mass - .045) / .23)
+    body *= sky_tools.clouds.smooth_step((altitude - 2.2) / 7)[:, None]
+    cloudy = np.clip((ungraded - .11) / .62, 0, 1)
+    core = body * (.22 + .60 * cloudy)
+    cloud = np.maximum(cloud, core[:, :, None])
     rgb = np.asarray(image, dtype=np.float32)
     angles = [0, 4, 12, 30, 65, 90]
     colours = np.array([[130, 176, 211], [87, 155, 213], [56, 136, 211],
