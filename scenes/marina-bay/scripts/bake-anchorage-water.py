@@ -7,10 +7,52 @@ from pathlib import Path
 
 import numpy as np
 from PIL import Image
-from shapely.geometry import MultiPoint, Point
+from rasterio.features import rasterize
+from rasterio.transform import from_bounds
+from rasterio.warp import transform_bounds, transform_geom
+from shapely import distance, points as sample_points
+from shapely.geometry import MultiPoint, Point, shape
 
 SCENE = Path(__file__).resolve().parents[1]
 ORIGINAL = "b4d282645f0852dcb4360a215e623c7289fb0c942151463b27e6f4c843000e1d"
+
+
+
+def extend_coastal_water(image, rect, hull, shoreline):
+    # The regional mask has a 250 m coastal transition. At oblique angles it
+    # exposes a long dark band of imagery beside the higher-resolution coast.
+    height, width = image.shape[:2]
+    left, top, right, bottom = rect
+    world = 2 * np.pi * 6378137
+    west, north = (left - .5) * world, (.5 - top) * world
+    dx, dy = (right - left) * world / width, (bottom - top) * world / height
+    ocean = shape(transform_geom('EPSG:4326', 'EPSG:3857', shoreline['geometry']))
+    x0, y0, x1, y1 = ocean.bounds
+    c0, c1 = max(0, int(np.floor((x0 - west) / dx))), min(width, int(np.ceil((x1 - west) / dx)))
+    r0, r1 = max(0, int(np.floor((north - y1) / dy))), min(height, int(np.ceil((north - y0) / dy)))
+    if c0 >= c1 or r0 >= r1:
+        return
+    rows, cols = r1 - r0, c1 - c0
+    samples = 8
+    grid = from_bounds(west + c0 * dx, north - r1 * dy, west + c1 * dx, north - r0 * dy,
+                       cols * samples, rows * samples)
+    wet = rasterize([(ocean, 1)], out_shape=(rows * samples, cols * samples), transform=grid)
+    coverage = wet.reshape(rows, samples, cols, samples).mean(axis=(1, 3))
+    iy, ix = np.mgrid[r0:r1,c0:c1]
+    mx, my = west + (ix + .5) * dx, north - (iy + .5) * dy
+    xmin, ymin, xmax, ymax = transform_bounds('EPSG:4326', 'EPSG:3857', *shoreline['properties']['coverageBounds'])
+    margin = np.minimum.reduce([mx - xmin, xmax - mx, my - ymin, ymax - my])
+    patch = image[r0:r1, c0:c1]
+    previous = patch.astype(float) / 255
+    gain = np.maximum(0, coverage - previous[:, :, 0]) * np.clip(margin / 180, 0, 1)
+    # Preserve the photograph suppression around the surveyed vessel group in
+    # the green channel while adding ocean coverage right up to the mapped bank.
+    distance_m = distance(sample_points(ix + .5, iy + .5), hull) * dx
+    photo = np.clip((distance_m - 1000) / 800, 0, 1)
+    previous[:, :, 0] += gain
+    previous[:, :, 1] += gain * photo**2 * (3 - 2 * photo)
+    previous[:, :, 2] += gain
+    patch[:] = np.rint(previous * 255).astype(np.uint8)
 
 
 def bake(scene, output):
@@ -39,6 +81,8 @@ def bake(scene, output):
             t = np.clip((distance - inner) / (outer - inner), 0, 1)
             # Red is sea coverage. Its excess over green is the modeled water area.
             image[y, x, 1] = round(mask[y, x] * t * t * (3 - 2 * t))
+    shoreline = json.loads((reference.parent / "east-shore.geojson").read_text())
+    extend_coastal_water(image, (left, top, right, bottom), hull, shoreline)
     output.mkdir(parents=True, exist_ok=True)
     encoded = io.BytesIO()
     Image.fromarray(image).save(encoded, format="PNG", optimize=True)

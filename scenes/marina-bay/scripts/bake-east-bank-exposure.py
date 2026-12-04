@@ -157,7 +157,12 @@ def write_coverage(strength, vegetation, output):
         channels[:, :, band] = np.rint(mapped * 255)
     channels[-top:height-top, -left:width-left, 2] = 0
     channels[-top:height-top, -left:width-left, :2] = garden[:, :, None]
-    Image.fromarray(channels).save(output)
+    # The aerial ground already carries tree shade. Retain part of the survey
+    # exposure in the eastern plant cover so shaded rows still read in daylight.
+    east_cover = channels[:, :, 2].astype(np.float32) / 255
+    exposure = channels[:, :, 1].astype(np.float32)
+    channels[:, :, 1] = np.rint(exposure * (1 - 0.8 * east_cover)).astype(np.uint8)
+    Image.fromarray(channels).save(output, optimize=True)
     print("North-up normalized Web Mercator bounds", json.dumps(rect))
     print("SHA256", hashlib.sha256(output.read_bytes()).hexdigest())
 
