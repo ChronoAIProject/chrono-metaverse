@@ -304,6 +304,19 @@ function bayDaylight(saved: EntityBody | undefined, configured: EntityBody | nul
   const environment = saved.props?.environment as { sky?: Record<string, unknown> } | undefined;
   const target = configured.props?.environment as { sky?: { texture: string; radiance?: { texture: string; waterTexture?: string } } } | undefined;
   if (!environment?.sky || !target?.sky) return saved;
+  // Some saved copies carry the fair-weather texture with the preceding stock credit.
+  if (isDeepStrictEqual(environment.sky, target.sky)) {
+    const previousSource = {
+      library: 'polyhaven', id: 'qwantani_mid_morning_puresky', license: 'CC0-1.0',
+      author: 'Greg Zaal, Jarod Guest', title: 'Qwantani Mid Morning (Pure Sky)',
+      page: 'https://polyhaven.com/a/qwantani_mid_morning_puresky',
+    };
+    if (isDeepStrictEqual(saved.props?.source, previousSource) &&
+        saved.props?.版权 === 'Poly Haven CC0 · Greg Zaal、Jarod Guest。https://polyhaven.com/a/kloofendal_48d_partly_cloudy_puresky https://polyhaven.com/a/kloofendal_38d_partly_cloudy_puresky') {
+      return { ...saved, props: { ...saved.props, source: configured.props?.source, 版权: configured.props?.版权 } };
+    }
+    return saved;
+  }
   const previous = JSON.parse(readFileSync(new URL('../references/partly-cloudy-sky.json', import.meta.url), 'utf8'));
   const base = { texture: previous.texture, yaw: previous.yaw };
   const { diffuseProbe: _probe, ...daylight } = previous.daylight;
@@ -346,6 +359,7 @@ function bayDaylight(saved: EntityBody | undefined, configured: EntityBody | nul
     'ed15daa79ace156cf0db282fbeddbff900882d7253580f6e1705e57fd8822400',
   ];
   const presets = [
+    JSON.parse(readFileSync(new URL('../references/waterfront-before-fair-cumulus.json', import.meta.url), 'utf8')),
     JSON.parse(readFileSync(new URL('../references/waterfront-before-clear-inner-bay.json', import.meta.url), 'utf8')),
     JSON.parse(readFileSync(new URL('../references/waterfront-before-open-marine-horizon.json', import.meta.url), 'utf8')),
     JSON.parse(readFileSync(new URL('../references/waterfront-before-bright-strait.json', import.meta.url), 'utf8')),
@@ -925,6 +939,7 @@ export default function build(base: BuildBase, kit: Kit) {
     const next = layer.props?.cloudLayer as { skyTexture: string; texture: string };
     const prior = saved?.props?.cloudLayer as { skyTexture?: string; texture?: string } | undefined;
     const knownClouds = [
+      ['6fbd593cb294da7be0951e7e4b91d44fa0f139cb8d3c48918a26d20884eedca3', 'd1f19bb23220435b0c1952499583e1a46f04bdf944a0850a5ad4a1ef4cd04496'],
       ['f47cee1cb06d7a416532fd183cbe56bc28ef3c48888d60ad75ac18761d0257d1', '9c415630eccda31dbb25c4175f8a262e565a0b02337f57d81c0c8d55307a91c9'],
       ['846ad889bbcf9e9a6efa814b93835bd0480fafc920ee3157252e33a74d0a8169', '9e91868aff931a2fae020270fa90d825ec4caee90c9c8459d754582ccd9d1919'],
       ['99d1e9b150f613172c201c4c96f83544a3d9a277b56dfbf8d2e92822253f3ad4', '4394d96c8f6bcb89c10b32cf6a45754ca885eea4ec783e7c95f00d8917e8074c'],

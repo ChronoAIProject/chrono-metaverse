@@ -1,4 +1,4 @@
-"""Bake the waterfront sky from the Kloofendal 48d scattered-cloud field."""
+"""Bake the waterfront sky from the Sunflowers scattered-cloud field."""
 import argparse
 import hashlib
 from importlib import import_module
@@ -20,10 +20,10 @@ def sunny_panorama(image, cloud_source, daylight):
     lat = np.radians(altitude)
     lon = ((np.arange(width) + .5) / width - .5) * 2 * np.pi
     weights = np.cos(lat) * np.maximum(np.sin(lat), 0) * (2*np.pi**2 / height)
-    if hashlib.md5(cloud_source.read_bytes()).hexdigest() != "816340c969d2e60d659051d13ac3c4dc":
+    if hashlib.md5(cloud_source.read_bytes()).hexdigest() != "7ca3349587930ac40b2eb7720e093839":
         raise ValueError("Unexpected scattered-cloud panorama")
-    light, _, _ = sky_tools.clouds.read_sky(cloud_source, 34.2568, 47.8848, lat, lon)
-    light = np.roll(light, round((daylight["azimuth"]-34.2568)*width/360), axis=1)
+    light, _, _ = sky_tools.clouds.read_sky(cloud_source, 36.1576, 43.0068, lat, lon)
+    light = np.roll(light, round((daylight["azimuth"]-36.1576)*width/360), axis=1)
     irradiance = weights @ light.mean(axis=1, dtype=float) @ sky_tools.clouds.LUMA
     light /= irradiance
     # Resolve cloud shape in high dynamic range before encoding the display panorama.
@@ -148,7 +148,7 @@ def bake(assets, output, clouds):
 if __name__ == "__main__":
     parser = argparse.ArgumentParser(description=__doc__)
     parser.add_argument("output", type=Path)
-    parser.add_argument("clouds", type=Path, help="Poly Haven Kloofendal 48d Partly Cloudy (Pure Sky), 4K HDR")
+    parser.add_argument("clouds", type=Path, help="Poly Haven Sunflowers (Pure Sky), 4K HDR")
     parser.add_argument("--assets", type=Path, default=SCENE / "assets")
     args = parser.parse_args()
     bake(args.assets, args.output, args.clouds)
