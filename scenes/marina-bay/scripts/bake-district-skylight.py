@@ -13,6 +13,45 @@ ROOT = Path(__file__).resolve().parents[1]
 SURVEY = ROOT / "references/district-skylight"
 
 
+def accessor(doc, blocks, index):
+    entry = doc['accessors'][index]
+    view = doc['bufferViews'][entry['bufferView']]
+    dtype = np.dtype({5123: '<u2', 5125: '<u4', 5126: '<f4'}[entry['componentType']])
+    width = {'SCALAR': 1, 'VEC3': 3}[entry['type']]
+    return np.ndarray((entry['count'], width), dtype, blocks[entry['bufferView']],
+                      entry.get('byteOffset', 0), (view.get('byteStride', width*dtype.itemsize), dtype.itemsize))
+
+
+def diffuse_sky_visibility(scene, vertices, normals, triangles):
+    # Move the origins slightly inside their incident triangles to resolve shared roof/wall edges.
+    centers = vertices[triangles].mean(axis=1)
+    incident = np.zeros_like(vertices)
+    degree = np.bincount(triangles.ravel(), minlength=len(vertices))
+    for corner in triangles.T:
+        np.add.at(incident, corner, centers)
+    offset = incident / np.maximum(1, degree[:, None]) - vertices
+    offset *= np.minimum(.2, .35 / np.maximum(.001, np.linalg.norm(offset, axis=1)))[:, None]
+    normal = normals / np.maximum(.001, np.linalg.norm(normals, axis=1, keepdims=True))
+    start = np.ascontiguousarray(vertices + offset + .09*normal, dtype='f4')
+    up = np.tile([0., 1., 0.], (len(start), 1))
+    up[abs(normal[:, 1]) > .95] = [1., 0., 0.]
+    tangent = np.cross(up, normal)
+    tangent /= np.maximum(.001, np.linalg.norm(tangent, axis=1, keepdims=True))
+    bitangent = np.cross(normal, tangent)
+    blocked = np.zeros(len(start))
+    total = np.zeros(len(start))
+    for i in range(96):
+        radius = np.sqrt((i + .5)/96)
+        angle = i * np.pi * (3 - np.sqrt(5))
+        direction = normal*np.sqrt(1-radius**2) + radius*(np.cos(angle)*tangent + np.sin(angle)*bitangent)
+        distance = scene.run(start, np.ascontiguousarray(direction, dtype='f4'), query='DISTANCE')
+        # Open sky contributes more than ground bounce. Neighbouring wings occlude light across the courts.
+        weight = .28 + .72*np.clip(direction[:, 1], 0, 1)
+        blocked += weight * (1 - np.minimum(distance / 70, 1)**2)
+        total += weight
+    return np.rint(65535 * (1 - .85*blocked / total)).astype('<u2')
+
+
 def bake(source, record, fields):
     if hashlib.sha256(source).hexdigest() != record["source"]:
         raise ValueError(f"Unexpected facade source for {record['label']}")
