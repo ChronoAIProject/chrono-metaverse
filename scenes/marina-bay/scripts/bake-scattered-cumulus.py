@@ -88,7 +88,8 @@ def bake(assets, output, clouds):
     original = sunny.read_asset(assets, sky["texture"], ".jpeg")
     display = sunny_panorama(original, clouds, sky["daylight"])
     output.mkdir(parents=True, exist_ok=True)
-    sunny.save_daylight(assets, output, original, display, sky)
+    # Effective ground reflectance for the open waterfront and paved city blocks.
+    sunny.save_daylight(assets, output, original, display, sky, sunlit_ground=(.18, .175, .156))
 
 
 if __name__ == "__main__":

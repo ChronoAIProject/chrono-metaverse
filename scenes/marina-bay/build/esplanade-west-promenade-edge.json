@@ -1,0 +1,25 @@
+{
+  "entityId": "bay.esplanade-west-promenade-edge",
+  "kind": "structure",
+  "layer": "ext",
+  "regionId": "marina-bay-exterior",
+  "label": "滨海艺术中心 · 西侧临水步道石岸",
+  "assetHash": "36b902801c75b495c9e25d81eee03e892bd86a2379caf10b2ed844c39946520f",
+  "bounds": {
+    "min": [
+      93.84057902638796,
+      -60.61335816748067,
+      923.6447935105339
+    ],
+    "max": [
+      250.37673060309095,
+      -58.64943412986401,
+      968.4292975124109
+    ]
+  },
+  "props": {
+    "background": true,
+    "依据": "水边取自场景水库轮廓，岸高、压顶和湿石色带为场景估值。",
+    "attribution": "© OpenStreetMap contributors (ODbL). Stone scan from the scene coastal finishes."
+  }
+}
