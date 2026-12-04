@@ -687,7 +687,7 @@ export function mapWaterMaterial(
               reflected.y = abs(reflected.y);
               float cs = cos(skyYaw), sn = sin(skyYaw);
               reflected.xz = mat2(cs,sn,-sn,cs) * reflected.xz;
-              gl_FragColor.rgb = mix(gl_FragColor.rgb,openSeaRadiance(reflected,cosine,deep),seaCoverage);
+              gl_FragColor.rgb = mix(gl_FragColor.rgb,openSeaRadiance(reflected,cosine,deep,surfacePosition.xz),seaCoverage);
             }
           }
         #endif

@@ -84,9 +84,28 @@ export const offshoreSamplers = /* glsl */ `
 `;
 
 export const offshoreRadiance = /* glsl */ `
-  vec3 openSeaRadiance(vec3 reflected, float cosine, vec3 body) {
+  float seaWindCell(vec2 cell) {
+    vec3 p = fract(cell.xyx * vec3(0.1031,0.1030,0.0973));
+    p += dot(p,p.yzx + 33.33);
+    return fract((p.x+p.y)*p.z);
+  }
+  // Unresolved gusts converge to the surveyed roughness at the horizon.
+  float seaWindBand(vec2 p) {
+    vec2 cell = floor(p), f = fract(p);
+    f = f*f*(3.0-2.0*f);
+    float band = mix(mix(seaWindCell(cell),seaWindCell(cell+vec2(1,0)),f.x),
+                     mix(seaWindCell(cell+vec2(0,1)),seaWindCell(cell+vec2(1)),f.x),f.y);
+    vec2 footprint = fwidth(p);
+    return (band-0.5)*(1.0-smoothstep(0.25,1.0,max(footprint.x,footprint.y)));
+  }
+  vec3 openSeaRadiance(vec3 reflected, float cosine, vec3 body, vec2 worldXZ) {
+    vec2 downwind = mat2(0.8,-0.6,0.6,0.8)*worldXZ;
+    float windBand = seaWindBand(downwind/vec2(370.0,880.0))
+                   + 0.42*seaWindBand(downwind/vec2(105.0,390.0)+19.3);
+    // The lookup uses the cube root of RMS slope. The sky filter uses angular width.
+    float logSlopeGain = windBand;
     vec2 size = vec2(textureSize(oceanReflectance,0));
-    vec2 entry = vec2(sqrt(cosine),oceanRoughness);
+    vec2 entry = vec2(sqrt(cosine),min(1.0,oceanRoughness*exp2(logSlopeGain/3.0)));
     vec3 lookup = texture2D(oceanReflectance,(entry*(size-1.0)+0.5)/size).rgb;
     float fresnel = lookup.r;
     // Visible wave faces reflect sky above the geometric horizon at grazing angles.
@@ -94,7 +113,7 @@ export const offshoreRadiance = /* glsl */ `
     float elevationShift = (dot(lookup.gb,vec2(65280.0,255.0))-32768.0)/32767.0;
     vec2 skyUv = equirectUv(reflected);
     skyUv.y = clamp(skyUv.y + elevationShift,0.5,1.0);
-    vec3 sky = textureLod(oceanSky,skyUv,oceanSkyLod).rgb;
+    vec3 sky = textureLod(oceanSky,skyUv,max(0.0,oceanSkyLod+logSlopeGain)).rgb;
     return mix(body,sky,fresnel);
   }
 `;
@@ -110,7 +129,8 @@ export const offshoreLight = /* glsl */ `
     float coverage = mask.r * fade * groundAirStrength;
     if (coverage > 0.0) {
       float cosine = clamp(-ray.y,0.0,1.0);
-      vec3 sea = openSeaRadiance(vec3(ray.x,cosine,ray.z),cosine,vec3(0.03190,0.09084,0.08650));
+      vec3 sea = openSeaRadiance(vec3(ray.x,cosine,ray.z),cosine,vec3(0.03190,0.09084,0.08650),
+                                 cameraPosition.xz + ray.xz*length(groundView));
       #ifdef USE_MAP
         // Transfer the photograph's local luminance contrast to the reflected sky.
         // At grazing angles an additive residual loses dark hulls against the bright sea.
