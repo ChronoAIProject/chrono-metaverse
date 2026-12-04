@@ -228,6 +228,13 @@ export function cloudLayerForSky(
   };
 }
 
+interface RoomLamp {
+  position: [number, number, number];
+  color: [number, number, number];
+  intensity: number;
+  range: number;
+}
+
 export interface Environment {
   readonly version: 1;
   /** Playable camera cylinder in member metres, centered on the XZ plane. */
@@ -236,7 +243,7 @@ export interface Environment {
   readonly multisampleCutouts?: boolean;
   readonly adaptiveSupersampling?: boolean;
   /** Indoor lighting photograph, separate from the distant view through windows. */
-  readonly roomProbe?: { texture: string; intensity: number };
+  readonly roomProbe?: { texture: string; intensity: number; lamps?: RoomLamp[] };
   readonly sky?: {
     /** Apparent cloud-plane wind, radians per second at the zenith. */
     readonly cloudDriftRate?: number;
@@ -556,13 +563,37 @@ export function environmentOf(entity: EntityBody): Environment | null {
         }
       : undefined;
   const probe = record(raw.roomProbe);
+  const lamps: RoomLamp[] = [];
+  if (!map && Array.isArray(probe?.lamps)) {
+    for (const entry of probe.lamps.slice(0, 12)) {
+      const lamp = record(entry);
+      if (
+        !lamp ||
+        !Array.isArray(lamp.position) ||
+        lamp.position.length !== 3 ||
+        !lamp.position.every(Number.isFinite) ||
+        !Array.isArray(lamp.color) ||
+        lamp.color.length !== 3 ||
+        !lamp.color.every((v) => finite(v, 0, 1)) ||
+        !finite(lamp.intensity, 0.001, 100) ||
+        !finite(lamp.range, 0.1, 30)
+      )
+        continue;
+      lamps.push({
+        position: lamp.position as RoomLamp['position'],
+        color: lamp.color as RoomLamp['color'],
+        intensity: lamp.intensity,
+        range: lamp.range,
+      });
+    }
+  }
   const roomProbe =
     !map &&
     typeof probe?.texture === 'string' &&
     /^[a-f0-9]{64}$/.test(probe.texture) &&
     entity.textures?.includes(probe.texture) &&
     finite(probe.intensity, 0, 2)
-      ? { texture: probe.texture, intensity: probe.intensity }
+      ? { texture: probe.texture, intensity: probe.intensity, ...(lamps.length ? { lamps } : {}) }
       : undefined;
   return {
     version: 1,

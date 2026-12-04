@@ -11,7 +11,7 @@ import {
   type Environment,
 } from '../core/environment';
 import { GRID_UNIT } from '../core/chunk';
-import type { Placement, SceneContent } from '../core/scene';
+import { placePoint, type Placement, type SceneContent } from '../core/scene';
 import { EARTH_RADIUS } from './geography';
 import type { OffshoreWater } from './offshoreWater';
 import type { GeographicMap as MapConfig, TurfColorSurvey } from '../core/environment';
@@ -48,6 +48,7 @@ export class EnvironmentView {
   private backgroundColor?: string;
   private isCurrent: () => boolean = () => true;
   private yaw = 0;
+  private readonly roomLights: THREE.PointLight[] = [];
   private roomProbe?: THREE.Texture;
   private roomPending?: Promise<THREE.Texture | null>;
   get showsGrid(): boolean {
@@ -259,6 +260,19 @@ export class EnvironmentView {
           this.map.group.position.fromArray(placement.offset).multiplyScalar(GRID_UNIT);
           this.scene.add(this.map.group);
         }
+        if (!hologram && environment.roomProbe?.lamps) {
+          for (const lamp of environment.roomProbe.lamps) {
+            const light = new THREE.PointLight(
+              new THREE.Color(...lamp.color),
+              lamp.intensity,
+              lamp.range,
+            );
+            light.name = 'Room luminaire';
+            light.position.fromArray(placePoint(placement, lamp.position));
+            this.scene.add(light);
+            this.roomLights.push(light);
+          }
+        }
         if (!hologram && environment.roomProbe && this.loadTexture) {
           this.roomPending = this.loadTexture(environment.roomProbe.texture).catch(() => null);
         }
@@ -383,6 +397,11 @@ export class EnvironmentView {
   }
 
   private clear(): void {
+    for (const light of this.roomLights) {
+      light.removeFromParent();
+      light.dispose();
+    }
+    this.roomLights.length = 0;
     this.generation++;
     this.map?.dispose();
     this.map = null;
