@@ -48,7 +48,7 @@
     "kind": "object",
     "label": "CAPITASPRING",
     "regionId": "marina-bay-exterior",
-    "assetHash": "9b3e64ead20c1b49a0fbcac872e01e61077752a42e52c9e7ac324b256099a655",
+    "assetHash": "f5f1335fa5582cb1ebe247f68187510210b3f106e91bdeff84ed2a69c689d2d2",
     "bounds": {
       "min": [
         561.493418,
@@ -2372,7 +2372,7 @@
     "kind": "object",
     "label": "ONE RAFFLES PLACE",
     "regionId": "marina-bay-exterior",
-    "assetHash": "e6470375a12ee008c1f845ca73b64b8db25c87459488ad1b34baff8bdb17d6da",
+    "assetHash": "701051e3a2a4683e96da8beb67a0eb3c5f1891eefe1a38ec39c1f2ec313ff526",
     "bounds": {
       "min": [
         477.486499,
@@ -2397,7 +2397,7 @@
       "modelOcclusion": {
         "material": "dc2400182",
         "texture": "228ec5a76f258a4cbe4eca5d91656e81bdb3e9298d9a88ff1eb0bf92d6e99b55",
-        "sourceAsset": "e6470375a12ee008c1f845ca73b64b8db25c87459488ad1b34baff8bdb17d6da"
+        "sourceAsset": "701051e3a2a4683e96da8beb67a0eb3c5f1891eefe1a38ec39c1f2ec313ff526"
       },
       "跨湾立面亮度": "按两处临水实拍中立面相对天空的亮度估计曝光，在测绘外墙图集上校准。窗格与遮阳构件的局部明暗以相邻框材为参照。"
     },
@@ -3477,7 +3477,7 @@
     "kind": "object",
     "label": "MARINA BAY SANDS (ARTSCIENCE MUSEUM)",
     "regionId": "marina-bay-exterior",
-    "assetHash": "225a6fd266bb183c389e5f584f38a360c42f038d27d7f6ef74fb734a9d8e83da",
+    "assetHash": "b0cf05eda9796771ba96d2fbac29a394e18275d1b3b4c66f30289e55b8266a27",
     "bounds": {
       "min": [
         -266.013858,
@@ -3577,7 +3577,7 @@
     "kind": "object",
     "label": "CRYSTAL PAVILION NORTH",
     "regionId": "marina-bay-exterior",
-    "assetHash": "7df013f3deca8088c849fd5f64bb7b1845141fccac140902e4bbcc40a6c76a6c",
+    "assetHash": "6382a0061390cabc6d813c6ed02676d599b2a551580995e20122e130039609ec",
     "bounds": {
       "min": [
         -220.532765,
@@ -4764,7 +4764,7 @@
     "kind": "object",
     "label": "CHARTERED BANK BUILDING",
     "regionId": "marina-bay-exterior",
-    "assetHash": "2a797fa0cc5f2c9c8ed1d8d29c0b611b1d86bc768bac4fbfdeb111af30032877",
+    "assetHash": "baae81e24f114cff1ae0636da8d57c7347f97beeb0173c32e323710294beeb12",
     "bounds": {
       "min": [
         450.057017,
@@ -4787,7 +4787,7 @@
       "官方测量高度（米）": 170.383,
       "三角形数": 1528,
       "modelOcclusion": {
-        "sourceAsset": "2a797fa0cc5f2c9c8ed1d8d29c0b611b1d86bc768bac4fbfdeb111af30032877",
+        "sourceAsset": "baae81e24f114cff1ae0636da8d57c7347f97beeb0173c32e323710294beeb12",
         "material": "dc2400573",
         "texture": "7fac642877aaba195e70a5b99c1085e3a831a2e61b7777af243c32084a36c432"
       }
@@ -6386,7 +6386,7 @@
     "kind": "object",
     "label": "THE FULLERTON HOTEL",
     "regionId": "marina-bay-exterior",
-    "assetHash": "38fcd947672d82fadac8ade69270ff005d0961d013b020443a1d6bdb29fa0973",
+    "assetHash": "f1ddb0546620858fb72ebbab5fe7363fe5dbb139e792ceb2874c00f408c4f986",
     "bounds": {
       "min": [
         358.72023,
@@ -6409,7 +6409,7 @@
       "官方测量高度（米）": 50.69,
       "三角形数": 11964,
       "modelOcclusion": {
-        "sourceAsset": "38fcd947672d82fadac8ade69270ff005d0961d013b020443a1d6bdb29fa0973",
+        "sourceAsset": "f1ddb0546620858fb72ebbab5fe7363fe5dbb139e792ceb2874c00f408c4f986",
         "material": "dc2400281",
         "texture": "5c29936c7b79d88696f21d9dd2d94e210efaad9dcc2508064692ec2bcb5491fb"
       },
@@ -8111,7 +8111,7 @@
     "kind": "object",
     "label": "THE RITZ-CARLTON MILLENIA SINGAPORE",
     "regionId": "marina-bay-exterior",
-    "assetHash": "0654f6b89a8d5a6cb2c09981d1a71b9487c86dccbf42dce685ae514e08402059",
+    "assetHash": "7b0fa30b40d80c93c9c27562d0b049916e5ee3ae4a4ae1c386cb0d896c9a25ba",
     "bounds": {
       "min": [
         -152.705061,

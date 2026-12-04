@@ -1,0 +1,53 @@
+{
+  "buildings": [
+    {
+      "entityId": "bay.3b567f26-6d50-443b-bc3e-5f7472d4307a",
+      "label": "SOUTH BEACH TOWER",
+      "source": "2611625cdd30bced640058c84110231dd6afb3bc6970c0f9861374dff95248ad",
+      "output": "d7dcdfd33c87a5780ebfcdee5997d086e4bb9dda5696b89fd81652f6eb20ad48",
+      "material": "SOUTH BEACH TOWER — photo elevations",
+      "before": {
+        "roughnessFactor": 0.63,
+        "metallicFactor": 0.08
+      },
+      "after": {
+        "roughnessFactor": 0.36,
+        "metallicFactor": 0.09
+      }
+    },
+    {
+      "entityId": "bay.c445be87-c9a3-4420-a0ed-6099b239d5f0",
+      "label": "SOUTH BEACH RESIDENCES",
+      "source": "5197331ef6abd3a8eade13c28a0ae6a4d19e3c6178fa6aa5b0d5d09066eb1a41",
+      "output": "9cfbb0b03e7bbdf99734ca693f1838f1b6a4fbf5b02ec255cd096eb1d8509b2f",
+      "material": "SOUTH BEACH RESIDENCES — photo elevations",
+      "before": {
+        "roughnessFactor": 0.63,
+        "metallicFactor": 0.08
+      },
+      "after": {
+        "roughnessFactor": 0.36,
+        "metallicFactor": 0.09
+      }
+    },
+    {
+      "entityId": "bay.ritz-millenia-bay-windows",
+      "label": "丽思卡尔顿美年酒店 · 临湾窗带",
+      "source": "2d415698b53f3faed71169170760625cce45f0cb8c1b1d57b5725c9c39b7eea4",
+      "material": "Millenia bay glazing",
+      "before": [
+        0.011764705882352941,
+        0.01568627450980392,
+        0.0196078431372549,
+        1
+      ],
+      "after": [
+        0.045,
+        0.067,
+        0.086,
+        1
+      ],
+      "output": "f1aa71077d05fb296fd1346e885ced8ec10efbca7f535c898ce118eaa26a9400"
+    }
+  ]
+}

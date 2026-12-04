@@ -358,7 +358,13 @@ function bayDaylight(saved: EntityBody | undefined, configured: EntityBody | nul
     'd7538511f26c40e4a32424cf8d9eca1f1c9e151daca1e3b607444b837a333419',
     'ed15daa79ace156cf0db282fbeddbff900882d7253580f6e1705e57fd8822400',
   ];
+  const riverfrontSky = JSON.parse(readFileSync(
+    new URL('../references/waterfront-before-riverfront-skylight.json', import.meta.url), 'utf8',
+  ));
   const presets = [
+    riverfrontSky,
+    { ...riverfrontSky, daylight: { ...riverfrontSky.daylight, directFraction: 0.66 } },
+    JSON.parse(readFileSync(new URL('../references/waterfront-before-city-bounce.json', import.meta.url), 'utf8')),
     JSON.parse(readFileSync(new URL('../references/waterfront-before-city-fill.json', import.meta.url), 'utf8')),
     JSON.parse(readFileSync(new URL('../references/waterfront-before-sunlit-facades.json', import.meta.url), 'utf8')),
     JSON.parse(readFileSync(new URL('../references/waterfront-before-aligned-reflections.json', import.meta.url), 'utf8')),
@@ -973,7 +979,9 @@ export default function build(base: BuildBase, kit: Kit) {
   const facadeFinishes = ['district-skylight/survey', 'financial-facade-exposure', 'waterfront-facade-daylight', 'sands-daylight/survey', 'sands-daylight/garden-balconies', 'sands-daylight/skypark-coping', 'financial-skyline-tones', 'waterfront-daylight-contrast', 'bayfront-daylight-materials', 'west-bay-daylight-atlas'].map(readFacadeFinishes);
   const waterfrontShade = readFacadeFinishes('west-waterfront-shade');
   const financialGlass = readFacadeFinishes('financial-glass-tints');
-  facadeFinishes.push(podiumFinishes, waterfrontShade, financialGlass);
+  facadeFinishes.push(podiumFinishes, waterfrontShade, financialGlass,
+    readFacadeFinishes('financial-centre-waterfront-daylight'), readFacadeFinishes('financial-centre-glass-coatings'),
+    readFacadeFinishes('north-shore-glazing'), readFacadeFinishes('raffles-place-side-walls'));
   const capture: { sky: unknown; compatibleSkies?: unknown[]; buildings: { entityId: string; source: string; output: string }[] } = JSON.parse(
     readFileSync(new URL('../references/west-waterfront-reflections/capture.json', import.meta.url), 'utf8'),
   );

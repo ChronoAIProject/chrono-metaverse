@@ -1,4 +1,4 @@
-"""Set the calibrated daylight tint on coated office glazing."""
+"""Set the calibrated daylight response of facade glazing."""
 import argparse
 import hashlib
 import json
@@ -15,9 +15,13 @@ def tint_glass(raw, row):
     doc = json.loads(raw[20:20 + size])
     [material] = [m for m in doc['materials'] if m.get('name') == row['material']]
     pbr = material['pbrMetallicRoughness']
-    if pbr.get('baseColorFactor') != row['before']:
-        raise ValueError(f"Unexpected glass coating for {row['label']}")
-    pbr['baseColorFactor'] = row['after']
+    before, after = row['before'], row['after']
+    # Earlier surveys store the linear tint directly.
+    if isinstance(before, list):
+        before, after = {'baseColorFactor': before}, {'baseColorFactor': after}
+    if before.keys() != after.keys() or any(pbr.get(key) != value for key, value in before.items()):
+        raise ValueError(f"Unexpected glass finish for {row['label']}")
+    pbr.update(after)
     header = json.dumps(doc, ensure_ascii=False, separators=(',', ':')).encode()
     header += b' ' * (-len(header) % 4)
     # Preserve the binary chunk, including the calibrated reflection atlas.

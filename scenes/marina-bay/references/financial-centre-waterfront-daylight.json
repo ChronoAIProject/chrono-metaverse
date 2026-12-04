@@ -1,0 +1,90 @@
+{
+  "buildings": [
+    {
+      "entityId": "bay.6e5e6a36-a02d-4ff1-8661-ff9619e42b42",
+      "label": "MARINA BAY FINANCIAL CENTRE",
+      "source": "7300a298882add4f26ae5902b46b9bb3356af0986cc3749bb73ae116118c0726",
+      "material": "Surveyed office curtain wall",
+      "normalToWorld": [
+        [
+          1,
+          0,
+          0
+        ],
+        [
+          0,
+          1,
+          0
+        ],
+        [
+          0,
+          0,
+          1
+        ]
+      ],
+      "gains": {
+        "0": 1.35,
+        "1": 1.35,
+        "2": 1.35,
+        "3": 1.35,
+        "4": 1.35,
+        "5": 1.35,
+        "6": 1.35,
+        "7": 1.35,
+        "8": 1.35,
+        "9": 1.35,
+        "10": 1.35,
+        "11": 1.35,
+        "12": 1.35,
+        "13": 1.35,
+        "14": 1.35,
+        "15": 1.35
+      },
+      "whitePoint": 0.38,
+      "output": "3501987a56b7f61dac0a6c4fbef07aa65ebbd6185c57849fce6ab27b1c306b98"
+    },
+    {
+      "entityId": "bay.cb2ee51a-5128-416d-92dd-193db140cc02",
+      "label": "MARINA BAY FINANCIAL CENTRE",
+      "source": "a3f393dd6989ac9e91d0e95cd049b90d510dcbb8e8f6275c0212141a1bfeba97",
+      "material": "Surveyed office curtain wall",
+      "normalToWorld": [
+        [
+          1,
+          0,
+          0
+        ],
+        [
+          0,
+          1,
+          0
+        ],
+        [
+          0,
+          0,
+          1
+        ]
+      ],
+      "gains": {
+        "0": 1.35,
+        "1": 1.35,
+        "2": 1.35,
+        "3": 1.35,
+        "4": 1.35,
+        "5": 1.35,
+        "6": 1.35,
+        "7": 1.35,
+        "8": 1.35,
+        "9": 1.35,
+        "10": 1.35,
+        "11": 1.35,
+        "12": 1.35,
+        "13": 1.35,
+        "14": 1.35,
+        "15": 1.35
+      },
+      "whitePoint": 0.38,
+      "output": "3a6c9b19d278a16125de5ca9546a2bbc5b12e9eaa7ce9293f8f129a793e98705"
+    }
+  ]
+}

@@ -1,0 +1,35 @@
+{
+  "buildings": [
+    {
+      "entityId": "bay.462d5ad9-51a7-43f8-8148-02cf56282df7",
+      "label": "THE FULLERTON HOTEL",
+      "source": "38fcd947672d82fadac8ade69270ff005d0961d013b020443a1d6bdb29fa0973",
+      "material": "dc2400281",
+      "normalToWorld": [
+        [
+          1,
+          0,
+          0
+        ],
+        [
+          0,
+          1,
+          0
+        ],
+        [
+          0,
+          0,
+          1
+        ]
+      ],
+      "gains": {
+        "2": 2.45,
+        "3": 2.45,
+        "6": 1.85
+      },
+      "whitePoint": 0.27,
+      "output": "2ec76e798f87c8dd042fe0052c7d9f623e38e61b8cdddd2233785fa6e5c89242"
+    }
+  ],
+  "method": "Use the river-mouth camera route to identify shaded end walls. Gains are in linear exposure stops on source-mesh normal bins. The brightest linear RGB channel progressively reduces gain to unity at whitePoint."
+}
