@@ -974,7 +974,8 @@ export default function build(base: BuildBase, kit: Kit) {
   const facadeFinishes = ['district-skylight/survey', 'financial-facade-exposure', 'waterfront-facade-daylight', 'sands-daylight/survey', 'sands-daylight/garden-balconies', 'sands-daylight/skypark-coping', 'financial-skyline-tones', 'waterfront-daylight-contrast', 'bayfront-daylight-materials', 'west-bay-daylight-atlas'].map(readFacadeFinishes);
   const waterfrontShade = readFacadeFinishes('west-waterfront-shade');
   const financialGlass = readFacadeFinishes('financial-glass-tints');
-  facadeFinishes.push(podiumFinishes, waterfrontShade, financialGlass);
+  facadeFinishes.push(podiumFinishes, waterfrontShade, financialGlass,
+    readFacadeFinishes('financial-centre-waterfront-daylight'), readFacadeFinishes('financial-centre-glass-coatings'));
   const capture: { sky: unknown; compatibleSkies?: unknown[]; buildings: { entityId: string; source: string; output: string }[] } = JSON.parse(
     readFileSync(new URL('../references/west-waterfront-reflections/capture.json', import.meta.url), 'utf8'),
   );
