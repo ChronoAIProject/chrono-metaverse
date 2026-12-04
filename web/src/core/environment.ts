@@ -235,6 +235,8 @@ export interface Environment {
   readonly daylightToneMapping?: 'agx';
   readonly multisampleCutouts?: boolean;
   readonly adaptiveSupersampling?: boolean;
+  /** Indoor lighting photograph, separate from the distant view through windows. */
+  readonly roomProbe?: { texture: string; intensity: number };
   readonly sky?: {
     /** Apparent cloud-plane wind, radians per second at the zenith. */
     readonly cloudDriftRate?: number;
@@ -553,8 +555,18 @@ export function environmentOf(entity: EntityBody): Environment | null {
           height: area.height,
         }
       : undefined;
+  const probe = record(raw.roomProbe);
+  const roomProbe =
+    !map &&
+    typeof probe?.texture === 'string' &&
+    /^[a-f0-9]{64}$/.test(probe.texture) &&
+    entity.textures?.includes(probe.texture) &&
+    finite(probe.intensity, 0, 2)
+      ? { texture: probe.texture, intensity: probe.intensity }
+      : undefined;
   return {
     version: 1,
+    ...(roomProbe ? { roomProbe } : {}),
     ...(cameraArea ? { cameraArea } : {}),
     sky,
     map,

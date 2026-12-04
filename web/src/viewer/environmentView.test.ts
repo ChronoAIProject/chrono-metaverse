@@ -245,3 +245,34 @@ it('地图与天空在样式色往返时复用环境资源，移除图层后完�
   expect(host.dataset.sky).toBeUndefined();
   view.dispose();
 });
+
+it('uses an independent interior reflection photograph and clears it when leaving the room', async () => {
+  const scene = new THREE.Scene();
+  const probe = 'c'.repeat(64);
+  const view = new EnvironmentView(
+    scene,
+    document.createElement('div'),
+    async () => new THREE.Texture(),
+  );
+  const interior = {
+    ...entity,
+    textures: [hash, probe],
+    props: {
+      background: true,
+      environment: {
+        version: 1,
+        sky: { texture: hash, yaw: 10 },
+        roomProbe: { texture: probe, intensity: 0.32 },
+      },
+    },
+  };
+  view.setContent(content([interior]));
+  await vi.waitFor(() => expect(scene.environment).toBeInstanceOf(THREE.Texture));
+  expect(scene.background).not.toBe(scene.environment);
+  expect(scene.environmentIntensity).toBe(0.32);
+  expect(view.showsGrid).toBe(false);
+  view.setContent(content([]));
+  expect(scene.environment).toBeNull();
+  expect(view.showsGrid).toBe(true);
+  view.dispose();
+});
