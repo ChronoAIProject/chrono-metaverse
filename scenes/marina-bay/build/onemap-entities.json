@@ -5,7 +5,7 @@
     "kind": "object",
     "label": "THE SHOPPES AT MARINA BAY SANDS",
     "regionId": "marina-bay-exterior",
-    "assetHash": "2125fe955431aa962f3bd0b054c56580c44ebcbea70fb3f14dc907e04924fb1f",
+    "assetHash": "bb851d72481c6004660c91b6a9477a693656817fa21e42d2f4b759de45385ff9",
     "bounds": {
       "min": [
         -396.044722,
@@ -33,7 +33,10 @@
       "北端弧形幕墙": "沿原测绘弧面重建窗格与底层框料，采用三个高度的滨水环境反射。窗格间距、色泽与粗糙度依据实拍估计。",
       "北端玻璃纹理署名": "北端玻璃细纹取自玄史生《ArtScience Museum Birdview from Singapore Flyer 20130209.JPG》，经裁切、校正及亮度处理，CC BY-SA 3.0。https://commons.wikimedia.org/wiki/File:ArtScience_Museum_Birdview_from_Singapore_Flyer_20130209.JPG https://creativecommons.org/licenses/by-sa/3.0/",
       "北端遮阳棚": "两段临水挑檐依测绘的内外轮廓恢复金属百叶和檩条。叶片间距和倾角依据俯视照片估计。弧形挑檐的细叶片使用可随采样尺度过滤的开口纹理，横梁与边框保留实体厚度。",
-      "原测绘三角形数": 13644
+      "原测绘三角形数": 13644,
+      "thinGlassMaterials": [
+        "North waterfront curved glazing"
+      ]
     },
     "material": {
       "shading": "baked"
@@ -795,7 +798,9 @@
       "三角形数": 14238,
       "原建筑资源": "95664d417851f133b6a370bda1e85cf1851107852768a377516e02ff5653e8ea",
       "玻璃参考": "https://commons.wikimedia.org/wiki/File:Marina_Bay_Sands_view_from_Merlion_Park,_Singapore_(Ank_Kumar)_01.jpg",
-      "thinGlassMaterials": ["Sands tower waterfront glazing"],
+      "thinGlassMaterials": [
+        "Sands tower waterfront glazing"
+      ],
       "立面处理": "临湾窗带使用鱼尾狮公园实拍投影，按窗格明暗估计玻璃与框料的粗糙度。每座塔在对应窗面外的三个高度采样湾区环境，随高度与视角反射。底层被遮挡的部分沿同列可见窗带估补。",
       "泳池溢流边": "沿 SLA 原模型临湾池唇折线，依无边泳池现场照片校正其高出水面的视觉高度，准确高度为估值。",
       "泳池现场参考": "https://commons.wikimedia.org/wiki/File:Infinity_Pool_at_Marina_Bay_Sands_SkyPark_Singapore_Ank_Kumar_Infosys_Limited_04.jpg",
@@ -3458,7 +3463,9 @@
       "三角形数": 398,
       "原建筑资源": "798131dc0624167c639000bd26be350b6ba49c8902a7631387922d2a044b7e48",
       "玻璃参考": "https://commons.wikimedia.org/wiki/File:Marina_Bay_Sands_view_from_Merlion_Park,_Singapore_(Ank_Kumar)_01.jpg",
-      "thinGlassMaterials": ["Sands tower waterfront glazing"],
+      "thinGlassMaterials": [
+        "Sands tower waterfront glazing"
+      ],
       "立面处理": "临湾窗带使用鱼尾狮公园实拍投影，按窗格明暗估计玻璃与框料的粗糙度。每座塔在对应窗面外的三个高度采样湾区环境，随高度与视角反射。底层被遮挡的部分沿同列可见窗带估补。",
       "玻璃影像署名": "Marina Bay Sands view from Merlion Park, Singapore (Ank Kumar) 01. Ank Kumar, CC BY-SA 4.0 (https://creativecommons.org/licenses/by-sa/4.0/). Cropped, masked and projected into the bay-facing glazing. https://commons.wikimedia.org/wiki/File:Marina_Bay_Sands_view_from_Merlion_Park,_Singapore_(Ank_Kumar)_01.jpg",
       "塔端墙面": "按测绘端面与两处桥边实拍估计临湾和内侧墙板的反照率，按三座塔、窗带和空中花园的遮挡计算天光，分开表现涂层和板缝的粗糙度；按日景估计窗玻璃的反射强度。"
@@ -7470,7 +7477,9 @@
       "三角形数": 516,
       "原建筑资源": "827fcc819e9171157b0540bd1fa1d054f69ccd42350737f86c614fe1febd92bd",
       "玻璃参考": "https://commons.wikimedia.org/wiki/File:Marina_Bay_Sands_view_from_Merlion_Park,_Singapore_(Ank_Kumar)_01.jpg",
-      "thinGlassMaterials": ["Sands tower waterfront glazing"],
+      "thinGlassMaterials": [
+        "Sands tower waterfront glazing"
+      ],
       "立面处理": "临湾窗带使用鱼尾狮公园实拍投影，按窗格明暗估计玻璃与框料的粗糙度。每座塔在对应窗面外的三个高度采样湾区环境，随高度与视角反射。底层被遮挡的部分沿同列可见窗带估补。",
       "玻璃影像署名": "Marina Bay Sands view from Merlion Park, Singapore (Ank Kumar) 01. Ank Kumar, CC BY-SA 4.0 (https://creativecommons.org/licenses/by-sa/4.0/). Cropped, masked and projected into the bay-facing glazing. https://commons.wikimedia.org/wiki/File:Marina_Bay_Sands_view_from_Merlion_Park,_Singapore_(Ank_Kumar)_01.jpg",
       "塔端墙面": "按测绘端面与两处桥边实拍估计临湾和内侧墙板的反照率，按三座塔、窗带和空中花园的遮挡计算天光，分开表现涂层和板缝的粗糙度；按日景估计窗玻璃的反射强度。"
