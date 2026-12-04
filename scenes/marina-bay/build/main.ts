@@ -971,18 +971,24 @@ export default function build(base: BuildBase, kit: Kit) {
   }
   const podiumFinishes = readFacadeFinishes('financial-district-podiums');
   const facadeFinishes = ['district-skylight/survey', 'financial-facade-exposure', 'waterfront-facade-daylight', 'sands-daylight/survey', 'sands-daylight/garden-balconies', 'sands-daylight/skypark-coping', 'financial-skyline-tones', 'waterfront-daylight-contrast', 'bayfront-daylight-materials', 'west-bay-daylight-atlas'].map(readFacadeFinishes);
-  facadeFinishes.push(podiumFinishes);
+  const waterfrontShade = readFacadeFinishes('west-waterfront-shade');
+  facadeFinishes.push(podiumFinishes, waterfrontShade);
   const capture: { sky: unknown; compatibleSkies?: unknown[]; buildings: { entityId: string; source: string; output: string }[] } = JSON.parse(
     readFileSync(new URL('../references/west-waterfront-reflections/capture.json', import.meta.url), 'utf8'),
   );
-  const reflections = new Map(capture.buildings.map(row => [row.entityId, row]));
+  const reflections = new Map(capture.buildings.map(row => {
+    const finish = waterfrontShade.get(row.entityId);
+    // The new albedo keeps the captured reflection atlas and its sky/pose constraints.
+    const output = finish?.source === row.output ? finish.output : row.output;
+    return [row.entityId, { ...row, output, capturedAsset: row.output }] as const;
+  }));
   const sceneSky = (environment?.props?.environment as { sky?: unknown } | undefined)?.sky;
   const useCapturedSky = [capture.sky, ...(capture.compatibleSkies ?? [])].some(sky => isDeepStrictEqual(sky, sceneSky));
   const savedReflections = new Map(base.entities
     .filter(entity => reflections.has(entity.entityId))
     .map(entity => [entity.entityId, entity]));
-  const savedPodiumAssets = new Map(base.entities
-    .filter(entity => podiumFinishes.has(entity.entityId))
+  const savedFinishAssets = new Map(base.entities
+    .filter(entity => podiumFinishes.has(entity.entityId) || waterfrontShade.has(entity.entityId))
     .map(entity => [entity.entityId, entity.assetHash]));
   if (environment && surroundings) {
     const saved = base.entities.find(entity => entity.entityId === 'bay.southern-coastal-relief');
@@ -1013,7 +1019,7 @@ export default function build(base: BuildBase, kit: Kit) {
         if (saved) entity = saved;
         let assetHash = entity.assetHash;
         if (config.quay && assetHash) {
-          assetHash = saved?.assetHash ?? savedPodiumAssets.get(entity.entityId) ?? assetHash;
+          assetHash = saved?.assetHash ?? savedFinishAssets.get(entity.entityId) ?? assetHash;
           for (const finishes of facadeFinishes) {
             const finish = finishes.get(entity.entityId);
             if (finish && (finish.source === assetHash || finish.previousOutputs?.includes(assetHash))) {
@@ -1028,7 +1034,7 @@ export default function build(base: BuildBase, kit: Kit) {
           if (assetHash === reflection.source && compatible) assetHash = reflection.output;
           if (assetHash === reflection.output && !compatible) assetHash = reflection.source;
           const occlusion = entity.props?.modelOcclusion as { sourceAsset?: string } | undefined;
-          if (occlusion?.sourceAsset && (occlusion.sourceAsset === reflection.source || occlusion.sourceAsset === reflection.output) &&
+          if (occlusion?.sourceAsset && ([reflection.source, reflection.capturedAsset, reflection.output].includes(occlusion.sourceAsset)) &&
               (assetHash === reflection.source || assetHash === reflection.output)) {
             entity = { ...entity, props: { ...entity.props, modelOcclusion: { ...occlusion, sourceAsset: assetHash } } };
           }
