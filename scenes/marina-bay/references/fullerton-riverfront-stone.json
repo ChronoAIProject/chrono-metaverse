@@ -1,0 +1,41 @@
+{
+  "buildings": [
+    {
+      "entityId": "bay.462d5ad9-51a7-43f8-8148-02cf56282df7",
+      "label": "THE FULLERTON HOTEL",
+      "source": "2ec76e798f87c8dd042fe0052c7d9f623e38e61b8cdddd2233785fa6e5c89242",
+      "material": "dc2400281",
+      "normalToWorld": [
+        [
+          1,
+          0,
+          0
+        ],
+        [
+          0,
+          1,
+          0
+        ],
+        [
+          0,
+          0,
+          1
+        ]
+      ],
+      "whitePoint": 0.38,
+      "gains": {
+        "8": 4.513,
+        "9": 4.194,
+        "10": 1.482,
+        "0": 0.323,
+        "1": 1.141,
+        "4": 3.005,
+        "5": 3.51,
+        "6": 1.4,
+        "7": 4.807
+      },
+      "output": "f1ddb0546620858fb72ebbab5fe7363fe5dbb139e792ceb2874c00f408c4f986"
+    }
+  ],
+  "method": "Identify vertical stone panels using their source-space surface normals. For underexposed orientations, take the smaller correction derived from median and upper-decile atlas luminance. Ramp down the linear gain as the brightest channel approaches the highlight pivot."
+}
