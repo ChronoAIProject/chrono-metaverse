@@ -304,6 +304,19 @@ function bayDaylight(saved: EntityBody | undefined, configured: EntityBody | nul
   const environment = saved.props?.environment as { sky?: Record<string, unknown> } | undefined;
   const target = configured.props?.environment as { sky?: { texture: string; radiance?: { texture: string; waterTexture?: string } } } | undefined;
   if (!environment?.sky || !target?.sky) return saved;
+  // Some saved copies carry the fair-weather texture with the preceding stock credit.
+  if (isDeepStrictEqual(environment.sky, target.sky)) {
+    const previousSource = {
+      library: 'polyhaven', id: 'qwantani_mid_morning_puresky', license: 'CC0-1.0',
+      author: 'Greg Zaal, Jarod Guest', title: 'Qwantani Mid Morning (Pure Sky)',
+      page: 'https://polyhaven.com/a/qwantani_mid_morning_puresky',
+    };
+    if (isDeepStrictEqual(saved.props?.source, previousSource) &&
+        saved.props?.版权 === 'Poly Haven CC0 · Greg Zaal、Jarod Guest。https://polyhaven.com/a/kloofendal_48d_partly_cloudy_puresky https://polyhaven.com/a/kloofendal_38d_partly_cloudy_puresky') {
+      return { ...saved, props: { ...saved.props, source: configured.props?.source, 版权: configured.props?.版权 } };
+    }
+    return saved;
+  }
   const previous = JSON.parse(readFileSync(new URL('../references/partly-cloudy-sky.json', import.meta.url), 'utf8'));
   const base = { texture: previous.texture, yaw: previous.yaw };
   const { diffuseProbe: _probe, ...daylight } = previous.daylight;

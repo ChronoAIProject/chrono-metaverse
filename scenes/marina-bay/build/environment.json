@@ -212,14 +212,14 @@
       }
     },
     "说明": "流式海陆影像，无界天空背景。",
-    "版权": "Poly Haven CC0 · Greg Zaal、Jarod Guest。https://polyhaven.com/a/kloofendal_48d_partly_cloudy_puresky https://polyhaven.com/a/kloofendal_38d_partly_cloudy_puresky",
+    "版权": "晴天云层取自 Poly Haven · Sunflowers (Pure Sky)，CC0。Sergej Majboroda 拍摄，Jarod Guest 处理。https://polyhaven.com/a/sunflowers_puresky",
     "source": {
       "library": "polyhaven",
-      "id": "qwantani_mid_morning_puresky",
+      "id": "sunflowers_puresky",
       "license": "CC0-1.0",
-      "author": "Greg Zaal, Jarod Guest",
-      "title": "Qwantani Mid Morning (Pure Sky)",
-      "page": "https://polyhaven.com/a/qwantani_mid_morning_puresky"
+      "author": "Sergej Majboroda, Jarod Guest",
+      "title": "Sunflowers (Pure Sky)",
+      "page": "https://polyhaven.com/a/sunflowers_puresky"
     },
     "日间照明": "晴天，水平直射79%。"
   }
