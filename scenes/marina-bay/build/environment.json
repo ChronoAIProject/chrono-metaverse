@@ -41,7 +41,7 @@
     "810bdbd714177bceead786339cbbe28f65d86533b2d5b928f09cbc6fec83732c",
     "0e30eb622f5f4208c040da98f2e35aff99a7452b5a93f73b48161bc321a4b859",
     "a2ba4156a96f900c3d2a39a6c7d34a2efe02058004341055746906bfb8d992b5",
-    "77e5f451374fac68bf56ea9b86c40cd022b56b62b838cbc9682f3a4bbf5b4860"
+    "1ca9185276ec31d134744ba131ae1b59db719ae2ebf066549a26eb8df202866a"
   ],
   "props": {
     "background": true,
@@ -100,7 +100,7 @@
         },
         "radiance": {
           "texture": "a2ba4156a96f900c3d2a39a6c7d34a2efe02058004341055746906bfb8d992b5",
-          "waterTexture": "77e5f451374fac68bf56ea9b86c40cd022b56b62b838cbc9682f3a4bbf5b4860",
+          "waterTexture": "1ca9185276ec31d134744ba131ae1b59db719ae2ebf066549a26eb8df202866a",
           "scale": 32
         }
       },

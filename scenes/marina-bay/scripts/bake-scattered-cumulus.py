@@ -14,7 +14,7 @@ sunny = import_module("bake-sunny-waterfront")
 SCENE = Path(__file__).resolve().parents[1]
 
 
-def sunny_panorama(image, cloud_source, daylight):
+def sunny_panorama(image, cloud_source, daylight, reflection_size):
     width, height = image.size
     altitude = 90 - (np.arange(height) + .5) * 180 / height
     lat = np.radians(altitude)
@@ -25,6 +25,8 @@ def sunny_panorama(image, cloud_source, daylight):
     light, _, _ = sky_tools.clouds.read_sky(cloud_source, 36.1576, 43.0068, lat, lon)
     light = np.roll(light, round((daylight["azimuth"]-36.1576)*width/360), axis=1)
     irradiance = weights @ light.mean(axis=1, dtype=float) @ sky_tools.clouds.LUMA
+    map_width, map_height = reflection_size
+    hdr = light.reshape(map_height, height//map_height, map_width, width//map_width, 3).mean(axis=(1, 3), dtype=float)
     light /= irradiance
     # Resolve cloud shape in high dynamic range before encoding the display panorama.
     chroma = (light[:, :, 2] - light[:, :, 0]) / np.maximum(light[:, :, 2], .0001)
@@ -148,17 +150,69 @@ def sunny_panorama(image, cloud_source, daylight):
     sunny += sun*(np.maximum(rgb,sunny)-sunny)
     t = np.clip((altitude+5)/5, 0, 1)
     blend = (t*t*(3-2*t))[:, None, None]
-    return Image.fromarray(np.rint(np.clip(rgb + blend*(sunny-rgb), 0, 255)).astype('uint8'))
+    return Image.fromarray(np.rint(np.clip(rgb + blend*(sunny-rgb), 0, 255)).astype('uint8')), hdr
+
+
+def reflected_clouds(display, hdr, previous, daylight, scale):
+    """Reconstruct incident sky light in the same directions as the visible clouds."""
+    clouds = sky_tools.clouds
+    old_rgb = sky_tools.linear(previous) * scale
+    height, width = old_rgb.shape[:2]
+    image_width, image_height = display.size
+    rgb = sky_tools.linear(display).reshape(
+        height, image_height//height, width, image_width//width, 3
+    ).mean(axis=(1, 3), dtype=float)
+    luma = rgb @ clouds.LUMA
+
+    # Invert the viewing curve on neutral exposures. Above its shoulder the
+    # disk-free HDR supplies the extra radiance carried by bright cloud tops.
+    stops = np.linspace(-12, 7, 1800)
+    grey = np.tile(np.exp2(stops)[:, None], (1, 3))
+    swatches = Image.fromarray(clouds.exposure.display_rgb(grey)[:, None, :])
+    transfer = sky_tools.linear(swatches)[:, 0] @ clouds.LUMA
+    unique, indices = np.unique(transfer, return_index=True)
+    incident = np.exp2(np.interp(np.clip(luma, 0, .95), unique, stops[indices]))
+    latitude = (.5 - (np.arange(height) + .5)/height) * np.pi
+    longitude = ((np.arange(width) + .5)/width - .5) * 2*np.pi
+    elevation, azimuth = np.radians([daylight["elevation"], daylight["azimuth"]])
+    cosine = (np.sin(latitude)[:, None]*np.sin(elevation)
+              + np.cos(latitude)[:, None]*np.cos(elevation)*np.cos(longitude-azimuth))
+    disk = cosine > np.cos(np.radians(1.5))
+    ring = (cosine > np.cos(np.radians(3))) & ~disk
+    # The water shader adds the directional sun glint separately.
+    incident[disk] = np.median(incident[ring])
+    rgb[disk] = np.median(rgb[ring], axis=0)
+    luma = rgb @ clouds.LUMA
+    sunlit = (luma > .90) & (latitude[:, None] > 0)
+    hdr_luma = hdr @ clouds.LUMA
+    highlight = hdr_luma / max(.001, np.median(hdr_luma[sunlit]))
+    incident *= 1 + clouds.smooth_step((luma-.90)/.10)*np.clip(highlight-1, 0, 1)
+    new = rgb * incident[:, :, None] / np.maximum(luma[:, :, None], .0001)
+
+    # Preserve the calibrated spectrum at each elevation of the hemisphere.
+    # Low-angle light dominates the sea when looking across from the bank.
+    def band_mean(pixels):
+        return gaussian_filter1d(pixels.mean(axis=1), 2.5, axis=0, mode="nearest")[:, None, :]
+
+    target = band_mean(old_rgb)
+    pattern = np.maximum(new, 1e-5) / np.maximum(band_mean(new), 1e-5)
+    new = target * pattern**.78
+    new *= target / np.maximum(band_mean(new), 1e-5)
+    mix = clouds.smooth_step((np.degrees(latitude)+2)/3)[:, None, None]
+    return sky_tools.encoded((old_rgb + mix*(new-old_rgb))/scale)
 
 
 def bake(assets, output, clouds):
     sky = json.loads((SCENE / "references/waterfront-before-sunny.json").read_text())
     original = sunny.read_asset(assets, sky["texture"], ".jpeg")
-    display = sunny_panorama(original, clouds, sky["daylight"])
+    water_size = sunny.read_asset(assets, sky["radiance"]["waterTexture"], ".png").size
+    display, hdr = sunny_panorama(original, clouds, sky["daylight"], water_size)
     output.mkdir(parents=True, exist_ok=True)
     # Effective ground reflectance for the open waterfront and paved city blocks.
     sunny.save_daylight(assets, output, original, display, sky, sunlit_ground=(.18, .175, .156),
-                        air_half_distance=78000, direct_fraction=.79)
+                        air_half_distance=78000, direct_fraction=.79,
+                        water_sky=lambda image, previous: reflected_clouds(
+                            image, hdr, previous, sky["daylight"], sky["radiance"]["scale"]))
 
 
 if __name__ == "__main__":

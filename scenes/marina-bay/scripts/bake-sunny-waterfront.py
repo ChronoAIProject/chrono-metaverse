@@ -80,7 +80,7 @@ def bake(assets, output, morning, clouds):
 
 
 def save_daylight(assets, output, original, display, sky, sunlit_ground=None,
-                  air_half_distance=36000, direct_fraction=.70):
+                  air_half_distance=36000, direct_fraction=.70, water_sky=None):
     def store(image, suffix, **options):
         stream = io.BytesIO()
         image.save(stream, format="JPEG" if suffix == ".jpeg" else "PNG", **options)
@@ -99,7 +99,10 @@ def save_daylight(assets, output, original, display, sky, sunlit_ground=None,
         gain = np.clip(new_display / np.maximum(old_display, .01), .32, 1.65)
         before = sky_tools.linear(image)
         reflection = sky_tools.encoded(before * gain)
-        sky["radiance"][key] = store(reflection, ".png")
+        if key == "waterTexture" and water_sky is not None:
+            with Image.open(output/(sky["texture"]+".jpeg")) as encoded_display:
+                reflection = water_sky(encoded_display, reflection)
+        sky["radiance"][key] = store(reflection, ".png", optimize=key == "waterTexture" and water_sky is not None)
         if key == "texture":
             after = sky_tools.linear(reflection)
             lat = (.5-(np.arange(image.height)+.5)/image.height)*np.pi
