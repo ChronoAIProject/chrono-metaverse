@@ -262,7 +262,14 @@ it('uses an independent interior reflection photograph and clears it when leavin
       environment: {
         version: 1,
         sky: { texture: hash, yaw: 10 },
-        roomProbe: { texture: probe, intensity: 0.32 },
+        roomProbe: {
+          texture: probe,
+          intensity: 0.32,
+          lamps: [
+            { position: [1, 2.6, 4], color: [1, 0.91, 0.79], intensity: 1.5, range: 5 },
+            { position: [0, 0, 0], color: [1, 1, 1], intensity: 1.5, range: -1 },
+          ],
+        },
       },
     },
   };
@@ -270,9 +277,12 @@ it('uses an independent interior reflection photograph and clears it when leavin
   await vi.waitFor(() => expect(scene.environment).toBeInstanceOf(THREE.Texture));
   expect(scene.background).not.toBe(scene.environment);
   expect(scene.environmentIntensity).toBe(0.32);
+  expect(scene.children.filter((o) => o instanceof THREE.PointLight)).toHaveLength(1);
+  expect(scene.getObjectByName('Room luminaire')?.position.toArray()).toEqual([1, 2.6, 4]);
   expect(view.showsGrid).toBe(false);
   view.setContent(content([]));
   expect(scene.environment).toBeNull();
+  expect(scene.getObjectByName('Room luminaire')).toBeUndefined();
   expect(view.showsGrid).toBe(true);
   view.dispose();
 });
