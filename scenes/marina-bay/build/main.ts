@@ -658,12 +658,15 @@ export default function build(base: BuildBase, kit: Kit) {
       }
     }
     const textures = new Set(currentEnvironment.textures);
-    const previousSeaMask = 'b4d282645f0852dcb4360a215e623c7289fb0c942151463b27e6f4c843000e1d';
-    if (authoredMap.offshore && map.offshore?.texture === previousSeaMask) {
+    const oldSeaMask = 'b4d282645f0852dcb4360a215e623c7289fb0c942151463b27e6f4c843000e1d';
+    const anchorageMask = '4958bb6b1a339a04d7060e8a067b5442b21a97f550a2472c486bf49eb94926aa';
+    if (authoredMap.offshore?.photoChannel === 'green' && map.offshore) {
       const { photoChannel, ...coverage } = authoredMap.offshore;
-      if (photoChannel === 'green' && isDeepStrictEqual(map.offshore, { ...coverage, texture: previousSeaMask })) {
+      const previous = map.offshore;
+      if (isDeepStrictEqual(previous, { ...coverage, texture: oldSeaMask }) ||
+          isDeepStrictEqual(previous, { ...coverage, photoChannel, texture: anchorageMask })) {
         map.offshore = authoredMap.offshore;
-        textures.delete(previousSeaMask);
+        textures.delete(previous.texture);
         textures.add(authoredMap.offshore.texture);
       }
     }
@@ -687,6 +690,7 @@ export default function build(base: BuildBase, kit: Kit) {
       { rect: originalGardenBounds, texture: '752b581fc2d5a071e8036d8b1a6ec8eacf3883e17a18239459e0fdc41c09b6b2', stops: -2.75, saturation: 2.4102564 },
       { rect: [0.7884979959137629, 0.4963984544003462, 0.7885704600133484, 0.4964557968593158], texture: 'df7f424fcb7beddb79a39ef8706e2abd02b28735fb1ec662cef609735201763d', stops: -2.75, saturation: 2.4102564, exposureChannel: 'green' },
       { rect: [0.7884979959137629, 0.4963984544003462, 0.7885704600133484, 0.4964557968593158], texture: '4798bac63e9a00df913bfcf64fce5a9d8e4505ebc9cd620f4f12d40a4ff6e780', stops: -2.75, saturation: 2.4102564, exposureChannel: 'green', chromaScale: [0.707, 1, 1.169] },
+      { rect: [0.7884979959137629, 0.4963984544003462, 0.7885704600133484, 0.4964557968593158], texture: '4798bac63e9a00df913bfcf64fce5a9d8e4505ebc9cd620f4f12d40a4ff6e780', stops: -2.75, saturation: 2.4102564, exposureChannel: 'green', chromaScale: [0.707, 1, 1.169], shadeBlueGain: 0.4665165 },
     ].some(previous => isDeepStrictEqual(previousExposure, previous))) {
       map.vegetationExposure = gardenExposure;
       textures.delete(previousExposure.texture);
