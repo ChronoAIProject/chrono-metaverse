@@ -359,6 +359,8 @@ function bayDaylight(saved: EntityBody | undefined, configured: EntityBody | nul
     'ed15daa79ace156cf0db282fbeddbff900882d7253580f6e1705e57fd8822400',
   ];
   const presets = [
+    JSON.parse(readFileSync(new URL('../references/waterfront-before-city-fill.json', import.meta.url), 'utf8')),
+    JSON.parse(readFileSync(new URL('../references/waterfront-before-sunlit-facades.json', import.meta.url), 'utf8')),
     JSON.parse(readFileSync(new URL('../references/waterfront-before-aligned-reflections.json', import.meta.url), 'utf8')),
     JSON.parse(readFileSync(new URL('../references/waterfront-before-cloud-highlights.json', import.meta.url), 'utf8')),
     JSON.parse(readFileSync(new URL('../references/waterfront-before-fair-cumulus.json', import.meta.url), 'utf8')),
