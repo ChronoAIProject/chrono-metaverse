@@ -977,7 +977,7 @@ export default function build(base: BuildBase, kit: Kit) {
   const financialGlass = readFacadeFinishes('financial-glass-tints');
   facadeFinishes.push(podiumFinishes, waterfrontShade, financialGlass,
     readFacadeFinishes('financial-centre-waterfront-daylight'), readFacadeFinishes('financial-centre-glass-coatings'),
-    readFacadeFinishes('north-shore-glazing'));
+    readFacadeFinishes('north-shore-glazing'), readFacadeFinishes('raffles-place-side-walls'));
   const capture: { sky: unknown; compatibleSkies?: unknown[]; buildings: { entityId: string; source: string; output: string }[] } = JSON.parse(
     readFileSync(new URL('../references/west-waterfront-reflections/capture.json', import.meta.url), 'utf8'),
   );

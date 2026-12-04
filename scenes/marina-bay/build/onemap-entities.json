@@ -4764,7 +4764,7 @@
     "kind": "object",
     "label": "CHARTERED BANK BUILDING",
     "regionId": "marina-bay-exterior",
-    "assetHash": "2a797fa0cc5f2c9c8ed1d8d29c0b611b1d86bc768bac4fbfdeb111af30032877",
+    "assetHash": "baae81e24f114cff1ae0636da8d57c7347f97beeb0173c32e323710294beeb12",
     "bounds": {
       "min": [
         450.057017,
@@ -4787,7 +4787,7 @@
       "官方测量高度（米）": 170.383,
       "三角形数": 1528,
       "modelOcclusion": {
-        "sourceAsset": "2a797fa0cc5f2c9c8ed1d8d29c0b611b1d86bc768bac4fbfdeb111af30032877",
+        "sourceAsset": "baae81e24f114cff1ae0636da8d57c7347f97beeb0173c32e323710294beeb12",
         "material": "dc2400573",
         "texture": "7fac642877aaba195e70a5b99c1085e3a831a2e61b7777af243c32084a36c432"
       }
