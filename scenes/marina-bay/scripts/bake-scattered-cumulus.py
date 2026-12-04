@@ -210,7 +210,7 @@ def bake(assets, output, clouds):
     output.mkdir(parents=True, exist_ok=True)
     # Effective ground reflectance for the open waterfront and paved city blocks.
     sunny.save_daylight(assets, output, original, display, sky, sunlit_ground=(.34, .325, .295),
-                        air_half_distance=78000, direct_fraction=.79,
+                        air_half_distance=78000, direct_fraction=.79, diffuse_gain=3.2,
                         water_sky=lambda image, previous: reflected_clouds(
                             image, hdr, previous, sky["daylight"], sky["radiance"]["scale"]))
 
