@@ -72,7 +72,7 @@ def sunny_panorama(image, cloud_source, daylight):
     cloud = np.maximum(cloud, core[:, :, None])
     rgb = np.asarray(image, dtype=np.float32)
     angles = [0, 4, 12, 30, 65, 90]
-    colours = np.array([[108, 164, 210], [63, 143, 211], [40, 121, 204],
+    colours = np.array([[94, 158, 209], [60, 141, 210], [40, 121, 204],
                         [34, 106, 193], [33, 100, 186], [39, 97, 181]])
     clear = np.stack([np.interp(altitude, angles, channel) for channel in colours.T], axis=1)
     luminance = sky_tools.clouds.exposure.display_rgb(light * 2.7) @ sky_tools.clouds.LUMA
@@ -110,6 +110,10 @@ def sunny_panorama(image, cloud_source, daylight):
     # still transmit the underlying sky, especially near the horizon.
     sunlit = sky_tools.clouds.smooth_step((luminance - 140) / 78)[:, :, None]
     cloud += .65 * sunlit * cloud * (1 - cloud)
+    # At grazing angles, the HDR chromaticity mask picks up low-contrast
+    # marine air as cloud. Fade that veil below the distant cumulus bases.
+    horizon_visibility = sky_tools.clouds.smooth_step((altitude - .4) / 5.5)
+    cloud *= horizon_visibility[:, None, None]
     sunny = clear*(1-cloud) + cloud_colour*cloud
     # Keep the HDR relief of bright cloud lobes visible through the shoulder.
     log_light = np.log2(np.maximum(light @ sky_tools.clouds.LUMA, .0001))
