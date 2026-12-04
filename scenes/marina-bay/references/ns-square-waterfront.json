@@ -261,5 +261,13 @@
       0.011
     ],
     "note": "Along the surveyed waterfront route, samples one former map period apart were projected into the same image. Correlations refer to high-pass display luminance in the visible ground. The lower eye-level view supplied only 127 pairs and showed no reduction in lit-surface correlation."
+  },
+  "constructionLaydown": {
+    "sourceSha256": "8374295a89bb846c051f1ad437384729487ebf16dcd9fb82efc30bbb21910297",
+    "assetSha256": "1658581bb765839065e6fce9f18ea092cf6ce8a99206a9488ba0d4b9628877fd",
+    "materialStacks": 22,
+    "placement": "Illustrative laydown of formwork, steel and precast components on existing level ground.",
+    "surface": "Estimated compacted haul routes and material storage patches with the surveyed concrete, roughness and normals.",
+    "geometry": "One subdivision of the surveyed ground. Two batched primitives for materials on dunnage."
   }
 }

@@ -1604,7 +1604,7 @@
     "kind": "structure",
     "layer": "ext",
     "regionId": "marina-bay-exterior",
-    "assetHash": "8374295a89bb846c051f1ad437384729487ebf16dcd9fb82efc30bbb21910297",
+    "assetHash": "1658581bb765839065e6fce9f18ea092cf6ce8a99206a9488ba0d4b9628877fd",
     "material": {
       "shading": "albedo"
     },
@@ -1622,7 +1622,7 @@
     },
     "props": {
       "background": true,
-      "施工地表": "依 2026-10-31 Sentinel-2 干地区域与施工边界延伸至平台后方。地表以 10 米卫星反射率估计大面积色差，近处采用 Poly Haven Concrete Floor 02（CC0）扫描纹理，看台下按施工几何估计间接光遮蔽。地面标高与材质衔接为估计。",
+      "施工地表": "依 2026-10-31 Sentinel-2 干地区域与施工边界延伸至平台后方。地表以 10 米卫星反射率估计大面积色差，近处采用 Poly Haven Concrete Floor 02（CC0）扫描纹理，看台下按施工几何估计间接光遮蔽。地面标高与材质衔接为估计。 施工通道的压实轮迹和临时堆放区色差按平台空间和作业尺度估计。 钢材、模板及预制件的临时堆放位置为场景布置估计。",
       "工区边界来源": "© OpenStreetMap contributors, https://www.openstreetmap.org/way/1221351351",
       "外装表面": "Poly Haven (CC0): concrete_wall_007, metal_plate_02."
     }
