@@ -1,0 +1,22 @@
+[
+  {
+    "urlTemplate": "https://www.onemap.gov.sg/maps/tiles/OrthoJPG/{z}/{x}/{y}.png",
+    "attribution": "Map Data © 2026 SLA / OneMap",
+    "page": "https://www.onemap.gov.sg/",
+    "minZoom": 16,
+    "maxZoom": 18,
+    "bounds": [
+      103.85,
+      1.278,
+      103.8647,
+      1.2918
+    ]
+  },
+  {
+    "urlTemplate": "https://clarity.maptiles.arcgis.com/arcgis/rest/services/World_Imagery/MapServer/tile/{z}/{y}/{x}",
+    "attribution": "Esri World Imagery (Clarity) · Esri, Vantor, Earthstar Geographics, IGN, GIS User Community",
+    "page": "https://www.arcgis.com/home/item.html?id=ab399b847323487dba26809bf11ea91a",
+    "minZoom": 0,
+    "maxZoom": 13
+  }
+]

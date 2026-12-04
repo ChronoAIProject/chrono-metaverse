@@ -593,7 +593,7 @@ export default function build(base: BuildBase, kit: Kit) {
     ? withPromontoryLawns(withBoatQuay(surroundings), daylight)
     : [];
   let currentEnvironment = surveyedGrassCoverage(daylight, registered.length > 1);
-  type SurfaceMap = { origin?: number[]; heading?: number; waterReflectanceStation?: Record<string, unknown>; waterBodyColor?: { source: string; layer: string; featureId: number; ripples?: { patchMeters: number; rmsSlope: number } }; longitude?: number; latitude?: number; offshore?: { texture: string }; marineAir?: { texture: string }; turfColorSurvey?: { texture: string; reflectanceScale?: readonly number[] }; vegetationExposure?: { texture: string }; turfDetailCoverage?: { texture: string; lawnChannel?: 'green'; reflectanceScale?: readonly number[] }; rippleShelter?: { texture: string }; groundSkyOcclusion?: { texture: string } };
+  type SurfaceMap = { sources?: unknown[]; origin?: number[]; heading?: number; waterReflectanceStation?: Record<string, unknown>; waterBodyColor?: { source: string; layer: string; featureId: number; ripples?: { patchMeters: number; rmsSlope: number } }; longitude?: number; latitude?: number; offshore?: { texture: string }; marineAir?: { texture: string }; turfColorSurvey?: { texture: string; reflectanceScale?: readonly number[] }; vegetationExposure?: { texture: string }; turfDetailCoverage?: { texture: string; lawnChannel?: 'green'; reflectanceScale?: readonly number[] }; rippleShelter?: { texture: string }; groundSkyOcclusion?: { texture: string } };
   const authoredMap = (configured?.props?.environment as { map?: SurfaceMap } | undefined)?.map;
   const savedEnvironment = currentEnvironment?.props?.environment as { map?: SurfaceMap } | undefined;
   // Published coordinates can differ by a few floating-point units after a JSON round trip.
@@ -603,6 +603,13 @@ export default function build(base: BuildBase, kit: Kit) {
       sameCoordinate(savedEnvironment.map.longitude, authoredMap.longitude) &&
       sameCoordinate(savedEnvironment.map.latitude, authoredMap.latitude)) {
     const map = { ...savedEnvironment.map };
+    // The bounded reservoir mosaic precedes the original two sources.
+    // Upgrade that exact source list so spaces with their own imagery keep their ordering and credits.
+    const previousImagery = JSON.parse(readFileSync(new URL('../references/before-reservoir-imagery.json', import.meta.url), 'utf8'));
+    if (authoredMap.sources && (isDeepStrictEqual(map.sources, authoredMap.sources.slice(1)) ||
+        isDeepStrictEqual(map.sources, previousImagery))) {
+      map.sources = authoredMap.sources;
+    }
     if (map.waterBodyColor === undefined && authoredMap.waterBodyColor !== undefined) {
       map.waterBodyColor = authoredMap.waterBodyColor;
     } else if (map.waterBodyColor && !map.waterBodyColor.ripples && authoredMap.waterBodyColor?.ripples &&

@@ -7,6 +7,7 @@
 - 2026 年 11 月 25 日从 OneMap 首页点击 “3D Map”，打开的页面显示 “This feature is temporarily unavailable” 并提供返回首页的链接。旧域名 `www.onemap3d.gov.sg` 通过 HTTP 302 跳转到同一首页。[OneMap 首页](https://www.onemap.gov.sg/) · [维护公告](https://www.onemap.gov.sg/maintenance)
 - 金沙原始下载使用的页面 `/3d` 和三维索引 `/omapi/tilesets/sg_noterrain_tiles/tileset.json` 在上述日期均返回 HTTP 404。
 - 官方正射影像：https://www.onemap.gov.sg/maps/tiles/OrthoJPG/{z}/{x}/{y}.png
+- 滨海东岸与花园的中远景优先使用固定版本的 Esri World Imagery。水库东岸取样点的源影像摄于 2022 年 8 月 6 日，局部施工状态可能与当前模型不同。更近的地面和核心城区使用 OneMap。[影像与署名](https://www.arcgis.com/home/item.html?id=992178c4e2cb416384dfb6339de5ac7a)
 - 范围：西界经度 103.8500、南纬度 1.2780、东经度 103.8647、北纬度 1.2918。
 - 下载 49 个最高精度 B3DM 分片，共 825,204,456 字节；另外下载 36 张第 17 级正射影像。
 - 转换出 257 个建筑部件、4 块影像地面，并增加 7 个 Tower 1 楼体分片和示意楼板，合计约 184 MiB。含金沙酒店、艺术科学博物馆、摩天轮、滨海湾周边建筑。
