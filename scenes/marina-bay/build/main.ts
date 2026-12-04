@@ -922,7 +922,7 @@ export default function build(base: BuildBase, kit: Kit) {
     const saved = base.entities.find(entity => entity.entityId === 'bay.southern-coastal-relief');
     const terrain = riverValleyRelief(saved);
     entities.push(terrain.entity);
-    if (terrain.parks && config.quay) placeParkModels(entities, base.entities);
+    if (terrain.parks && config.quay) placeParkModels(entities, base.entities, environment);
   }
   if (surroundings) {
     const existing = base.entities.find(entity => entity.entityId === 'bay.distant-district-heights');
