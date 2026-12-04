@@ -2097,7 +2097,7 @@
     "kind": "structure",
     "layer": "ext",
     "regionId": "marina-bay-exterior",
-    "assetHash": "ec92570d8585012b1af3bc4334f7f1ee111ab97c81378e8b475ba9b4adb785ae",
+    "assetHash": "321a9114b3b10420fa54b193f1181bcc71f8eb4cb4bb41c05069f2f1a623e2b7",
     "material": {
       "shading": "albedo"
     },
@@ -2149,7 +2149,7 @@
       ],
       "数据来源": "Map Data © Singapore Land Authority, OneMap. Archived simplified geometry from https://github.com/cheeaun/om3d/tree/ac451b84/optimized-tiles",
       "立面影像": "Daniel Case，Costa Rhu, Singapore, from Downtown Core.jpg。取景裁切与颜色校正，CC BY-SA 4.0。https://commons.wikimedia.org/wiki/File:Costa_Rhu,_Singapore,_from_Downtown_Core.jpg https://creativecommons.org/licenses/by-sa/4.0/",
-      "材质说明": "按原始斜屋面和外墙法线分材质。住宅窗带由现场影像裁切，窗距、色调与亲水中心表面为估计。",
+      "材质说明": "按原始斜屋面和外墙法线分材质。住宅窗带由现场影像裁切，窗距、色调与亲水中心表面为估计。 依原楼栋间距和翼墙遮挡预计算漫射天光可见度，并按既有材质的粗糙度校正阳台窗带底色。",
       "三角形数": 24196
     }
   },
