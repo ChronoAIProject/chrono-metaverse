@@ -72,8 +72,8 @@ def sunny_panorama(image, cloud_source, daylight):
     cloud = np.maximum(cloud, core[:, :, None])
     rgb = np.asarray(image, dtype=np.float32)
     angles = [0, 4, 12, 30, 65, 90]
-    colours = np.array([[94, 158, 209], [60, 141, 210], [40, 121, 204],
-                        [34, 106, 193], [33, 100, 186], [39, 97, 181]])
+    colours = np.array([[93, 165, 221], [62, 148, 225], [42, 132, 221],
+                        [39, 118, 208], [35, 107, 198], [40, 101, 189]])
     clear = np.stack([np.interp(altitude, angles, channel) for channel in colours.T], axis=1)
     luminance = sky_tools.clouds.exposure.display_rgb(light * 2.7) @ sky_tools.clouds.LUMA
     typical = gaussian_filter1d(np.percentile(luminance, 34, axis=1), 16)
@@ -114,6 +114,11 @@ def sunny_panorama(image, cloud_source, daylight):
     # marine air as cloud. Fade that veil below the distant cumulus bases.
     horizon_visibility = sky_tools.clouds.smooth_step((altitude - .4) / 5.5)
     cloud *= horizon_visibility[:, None, None]
+    # Keep dense cumulus sunlit while opening the translucent, low cloud deck.
+    # The neighbourhood weight protects relief within the large cloud heads.
+    shallow = (1 - depth) * (1 - sky_tools.clouds.smooth_step((altitude - 10) / 30))[:, None]
+    cloud = cloud ** (1 + 1.8 * shallow[:, :, None])
+    cloud += .55 * sunlit * depth[:, :, None] * cloud * (1 - cloud)
     sunny = clear*(1-cloud) + cloud_colour*cloud
     # Keep the HDR relief of bright cloud lobes visible through the shoulder.
     log_light = np.log2(np.maximum(light @ sky_tools.clouds.LUMA, .0001))
@@ -137,7 +142,7 @@ def bake(assets, output, clouds):
     output.mkdir(parents=True, exist_ok=True)
     # Effective ground reflectance for the open waterfront and paved city blocks.
     sunny.save_daylight(assets, output, original, display, sky, sunlit_ground=(.18, .175, .156),
-                        air_half_distance=52000, direct_fraction=.73)
+                        air_half_distance=78000, direct_fraction=.79)
 
 
 if __name__ == "__main__":
