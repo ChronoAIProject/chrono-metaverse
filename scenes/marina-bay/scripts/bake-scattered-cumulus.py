@@ -153,6 +153,31 @@ def sunny_panorama(image, cloud_source, daylight, reflection_size):
     return Image.fromarray(np.rint(np.clip(rgb + blend*(sunny-rgb), 0, 255)).astype('uint8')), hdr
 
 
+def match_water_horizon(display, previous, scale):
+    """Match the low sky in the water probe to the displayed panorama at the scene exposure."""
+    encoded = np.asarray(previous.convert("RGB"), dtype=float) / 255
+    water = scale * np.where(encoded <= .04045, encoded / 12.92, ((encoded + .055) / 1.055)**2.4)
+    height, width = water.shape[:2]
+    image = sky_tools.linear(display)
+    display_rgb = image.reshape(height, image.shape[0]//height, width, image.shape[1]//width, 3).mean(axis=(1, 3))
+
+    # Undo three.js ACESFilmicToneMapping in linear RGB at the waterfront exposure.
+    aces_input = np.array([[.59719, .35458, .04823], [.076, .90834, .01566], [.02840, .13383, .83777]])
+    aces_output = np.array([[1.60475, -.53108, -.07367], [-.10208, 1.10813, -.00605], [-.00327, -.07276, 1.07602]])
+    fitted = display_rgb @ np.linalg.inv(aces_output).T
+    radiances = np.geomspace(1e-5, 256, 16384)
+    fit = (radiances * (radiances + .0245786) - .000090537) / (radiances * (.983729*radiances + .432951) + .238081)
+    incident = np.interp(np.clip(fitted, 0, .99), fit, radiances)
+    linear = np.maximum(0, incident @ np.linalg.inv(aces_input).T) * (.6 / 1.05)
+
+    # Preserve the HDR cloud highlights and join the original probe above 15 degrees.
+    altitude = (.5 - (np.arange(height) + .5) / height) * 180
+    smooth = sky_tools.clouds.smooth_step
+    band = smooth((altitude + 2)/2) * (1 - smooth((altitude - 5)/10))
+    weight = band[:, None] * (1 - smooth((np.max(display_rgb, axis=2) - .76)/.19))
+    return sky_tools.encoded((water + (linear - water)*weight[:, :, None]) / scale)
+
+
 def reflected_clouds(display, hdr, previous, daylight, scale):
     """Reconstruct incident sky light in the same directions as the visible clouds."""
     clouds = sky_tools.clouds
@@ -199,7 +224,8 @@ def reflected_clouds(display, hdr, previous, daylight, scale):
     new = target * pattern**.78
     new *= target / np.maximum(band_mean(new), 1e-5)
     mix = clouds.smooth_step((np.degrees(latitude)+2)/3)[:, None, None]
-    return sky_tools.encoded((old_rgb + mix*(new-old_rgb))/scale)
+    previous = sky_tools.encoded((old_rgb + mix*(new-old_rgb))/scale)
+    return match_water_horizon(display, previous, scale)
 
 
 def bake(assets, output, clouds):
