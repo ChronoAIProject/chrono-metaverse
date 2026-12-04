@@ -53,7 +53,18 @@ def field_geometry(field, project, datum):
         grass += wear * ([119, 104, 67] - grass) * .83
     # The shared scan carries the blades. glTF vertex colors multiply it in linear light.
     linear = lambda rgb: ((np.asarray(rgb)/255 + .055)/1.055)**2.4
-    tint = np.clip(linear(grass) / linear(SCAN_RGB) * turf_wear(xz) ** (.74 - .27 * coverage), 0, 1)
+    # Short, regularly cut playing turf has less variation in colour than park grass.
+    # Vary the direction with each pitch and taper the cut passes at the headlands.
+    width, length = np.linalg.norm(wide), np.linalg.norm(long)
+    across_m, along_m = metres.T
+    travel, lateral = (along_m, across_m) if field.get('wickets') else (across_m, along_m)
+    edge = np.minimum.reduce((across_m, along_m, width-across_m, length-along_m))
+    headland = np.clip((edge - 2) / 8, 0, 1)
+    bend = .48 * np.sin(travel / 24) + .22 * np.sin(lateral / 16 + travel / 43)
+    cut = np.sin(np.pi * (lateral + bend) / 5.7)
+    pass_light = 1 + .047 * cut * headland
+    wear = turf_wear(xz) ** (.24 - .10 * coverage)
+    tint = np.clip(linear(grass) / linear(SCAN_RGB) * wear * pass_light[:, None], 0, 1)
     idx = np.arange(rows*cols).reshape(rows, cols)
     a, b, c, d = (q.ravel() for q in (idx[:-1, :-1], idx[:-1, 1:], idx[1:, 1:], idx[1:, :-1]))
     faces = np.vstack((np.column_stack((a,b,c)), np.column_stack((a,c,d))))
