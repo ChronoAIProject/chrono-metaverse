@@ -59,6 +59,28 @@ def sunny_panorama(image, cloud_source, daylight):
     typical = gaussian_filter1d(np.percentile(luminance, 34, axis=1), 16)
     # Broad skylight variations are gentle. Cloud relief is carried separately.
     clear = clear[:, None, :] + (.12 + .24*low_sky)*(luminance-typical[:, None])[:, :, None]
+    azimuth, elevation = np.radians([daylight["azimuth"], daylight["elevation"]])
+    cosine = (np.sin(lat)[:, None]*np.sin(elevation) +
+              np.cos(lat)[:, None]*np.cos(elevation)*np.cos(lon-azimuth))
+    # Perez clear-sky scattering in the horizontal direction (Preetham et al., 1999).
+    # At a given altitude the zenith-dependent factor cancels in the luminance ratio.
+    # Anchor each row to the existing clear sky, retaining the HDR cloud relief separately.
+    turbidity = 2.4
+    gamma = np.arccos(np.clip(cosine, -1, 1))
+    c = 5.3251 - .0227 * turbidity
+    d = .1206 * turbidity - 2.5771
+    e = .3703 - .0670 * turbidity
+    scattering = 1 + c * np.exp(d * gamma) + e * cosine**2
+    ratio = scattering / np.median(scattering, axis=1, keepdims=True)
+    # Compress the solar aureole for display and preserve the registered sun disc.
+    stops = np.clip(np.log2(ratio), -.50, 1.2)
+    clear *= np.exp2(.42 * np.minimum(stops, 0)[:, :, None])
+    # The sunward sky gains nearly neutral scattered light. Blend toward daylight
+    # white so no individual display channel clips into a saturated cyan band.
+    halo = np.clip(stops / 1.2, 0, 1)
+    above_horizon = sky_tools.clouds.smooth_step((altitude + 1) / 10)
+    halo *= (.35 + .65 * above_horizon[:, None])
+    clear += .21 * halo[:, :, None] * (np.array([250., 249., 244.]) - clear)
     # Keep sunlit cloud structure below display white.
     white = 1.08*luminance + 22
     shoulder = 220 + 35 * -np.expm1(-np.maximum(white-220, 0)/22)
@@ -72,9 +94,6 @@ def sunny_panorama(image, cloud_source, daylight):
     sunny += cloud * relief[:, :, None]
     # Resolve the star and near-disc glare from their registered direction.
     # Bright cloud masses elsewhere carry the shape of this one cloud field.
-    azimuth, elevation = np.radians([daylight["azimuth"], daylight["elevation"]])
-    cosine = (np.sin(lat)[:, None]*np.sin(elevation) +
-              np.cos(lat)[:, None]*np.cos(elevation)*np.cos(lon-azimuth))
     radius = np.rad2deg(np.arccos(np.clip(cosine, -1, 1)))
     sun = (1-sky_tools.clouds.smooth_step((radius-.7)/3.5))[:, :, None]
     sunny += sun*(np.maximum(rgb,sunny)-sunny)
