@@ -134,24 +134,43 @@
         "heading": 18.454586711764804,
         "sources": [
           {
-            "urlTemplate": "https://www.onemap.gov.sg/maps/tiles/OrthoJPG/{z}/{x}/{y}.png",
-            "attribution": "Map Data © 2026 SLA / OneMap",
-            "page": "https://www.onemap.gov.sg/",
-            "minZoom": 16,
-            "maxZoom": 18,
+            "attribution": "Esri World Imagery (Wayback 2023-06-29) · Esri, Maxar, Earthstar Geographics, GIS User Community",
             "bounds": [
-              103.85,
-              1.278,
-              103.8647,
-              1.2918
-            ]
+              103.86474608,
+              1.25234166,
+              103.90869142,
+              1.30725963
+            ],
+            "page": "https://www.arcgis.com/home/item.html?id=992178c4e2cb416384dfb6339de5ac7a",
+            "minZoom": 15,
+            "maxZoom": 19,
+            "urlTemplate": "https://wayback.maptiles.arcgis.com/arcgis/rest/services/World_Imagery/WMTS/1.0.0/default028mm/MapServer/tile/47963/{z}/{y}/{x}"
           },
           {
-            "urlTemplate": "https://clarity.maptiles.arcgis.com/arcgis/rest/services/World_Imagery/MapServer/tile/{z}/{y}/{x}",
+            "attribution": "Map Data © 2026 SLA / OneMap",
+            "bounds": [
+              103.78,
+              1.22,
+              103.93,
+              1.38
+            ],
+            "delivery": "server",
+            "license": {
+              "label": "OneMap 使用条款",
+              "url": "https://www.onemap.gov.sg/termsofuse"
+            },
+            "logo": "https://www.onemap.gov.sg/web-assets/images/logo/om_logo_round@2x.png",
+            "maxZoom": 20,
+            "minZoom": 12,
+            "page": "https://www.onemap.gov.sg/",
+            "urlTemplate": "https://www.onemap.gov.sg/maps/tiles/OrthoJPG/{z}/{x}/{y}.png"
+          },
+          {
             "attribution": "Esri World Imagery (Clarity) · Esri, Vantor, Earthstar Geographics, IGN, GIS User Community",
-            "page": "https://www.arcgis.com/home/item.html?id=ab399b847323487dba26809bf11ea91a",
+            "maxZoom": 13,
             "minZoom": 0,
-            "maxZoom": 13
+            "page": "https://www.arcgis.com/home/item.html?id=ab399b847323487dba26809bf11ea91a",
+            "urlTemplate": "https://clarity.maptiles.arcgis.com/arcgis/rest/services/World_Imagery/MapServer/tile/{z}/{y}/{x}"
           }
         ],
         "turfDetailCoverage": {"rect": [0.7884665415030538, 0.4964061243541089, 0.7884905181539523, 0.49643026251366096], "texture": "9d8b9e07a3d6b57534dab6b8cc9bafb1ab4255814dafd27b3694237b6da8fc12", "lawnChannel": "green", "reflectanceScale": [1, 1.01153, 0.466516]},
