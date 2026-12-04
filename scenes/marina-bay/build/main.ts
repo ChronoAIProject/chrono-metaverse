@@ -972,7 +972,8 @@ export default function build(base: BuildBase, kit: Kit) {
   const podiumFinishes = readFacadeFinishes('financial-district-podiums');
   const facadeFinishes = ['district-skylight/survey', 'financial-facade-exposure', 'waterfront-facade-daylight', 'sands-daylight/survey', 'sands-daylight/garden-balconies', 'sands-daylight/skypark-coping', 'financial-skyline-tones', 'waterfront-daylight-contrast', 'bayfront-daylight-materials', 'west-bay-daylight-atlas'].map(readFacadeFinishes);
   const waterfrontShade = readFacadeFinishes('west-waterfront-shade');
-  facadeFinishes.push(podiumFinishes, waterfrontShade);
+  const financialGlass = readFacadeFinishes('financial-glass-tints');
+  facadeFinishes.push(podiumFinishes, waterfrontShade, financialGlass);
   const capture: { sky: unknown; compatibleSkies?: unknown[]; buildings: { entityId: string; source: string; output: string }[] } = JSON.parse(
     readFileSync(new URL('../references/west-waterfront-reflections/capture.json', import.meta.url), 'utf8'),
   );
@@ -988,7 +989,7 @@ export default function build(base: BuildBase, kit: Kit) {
     .filter(entity => reflections.has(entity.entityId))
     .map(entity => [entity.entityId, entity]));
   const savedFinishAssets = new Map(base.entities
-    .filter(entity => podiumFinishes.has(entity.entityId) || waterfrontShade.has(entity.entityId))
+    .filter(entity => podiumFinishes.has(entity.entityId) || waterfrontShade.has(entity.entityId) || financialGlass.has(entity.entityId))
     .map(entity => [entity.entityId, entity.assetHash]));
   if (environment && surroundings) {
     const saved = base.entities.find(entity => entity.entityId === 'bay.southern-coastal-relief');
