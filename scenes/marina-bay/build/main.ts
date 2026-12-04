@@ -358,8 +358,12 @@ function bayDaylight(saved: EntityBody | undefined, configured: EntityBody | nul
     'd7538511f26c40e4a32424cf8d9eca1f1c9e151daca1e3b607444b837a333419',
     'ed15daa79ace156cf0db282fbeddbff900882d7253580f6e1705e57fd8822400',
   ];
+  const riverfrontSky = JSON.parse(readFileSync(
+    new URL('../references/waterfront-before-riverfront-skylight.json', import.meta.url), 'utf8',
+  ));
   const presets = [
-    JSON.parse(readFileSync(new URL('../references/waterfront-before-riverfront-skylight.json', import.meta.url), 'utf8')),
+    riverfrontSky,
+    { ...riverfrontSky, daylight: { ...riverfrontSky.daylight, directFraction: 0.66 } },
     JSON.parse(readFileSync(new URL('../references/waterfront-before-city-bounce.json', import.meta.url), 'utf8')),
     JSON.parse(readFileSync(new URL('../references/waterfront-before-city-fill.json', import.meta.url), 'utf8')),
     JSON.parse(readFileSync(new URL('../references/waterfront-before-sunlit-facades.json', import.meta.url), 'utf8')),
