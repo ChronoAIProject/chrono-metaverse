@@ -10,5 +10,6 @@
     1.28017
   ],
   "maskPixels": 2048,
-  "sampling": "Rasterized in EPSG:3857. Set coverage to zero within 80 metres of mapped land, reaching full coverage 250 metres offshore. RMS slope 0.12 is a moderate-wind approximation."
+  "sampling": "Rasterized in EPSG:3857. Set coverage to zero within 80 metres of mapped land, reaching full coverage 250 metres offshore. RMS slope 0.12 is a moderate-wind approximation.",
+  "anchorage": "Red retains the mapped ocean coverage. Green retains photographic contrast outside the modeled Eastern Anchorage. Blend distance is estimated from the wide view, starting 1 km from the hull enclosing the surveyed vessel positions and finishing at 1.8 km."
 }

@@ -14,6 +14,7 @@ export class OffshoreWater {
     oceanMask: { value: null as THREE.Texture | null },
     oceanSky: { value: null as THREE.Texture | null },
     oceanReflectance: { value: null as THREE.Texture | null },
+    oceanPhotoChannel: { value: 0 },
     oceanReady: { value: 0 },
     oceanRoughness: { value: 0 },
     oceanSkyLod: { value: 0 },
@@ -24,6 +25,7 @@ export class OffshoreWater {
     private readonly config: Coverage,
     load: (hash: string) => Promise<THREE.Texture>,
   ) {
+    this.uniforms.oceanPhotoChannel.value = config.photoChannel === 'green' ? 1 : 0;
     this.uniforms.oceanRoughness.value = Math.cbrt(config.rmsSlope / 6);
     const table = new THREE.TextureLoader().loadAsync(reflectanceUrl).then((texture) => {
       if (this.disposed) {
@@ -78,7 +80,7 @@ export class OffshoreWater {
 
 export const offshoreSamplers = /* glsl */ `
   uniform sampler2D oceanMask, oceanSky, oceanReflectance;
-  uniform float oceanReady, oceanRoughness, oceanSkyLod;
+  uniform float oceanPhotoChannel, oceanReady, oceanRoughness, oceanSkyLod;
 `;
 
 export const offshoreRadiance = /* glsl */ `
@@ -100,7 +102,12 @@ export const offshoreRadiance = /* glsl */ `
 export const offshoreLight = /* glsl */ `
   if (oceanReady > 0.0 && path > 1800.0 && all(greaterThanEqual(oceanUv,vec2(0))) &&
       all(lessThanEqual(oceanUv,vec2(1)))) {
-    float coverage = texture2D(oceanMask,oceanUv).r * smoothstep(1800.0,4000.0,path) * groundAirStrength;
+    vec2 mask = texture2D(oceanMask,oceanUv).rg;
+    // In a surveyed anchorage, modeled hulls replace the vessels in the imagery.
+    // Legacy grayscale maps have equal channels and retain the full photographic detail.
+    float modeled = max(0.0,mask.r-mask.g) * oceanPhotoChannel;
+    float fade = mix(smoothstep(1800.0,4000.0,path),smoothstep(1800.0,2400.0,path),modeled);
+    float coverage = mask.r * fade * groundAirStrength;
     if (coverage > 0.0) {
       float cosine = clamp(-ray.y,0.0,1.0);
       vec3 sea = openSeaRadiance(vec3(ray.x,cosine,ray.z),cosine,vec3(0.03190,0.09084,0.08650));
@@ -110,7 +117,7 @@ export const offshoreLight = /* glsl */ `
         const vec3 luma = vec3(0.2126,0.7152,0.0722);
         float localMean = dot(texture2D(map,vMapUv,3.0).rgb,luma);
         float detail = dot(diffuseColor.rgb,luma) - localMean;
-        sea *= clamp(1.0 + detail / max(localMean,0.015),0.55,1.55);
+        sea *= mix(clamp(1.0 + detail / max(localMean,0.015),0.55,1.55),1.0,modeled);
       #endif
       gl_FragColor.rgb = mix(gl_FragColor.rgb,sea,coverage);
     }

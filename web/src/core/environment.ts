@@ -92,6 +92,8 @@ export interface GeographicMap extends GeographicReference {
   };
   /** Ocean coverage in normalized Web Mercator coordinates, north-west origin. */
   readonly offshore?: MapCoverage & {
+    /** Green records the sea coverage that retains photographic luminance detail. */
+    readonly photoChannel?: 'green';
     readonly rmsSlope: number;
   };
   readonly surfaceDetail?: 'urban';
@@ -398,7 +400,11 @@ export function environmentOf(entity: EntityBody): Environment | null {
     const oceanCoverage = mapCoverage(offshore, entity);
     const ocean =
       oceanCoverage && finite(offshore?.rmsSlope, 0.001, 1)
-        ? { ...oceanCoverage, rmsSlope: offshore.rmsSlope }
+        ? {
+            ...oceanCoverage,
+            rmsSlope: offshore.rmsSlope,
+            ...(offshore.photoChannel === 'green' ? { photoChannel: 'green' as const } : {}),
+          }
         : undefined;
     const field = record(value.marineAir);
     const center = field?.center;
