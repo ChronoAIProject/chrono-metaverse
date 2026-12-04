@@ -112,7 +112,12 @@ export class VectorContentItem {
         if (!this.groundMaterials.has(material))
           this.groundMaterials.set(
             material,
-            groundSurfaceMaterial(material, config.paverGrain, config.paverWeatheringStops),
+            groundSurfaceMaterial(
+              material,
+              config.paverGrain,
+              config.paverWeatheringStops,
+              surfaces?.paverFaceDampness,
+            ),
           );
       }
     if (surfaces?.groundAir)

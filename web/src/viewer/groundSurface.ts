@@ -12,6 +12,7 @@ export function groundSurfaceMaterial(
   kind: GroundLayer['material'],
   paverGrain = 1,
   weatheringStops = 0,
+  faceDampness = 0.68,
 ) {
   const turf = kind === 'turf';
   const loader = new THREE.TextureLoader();
@@ -73,6 +74,10 @@ export function groundSurfaceMaterial(
     (adjustGrain ? ':stone-grain' : '') +
     (weathered ? ':weathering' : '');
   material.onBeforeCompile = (shader) => {
+    if (!turf) {
+      shader.uniforms.paverFaceDampness = { value: faceDampness };
+      shader.fragmentShader = 'uniform float paverFaceDampness;\n' + shader.fragmentShader;
+    }
     if (weathered) {
       shader.uniforms.paverWeatheringStops = { value: weatheringStops };
       shader.fragmentShader = 'uniform float paverWeatheringStops;\n' + shader.fragmentShader;
@@ -166,7 +171,7 @@ export function groundSurfaceMaterial(
       float moisture=surfaceField(pavingMeters*0.13)*0.72+surfaceField(pavingMeters*0.38)*0.28;
       // A joint holds more water only within a damp stretch of paving.
       float wetArea=smoothstep(0.42,0.77,moisture);
-      float damp=wetArea*mix(0.68,1.0,retention);
+      float damp=wetArea*mix(paverFaceDampness,1.0,retention);
       float film=damp*smoothstep(0.28,0.84,retention);
       vec2 slope=(props.rg*2.0-1.0)*(1.0-0.65*film);
       // 斜视时一个像素覆盖更多细纹，扩大湿石高光以减少闪点。

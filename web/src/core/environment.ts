@@ -96,6 +96,8 @@ export interface GeographicMap extends GeographicReference {
     readonly photoChannel?: 'green';
     readonly rmsSlope: number;
   };
+  /** Damp fraction of a paving face in a wet patch when its retention map is zero. */
+  readonly paverFaceDampness?: number;
   readonly surfaceDetail?: 'urban';
   /** WGS84 hardscape footprints. Each polygon starts with its shell, followed by holes. */
   readonly grassExclusions?: readonly GeographicPolygon[];
@@ -511,6 +513,9 @@ export function environmentOf(entity: EntityBody): Environment | null {
         : {}),
       ...(vegetationExposure ? { vegetationExposure } : {}),
       ...(turfColorSurvey ? { turfColorSurvey } : {}),
+      ...(finite(value.paverFaceDampness, 0, 1)
+        ? { paverFaceDampness: value.paverFaceDampness }
+        : {}),
       ...(groundSkyOcclusion ? { groundSkyOcclusion } : {}),
       ...(rippleShelter ? { rippleShelter } : {}),
       ...(exclusions ? { grassExclusions: exclusions } : {}),
