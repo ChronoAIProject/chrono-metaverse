@@ -43,6 +43,39 @@
       "stops": 1.45,
       "preserveHighlights": true,
       "output": "9f2ded4d4230b9d7fbcebe396b673a7a1abf4479bddd2f64b5e1614bd8ec5c7e"
+    },
+    {
+      "entityId": "bay.293a603d-a48e-4903-9a86-539d82fe969a",
+      "source": "99adf6d5d4592b9c91a91f7ea62246be26a9b3454e7df74271922ca08f99c531",
+      "label": "REPUBLIC PLAZA",
+      "materials": [
+        "dc2400812"
+      ],
+      "stops": 1.25,
+      "preserveHighlights": true,
+      "output": "5daae95a5249a4b9661bf36cd776d6b3e690dd43af9540eb891ccff90cb65cf7"
+    },
+    {
+      "entityId": "bay.4345937a-f8cc-4025-b8ea-54c7f53b5f48",
+      "source": "30e3a3eb6d0419e39dfcf601a03226418f5111cb0819f165c73cb6320a0b2fe4",
+      "label": "SINGAPORE LAND TOWER",
+      "materials": [
+        "Singapore Land Tower coated curtain wall"
+      ],
+      "stops": 1.05,
+      "preserveHighlights": true,
+      "output": "0cce9b715bd58684fce7632b534548fd44d8461388410d2e0220f8512e18767a"
+    },
+    {
+      "entityId": "bay.d1096fc0-096d-4149-877b-1bab0d37f70c",
+      "source": "c0c89ad455329db182cd2c6a631239e484899405ecdafa2ab6e0238d0835fdaf",
+      "label": "TUNG CENTRE",
+      "materials": [
+        "Tung Centre bay-facing office glazing"
+      ],
+      "stops": 1.15,
+      "preserveHighlights": true,
+      "output": "932d87076ae8e4b4176f7fd08a8507ab06533a0e63c049fd0cb8f993ba2c0c9e"
     }
   ]
 }
