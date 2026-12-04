@@ -327,6 +327,7 @@ function bayDaylight(saved: EntityBody | undefined, configured: EntityBody | nul
     'ed15daa79ace156cf0db282fbeddbff900882d7253580f6e1705e57fd8822400',
   ];
   const presets = [
+    JSON.parse(readFileSync(new URL('../references/waterfront-before-sunlit-ground.json', import.meta.url), 'utf8')),
     JSON.parse(readFileSync(new URL('../references/waterfront-before-inner-bay-cumulus.json', import.meta.url), 'utf8')),
     JSON.parse(readFileSync(new URL('../references/waterfront-before-open-cumulus.json', import.meta.url), 'utf8')),
     JSON.parse(readFileSync(new URL('../references/waterfront-before-strait-clearing.json', import.meta.url), 'utf8')),
@@ -769,7 +770,7 @@ export default function build(base: BuildBase, kit: Kit) {
     entities.push(JSON.parse(
       readFileSync(new URL('./port-quays.json', import.meta.url), 'utf8'),
     ));
-    for (const file of ['tanjong-pagar-quay', 'south-bay-promenade-edge', 'east-peninsula-low-canopy', 'fort-canning-hillside-canopy']) {
+    for (const file of ['tanjong-pagar-quay', 'south-bay-promenade-edge', 'esplanade-west-promenade-edge', 'east-peninsula-low-canopy', 'fort-canning-hillside-canopy']) {
       const addition: EntityBody = JSON.parse(
         readFileSync(new URL('./' + file + '.json', import.meta.url), 'utf8'),
       );

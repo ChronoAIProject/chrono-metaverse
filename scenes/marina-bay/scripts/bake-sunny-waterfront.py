@@ -79,7 +79,7 @@ def bake(assets, output, morning, clouds):
     save_daylight(assets, output, original, display, sky)
 
 
-def save_daylight(assets, output, original, display, sky):
+def save_daylight(assets, output, original, display, sky, sunlit_ground=None):
     def store(image, suffix, **options):
         stream = io.BytesIO()
         image.save(stream, format="JPEG" if suffix == ".jpeg" else "PNG", **options)
@@ -108,7 +108,19 @@ def save_daylight(assets, output, original, display, sky):
             probe = sky_tools.clouds.diffuse_probe
             delta = np.asarray(probe(after/irradiance))-probe(before/irradiance)
             day = sky["daylight"]
-            day["diffuseProbe"] = (np.asarray(day["diffuseProbe"])+delta).round(7).tolist()
+            coefficients = (np.asarray(day["diffuseProbe"]) + delta).reshape(9, 3)
+            if sunlit_ground is not None:
+                # The lower hemisphere already reflects diffuse skylight. Add the
+                # sunlight returned by the ground in the probe's diffuse-light units.
+                fraction = day["directFraction"]
+                sun = np.array(day["sunColor"])
+                sun /= sun @ sky_tools.clouds.LUMA
+                scale = (np.array(day["skyColor"]) @ sky_tools.clouds.LUMA) * fraction / (1 - fraction)
+                incoming = np.array(sunlit_ground) * sun * scale / np.pi
+                # A uniform lower hemisphere contributes only these two SH coefficients.
+                coefficients[0] += (2 * np.pi * .282095) * incoming
+                coefficients[1] -= (np.pi * .488603) * incoming
+            day["diffuseProbe"] = coefficients.round(7).ravel().tolist()
     layer = json.loads((SCENE/'build/regional-cloud-light.json').read_text())["props"]["cloudLayer"]
     env = json.loads((SCENE/'build/environment.json').read_text())["props"]["environment"]
     height = layer["center"][1] - env["cameraArea"]["floor"]

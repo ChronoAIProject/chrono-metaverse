@@ -33,13 +33,13 @@ def world_frame(coords, reference):
     return (ecef-origin) @ basis.T + reference['origin']
 
 
-def basin_edge():
+def basin_edge(runs=RUNS):
     survey = json.loads((ROOT/'references/reservoir-wind/shoreline.geojson').read_bytes())
     water = shapely.union_all([shape(f['geometry']).buffer(0) for f in survey['features']
                               if f['properties']['class'] == 'lake'])
     basin = next(poly for poly in shapely.get_parts(water) if poly.contains(Point(103.8555, 1.2848)))
     ring = np.array(shapely.orient_polygons(basin, exterior_cw=True).exterior.coords)[:-1]
-    for start, end in RUNS:
+    for start, end in runs:
         first, last = [(np.square(ring - endpoint).sum(axis=1)).argmin() for endpoint in (start, end)]
         sequence = ring[(first + np.arange((last-first) % len(ring)+1)) % len(ring)]
         if np.ptp(sequence[:, 0]) > .005 or np.max(np.abs(sequence[[0,-1]]-[start,end])) > .000002:
@@ -47,7 +47,9 @@ def basin_edge():
         yield sequence
 
 
-def build(output):
+def build(output, bank='south'):
+    esplanade = bank == 'esplanade'
+    runs = [((103.8546127, 1.2888697), (103.8563132, 1.2888376))] if esplanade else RUNS
     reference = json.loads((ROOT/'build/environment.json').read_bytes())['props']['environment']['map']
     stone = Image.open(ROOT/'references/coastal-finishes/dressed-granite-colour.jpg').convert('RGB')
     stone.thumbnail((512,512))
@@ -59,10 +61,16 @@ def build(output):
                            metallicFactor=0, roughnessFactor=.85)
     vertices, faces, uvs, colors = [], [], [], []
     length = 0.0
-    for run in basin_edge():
+    for run in basin_edge(runs):
         positions = world_frame(run, reference)
         # Break long spans for a gradual wet line and infrequent darker repairs.
         lengths = np.r_[0,np.cumsum(np.linalg.norm(np.diff(positions[:,[0,2]],axis=0),axis=1))]
+        if esplanade:
+            # Start beyond the Jubilee Bridge landing and stop at the existing quay.
+            start, end = 26.0, lengths[-1] - 3.5
+            knots = np.r_[start, lengths[(lengths > start) & (lengths < end)], end]
+            positions = np.column_stack([np.interp(knots, lengths, axis) for axis in positions.T])
+            lengths = knots - start
         distances = np.unique(np.r_[lengths,np.arange(0,lengths[-1],2.6)])
         xyz = np.column_stack([np.interp(distances,lengths,col) for col in positions.T])
         plan = xyz[:,[0,2]]
@@ -109,7 +117,7 @@ def build(output):
     anchor[1] = low[1]
     mesh.apply_translation(-anchor)
     scene = trimesh.Scene()
-    scene.add_geometry(mesh, geom_name='Promontory and waterfront granite edge')
+    scene.add_geometry(mesh, geom_name='Esplanade promenade' if esplanade else 'Promontory and waterfront granite edge')
     blob=scene.export(file_type='glb',include_normals=True)
     digest=hashlib.sha256(blob).hexdigest()
     output.mkdir(exist_ok=True, parents=True)
@@ -119,6 +127,8 @@ def build(output):
           'assetHash':digest,'bounds':{'min':low.tolist(),'max':high.tolist()},
           'props':{'background':True,'依据':'水边取自场景水库轮廓，岸高、压顶和湿石色带为场景估值。',
                    'attribution':'© OpenStreetMap contributors (ODbL). Stone scan from the scene coastal finishes.'}}
+    if esplanade:
+        body.update(entityId='bay.esplanade-west-promenade-edge', label='滨海艺术中心 · 西侧临水步道石岸')
     (output/'entity.json').write_text(json.dumps(body,ensure_ascii=False,indent=2)+'\n')
     print(round(length),len(faces),len(blob),digest)
 
@@ -126,4 +136,6 @@ def build(output):
 if __name__ == '__main__':
     parser=argparse.ArgumentParser(description=__doc__)
     parser.add_argument('output',type=Path)
-    build(parser.parse_args().output)
+    parser.add_argument('--bank', choices=('south', 'esplanade'), default='south')
+    args = parser.parse_args()
+    build(args.output, args.bank)
