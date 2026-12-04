@@ -302,7 +302,7 @@ function withPromontoryLawns(surroundings: EntityBody, environment: EntityBody |
 function bayDaylight(saved: EntityBody | undefined, configured: EntityBody | null): EntityBody | null {
   if (!saved || !configured) return saved ?? configured;
   const environment = saved.props?.environment as { sky?: Record<string, unknown> } | undefined;
-  const target = configured.props?.environment as { sky?: { texture: string; radiance?: { texture: string; waterTexture?: string } } } | undefined;
+  const target = configured.props?.environment as { sky?: { texture: string; cloudDriftRate?: number; radiance?: { texture: string; waterTexture?: string } } } | undefined;
   if (!environment?.sky || !target?.sky) return saved;
   // Some saved copies carry the fair-weather texture with the preceding stock credit.
   if (isDeepStrictEqual(environment.sky, target.sky)) {
@@ -361,7 +361,9 @@ function bayDaylight(saved: EntityBody | undefined, configured: EntityBody | nul
   const riverfrontSky = JSON.parse(readFileSync(
     new URL('../references/waterfront-before-riverfront-skylight.json', import.meta.url), 'utf8',
   ));
+  const { cloudDriftRate: _drift, ...staticClearSky } = target.sky;
   const presets = [
+    staticClearSky,
     riverfrontSky,
     { ...riverfrontSky, daylight: { ...riverfrontSky.daylight, directFraction: 0.66 } },
     JSON.parse(readFileSync(new URL('../references/waterfront-before-city-bounce.json', import.meta.url), 'utf8')),

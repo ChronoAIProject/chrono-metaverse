@@ -707,6 +707,7 @@ export class SceneView {
       this.camera,
       globe,
       this.drawScale.allowsExtraMapDetail,
+      this.reducedMotion.matches || document.hidden ? undefined : now,
     );
     this.externalContent.update(this.camera);
     this.updateBackgroundViews();
