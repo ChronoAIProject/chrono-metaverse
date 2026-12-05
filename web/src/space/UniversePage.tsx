@@ -568,12 +568,12 @@ export function UniversePage({
   const ceiling = useMemo(() => {
     let top: number | null = null;
     states.forEach((state, index) => {
-      const h = state.scene ? ceilingCutHeight(state.scene) : null;
+      const h = state.scene ? ceilingCutHeight(state.scene, mode) : null;
       const placed = h === null ? null : h + (placements[index]?.offset[1] ?? 0) * 0.05;
       if (placed !== null) top = top === null ? placed : Math.max(top, placed);
     });
     return top;
-  }, [states, placements]);
+  }, [states, placements, mode]);
   const cutHeight = effectiveCutHeight(cutChoice, defaultCutHeight(mode, ceiling, scanCeiling));
 
   if (error !== null && view === null) {
