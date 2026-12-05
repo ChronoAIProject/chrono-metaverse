@@ -1076,6 +1076,45 @@ it('旧天空资源迟到不覆盖新天空或新样式，释放时只清理副�
   expect(hostOf(view).dataset.sky).toBe('ready');
 });
 
+it.each([true, false])('窗景读取六个方形贴图，尺寸不匹配时使用全景（%s）', async (matching) => {
+  const panorama = 'a'.repeat(64);
+  const probe = 'b'.repeat(64);
+  const faces = Array.from({ length: 6 }, (_, i) => i.toString().repeat(64));
+  const load = vi.fn(async (hash: string) => {
+    const image = document.createElement('canvas');
+    image.width = !matching && hash === faces[2] ? 32 : 64;
+    image.height = 64;
+    return new THREE.CanvasTexture(image);
+  });
+  const view = new SceneView(document.createElement('div'), {
+    meshService: inlineMeshService(),
+    loadTexture: load,
+  });
+  views.push(view);
+  const sample = styledContent('extended-full', panorama);
+  const member = sample.members[0]!;
+  const entity = {
+    ...member.view.entities[0]!,
+    textures: [probe, panorama, ...faces],
+    props: {
+      background: true,
+      environment: {
+        version: 1,
+        sky: { texture: panorama, cubeFaces: faces },
+        roomProbe: { texture: probe, intensity: 1 },
+      },
+    },
+  };
+  await view.setContent({
+    ...sample,
+    members: [{ ...member, view: { ...member.view, entities: [entity] } }],
+  });
+  await vi.waitFor(() => expect(hostOf(view).dataset.sky).toBe('ready'));
+  expect(sceneOf(view).background instanceof THREE.CubeTexture).toBe(matching);
+  expect(load.mock.calls.some(([hash]) => hash === panorama)).toBe(!matching);
+  expect(sceneOf(view).environment?.mapping).toBe(THREE.EquirectangularReflectionMapping);
+});
+
 it('组合优先保留可见环境，并从同一成员选择灯光和样式背景', async () => {
   const s = setup();
   const first = styledContent('extended-full').members[0]!;
