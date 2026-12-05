@@ -18,6 +18,16 @@ import type { GeographicMap as MapConfig, TurfColorSurvey } from '../core/enviro
 import { GeographicMap } from './geographicMap';
 import type { GroundAir } from './geographicAir';
 
+let areaLightingReady: Promise<void> | undefined;
+function roomAreaLighting(): Promise<void> {
+  return (areaLightingReady ??= import('three/examples/jsm/lights/RectAreaLightUniformsLib.js')
+    .then(({ RectAreaLightUniformsLib }) => RectAreaLightUniformsLib.init())
+    .catch((error: unknown) => {
+      areaLightingReady = undefined;
+      throw error;
+    }));
+}
+
 export interface MemberSurfaces {
   readonly spaceId: string;
   readonly cloud?: CloudLight;
@@ -48,7 +58,7 @@ export class EnvironmentView {
   private backgroundColor?: string;
   private isCurrent: () => boolean = () => true;
   private yaw = 0;
-  private readonly roomLights: THREE.PointLight[] = [];
+  private readonly roomLights: (THREE.PointLight | THREE.RectAreaLight)[] = [];
   private roomProbe?: THREE.Texture;
   private roomPending?: Promise<THREE.Texture | null>;
   get showsGrid(): boolean {
@@ -262,15 +272,26 @@ export class EnvironmentView {
         }
         if (!hologram && environment.roomProbe?.lamps) {
           for (const lamp of environment.roomProbe.lamps) {
-            const light = new THREE.PointLight(
-              new THREE.Color(...lamp.color),
-              lamp.intensity,
-              lamp.range,
-            );
+            const color = new THREE.Color(...lamp.color);
+            const light =
+              lamp.kind === 'rectangle'
+                ? new THREE.RectAreaLight(color, lamp.intensity, lamp.width, lamp.height)
+                : new THREE.PointLight(color, lamp.intensity, lamp.range);
             light.name = 'Room luminaire';
             light.position.fromArray(placePoint(placement, lamp.position));
-            this.scene.add(light);
             this.roomLights.push(light);
+            if (lamp.kind === 'rectangle') {
+              light.lookAt(...placePoint(placement, lamp.target));
+              void roomAreaLighting()
+                .then(() => {
+                  if (this.roomLights.includes(light)) this.scene.add(light);
+                })
+                .catch(() => {
+                  /* Keep the probe and the other fixtures if the optional chunk fails. */
+                });
+            } else {
+              this.scene.add(light);
+            }
           }
         }
         if (!hologram && environment.roomProbe && this.loadTexture) {

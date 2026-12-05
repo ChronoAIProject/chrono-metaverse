@@ -268,17 +268,42 @@ it('uses an independent interior reflection photograph and clears it when leavin
           lamps: [
             { position: [1, 2.6, 4], color: [1, 0.91, 0.79], intensity: 1.5, range: 5 },
             { position: [0, 0, 0], color: [1, 1, 1], intensity: 1.5, range: -1 },
+            {
+              kind: 'rectangle',
+              position: [1, 2, 4],
+              target: [1, 2, 3],
+              width: 2,
+              height: 1.5,
+              color: [0.7, 0.85, 1],
+              intensity: 1.1,
+            },
+            {
+              kind: 'rectangle',
+              position: [1, 2, 4],
+              target: [1, 2, 4],
+              width: 2,
+              height: 1.5,
+              color: [0.7, 0.85, 1],
+              intensity: 1.1,
+            },
           ],
         },
       },
     },
   };
-  view.setContent(content([interior]));
+  view.setContent(content([interior], 90));
   await vi.waitFor(() => expect(scene.environment).toBeInstanceOf(THREE.Texture));
   expect(scene.background).not.toBe(scene.environment);
   expect(scene.environmentIntensity).toBe(0.32);
   expect(scene.children.filter((o) => o instanceof THREE.PointLight)).toHaveLength(1);
-  expect(scene.getObjectByName('Room luminaire')?.position.toArray()).toEqual([1, 2.6, 4]);
+  expect(scene.getObjectByName('Room luminaire')?.position.toArray()).toEqual([4, 2.6, -1]);
+  await vi.waitFor(() =>
+    expect(scene.children.filter((o) => o instanceof THREE.RectAreaLight)).toHaveLength(1),
+  );
+  const area = scene.children.find((o) => o instanceof THREE.RectAreaLight) as THREE.RectAreaLight;
+  expect([area.width, area.height]).toEqual([2, 1.5]);
+  expect(area.position.toArray()).toEqual([4, 2, -1]);
+  expect(new THREE.Vector3(0, 0, -1).applyQuaternion(area.quaternion).x).toBeCloseTo(-1);
   expect(view.showsGrid).toBe(false);
   view.setContent(content([]));
   expect(scene.environment).toBeNull();
