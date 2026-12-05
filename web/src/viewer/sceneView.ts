@@ -1420,7 +1420,7 @@ export class SceneView {
           glass: boolean;
           background: boolean;
           varyOrigin: boolean;
-          polished: boolean;
+          reflectionSurface: string | true | undefined;
           styleLook?: StyleLook;
           kind: 'structure' | 'object';
           items: { entity: EntityBody; matrix: THREE.Matrix4 }[];
@@ -1438,18 +1438,20 @@ export class SceneView {
         );
         const kind = entity.kind === 'structure' ? 'structure' : 'object';
         const varyOrigin = background && entity.props?.varyTextureOrigin === true;
-        const polished =
-          entity.props?.polishedFloorReflection === true &&
-          !glass &&
-          !background &&
-          !styleLook?.hologram;
-        const batchKey = `${key}|${glass}|${background}|${varyOrigin}|${kind}|${styleLookKey(styleLook)}|${JSON.stringify(entity.props?.backgroundView ?? null)}|${entity === broadcast?.mirror}|${polished ? entity.entityId : ''}`;
+        const topTexture = entity.props?.planarReflectionTexture;
+        const reflectionSurface =
+          glass || background || styleLook?.hologram
+            ? undefined
+            : typeof topTexture === 'string'
+              ? topTexture
+              : entity.props?.polishedFloorReflection === true || undefined;
+        const batchKey = `${key}|${glass}|${background}|${varyOrigin}|${kind}|${styleLookKey(styleLook)}|${JSON.stringify(entity.props?.backgroundView ?? null)}|${entity === broadcast?.mirror}|${reflectionSurface ? entity.entityId : ''}`;
         const batch = batches.get(batchKey) ?? {
           key,
           glass,
           background,
           varyOrigin,
-          polished,
+          reflectionSurface,
           styleLook,
           kind,
           items: [],
@@ -1464,7 +1466,15 @@ export class SceneView {
           warnings.push(...built.warnings.map((w) => `${item.entity.entityId}：${w}`));
         }
         if (built.geometry.index === null || built.geometry.index.count === 0) continue;
-        const polished = batch.polished && built.materials.length === 1;
+        const reflectionIndex =
+          typeof batch.reflectionSurface === 'string'
+            ? built.materials.findIndex(
+                (m) => isTextureMaterial(m) && m.texture === batch.reflectionSurface,
+              )
+            : batch.reflectionSurface && built.materials.length === 1
+              ? 0
+              : -1;
+        const polished = reflectionIndex >= 0;
         const materials = built.materials.map((m) =>
           polished
             ? createShapeMaterial(m, false, this.materialContext, batch.styleLook, batch.kind)
@@ -1510,7 +1520,11 @@ export class SceneView {
         };
         if (polished) {
           mesh.userData.sharedMaterial = false;
-          addPolishedFloorReflection(mesh, [this.overlay, this.visualLayer, this.grid]);
+          addPolishedFloorReflection(
+            mesh,
+            [this.overlay, this.visualLayer, this.grid],
+            reflectionIndex,
+          );
         }
         mesh.name = batch.items.map((item) => item.entity.entityId).join(',');
         if (batch.glass) mesh.renderOrder = 2;

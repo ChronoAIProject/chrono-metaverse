@@ -2,8 +2,12 @@ import * as THREE from 'three';
 import { Reflector } from 'three/examples/jsm/objects/Reflector.js';
 
 /** Capture above a horizontal slab. The regular PBR shader applies its own Fresnel and stone roughness. */
-export function addPolishedFloorReflection(mesh: THREE.Mesh, overlays: THREE.Object3D[]): void {
-  const material = Array.isArray(mesh.material) ? mesh.material[0] : mesh.material;
+export function addPolishedFloorReflection(
+  mesh: THREE.Mesh,
+  overlays: THREE.Object3D[],
+  materialIndex = 0,
+): void {
+  const material = Array.isArray(mesh.material) ? mesh.material[materialIndex] : mesh.material;
   if (!(material instanceof THREE.MeshStandardMaterial)) return;
 
   const mirror = new Reflector(undefined, { textureWidth: 1, textureHeight: 1, multisample: 0 });
@@ -16,12 +20,29 @@ export function addPolishedFloorReflection(mesh: THREE.Mesh, overlays: THREE.Obj
   const ready = { value: 0 };
   const visible = overlays.map((o) => o.visible);
   const bounds = new THREE.Box3();
+  const localBounds = new THREE.Box3();
+  const vertex = new THREE.Vector3();
+  // A selected top can share an entity with taller fittings or an apron.
+  if (Array.isArray(mesh.material) && mesh.material.length > 1) {
+    const geometry = mesh.geometry;
+    const positions = geometry.getAttribute('position');
+    for (const group of geometry.groups) {
+      if (group.materialIndex !== materialIndex) continue;
+      for (let i = group.start; i < group.start + group.count; i++) {
+        const index = geometry.index?.getX(i) ?? i;
+        localBounds.expandByPoint(vertex.fromBufferAttribute(positions, index));
+      }
+    }
+  }
+  if (localBounds.isEmpty()) {
+    mesh.geometry.computeBoundingBox();
+    localBounds.copy(mesh.geometry.boundingBox!);
+  }
   const inverseMirror = new THREE.Matrix4();
   const lastView = new THREE.Matrix4();
   const lastProjection = new THREE.Matrix4();
   let lastDraw = -Infinity;
   let lastHeight = Infinity;
-  mesh.geometry.computeBoundingBox();
   const compile = material.onBeforeCompile.bind(material);
   material.onBeforeCompile = (shader, renderer) => {
     compile(shader, renderer);
@@ -60,8 +81,12 @@ export function addPolishedFloorReflection(mesh: THREE.Mesh, overlays: THREE.Obj
   material.customProgramCacheKey = () => 'polished-floor-planar';
   mesh.onBeforeRender = (renderer, scene, camera, geometry, surface, group) => {
     // Only refresh during the main draw. Reflection and picking passes may draw other slabs.
-    if (renderer.getRenderTarget() || renderer.xr.isPresenting) return;
-    bounds.copy(mesh.geometry.boundingBox!).applyMatrix4(mesh.matrixWorld);
+    if (renderer.getRenderTarget() || renderer.xr.isPresenting) {
+      ready.value = 0;
+      return;
+    }
+    if (surface !== material) return;
+    bounds.copy(localBounds).applyMatrix4(mesh.matrixWorld);
     mirror.position.y = bounds.max.y;
     ready.value = Number(camera.matrixWorld.elements[13]! > mirror.position.y);
     if (!ready.value) return;
