@@ -193,7 +193,7 @@ export function PreviewPage({
     };
   }, [scene, mode, style, explicitMode, activeStyle, scan, scanHash]);
   const heights = useMemo(() => (scene ? sceneHeightRange(scene) : { min: 0, max: 3 }), [scene]);
-  const ceiling = useMemo(() => (scene ? ceilingCutHeight(scene) : null), [scene]);
+  const ceiling = useMemo(() => (scene ? ceilingCutHeight(scene, mode) : null), [scene, mode]);
   const cutHeight = effectiveCutHeight(cutChoice, defaultCutHeight(mode, ceiling, scanCeiling));
 
   if (token === null) {

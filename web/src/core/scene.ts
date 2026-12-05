@@ -541,13 +541,26 @@ export const CEILING_CUT_MARGIN = 0.05;
  * {@link CEILING_CUT_MARGIN}，让原始视图里扫描的天花板切干净，优化视图里墙几乎完整。
  * 没有结构墙时（例如还没重建、只有扫描）返回 null，由调用方用 {@link FALLBACK_CUT_HEIGHT}。
  */
-export function ceilingCutHeight(scene: SceneDocument): number | null {
+export function ceilingCutHeight(scene: SceneDocument, mode?: ViewMode): number | null {
+  // A modelled ceiling can opt in to being visible at the default indoor viewing height.
+  // Raw scans retain the existing wall/scan cut and the slider can still cut below it.
+  let ceilingTop: number | null = null;
   const tops: number[] = [];
   for (const entity of scene.entities) {
     if (entity.kind !== 'structure' || !entity.bounds || isBackgroundEntity(entity)) continue;
     const { min, max } = entity.bounds;
+    if (
+      mode &&
+      mode !== 'raw' &&
+      entity.layer === 'rebuilt' &&
+      entity.props?.structure === 'ceiling' &&
+      entity.props?.defaultCutaway === 'above'
+    ) {
+      ceilingTop = Math.max(ceilingTop ?? -Infinity, max[1]);
+    }
     if (max[1] - min[1] > 1.5) tops.push(max[1]);
   }
+  if (ceilingTop !== null) return ceilingTop + 0.002;
   if (tops.length === 0) return null;
   tops.sort((a, b) => a - b);
   const mid = tops.length >> 1;

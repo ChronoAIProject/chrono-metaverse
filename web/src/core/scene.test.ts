@@ -174,6 +174,17 @@ describe('三种视图', () => {
       ),
     ).toBeCloseTo(2.85 - CEILING_CUT_MARGIN, 5);
     expect(ceilingCutHeight(doc([floor, wall('low', 1.2)]))).toBeNull();
+    const interior = doc([
+      wall('wall', 2.8),
+      {
+        ...wall('grid', 3.185),
+        bounds: { min: [0, 2.74, 0], max: [4, 3.185, 7] },
+        props: { structure: 'ceiling', defaultCutaway: 'above' },
+      },
+    ]);
+    expect(ceilingCutHeight(interior, 'optimized')).toBeCloseTo(3.187);
+    expect(ceilingCutHeight(interior, 'extended')).toBeCloseTo(3.187);
+    expect(ceilingCutHeight(interior, 'raw')).toBeCloseTo(2.75);
     expect(ceilingCutHeight(doc([]))).toBeNull();
   });
 
