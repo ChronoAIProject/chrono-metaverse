@@ -448,6 +448,16 @@ it('`VE-P12-03`：三类连接双向聚焦变换后的公开锚点，成员取�
             shape: { type: 'box', size: [2, 2, 4], transform: { position: [1, 0, 2] } },
           },
         ],
+        anchored: [
+          {
+            entityId: 'door',
+            layer: 'rebuilt',
+            kind: 'object',
+            anchorId: 'entry',
+            bounds: { min: [0, 0, 0], max: [2, 2, 4] },
+            props: { navigationCamera: { eye: [2, 1], target: [0, 1, 2] } },
+          },
+        ],
         anchors: [
           {
             anchorId: 'entry',
@@ -472,6 +482,16 @@ it('`VE-P12-03`：三类连接双向聚焦变换后的公开锚点，成员取�
             layer: 'rebuilt',
             bounds: { min: [0, 0, 0], max: [2, 2, 4] },
             shape: { type: 'box', size: [2, 2, 4], transform: { position: [1, 0, 2] } },
+          },
+        ],
+        anchored: [
+          {
+            entityId: 'door',
+            layer: 'rebuilt',
+            kind: 'object',
+            anchorId: 'entry',
+            bounds: { min: [0, 0, 0], max: [2, 2, 4] },
+            props: { navigationCamera: { eye: [1, 1.58, 2], target: [0.5, 1.83, 0] } },
           },
         ],
         anchors: [
@@ -544,7 +564,11 @@ it('`VE-P12-03`：三类连接双向聚焦变换后的公开锚点，成员取�
     buttons[0]!.click();
     expect(secondLabel.dataset.focused).toBe('true');
     expect(firstLabel.dataset.focused).toBeUndefined();
-    expect(host.dataset.flyTarget).toBe(world(1));
+    for (let n = 0; n < 24; n++) tick();
+    const placed = (p: number[]) =>
+      placePoint(members[1]!.placement, p).map((v) => expect.closeTo(v, 5));
+    expect(camera.position.toArray()).toEqual(placed([1, 1.58, 2]));
+    expect(Reflect.get(s.view, 'controls').target.toArray()).toEqual(placed([0.5, 1.83, 0]));
     buttons[1]!.click();
     expect(firstLabel.dataset.focused).toBe('true');
     expect(secondLabel.dataset.focused).toBeUndefined();
