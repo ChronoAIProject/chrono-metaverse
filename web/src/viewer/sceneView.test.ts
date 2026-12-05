@@ -429,6 +429,50 @@ it('batches positioned anchor markers in member space and releases instances on 
   expect(release).toHaveBeenCalledOnce();
 });
 
+it('实体区限制只收起区外座位圆点，更多标签可展开同一批标记', async () => {
+  const { view } = setup();
+  const base = content({ ...source(), chunks: [] });
+  const member = base.members[0]!;
+  const anchors = [
+    { anchorId: 'near', kind: 'seat', position: [1, 1, 1] },
+    { anchorId: 'outside', kind: 'seat', position: [4, 1, 1] },
+    { anchorId: 'door', kind: 'door', position: [4, 1, 1] },
+  ] as const;
+  async function show(clipped: boolean) {
+    await view.setContent({
+      ...base,
+      members: [
+        {
+          ...member,
+          view: {
+            ...member.view,
+            anchors,
+            voxels: {
+              ...member.view.voxels,
+              keepBoxes: clipped ? [[0, 0, 0, 60, 60, 60]] : null,
+            },
+          },
+        },
+      ],
+    });
+  }
+  const visible = () => {
+    let count = 0;
+    sceneOf(view).traverseVisible((o) => {
+      if (o instanceof THREE.InstancedMesh && o.userData.accent) count += o.count;
+    });
+    return count;
+  };
+  await show(true);
+  expect(visible()).toBe(2);
+  view.setMoreLabels(true);
+  expect(visible()).toBe(3);
+  view.setMoreLabels(false);
+  expect(visible()).toBe(2);
+  await show(false);
+  expect(visible()).toBe(3);
+});
+
 it('`VE-P12-03`：三类连接双向聚焦变换后的公开锚点，成员取景与全景包围盒准确', async () => {
   const s = setup();
   const base = content({ ...source(), chunks: [] }).members[0]!.view;

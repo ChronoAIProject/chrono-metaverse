@@ -38,6 +38,7 @@ import { displayName, type Anchor, type EntityBody } from '../core/api/types';
 import { GRID_UNIT } from '../core/chunk';
 import {
   anchorPosition,
+  boxContains,
   isBackgroundEntity,
   placePoint,
   sceneChange,
@@ -467,6 +468,7 @@ export class SceneView {
   private stats: SceneStats = EMPTY_STATS;
   /** 标签密度与交互状态。 */
   private moreLabels = false;
+  private outsideSeatMarkers: THREE.InstancedMesh[] = [];
   private hoverAnchor: string | null = null;
   private focusedAnchorKey: string | null = null;
   private eventAnchors = new Set<string>();
@@ -1366,6 +1368,7 @@ export class SceneView {
     this.clearVisuals();
     this.clearSelection();
     this.anchors = new Map();
+    this.outsideSeatMarkers = [];
     this.pickables = [];
     this.frameSources = [];
     this.distanceObjects = [];
@@ -1852,7 +1855,8 @@ export class SceneView {
     }
 
     // Nearby markers share a draw call and a culling bound in member space.
-    const markerCells = new Map<string, THREE.Vector3[]>();
+    const markerCells = new Map<string, { positions: THREE.Vector3[]; outsideSeats: boolean }>();
+    const roomBoxes = member.view.voxels.keepBoxes;
     const markerCellSize = 16;
     for (const anchor of member.view.anchors) {
       const local = anchorPosition(anchor);
@@ -1872,9 +1876,17 @@ export class SceneView {
         object.position.set(...local);
         overlay.add(object);
         const cell = local.map((value) => Math.floor(value / markerCellSize)).join(',');
-        const positions = markerCells.get(cell);
-        if (positions) positions.push(object.position);
-        else markerCells.set(cell, [object.position]);
+        // 优化视图裁掉室外看台时，座位仍可通过导览、事件和「更多标签」查看。
+        const outsideSeats =
+          anchor.kind === 'seat' &&
+          roomBoxes !== null &&
+          roomBoxes.length > 0 &&
+          !bounds.has(anchor.anchorId) &&
+          !roomBoxes.some((box) => boxContains(box, local));
+        const batchKey = cell + (outsideSeats ? ':outside-seats' : '');
+        const batch = markerCells.get(batchKey);
+        if (batch) batch.positions.push(object.position);
+        else markerCells.set(batchKey, { positions: [object.position], outsideSeats });
       }
       const attached = bounds.get(anchor.anchorId) ?? null;
       this.anchors.set(anchorKey(ref), {
@@ -1891,7 +1903,7 @@ export class SceneView {
       });
     }
 
-    for (const markerPositions of markerCells.values()) {
+    for (const { positions: markerPositions, outsideSeats } of markerCells.values()) {
       const markers = new THREE.InstancedMesh(
         new THREE.SphereGeometry(0.035, 12, 8),
         new THREE.MeshBasicMaterial({ color: this.accent, clippingPlanes: this.clipping }),
@@ -1903,6 +1915,10 @@ export class SceneView {
       );
       markers.computeBoundingSphere();
       markers.userData.accent = true;
+      if (outsideSeats) {
+        markers.visible = this.moreLabels;
+        this.outsideSeatMarkers.push(markers);
+      }
       overlay.add(markers);
     }
 
@@ -2746,6 +2762,7 @@ export class SceneView {
   setMoreLabels(more: boolean): void {
     if (this.moreLabels === more) return;
     this.moreLabels = more;
+    for (const markers of this.outsideSeatMarkers) markers.visible = more;
     this.labelsDirty = true;
   }
 
