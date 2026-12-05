@@ -28,6 +28,21 @@ function roomAreaLighting(): Promise<void> {
     }));
 }
 
+// Asset textures are shared with surface materials. Build an owned cube only after
+// all six equally-sized images have loaded and the environment is still current.
+async function loadCubeFaces(
+  faces: readonly string[],
+  load: (hash: string) => Promise<THREE.Texture>,
+): Promise<HTMLImageElement[]> {
+  const sources = await Promise.all(faces.map((hash) => load(hash)));
+  const images = sources.map((source) => source.image as HTMLImageElement);
+  const side = images[0]?.width;
+  if (!side || images.some((image) => image?.width !== side || image.height !== side)) {
+    throw new Error('Cubemap faces must have matching square dimensions');
+  }
+  return images;
+}
+
 export interface MemberSurfaces {
   readonly spaceId: string;
   readonly cloud?: CloudLight;
@@ -54,7 +69,7 @@ export class EnvironmentView {
   private daylightCity = false;
   private generation = 0;
   private readonly radiancePending = new Map<typeof skyRadiance, Promise<THREE.Texture | null>>();
-  private skyPending: Promise<THREE.Texture> | null = null;
+  private skyPending: Promise<THREE.Texture | HTMLImageElement[]> | null = null;
   private backgroundColor?: string;
   private isCurrent: () => boolean = () => true;
   private yaw = 0;
@@ -299,7 +314,12 @@ export class EnvironmentView {
         }
         if (!hologram && environment.sky && this.loadTexture) {
           this.host.dataset.sky = 'loading';
-          this.skyPending = this.loadTexture(environment.sky.texture);
+          const { cubeFaces, texture } = environment.sky;
+          const load = this.loadTexture;
+          this.skyPending =
+            cubeFaces && environment.roomProbe && !environment.map && !this.drift
+              ? loadCubeFaces(cubeFaces, load).catch(() => load(texture))
+              : load(texture);
           const radiance = environment.sky.radiance;
           if (radiance) {
             this.radiancePending.set(
@@ -336,8 +356,12 @@ export class EnvironmentView {
         .then((texture) => {
           if (generation !== this.generation || !this.isCurrent()) return;
           // 贴图缓存还服务普通材质，这里只拥有副本，不修改缓存的采样方式。
-          this.sky = texture.clone();
-          this.sky.mapping = THREE.EquirectangularReflectionMapping;
+          if (Array.isArray(texture)) {
+            this.sky = new THREE.CubeTexture(texture);
+          } else {
+            this.sky = texture.clone();
+            this.sky.mapping = THREE.EquirectangularReflectionMapping;
+          }
           this.sky.userData.airHalfDistance = selected?.environment.sky?.airHalfDistance;
           if (this.drift) this.sky.wrapS = THREE.RepeatWrapping;
           this.sky.colorSpace = THREE.SRGBColorSpace;

@@ -250,6 +250,8 @@ export interface Environment {
     /** Apparent cloud-plane wind, radians per second at the zenith. */
     readonly cloudDriftRate?: number;
     readonly texture: string;
+    /** Static indoor sky in WebGL cube-face order (+X, -X, +Y, -Y, +Z, -Z). */
+    readonly cubeFaces?: readonly string[];
     readonly yaw: number;
     /** 米。经过这段空气后，地物与地平线之间的亮度差减半。 */
     readonly airHalfDistance?: number;
@@ -335,7 +337,18 @@ export function environmentOf(entity: EntityBody): Environment | null {
     )
       return null;
     const radiance = record(value.radiance);
+    const faces = value.cubeFaces;
     sky = {
+      ...(Array.isArray(faces) &&
+      faces.length === 6 &&
+      faces.every(
+        (hash) =>
+          typeof hash === 'string' &&
+          /^[a-f0-9]{64}$/.test(hash) &&
+          entity.textures?.includes(hash),
+      )
+        ? { cubeFaces: faces as string[] }
+        : {}),
       ...(radiance &&
       typeof radiance.texture === 'string' &&
       /^[a-f0-9]{64}$/.test(radiance.texture) &&
