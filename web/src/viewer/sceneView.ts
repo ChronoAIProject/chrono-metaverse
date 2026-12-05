@@ -1,3 +1,4 @@
+import { addPolishedFloorReflection } from './polishedFloor';
 import { type PavingAtlas, pavingAtlas } from './groundScan';
 import { outdoorSurfaceVariation, varyShapeTextureOrigin } from './surfaceVariation';
 import {
@@ -1419,6 +1420,7 @@ export class SceneView {
           glass: boolean;
           background: boolean;
           varyOrigin: boolean;
+          polished: boolean;
           styleLook?: StyleLook;
           kind: 'structure' | 'object';
           items: { entity: EntityBody; matrix: THREE.Matrix4 }[];
@@ -1436,12 +1438,18 @@ export class SceneView {
         );
         const kind = entity.kind === 'structure' ? 'structure' : 'object';
         const varyOrigin = background && entity.props?.varyTextureOrigin === true;
-        const batchKey = `${key}|${glass}|${background}|${varyOrigin}|${kind}|${styleLookKey(styleLook)}|${JSON.stringify(entity.props?.backgroundView ?? null)}|${entity === broadcast?.mirror}`;
+        const polished =
+          entity.props?.polishedFloorReflection === true &&
+          !glass &&
+          !background &&
+          !styleLook?.hologram;
+        const batchKey = `${key}|${glass}|${background}|${varyOrigin}|${kind}|${styleLookKey(styleLook)}|${JSON.stringify(entity.props?.backgroundView ?? null)}|${entity === broadcast?.mirror}|${polished ? entity.entityId : ''}`;
         const batch = batches.get(batchKey) ?? {
           key,
           glass,
           background,
           varyOrigin,
+          polished,
           styleLook,
           kind,
           items: [],
@@ -1456,15 +1464,18 @@ export class SceneView {
           warnings.push(...built.warnings.map((w) => `${item.entity.entityId}：${w}`));
         }
         if (built.geometry.index === null || built.geometry.index.count === 0) continue;
+        const polished = batch.polished && built.materials.length === 1;
         const materials = built.materials.map((m) =>
-          this.shapeMaterial(
-            m,
-            batch.glass,
-            batch.background,
-            batch.styleLook,
-            batch.kind,
-            batch.varyOrigin,
-          ),
+          polished
+            ? createShapeMaterial(m, false, this.materialContext, batch.styleLook, batch.kind)
+            : this.shapeMaterial(
+                m,
+                batch.glass,
+                batch.background,
+                batch.styleLook,
+                batch.kind,
+                batch.varyOrigin,
+              ),
         );
         textured += built.materials.filter(isTextureMaterial).length;
         const payload = batch.items.map((item) => ({
@@ -1497,6 +1508,10 @@ export class SceneView {
           entities: payload,
           background: batch.background,
         };
+        if (polished) {
+          mesh.userData.sharedMaterial = false;
+          addPolishedFloorReflection(mesh, [this.overlay, this.visualLayer, this.grid]);
+        }
         mesh.name = batch.items.map((item) => item.entity.entityId).join(',');
         if (batch.glass) mesh.renderOrder = 2;
         // 直播与面板共用距离显示条件，切换时一起隐藏或显示。
