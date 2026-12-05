@@ -30,7 +30,7 @@ import { attachCameraNavigation, type CameraStep } from './cameraNavigation';
 import { ExternalContentView } from './externalContentView';
 import * as THREE from 'three';
 import type { RenderItem } from 'three/src/renderers/webgl/WebGLRenderLists.js';
-import type { ViewCameraAction } from './cameraPose';
+import { readCameraPose, type CameraPose, type ViewCameraAction } from './cameraPose';
 import { OrbitControls } from 'three/examples/jsm/controls/OrbitControls.js';
 import { GLTFLoader } from 'three/examples/jsm/loaders/GLTFLoader.js';
 import { CSS2DObject, CSS2DRenderer } from 'three/examples/jsm/renderers/CSS2DRenderer.js';
@@ -191,6 +191,7 @@ interface AnchorInfo {
   readonly anchor: Anchor;
   /** 世界坐标；空间级锚点为 null。 */
   readonly world: THREE.Vector3 | null;
+  readonly navigationCamera?: CameraPose;
   readonly element: HTMLElement | null;
   readonly labelObject: CSS2DObject | null;
   readonly label: string;
@@ -1827,8 +1828,17 @@ export class SceneView {
 
     // 挂在锚点上的物件包围盒（高亮用；方块画法下不画的重建层物件也算）。
     const bounds = new Map<string, THREE.Box3>();
+    const cameras = new Map<string, CameraPose>();
     for (const entity of member.view.anchored) {
       if (entity.anchorId === undefined || entity.bounds === undefined) continue;
+      const pose = readCameraPose(entity.props?.navigationCamera);
+      if (pose && !cameras.has(entity.anchorId)) {
+        cameras.set(entity.anchorId, {
+          kind: 'pose',
+          eye: placePoint(placement, pose.eye),
+          target: placePoint(placement, pose.target),
+        });
+      }
       const box = new THREE.Box3();
       for (const x of [entity.bounds.min[0], entity.bounds.max[0]]) {
         for (const y of [entity.bounds.min[1], entity.bounds.max[1]]) {
@@ -1874,6 +1884,7 @@ export class SceneView {
         element,
         labelObject: object,
         label,
+        navigationCamera: cameras.get(anchor.anchorId),
         bounds: attached,
         extent: anchor.box ? placedGridBox(placement, anchor.box) : attached,
         memberName: member.name,
@@ -2417,7 +2428,8 @@ export class SceneView {
     this.setFocus(key);
     if (key === null || !moveCamera) return;
     const info = this.anchors.get(key);
-    if (info?.world) this.flyTo(info.world);
+    if (info?.navigationCamera) this.moveToPose(info.navigationCamera, true);
+    else if (info?.world) this.flyTo(info.world);
   }
 
   setPerspective(mode: CameraPerspective): void {
@@ -2565,19 +2577,23 @@ export class SceneView {
     this.host.dataset.overviewObjects = String(count);
   }
 
+  private moveToPose(pose: CameraPose, animate: boolean): void {
+    const eye = new THREE.Vector3(...pose.eye);
+    const target = new THREE.Vector3(...pose.target);
+    this.stopTour();
+    this.leaveFirstPersonForFlight();
+    this.autoFramed = false;
+    // 近地机位可能从下方观察建筑。让 OrbitControls 在后续帧保持该仰角。
+    const polar = new THREE.Spherical().setFromVector3(eye.clone().sub(target)).phi;
+    this.controls.maxPolarAngle = Math.max(this.controls.maxPolarAngle, polar);
+    if (this.environment.hasMap) this.camera.near = 0.025;
+    this.moveCamera(eye, target, animate);
+  }
+
   /** 应用镜头命令或来自预览链接的固定机位。 */
   applyCamera(action: ViewCameraAction, content: SceneContent): boolean {
     if (action.kind === 'pose') {
-      const eye = new THREE.Vector3(...action.eye);
-      const target = new THREE.Vector3(...action.target);
-      this.stopTour();
-      this.leaveFirstPersonForFlight();
-      this.autoFramed = false;
-      // 近地机位可能从下方观察建筑。让 OrbitControls 在后续帧保持该仰角。
-      const polar = new THREE.Spherical().setFromVector3(eye.clone().sub(target)).phi;
-      this.controls.maxPolarAngle = Math.max(this.controls.maxPolarAngle, polar);
-      if (this.environment.hasMap) this.camera.near = 0.025;
-      this.moveCamera(eye, target, false);
+      this.moveToPose(action, false);
       return true;
     }
     if (action.kind === 'overview') {
