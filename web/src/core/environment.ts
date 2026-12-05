@@ -228,12 +228,14 @@ export function cloudLayerForSky(
   };
 }
 
-interface RoomLamp {
+type RoomLamp = {
   position: [number, number, number];
   color: [number, number, number];
   intensity: number;
-  range: number;
-}
+} & (
+  | { kind: 'point'; range: number }
+  | { kind: 'rectangle'; target: [number, number, number]; width: number; height: number }
+);
 
 export interface Environment {
   readonly version: 1;
@@ -575,16 +577,38 @@ export function environmentOf(entity: EntityBody): Environment | null {
         !Array.isArray(lamp.color) ||
         lamp.color.length !== 3 ||
         !lamp.color.every((v) => finite(v, 0, 1)) ||
-        !finite(lamp.intensity, 0.001, 100) ||
-        !finite(lamp.range, 0.1, 30)
+        !finite(lamp.intensity, 0.001, 100)
       )
         continue;
-      lamps.push({
-        position: lamp.position as RoomLamp['position'],
-        color: lamp.color as RoomLamp['color'],
+      const source = {
+        position: lamp.position as [number, number, number],
+        color: lamp.color as [number, number, number],
         intensity: lamp.intensity,
-        range: lamp.range,
-      });
+      };
+      if (lamp.kind === 'rectangle') {
+        const target = lamp.target;
+        if (
+          Array.isArray(target) &&
+          target.length === 3 &&
+          target.every(Number.isFinite) &&
+          target.some((n, i) => n !== source.position[i]) &&
+          finite(lamp.width, 0.01, 100) &&
+          finite(lamp.height, 0.01, 100)
+        ) {
+          lamps.push({
+            ...source,
+            kind: 'rectangle',
+            target: target as [number, number, number],
+            width: lamp.width,
+            height: lamp.height,
+          });
+        }
+      } else if (
+        (lamp.kind === undefined || lamp.kind === 'point') &&
+        finite(lamp.range, 0.1, 30)
+      ) {
+        lamps.push({ ...source, kind: 'point', range: lamp.range });
+      }
     }
   }
   const roomProbe =
