@@ -58,7 +58,7 @@ if __name__ == "__main__":
     args = parser.parse_args()
     if sha256(args.sky.read_bytes()).hexdigest() != sky["texture"]:
         parser.error("The source panorama differs from the authored sky texture")
-    height = layer["center"][1] - config["cameraArea"]["floor"]
+    height = layer["center"][1] - config["map"]["origin"][1]
     with Image.open(args.sky) as panorama:
         sheet = bake(cloud_coverage(panorama), sky, height, layer["width"])
     sheet.save(args.output, format="PNG", optimize=True)

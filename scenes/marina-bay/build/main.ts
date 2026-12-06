@@ -791,8 +791,6 @@ export default function build(base: BuildBase, kit: Kit) {
   let environment = currentEnvironment;
   if (currentEnvironment && currentSettings && authoredSettings) {
     const settings = { ...currentSettings };
-    if (settings.cameraArea === undefined && authoredSettings.cameraArea !== undefined)
-      settings.cameraArea = authoredSettings.cameraArea;
     if (settings.adaptiveSupersampling === undefined && authoredSettings.adaptiveSupersampling === true &&
         settings.multisampleCutouts === true && isDeepStrictEqual(settings.sky, authoredSettings.sky))
       settings.adaptiveSupersampling = true;

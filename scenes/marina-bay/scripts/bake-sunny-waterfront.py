@@ -127,7 +127,7 @@ def save_daylight(assets, output, original, display, sky, sunlit_ground=None,
             day["diffuseProbe"] = (coefficients * diffuse_gain).round(7).ravel().tolist()
     layer = json.loads((SCENE/'build/regional-cloud-light.json').read_text())["props"]["cloudLayer"]
     env = json.loads((SCENE/'build/environment.json').read_text())["props"]["environment"]
-    height = layer["center"][1] - env["cameraArea"]["floor"]
+    height = layer["center"][1] - env["map"]["origin"][1]
     sheet = cloud_light.bake(cloud_light.cloud_coverage(display), sky, height, layer["width"])
     # Keep cloud shadows on the land and water while admitting more diffuse daylight.
     transmittance = 128 + .64*(np.asarray(sheet, dtype=float)-128)

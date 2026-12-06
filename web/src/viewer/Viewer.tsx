@@ -296,15 +296,16 @@ export function Viewer({
         ceilingRef.current?.(stats.scanCeiling);
         host.dataset.sources = String(credits.length);
         host.dataset.ready = 'true';
-        const extensionChanged = sceneChange(readyContent.current, content) === 'extension';
+        const enteringSpace = sceneChange(readyContent.current, content) === 'space';
         readyContent.current = content;
-        if (extensionChanged) {
-          if (focusedAnchorRef.current)
-            view.focusAnchor?.(focusedAnchorRef.current, pendingAnchorFlight.current);
-        } else {
-          if (focusedSpaceRef.current != null) view.focusMember?.(focusedSpaceRef.current);
-          if (focusedAnchorRef.current !== undefined) view.focusAnchor?.(focusedAnchorRef.current);
-        }
+        if (enteringSpace && focusedSpaceRef.current != null && !focusedAnchorRef.current)
+          view.focusMember?.(focusedSpaceRef.current);
+        // A rebuild recreates the anchor label. Only a new navigation request moves the eye.
+        if (focusedAnchorRef.current)
+          view.focusAnchor?.(
+            focusedAnchorRef.current,
+            enteringSpace || pendingAnchorFlight.current,
+          );
         pendingAnchorFlight.current = false;
         applyCamera(view, content);
       })

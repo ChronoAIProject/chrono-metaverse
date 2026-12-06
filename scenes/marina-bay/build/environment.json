@@ -47,7 +47,6 @@
     "background": true,
     "environment": {
       "version": 1,
-      "cameraArea": {"center": [-95, 530], "radius": 850, "floor": -59.7, "height": 360},
       "multisampleCutouts": true,
       "adaptiveSupersampling": true,
       "sky": {
