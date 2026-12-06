@@ -228,7 +228,7 @@ export function parseExplicitRebuiltStyle(search: string): RebuiltStyle | null {
 export const parseRebuiltStyle = styleFromSearch;
 
 /** 换掉查询参数里的视图（等于页面的默认视图时不写），其他参数原样保留。返回 `''` 或 `?…`。 */
-export function searchWithView(search: string, view: ViewMode, fallback: ViewMode): string {
+export function searchWithView(search: string, view: ViewMode, fallback?: ViewMode): string {
   const params = new URLSearchParams(search);
   if (view === fallback) params.delete(VIEW_PARAM);
   else params.set(VIEW_PARAM, view);
@@ -243,7 +243,10 @@ export const writeViewQuery = searchWithView;
  * 视图（原始 / 优化 / 优化 + 扩展），记在地址的查询参数里：打开 `?view=raw` 的链接直接进原始视图，
  * 切换视图时用 replaceState 更新地址（页面的默认视图不写），路径和 `#share=…` 原样保留。
  */
-export function useViewMode(fallback: ViewMode): readonly [ViewMode, (mode: ViewMode) => void] {
+export function useViewMode(
+  fallback: ViewMode,
+  keepExplicitMode = false,
+): readonly [ViewMode, (mode: ViewMode) => void] {
   const [mode, setMode] = useState<ViewMode>(
     () => viewFromSearch(window.location.search) ?? fallback,
   );
@@ -251,19 +254,19 @@ export function useViewMode(fallback: ViewMode): readonly [ViewMode, (mode: View
     (next: ViewMode) => {
       setMode(next);
       const { pathname, search, hash } = window.location;
-      const nextSearch = searchWithView(search, next, fallback);
+      const nextSearch = searchWithView(search, next, keepExplicitMode ? undefined : fallback);
       if (nextSearch !== search) {
         window.history.replaceState(window.history.state, '', `${pathname}${nextSearch}${hash}`);
       }
     },
-    [fallback],
+    [fallback, keepExplicitMode],
   );
   return [mode, change] as const;
 }
 
 /** 分别记录页面默认值与地址或控件显式指定的覆盖值。 */
-export function useViewOverrides(fallback: ViewMode) {
-  const [mode, writeMode] = useViewMode(fallback);
+export function useViewOverrides(fallback: ViewMode, options?: { keepExplicitMode: boolean }) {
+  const [mode, writeMode] = useViewMode(fallback, options?.keepExplicitMode);
   const [style, writeStyle] = useRebuiltStyle();
   const [explicitMode, setExplicitMode] = useState(() =>
     parseExplicitViewMode(window.location.search),

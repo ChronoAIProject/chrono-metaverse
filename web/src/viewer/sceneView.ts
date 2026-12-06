@@ -155,6 +155,7 @@ export interface SceneViewOptions {
   /** 网格生成进度；null 表示完成。 */
   readonly onProgress?: (step: LoadStep | null) => void;
   /** 点选物件。 */
+  readonly onNavigateLink?: (target: AnchorRef) => void;
   readonly onSelect?: (selection: Selection | null) => void;
 }
 
@@ -310,6 +311,7 @@ function voxelGeometryKey(source: VoxelSource): string {
       sha256Hex(new Uint8Array(cells.buffer, cells.byteOffset, cells.byteLength)),
     ]),
     source.keepBoxes,
+    source.excludeBoxes,
     source.palette,
   ]);
 }
@@ -2013,7 +2015,10 @@ export class SceneView {
         button.dataset.kind = link.kind;
         button.textContent = `${{ door: '门', portal: '传送门', street: '街道' }[link.kind] ?? '连接'} → ${there.memberName ?? there.ref.spaceId}`;
         button.title = `飞到 ${there.memberName ?? there.ref.spaceId} 的 ${there.label}`;
-        button.addEventListener('click', () => this.focusAnchor(there.ref));
+        button.addEventListener('click', () => {
+          if (this.options.onNavigateLink) this.options.onNavigateLink(there.ref);
+          else this.focusAnchor(there.ref);
+        });
         const object = new CSS2DObject(button);
         object.position.copy(here.world!).add(new THREE.Vector3(0, 0.45, 0));
         this.overlay.add(object);
