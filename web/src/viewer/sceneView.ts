@@ -26,6 +26,7 @@ import { cityModelAir } from './mapFacade';
 import { CITY_REFLECTION_LAYER, registerRigidReflection } from './mapReflection';
 import { externalContentOf } from '../core/externalSource';
 import { FirstPersonView, type CameraPerspective } from './cameraPerspective';
+import { RoomCeiling } from './roomCeiling';
 import { CameraArea } from './cameraArea';
 import { attachCameraNavigation, type CameraStep } from './cameraNavigation';
 import { ExternalContentView } from './externalContentView';
@@ -447,6 +448,7 @@ export class SceneView {
   private autoFramed = false;
   private lastContent: SceneContent | null = null;
   private frameSources: FrameSource[] = [];
+  private roomCeilings: RoomCeiling[] = [];
   private distanceObjects: {
     object: THREE.Object3D;
     focus: THREE.Vector3;
@@ -715,6 +717,7 @@ export class SceneView {
     );
     this.externalContent.update(this.camera);
     this.updateBackgroundViews();
+    for (const ceiling of this.roomCeilings) ceiling.update(this.camera);
     const animateCanopy = this.canopyBounds.length > 0 && !globe && !this.reducedMotion.matches;
     if (this.windMeshes.length || this.canopyBounds.length) {
       const now = performance.now();
@@ -1373,6 +1376,7 @@ export class SceneView {
     this.pickables = [];
     this.frameSources = [];
     this.distanceObjects = [];
+    this.roomCeilings = [];
     this.landmarks = [];
     this.overviewBox = null;
     this.updateStyleEnvironment(content);
@@ -1406,6 +1410,10 @@ export class SceneView {
         ({ entity }) => environmentOf(entity) || externalContentOf(entity),
       ).length;
       const group = placementGroup(member.placement);
+      const roomCeilings = member.view.entities.flatMap(
+        (entity) => RoomCeiling.from(entity, group) ?? [],
+      );
+      this.roomCeilings.push(...roomCeilings);
       group.name = `member:${member.spaceId}`;
       this.content.add(group);
       const overlay = placementGroup(member.placement);
@@ -1445,7 +1453,8 @@ export class SceneView {
             : typeof topTexture === 'string'
               ? topTexture
               : entity.props?.polishedFloorReflection === true || undefined;
-        const batchKey = `${key}|${glass}|${background}|${varyOrigin}|${kind}|${styleLookKey(styleLook)}|${JSON.stringify(entity.props?.backgroundView ?? null)}|${entity === broadcast?.mirror}|${reflectionSurface ? entity.entityId : ''}`;
+        const ceilingIndex = roomCeilings.findIndex((ceiling) => ceiling.includes(entity.entityId));
+        const batchKey = `${ceilingIndex}|${key}|${glass}|${background}|${varyOrigin}|${kind}|${styleLookKey(styleLook)}|${JSON.stringify(entity.props?.backgroundView ?? null)}|${entity === broadcast?.mirror}|${reflectionSurface ? entity.entityId : ''}`;
         const batch = batches.get(batchKey) ?? {
           key,
           glass,
@@ -1570,6 +1579,7 @@ export class SceneView {
         }
         const object = holder ?? mesh;
         group.add(object);
+        for (const ceiling of roomCeilings) ceiling.attach(batch.items[0]!.entity.entityId, object);
         this.addBackgroundView(object, batch.items[0]!.entity, member);
         if (!batch.background) this.pickables.push(mesh);
         triangles += (built.geometry.index.count / 3) * batch.items.length;
@@ -1635,7 +1645,9 @@ export class SceneView {
                   : undefined,
               );
               placeRotatedModel(clone, entity.transform, box ?? undefined);
-              holder.add(fitModelInto(clone, fit));
+              const modelRoot = fitModelInto(clone, fit);
+              for (const ceiling of roomCeilings) ceiling.attach(entity.entityId, modelRoot);
+              holder.add(modelRoot);
             }
             modelsLoaded++;
           })
@@ -2973,6 +2985,9 @@ export class SceneView {
     for (const hit of hits) {
       // 剖切掉的部分点不到。
       if (this.cutHeight !== null && hit.point.y > this.cutHeight) continue;
+      let ancestor: THREE.Object3D | null = hit.object;
+      while (ancestor?.visible) ancestor = ancestor.parent;
+      if (ancestor) continue;
       let object: THREE.Object3D | null = hit.object;
       while (object !== null && object.userData.entities === undefined) object = object.parent;
       const entities = object?.userData.entities as Selection[] | undefined;

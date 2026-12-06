@@ -552,7 +552,7 @@ export function ceilingCutHeight(scene: SceneDocument, mode?: ViewMode): number 
     if (
       mode &&
       mode !== 'raw' &&
-      entity.layer === 'rebuilt' &&
+      (entity.layer === 'rebuilt' || entity.props?.ceilingInterior !== undefined) &&
       entity.props?.structure === 'ceiling' &&
       entity.props?.defaultCutaway === 'above'
     ) {
