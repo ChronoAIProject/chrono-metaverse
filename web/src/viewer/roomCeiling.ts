@@ -109,11 +109,15 @@ export class RoomCeiling {
       });
   }
 
-  update(camera: PerspectiveCamera) {
+  private containsCamera(camera: PerspectiveCamera): boolean {
     this.member.worldToLocal(this.eye.copy(camera.position));
     const projection = camera.projectionMatrix.elements;
     const radius = camera.near * Math.hypot(1, 1 / projection[0]!, 1 / projection[5]!);
-    const visible = this.zones.some((z) => contains(z, this.eye, radius));
+    return this.zones.some((z) => contains(z, this.eye, radius));
+  }
+
+  update(camera: PerspectiveCamera, enabled: boolean) {
+    const visible = enabled && this.containsCamera(camera);
     if (visible === this.visible) return;
     this.visible = visible;
     for (const object of this.objects) object.visible = visible;

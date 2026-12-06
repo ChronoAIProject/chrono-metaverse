@@ -34,6 +34,7 @@ export interface SceneViewLike {
   setContent(content: SceneContent): Promise<void>;
   setVisuals(visuals: readonly Visual[]): void;
   setCutaway(height: number | null): void;
+  setShowRoomCeilings?(enabled: boolean): void;
   select(selection: Selection | null): void;
   frameContent(): void;
   toggleTour?(): void;
@@ -61,6 +62,7 @@ export interface ViewerProps {
   readonly visuals?: readonly Visual[];
   /** 剖切高度（米）；null 表示不剖切。 */
   readonly cutaway: number | null;
+  readonly showRoomCeilings?: boolean;
   readonly loadTexture?: (hash: string) => Promise<Texture>;
   readonly loadModel?: (hash: string) => Promise<ArrayBuffer>;
   readonly createView?: SceneViewFactory;
@@ -95,6 +97,7 @@ export function Viewer({
   content,
   visuals = [],
   cutaway,
+  showRoomCeilings = false,
   loadTexture,
   loadModel,
   createView = createSceneView,
@@ -195,6 +198,9 @@ export function Viewer({
     if (hostRef.current) hostRef.current.dataset.cameraCommand = command.id;
     cameraResultRef.current?.(success);
   }, []);
+  useEffect(() => {
+    viewRef.current?.setShowRoomCeilings?.(showRoomCeilings);
+  }, [showRoomCeilings, createView]);
   useEffect(() => {
     viewRef.current?.setCutaway(cutaway);
   }, [cutaway, content]);

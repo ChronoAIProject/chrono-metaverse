@@ -24,6 +24,7 @@ import { TimelineBar, formatTime } from '../timeline/TimelineBar';
 import { Viewer, type SceneViewFactory } from '../viewer/Viewer';
 import {
   CutawayControl,
+  RoomCeilingControl,
   ErrorCard,
   LoadingCard,
   StyleSwitch,
@@ -82,6 +83,7 @@ export function SpacePage({
     null,
   );
   const [overviewRequest, setOverviewRequest] = useState(0);
+  const [showRoomCeilings, setShowRoomCeilings] = useState(false);
   const [cutEnabled, setCutEnabled] = useState(true);
   // 剖切高度：null 表示用户还没拖过滑块，按天花板算默认值（只切掉天花板）。
   const [cutChoice, setCutHeight] = useState<number | null>(null);
@@ -391,6 +393,11 @@ export function SpacePage({
               )}
             </SettingSection>
             <SettingSection label="室内剖切">
+              <RoomCeilingControl
+                content={content}
+                checked={showRoomCeilings}
+                onChange={setShowRoomCeilings}
+              />
               <CutawayControl
                 enabled={cutEnabled}
                 height={Math.min(cutHeight, heights.max)}
@@ -422,6 +429,7 @@ export function SpacePage({
         <Viewer
           content={content}
           visuals={visuals}
+          showRoomCeilings={showRoomCeilings}
           cutaway={cutEnabled ? cutHeight : null}
           onScanCeiling={setScanCeiling}
           loadTexture={loaders.loadTexture}

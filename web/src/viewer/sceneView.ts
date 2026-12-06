@@ -451,6 +451,7 @@ export class SceneView {
   private autoFramed = false;
   private lastContent: SceneContent | null = null;
   private frameSources: FrameSource[] = [];
+  private showRoomCeilings = false;
   private roomCeilings: RoomCeiling[] = [];
   private distanceObjects: {
     object: THREE.Object3D;
@@ -721,7 +722,7 @@ export class SceneView {
     );
     this.externalContent.update(this.camera);
     this.updateBackgroundViews();
-    for (const ceiling of this.roomCeilings) ceiling.update(this.camera);
+    for (const ceiling of this.roomCeilings) ceiling.update(this.camera, this.showRoomCeilings);
     const animateCanopy = this.canopyBounds.length > 0 && !globe && !this.reducedMotion.matches;
     if (this.windMeshes.length || this.canopyBounds.length) {
       const now = performance.now();
@@ -2801,6 +2802,10 @@ export class SceneView {
       .toArray()
       .map((v) => v.toFixed(2))
       .join(',');
+  }
+
+  setShowRoomCeilings(enabled: boolean): void {
+    this.showRoomCeilings = enabled;
   }
 
   /** 剖切：切掉 height 以上的内容；null 表示不剖切。 */
