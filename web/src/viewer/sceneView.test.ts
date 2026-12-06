@@ -99,6 +99,36 @@ function setup() {
   return { view, service, generate, meshes };
 }
 
+it.each(['raw', 'optimized', 'extended'] as const)(
+  'uses the member entry camera for a cold %s view',
+  async (mode) => {
+    const { view } = setup();
+    const base = content(source());
+    const member = base.members[0]!;
+    const scene: SceneContent = {
+      ...base,
+      mode,
+      members: [
+        {
+          ...member,
+          view: { ...member.view, mode },
+          placement: { offset: [20, 0, 40], rotation: 90 },
+          entryCamera: { kind: 'pose', eye: [2, 8, 4], target: [1, 1, 0] },
+        },
+      ],
+    };
+    await view.setContent(scene);
+    const camera = Reflect.get(view, 'camera') as THREE.PerspectiveCamera;
+    expect(camera.position.distanceTo(new THREE.Vector3(5, 8, 0))).toBeLessThan(1e-8);
+    expect(
+      Reflect.get(view, 'controls').target.distanceTo(new THREE.Vector3(1, 1, 1)),
+    ).toBeLessThan(1e-8);
+    view.applyCamera({ kind: 'pose', eye: [7, 9, 8], target: [0, 0, 0] }, scene);
+    await view.setContent({ ...scene, mode: mode === 'extended' ? 'optimized' : 'extended' });
+    expect(camera.position.distanceTo(new THREE.Vector3(7, 9, 8))).toBeLessThan(1e-8);
+  },
+);
+
 it('updates world transforms once for the visible passes and restores scene updates on failure', () => {
   const { view } = setup();
   const scene = Reflect.get(view, 'scene') as THREE.Scene;

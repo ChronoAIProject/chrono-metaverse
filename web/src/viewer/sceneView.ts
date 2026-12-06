@@ -1771,14 +1771,27 @@ export class SceneView {
       }
       this.autoFramed = false;
     }
+    const entryMember = content.members.find((member) => member.entryCamera);
     if (
       !this.framed ||
       change === 'space' ||
-      (change !== 'extension' && wasBroadcast !== !!this.broadcast) ||
-      (this.autoFramed && change === 'scan')
+      (!entryMember &&
+        ((change !== 'extension' && wasBroadcast !== !!this.broadcast) ||
+          (this.autoFramed && change === 'scan')))
     ) {
       this.frameContent(false);
-      if (this.broadcast) this.showBroadcast(this.broadcast.config.tour.initial, false);
+      if (entryMember?.entryCamera) {
+        const { eye, target } = entryMember.entryCamera;
+        this.moveToPose(
+          {
+            kind: 'pose',
+            eye: placePoint(entryMember.placement, eye),
+            target: placePoint(entryMember.placement, target),
+          },
+          false,
+        );
+        this.framed = true;
+      } else if (this.broadcast) this.showBroadcast(this.broadcast.config.tour.initial, false);
     } else if (change !== 'extension' && this.broadcast && previousShot) {
       const { tour } = this.broadcast.config;
       this.showBroadcast(

@@ -1,3 +1,4 @@
+import { readCameraPose, type CameraPose } from './cameraPose';
 import type { ExternalAccess } from './externalSource';
 import type {
   Anchor,
@@ -22,6 +23,7 @@ import type { LayerChunk, VoxelSource } from './voxels';
  * 结构元素和物体都是物件（形状词表），方块风格内容是区块。
  */
 export interface SceneDocument {
+  readonly entryCamera?: CameraPose;
   readonly external?: ExternalAccess;
   readonly spaceId: string;
   readonly name?: string;
@@ -83,6 +85,9 @@ export async function loadScene(
             client.external!(snapshot.spaceId, snapshot.seq, resource, signal),
         }
       : undefined,
+    entryCamera: snapshot.entities
+      .map(({ body }) => readCameraPose(body.props?.entryCamera))
+      .find((pose) => pose !== null),
     spaceId: snapshot.spaceId,
     name,
     seq: snapshot.seq,
@@ -487,6 +492,7 @@ export function anchorPosition(anchor: Anchor): [number, number, number] | null 
 
 /** 交给三维场景的一个成员：某个空间在某个视图下的内容和它的摆放。 */
 export interface MemberContent {
+  readonly entryCamera?: CameraPose;
   readonly external?: ExternalAccess;
   readonly spaceId: string;
   /** 组合页给成员标名字（纯文本）。 */

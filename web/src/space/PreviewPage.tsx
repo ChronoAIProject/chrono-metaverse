@@ -185,6 +185,7 @@ export function PreviewPage({
           view,
           scan: bytes,
           scanTransform: scene.scan?.transform,
+          entryCamera: scene.entryCamera,
           external: scene.external,
           placement: IDENTITY_PLACEMENT,
         },
