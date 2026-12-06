@@ -390,6 +390,10 @@ export function selectView(
     keepBoxes === null
       ? styledChunks
       : styledChunks.filter((chunk) => keepBoxes.some((box) => chunkTouchesBox(chunk, box)));
+  const excludeBoxes =
+    physical.length === 0
+      ? scene.regions.flatMap((r) => (r.kind === 'virtual' ? r.boxes : []))
+      : undefined;
   const inPhysical = drawable.filter((e) => entityRegionKind(e, scene.regions) === 'physical');
   return {
     mode,
@@ -397,7 +401,7 @@ export function selectView(
     scanMissing: false,
     entities: inPhysical.filter(keepEntity),
     templates,
-    voxels: { chunks, keepBoxes, palette },
+    voxels: { chunks, keepBoxes, excludeBoxes, palette },
     virtualRegions: [],
     anchors,
     style: choice,

@@ -4,6 +4,8 @@ import type { PublicClient } from '../core/api/client';
 import type { CommitSummary, UniverseMember, UniverseView } from '../core/api/types';
 import { toMillis } from '../core/events';
 import {
+  anchorPosition,
+  boxContains,
   hasStyleChoice,
   ceilingCutHeight,
   defaultCutHeight,
@@ -65,7 +67,7 @@ export interface UniversePageProps {
   readonly hasShareToken: boolean;
   readonly createView?: SceneViewFactory;
   readonly now?: () => number;
-  /** 默认视图：地址里没有（或不认识）`?view=` 时用它；切回它时地址里不写 view。 */
+  /** 成员样式和地址都没有指定模式时的回退值。 */
   readonly initialMode?: ViewMode;
 }
 
@@ -120,7 +122,7 @@ export function UniversePage({
     setMode,
     setStyle,
     resetOverrides,
-  } = useViewOverrides(initialMode);
+  } = useViewOverrides(initialMode, { keepExplicitMode: true });
   const [lookId, setLookId] = useState(() => lookFromSearch(window.location.search));
   const [themeId, setThemeId] = useState<string | null>(() =>
     new URLSearchParams(window.location.search).get('themeId'),
@@ -851,24 +853,42 @@ export function UniversePage({
                             [link.from, link.to],
                             [link.to, link.from],
                           ] as const);
-                    return directions.map(([here, there], direction) => (
-                      <button
-                        key={`${index}:${direction}`}
-                        type="button"
-                        title={`跳转到${names.get(there.spaceId)}`}
-                        onClick={() => {
-                          setFocusedSpaceId(there.spaceId);
-                          setFocusedAnchor({ spaceId: there.spaceId, anchorId: there.anchorId });
-                        }}
-                      >
-                        {link.kind === 'door'
-                          ? '门洞'
-                          : link.kind === 'portal'
-                            ? '传送门'
-                            : '街区通道'}{' '}
-                        · {names.get(here.spaceId)} → {names.get(there.spaceId)}
-                      </button>
-                    ));
+                    return directions.map(([here, there], direction) => {
+                      const memberIndex = view.members.findIndex(
+                        (member) => member.spaceId === there.spaceId,
+                      );
+                      const scene = scenes[memberIndex];
+                      const anchor = scene?.anchors.find((a) => a.anchorId === there.anchorId);
+                      const point = anchor && anchorPosition(anchor);
+                      const needsExtension =
+                        content?.members.find((member) => member.spaceId === there.spaceId)?.view
+                          .mode === 'optimized' &&
+                        point &&
+                        scene?.regions.some(
+                          (r) =>
+                            r.kind === 'virtual' && r.boxes.some((box) => boxContains(box, point)),
+                        );
+                      return (
+                        <button
+                          key={`${index}:${direction}`}
+                          type="button"
+                          title={`跳转到${names.get(there.spaceId)}`}
+                          onClick={() => {
+                            if (needsExtension) setMode('extended');
+                            setFocusedSpaceId(there.spaceId);
+                            setFocusedAnchor({ spaceId: there.spaceId, anchorId: there.anchorId });
+                          }}
+                        >
+                          {link.kind === 'door'
+                            ? '门洞'
+                            : link.kind === 'portal'
+                              ? '传送门'
+                              : '街区通道'}{' '}
+                          · {names.get(here.spaceId)} → {names.get(there.spaceId)}
+                          {needsExtension && '（进入扩展区域）'}
+                        </button>
+                      );
+                    });
                   })}
                 </div>
               )}

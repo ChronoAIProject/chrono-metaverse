@@ -125,6 +125,15 @@ describe('三种视图', () => {
     }
   });
 
+  it('未声明实体区时，优化视图只剔除虚拟区内的方块', async () => {
+    const scene = await sceneAt(3);
+    const regions = scene.regions.filter((r) => r.kind === 'virtual');
+    const optimized = voxelSourceMeshes(selectView({ ...scene, regions }, 'optimized').voxels);
+    const extended = voxelSourceMeshes(selectView({ ...scene, regions }, 'extended').voxels);
+    expect(optimized.faceCount).toBeGreaterThan(0);
+    expect(optimized.faceCount).toBeLessThan(extended.faceCount);
+  });
+
   it('优化 + 扩展视图包含虚拟区的物件、方块和虚拟区标识', async () => {
     const view = selectView(await sceneAt(3), 'extended');
     expect(view.entities.map((e) => e.entityId)).toContain('kiosk-01');

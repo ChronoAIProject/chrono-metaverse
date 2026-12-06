@@ -310,6 +310,7 @@ function voxelGeometryKey(source: VoxelSource): string {
       sha256Hex(new Uint8Array(cells.buffer, cells.byteOffset, cells.byteLength)),
     ]),
     source.keepBoxes,
+    source.excludeBoxes,
     source.palette,
   ]);
 }

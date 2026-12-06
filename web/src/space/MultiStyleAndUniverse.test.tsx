@@ -392,6 +392,33 @@ function universe(search = '') {
   };
 }
 
+it('组合默认扩展，手动选择优化后刷新保留该模式与其他地址参数', async () => {
+  const s = universe('?layout=side-by-side#section');
+  const original = s.client.universe;
+  vi.spyOn(s.client, 'universe').mockImplementation(async (...args) => {
+    const view = await original(...args);
+    return { ...view, members: view.members.map((m) => ({ ...m, styleId: 'extended-full' })) };
+  });
+  const first = render(<UniversePage {...s.props} />);
+  await waitFor(() =>
+    expect(s.views[0]?.last().members.map((m) => m.view.mode)).toEqual(['extended', 'extended']),
+  );
+  expect(new URLSearchParams(location.search).has('view')).toBe(false);
+  fireEvent.click(screen.getByRole('button', { name: '优化' }));
+  expect(location.search).toBe('?layout=side-by-side&view=optimized');
+  expect(location.hash).toBe('#section');
+  first.unmount();
+  render(<UniversePage {...s.props} />);
+  await waitFor(() =>
+    expect(
+      s.views
+        .at(-1)
+        ?.last()
+        .members.map((m) => m.view.mode),
+    ).toEqual(['optimized', 'optimized']),
+  );
+});
+
 it('`VE-P12-01`：三类跨空间连接双向跳转到公开锚点，重复点击与全景清理均生效', async () => {
   const s = universe();
   const original = s.client.universe;
@@ -433,7 +460,9 @@ it('`VE-P12-01`：三类跨空间连接双向跳转到公开锚点，重复点�
       [link.to, link.from],
     ] as const) {
       const button = sidebar.getByRole('button', {
-        name: `${label} · ${names.get(here.spaceId)} → ${names.get(there.spaceId)}`,
+        name: (name) =>
+          name.replace('（进入扩展区域）', '') ===
+          `${label} · ${names.get(here.spaceId)} → ${names.get(there.spaceId)}`,
       });
       expect(button).toHaveAttribute('title', `跳转到${names.get(there.spaceId)}`);
       expect(`${button.textContent} ${button.title}`).not.toMatch(/[a-z]/i);
