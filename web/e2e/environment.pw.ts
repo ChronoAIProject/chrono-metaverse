@@ -343,9 +343,17 @@ test('同一播放器随发布会拉远，轨道返回和切换视图恢复地�
   await expect(viewer.locator(`iframe[src*="/embed/${feed.id}?"]`)).toHaveCount(2);
   await expect.poll(() => requests).toBe(4);
   await verifyPlayback(page, tour.order);
-  await expect
-    .poll(async () => Number(await viewer.getAttribute('data-map-distance')))
-    .toBeGreaterThan(1e7);
+  const mapDistance = async () => Number(await viewer.getAttribute('data-map-distance'));
+  await expect.poll(mapDistance).toBeGreaterThan(1e7);
+  const beforeZoom = await mapDistance();
+  const canvas = viewer.locator('canvas').first();
+  await canvas.hover({ position: { x: 80, y: 80 } });
+  await page.mouse.wheel(0, -100);
+  await expect.poll(mapDistance).toBeLessThan(beforeZoom);
+  await expect.poll(mapDistance).toBeGreaterThan(1e7);
+  await expect(viewer).toHaveAttribute('data-broadcast-shot', 'zenith');
+  await nav.getByRole('button', { name: '东侧码头' }).click();
+  await expect.poll(mapDistance).toBeLessThan(1000);
   await nav.getByRole('button', { name: '南天中继' }).click();
   await page.locator('button[data-mode="optimized"]').click();
   await expect(nav).toHaveCount(0);
