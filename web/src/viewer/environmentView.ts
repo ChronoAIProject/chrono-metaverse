@@ -235,7 +235,7 @@ export class EnvironmentView {
             sky.yaw,
             placement,
             this.loadTexture,
-            environment.cameraArea?.floor,
+            environment.cameraArea?.floor ?? environment.map?.origin[1],
           );
         }
         if (environment.map) {
