@@ -1,4 +1,10 @@
-import { REBUILT_STYLES, VIEW_MODES, type RebuiltStyle, type ViewMode } from '../core/scene';
+import {
+  REBUILT_STYLES,
+  VIEW_MODES,
+  type RebuiltStyle,
+  type SceneContent,
+  type ViewMode,
+} from '../core/scene';
 import type { SpaceStyle } from '../core/styles';
 import type { Anchor } from '../core/api/types';
 import {
@@ -173,6 +179,31 @@ export function CutawayControl({
       />
       <output className="cutaway__value">{height.toFixed(2)} 米</output>
     </div>
+  );
+}
+
+export function RoomCeilingControl({
+  content,
+  checked,
+  onChange,
+}: {
+  readonly content: SceneContent | null;
+  readonly checked: boolean;
+  readonly onChange: (enabled: boolean) => void;
+}) {
+  const hasCeiling = content?.members.some((member) =>
+    member.view.entities.some((entity) => entity.props?.ceilingInterior),
+  );
+  if (!hasCeiling) return null;
+  return (
+    <label className="cutaway__toggle">
+      <input
+        type="checkbox"
+        checked={checked}
+        onChange={(event) => onChange(event.target.checked)}
+      />
+      进屋时显示房顶
+    </label>
   );
 }
 

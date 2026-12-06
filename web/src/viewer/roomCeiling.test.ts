@@ -36,7 +36,7 @@ it('shows an occupied room only after the camera clears its doorway, walls and c
   const eye = new PerspectiveCamera(50, 1.5, 0.05, 1000);
   const move = (x: number, y: number, z: number) => {
     eye.position.copy(group.localToWorld(new Vector3(x, y, z)));
-    room.update(eye);
+    room.update(eye, true);
     return roof.visible;
   };
   expect(move(1, 1.6, -1)).toBe(false);
@@ -54,4 +54,10 @@ it('shows an occupied room only after the camera clears its doorway, walls and c
   expect(move(1, -0.1, 1)).toBe(false);
   expect(move(1, 2.7, 1)).toBe(true);
   expect(plaster.visible).toBe(true);
+  room.update(eye, false);
+  expect(roof.visible).toBe(false);
+  expect(plaster.visible).toBe(false);
+  expect(floor.visible).toBe(true);
+  room.update(eye, true);
+  expect(roof.visible).toBe(true);
 });
