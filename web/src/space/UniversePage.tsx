@@ -24,7 +24,7 @@ import {
   UNIVERSE_LAYOUT_PRESETS,
   applyLayoutPreset,
 } from '../core/styles';
-import { buildVisuals, type SpaceVisualInput } from '../core/visuals';
+import { buildVisuals, type AnchorRef, type SpaceVisualInput } from '../core/visuals';
 import { useAssetLoaders, useDensity, useRuntimeStates, useStableList } from '../data/hooks';
 import { SpaceRuntime, runtimeError, type RuntimeError } from '../data/spaceRuntime';
 import {
@@ -497,6 +497,27 @@ export function UniversePage({
     placements,
     memberLooks,
   ]);
+  function linkNeedsExtension(target: AnchorRef) {
+    const member = content?.members.find((m) => m.spaceId === target.spaceId);
+    if (member?.view.mode !== 'optimized') return false;
+    const index = view?.members.findIndex((m) => m.spaceId === target.spaceId) ?? -1;
+    const scene = scenes[index];
+    const anchor = member.view.anchors.find((a) => a.anchorId === target.anchorId);
+    const point = anchor && anchorPosition(anchor);
+    return (
+      !!point &&
+      scene?.regions.some(
+        (r) => r.kind === 'virtual' && r.boxes.some((box) => boxContains(box, point)),
+      )
+    );
+  }
+
+  function navigateLink(target: AnchorRef) {
+    if (linkNeedsExtension(target)) setMode('extended');
+    setFocusedSpaceId(target.spaceId);
+    setFocusedAnchor({ ...target });
+  }
+
   // 有成员的重建层既有物件又有区块时才给出"形状 / 方块"切换。
   const styleChoice = scenes.some((scene) => scene != null && hasStyleChoice(scene));
 
@@ -697,6 +718,7 @@ export function UniversePage({
           createView={createView}
           overviewRequest={overviewRequest}
           focusedSpaceId={focusedSpaceId}
+          onNavigateLink={navigateLink}
           focusedAnchor={focusedAnchor}
         />
         {(loading || progress !== null) && (
@@ -854,30 +876,12 @@ export function UniversePage({
                             [link.to, link.from],
                           ] as const);
                     return directions.map(([here, there], direction) => {
-                      const memberIndex = view.members.findIndex(
-                        (member) => member.spaceId === there.spaceId,
-                      );
-                      const scene = scenes[memberIndex];
-                      const anchor = scene?.anchors.find((a) => a.anchorId === there.anchorId);
-                      const point = anchor && anchorPosition(anchor);
-                      const needsExtension =
-                        content?.members.find((member) => member.spaceId === there.spaceId)?.view
-                          .mode === 'optimized' &&
-                        point &&
-                        scene?.regions.some(
-                          (r) =>
-                            r.kind === 'virtual' && r.boxes.some((box) => boxContains(box, point)),
-                        );
                       return (
                         <button
                           key={`${index}:${direction}`}
                           type="button"
                           title={`跳转到${names.get(there.spaceId)}`}
-                          onClick={() => {
-                            if (needsExtension) setMode('extended');
-                            setFocusedSpaceId(there.spaceId);
-                            setFocusedAnchor({ spaceId: there.spaceId, anchorId: there.anchorId });
-                          }}
+                          onClick={() => navigateLink(there)}
                         >
                           {link.kind === 'door'
                             ? '门洞'
@@ -885,7 +889,7 @@ export function UniversePage({
                               ? '传送门'
                               : '街区通道'}{' '}
                           · {names.get(here.spaceId)} → {names.get(there.spaceId)}
-                          {needsExtension && '（进入扩展区域）'}
+                          {linkNeedsExtension(there) && '（进入扩展区域）'}
                         </button>
                       );
                     });

@@ -466,10 +466,16 @@ it('`VE-P12-01`：三类跨空间连接双向跳转到公开锚点，重复点�
       });
       expect(button).toHaveAttribute('title', `跳转到${names.get(there.spaceId)}`);
       expect(`${button.textContent} ${button.title}`).not.toMatch(/[a-z]/i);
+      const enteringExtension = button.textContent?.includes('进入扩展区域');
       view.focusAnchor.mockClear();
       fireEvent.click(button);
       expect(view.focusMember).toHaveBeenLastCalledWith(there.spaceId);
-      expect(view.focusAnchor).toHaveBeenLastCalledWith(there);
+      await waitFor(() => {
+        if (enteringExtension) {
+          expect(view.last().mode).toBe('extended');
+          expect(view.focusAnchor).toHaveBeenLastCalledWith(there, true);
+        } else expect(view.focusAnchor).toHaveBeenLastCalledWith(there);
+      });
       if (link.kind === 'street') {
         const firstRef = view.focusAnchor.mock.calls[0]![0];
         fireEvent.click(button);

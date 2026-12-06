@@ -69,6 +69,7 @@ export interface ViewerProps {
   readonly camera?: { id: string; actions: ViewCameraAction[] };
   readonly onCameraResult?: (success: boolean) => void;
   /** 组合工作台的成员镜头聚焦；`null` 表示全景总览。 */
+  readonly onNavigateLink?: SceneViewOptions['onNavigateLink'];
   readonly focusedSpaceId?: string | null;
   /** 每次点击全景总览时递增，重复点击也生效。 */
   readonly overviewRequest?: number;
@@ -102,6 +103,7 @@ export function Viewer({
   onCameraResult,
   focusedSpaceId,
   focusedAnchor,
+  onNavigateLink,
   overviewRequest = 0,
 }: ViewerProps) {
   const viewRef = useRef<SceneViewLike | null>(null);
@@ -113,6 +115,11 @@ export function Viewer({
   const cameraResultRef = useRef(onCameraResult);
   const focusedSpaceRef = useRef(focusedSpaceId);
   const focusedAnchorRef = useRef(focusedAnchor);
+  const pendingAnchorFlight = useRef(false);
+  const navigateRef = useRef(onNavigateLink);
+  useLayoutEffect(() => {
+    navigateRef.current = onNavigateLink;
+  }, [onNavigateLink]);
   const lastCamera = useRef('');
   const readyContent = useRef<SceneContent | null>(null);
   const [tour, setTour] = useState(false);
@@ -209,9 +216,12 @@ export function Viewer({
   }, [focusedSpaceId]);
 
   useEffect(() => {
+    if (focusedAnchorRef.current === focusedAnchor) return;
     focusedAnchorRef.current = focusedAnchor;
-    if (focusedAnchor !== undefined) viewRef.current?.focusAnchor?.(focusedAnchor);
-  }, [focusedAnchor]);
+    pendingAnchorFlight.current = !!focusedAnchor && readyContent.current !== content;
+    if (!pendingAnchorFlight.current && focusedAnchor !== undefined)
+      viewRef.current?.focusAnchor?.(focusedAnchor);
+  }, [focusedAnchor, content]);
 
   useEffect(() => {
     if (overviewRequest > 0) viewRef.current?.frameContent();
@@ -239,6 +249,10 @@ export function Viewer({
           onPerspectiveChange: setPerspective,
           onProgress: setStep,
           onSelect: setSelection,
+          onNavigateLink: (target) => {
+            if (navigateRef.current) navigateRef.current(target);
+            else view.focusAnchor?.(target);
+          },
         });
       } catch (error) {
         setUnsupported(error instanceof Error ? error.message : String(error));
@@ -285,11 +299,13 @@ export function Viewer({
         const extensionChanged = sceneChange(readyContent.current, content) === 'extension';
         readyContent.current = content;
         if (extensionChanged) {
-          if (focusedAnchorRef.current) view.focusAnchor?.(focusedAnchorRef.current, false);
+          if (focusedAnchorRef.current)
+            view.focusAnchor?.(focusedAnchorRef.current, pendingAnchorFlight.current);
         } else {
           if (focusedSpaceRef.current != null) view.focusMember?.(focusedSpaceRef.current);
           if (focusedAnchorRef.current !== undefined) view.focusAnchor?.(focusedAnchorRef.current);
         }
+        pendingAnchorFlight.current = false;
         applyCamera(view, content);
       })
       .catch((error: unknown) => {
