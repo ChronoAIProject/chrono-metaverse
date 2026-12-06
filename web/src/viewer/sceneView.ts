@@ -422,6 +422,7 @@ export class SceneView {
   private readonly liveScreens: LiveScreens;
   private broadcast: BroadcastVenue | null = null;
   private selectedShot: string | null = null;
+  private inOrbitalView = false;
   private tour: { stops: string[]; arrivedAt: number | null } | null = null;
   private readonly backgroundColor = new THREE.Color();
   private anchors = new Map<string, AnchorInfo>();
@@ -709,6 +710,7 @@ export class SceneView {
     this.constrainCamera();
     const globe =
       this.broadcast?.update(this.camera, this.flight ? null : this.selectedShot) ?? false;
+    this.inOrbitalView = globe;
     this.overlay.visible = this.visualLayer.visible = !globe;
     this.updateTour();
     const groundY = this.environment.update(
@@ -2568,9 +2570,10 @@ export class SceneView {
   }
 
   private constrainCamera(): void {
-    // Authored tour stops can be in another coordinate frame, including Earth orbit.
-    // Starting manual navigation clears the shot and reactivates the local bounds.
-    if (this.broadcast && this.selectedShot !== null) return;
+    // Releasing an authored shot gives control to the user in the current frame.
+    // The city bounds apply again when the venue returns to a local stage.
+    if (this.broadcast && (this.selectedShot !== null || (this.inOrbitalView && !this.firstPerson)))
+      return;
     const moved = this.cameraArea?.constrain(
       this.controls.object.position,
       this.controls.target,
