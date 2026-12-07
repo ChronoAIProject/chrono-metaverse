@@ -67,8 +67,8 @@ function Home({ showFixtureLink }: { readonly showFixtureLink: boolean }) {
           空间的每次发布都可以沿时间线回放。
         </p>
         <p className="home__hint">
-          空间链接形如 <code>/s/空间编号#share=分享令牌</code>，组合链接形如{' '}
-          <code>/s/空间编号#share=分享令牌</code>。
+          公开空间可直接打开 <code>/s/空间编号</code>。凭分享令牌查看的空间请使用带有{' '}
+          <code>#share=分享令牌</code> 的完整链接。
         </p>
         <a className="home__link" href="/workspace">
           打开在线工作台

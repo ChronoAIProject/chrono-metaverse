@@ -627,12 +627,29 @@ describe('metaverse admin', () => {
       ]),
     ).toBe(0);
     expect(ctx.lines.join('\n')).toContain('share-secret-1');
+    expect(ctx.lines).toContain('查看链接：/s/new-space');
     const created = fake.requests.find((r) => r.path === '/api/v1/admin/spaces')!;
     expect(JSON.parse(created.body.toString())).toEqual({
       id: 'new-space',
       name: '新店',
       owner: { kind: 'org', id: 'org-1' },
     });
+
+    expect(
+      await main(ctx, [
+        'admin',
+        'create-space',
+        'hidden-space',
+        '--name',
+        '工作室',
+        '--owner',
+        'org-1',
+        '--visibility',
+        'unlisted',
+        ...flags,
+      ]),
+    ).toBe(0);
+    expect(ctx.lines).toContain('查看链接：/s/hidden-space#share=share-secret-1');
 
     const root = directWorkspace(fake);
     const ws = makeContext(root);

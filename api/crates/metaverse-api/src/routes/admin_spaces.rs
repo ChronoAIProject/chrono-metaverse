@@ -51,9 +51,9 @@ pub struct CreateSpaceRequest {
     #[serde(default)]
     pub description: String,
     pub owner: OwnerInput,
-    /// 默认 `unlisted`（凭分享令牌查看）。
+    /// 省略时为 `public`（允许匿名查看）。选 `unlisted` 时，访客需持分享令牌。
     #[serde(default)]
-    #[schema(value_type = Option<String>, example = "unlisted")]
+    #[schema(value_type = String, default = Visibility::default, example = "public")]
     pub visibility: Visibility,
 }
 

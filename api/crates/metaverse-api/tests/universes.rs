@@ -232,7 +232,7 @@ async fn setup(app: &TestApp) -> String {
             who(ORG),
             Method::POST,
             "/api/v1/universes",
-            Some(json!({"id": "street", "name": "商业街", "owner": {"kind": "org", "id": ORG}})),
+            Some(json!({"id": "street", "name": "商业街", "visibility": "unlisted", "owner": {"kind": "org", "id": ORG}})),
         )
         .await;
     assert_eq!(reply.status, StatusCode::CREATED, "{:?}", reply.body);
@@ -285,6 +285,13 @@ async fn create_rules() {
     // 不给主人时就是调用者本人。
     let reply = create(who("alice"), json!({"id": "alice-u", "name": "我的组合"})).await;
     assert_eq!(reply.status, StatusCode::CREATED);
+    assert_eq!(reply.body["universe"]["visibility"], "public");
+    assert_eq!(
+        app.public("/api/public/universes/alice-u", None, &[])
+            .await
+            .status,
+        StatusCode::OK
+    );
     assert_eq!(
         reply.body["universe"]["owner"],
         json!({"kind": "person", "id": "alice"})

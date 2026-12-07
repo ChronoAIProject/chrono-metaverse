@@ -250,13 +250,12 @@ async fn disconnect(app: &TestApp, cookie: &str) -> Reply {
     .await
 }
 
-async fn create_org(app: &TestApp) {
-    assert_eq!(
-        app.create(&identity(ORG), None, space_body("oauth-hall", "org", ORG))
-            .await
-            .status,
-        StatusCode::CREATED
-    );
+async fn create_org(app: &TestApp) -> Reply {
+    let mut body = space_body("oauth-hall", "org", ORG);
+    body["visibility"] = json!("unlisted");
+    let reply = app.create(&identity(ORG), None, body).await;
+    assert_eq!(reply.status, StatusCode::CREATED, "{}", reply.body);
+    reply
 }
 
 #[tokio::test]

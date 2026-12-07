@@ -379,6 +379,7 @@ test('种子：按接口服务的规则静态校验', () => {
   assertProblem(seedVariant((s) => (s.owner.id = 'chronoai')), /不是部署这个应用的组织/);
   assertProblem(seedVariant((s) => (s.owner.slug = 'chronoai')), /owner 有不认识的字段 slug/);
   assertProblem(seedVariant((s) => (s.visibility = 'private')), /visibility 只能是/);
+  assertProblem(seedVariant((s) => (s.visibility = null)), /visibility 只能是/);
   assertProblem(seedVariant((s) => (s.revision = 0)), /revision 必须是从 1 开始的整数/);
   // 规范化 JSON：键按码点排序、没有空白。
   assert.equal(canonicalJson({ b: [1, { d: 2, c: 'x' }], a: null }), '{"a":null,"b":[1,{"c":"x","d":2}]}');
@@ -505,13 +506,19 @@ test('种子：凭链接查看要声明分享令牌密钥，令牌不能写进 e
   const leaked = variant((copy) => (apiEnv(copy).METAVERSE_DEMO_SHARE_TOKEN = 'x'.repeat(43)));
   assertProblem(checkApp(leaked, { seed: seedText }), /是密钥，不能写进 env/);
 
-  // 公开空间不需要令牌。
-  const publicSeed = { ...seed, visibility: 'public' };
-  const publicApp = variant((copy) => {
-    delete copy.services[API_SERVICE].secret_keys;
-    apiEnv(copy).METAVERSE_DEMO_SEED = JSON.stringify(publicSeed);
-  });
-  assert.deepEqual(checkApp(publicApp, { seed: JSON.stringify(publicSeed) }), []);
+  // 显式公开和采用默认值的空间都可以省略分享令牌。
+  const defaultSeed = { ...seed };
+  delete defaultSeed.visibility;
+  for (const publicSeed of [defaultSeed, { ...seed, visibility: 'public' }]) {
+    const publicApp = variant((copy) => {
+      const service = copy.services[API_SERVICE];
+      service.secret_keys = service.secret_keys.filter((key) => key !== 'METAVERSE_DEMO_SHARE_TOKEN');
+      apiEnv(copy).METAVERSE_DEMO_SEED = JSON.stringify(publicSeed);
+    });
+    assert.deepEqual(checkApp(publicApp, { seed: JSON.stringify(publicSeed) }), []);
+    apiEnv(publicApp).METAVERSE_DEMO_SHARE_TOKEN = 'x'.repeat(43);
+    assertProblem(checkApp(publicApp, { seed: JSON.stringify(publicSeed) }), /是密钥，不能写进 env/);
+  }
 
   const withoutSecretDoc = readme.replaceAll('`METAVERSE_DEMO_SHARE_TOKEN`', '分享令牌');
   assertProblem(checkApp(spec, { readme: withoutSecretDoc }), /没有 metaverse-api 的 `METAVERSE_DEMO_SHARE_TOKEN`/);

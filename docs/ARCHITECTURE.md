@@ -14,7 +14,7 @@
 - **加入新决定**：
   - 本地建造（第 10 节）；
   - 先组织内部使用，稳定后对外（1.4）；
-  - 网站凭分享链接查看（7、8.2）；
+  - 网站通过空间地址或带令牌的分享链接查看（7、8.2）；
   - 全局统一格子尺寸，建议 5 厘米（2、16）。
 - **按审查意见修正 26 处**：
   - 组合宇宙的历史与权限；
@@ -64,7 +64,7 @@
 |---|---|---|
 | NyxID 注册 | 先在 ChronoAI 组织下自助注册自定义服务跑通；要用 agent key 的参数限制时，由平台管理员注册成目录服务（9.3） | 目录服务，所有用户自动可用 |
 | 谁能写 | ChronoAI 组织成员及其 agent key（9.2、9.3） | 任何 NyxID 用户及其 agent key（自助建空间） |
-| 谁能看 | 知道分享链接的人 | 同左；另外可以设为公开，进入空间目录 |
+| 谁能看 | 公开空间允许匿名访问，受限空间可凭分享令牌查看 | 同左，公开空间可进入空间目录 |
 | 配额、举报、计费 | 只做基本上限 | 完整配额、举报下架、可接 NyxID 计费 |
 | 命令行与技能文件 | 组织内部使用 | 发布到 npm，技能说明公开 |
 
@@ -108,7 +108,7 @@
 NyxID（身份认证、身份令牌、agent key 的操作范围）
         │
         ▼
-接口服务（Rust + axum）  ◄── 浏览器（只读查看器，凭分享链接打开，不经过 NyxID）
+接口服务（Rust + axum）  ◄── 浏览器（只读查看器，按空间可见性访问，不经过 NyxID）
   /api/v1/*        写接口 + 给 AI 的读接口（注册到 NyxID）
   /api/v1/admin/*  管理接口（不进 AI 工具）
   /api/public/*    公开读接口（无需登录，按分享令牌或公开）
@@ -140,7 +140,7 @@ spaces {
   owner: { kind: person | org, id }   // 主人：NyxID 个人或组织（9.2）
   ownerEvidence?: { issuer, orgId, verifiedBy, verifiedAt, basis, roleAtVerification? }   // 组织空间创建时的核验记录，之后只读
                                    // basis：org_subject | org_admin | operator_seed（部署配置种子，9.2）
-  visibility: unlisted | public    // 第一步只用 unlisted（凭分享令牌）
+  visibility: unlisted | public    // 新建默认 public，unlisted 表示凭分享令牌查看
   shareTokens: [ { id, hash, createdAt, revokedAt } ]   // 至少 128 位随机数，按哈希核验，可轮换、可吊销
   workspaceShare?: string  // 工作台分享令牌密文，轮换令牌时删除
   frame: { fixedAt, referenceScan } // 坐标系：首次导入扫描时固定，之后不变
@@ -492,7 +492,7 @@ jobs { _id, spaceId, owner, kind, params, status: queued|running|done|failed, no
   - 支持播放、暂停、调速、跳转，有"现在"按钮。
 - **事件可视化**：只实现 5.4 列出的显示方式。事件文本、锚点标签、提交说明一律当纯文本显示。
 - **打开方式**：
-  - 空间及组合链接统一为 `/s/<空间编号>#share=<分享令牌>`；旧 `/u/` 保留兼容。
+  - 公开空间及组合直接打开 `/s/<空间编号>`。凭链接查看的空间使用 `/s/<空间编号>#share=<分享令牌>`。旧 `/u/` 地址仍然可用。
   - 页面脚本把令牌放在请求头 `Authorization: Share <令牌>` 里调用公开读接口。
   - 页面设置 `Referrer-Policy: no-referrer`。
 - **加载**：区块和资源按内容哈希命名，可以永久缓存；网格在浏览器的后台线程里生成。
@@ -576,6 +576,8 @@ jobs { _id, spaceId, owner, kind, params, status: queued|running|done|failed, no
 包括：创建空间、修改名称和可见性、轮换分享令牌、定义区域和地块、登记事件类型、抹除事件。这组接口不写进注册给 NyxID 的 OpenAPI，所以不会成为 AI 工具，由命令行调用。
 
 - **创建空间**：个人空间由本人创建；组织空间要求调用者是该组织的 admin，创建时现场核验并写入 `ownerEvidence`（9.2）。第一步默认建在 ChronoAI 组织下。
+- **默认访问权限**：管理接口、部署种子和兼容的组合创建接口在省略 `visibility` 时统一采用 `public`，显式传入 `unlisted` 可要求分享令牌。两种值都写入 `spaces.visibility`。公开读取以库中保存的值授权，再按 8.2 投影公开内容。已有空间和迁移的组合沿用已保存的值，无须回填。
+- **修改访问权限**：管理员通过 `PATCH /api/v1/admin/spaces/{space_id}` 更新可见性。省略该字段会保留原设置，由 `unlisted` 转为 `public` 要求显式确认历史公开（`confirmPublicHistory: true`）。
 - **不写进 OpenAPI 不等于安全**：这只是为了减少 AI 误用，不是安全边界——NyxID 代理会转发本服务下的任意路径。服务端对每个管理接口都按 9.2 要求"管理"级别。agent key 的操作范围不应包含 `/api/v1/admin` 路径。
 
 ### 8.5 经过 NyxID 代理的约束

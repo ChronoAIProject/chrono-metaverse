@@ -83,9 +83,9 @@ pub struct CreateUniverseRequest {
     /// 主人：默认是调用者本人；组织组合要求调用者是组织本身或组织 admin。
     #[serde(default)]
     pub owner: Option<OwnerInput>,
-    /// 默认 `unlisted`（凭分享令牌）。
+    /// 省略时为 `public`（允许匿名查看）。选 `unlisted` 时，访客需持分享令牌。
     #[serde(default)]
-    #[schema(value_type = Option<String>, example = "unlisted")]
+    #[schema(value_type = String, default = Visibility::default, example = "public")]
     pub visibility: Visibility,
 }
 

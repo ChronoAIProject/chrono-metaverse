@@ -155,10 +155,7 @@ async fn browser_share_requires_management_and_reuses_a_read_only_link_until_rot
     let Some(app) = TestApp::start_with_options(true, true).await else {
         return;
     };
-    let created = app
-        .create(&identity(ORG), None, space_body("oauth-hall", "org", ORG))
-        .await;
-    assert_eq!(created.status, StatusCode::CREATED);
+    let created = create_org(&app).await;
     let original = format!(
         "Share {}",
         created.body["shareToken"]["token"].as_str().unwrap()
@@ -240,8 +237,7 @@ async fn browser_share_requires_management_and_reuses_a_read_only_link_until_rot
         StatusCode::OK
     );
 
-    let mut public_space = space_body("open-hall", "person", "browser-owner");
-    public_space["visibility"] = json!("public");
+    let public_space = space_body("open-hall", "person", "browser-owner");
     assert_eq!(
         app.create(&identity("browser-owner"), None, public_space)
             .await

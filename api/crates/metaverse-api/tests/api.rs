@@ -533,7 +533,8 @@ async fn org_admin_creates_org_space_with_evidence() {
     );
     let space = &reply.body["space"];
     assert_eq!(space["owner"], json!({"kind": "org", "id": ORG}));
-    assert_eq!(space["visibility"], "unlisted");
+    assert_eq!(space["visibility"], "public");
+    assert_eq!(app.public("front-hall", None).await.status, StatusCode::OK);
     // 建空间时自动写第一次提交（`_space` 锚点 + 通用方块表）。
     assert_eq!(space["head"]["seq"], 1);
     let evidence = &space["ownerEvidence"];
@@ -616,6 +617,7 @@ async fn org_itself_and_person_owners() {
         json!({"id": "ok-id", "name": "x", "owner": {"kind": "org", "id": ORG}, "ownerEvidence": {}}),
         json!({"id": "ok-id", "name": "  ", "owner": {"kind": "org", "id": ORG}}),
         json!({"id": "ok-id", "name": "x", "owner": {"kind": "team", "id": ORG}}),
+        json!({"id": "ok-id", "name": "x", "owner": {"kind": "org", "id": ORG}, "visibility": "unknown"}),
     ] {
         let reply = app.create(&identity(ORG), None, bad.clone()).await;
         assert_eq!(
@@ -625,6 +627,13 @@ async fn org_itself_and_person_owners() {
             reply.body
         );
     }
+    // 只有省略字段才采用默认值，显式空值无法解析为可见性枚举。
+    let mut body = space_body("ok-id", "org", ORG);
+    body["visibility"] = Value::Null;
+    assert_eq!(
+        app.create(&identity(ORG), None, body).await.status,
+        StatusCode::BAD_REQUEST
+    );
 }
 
 #[tokio::test]
@@ -715,9 +724,9 @@ async fn public_read_needs_share_token_unless_public() {
     let Some(app) = TestApp::start().await else {
         return;
     };
-    let created = app
-        .create(&identity(ORG), None, space_body("front-hall", "org", ORG))
-        .await;
+    let mut body = space_body("front-hall", "org", ORG);
+    body["visibility"] = json!("unlisted");
+    let created = app.create(&identity(ORG), None, body).await;
     let token = created.body["shareToken"]["token"]
         .as_str()
         .unwrap()

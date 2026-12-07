@@ -23,7 +23,8 @@ export const ADMIN_HELP = `metaverse admin <子命令> …（管理接口 /api/v
 子命令：
   create-space <空间编号> --name <名称> [--description <说明>] [--owner-kind org|person]
                --owner <NyxID 主体编号> [--visibility unlisted|public]
-      创建空间。组织空间要求调用者是组织本身（组织的 agent key）或组织 admin。
+      新空间默认公开，任何人都能查看已发布的内容。指定 --visibility unlisted 可限制为凭分享链接查看。
+      组织空间要求调用者是组织本身（组织的 agent key）或组织 admin。
       分享令牌原文只在创建时返回这一次，请妥善保存。
   update-space [--name <名称>] [--description <说明>] [--visibility unlisted|public] [--yes]
       修改名称、说明或可见性。改成 public 会公开全部历史，必须加 --yes 确认。
@@ -136,8 +137,9 @@ async function createSpace(
   if (result.shareToken) {
     ctx.out(`分享令牌（只显示这一次，请保存好）：${result.shareToken.token}`);
     ctx.out(`令牌编号：${result.shareToken.id}`);
-    ctx.out(`查看链接：/s/${spaceId}#share=${result.shareToken.token}`);
   }
+  if (result.space?.visibility === 'public') ctx.out(`查看链接：/s/${spaceId}`);
+  else if (result.shareToken) ctx.out(`查看链接：/s/${spaceId}#share=${result.shareToken.token}`);
   return 0;
 }
 
