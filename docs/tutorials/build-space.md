@@ -137,6 +137,8 @@ AI 的调用顺序大致是：
 
 ### 4.1 init：建工作区
 
+新建的线上空间默认公开，访客可直接打开 `/s/<空间编号>`。需要凭链接查看时，管理员在 `metaverse admin create-space` 命令后加 `--visibility unlisted`。对于已有空间，在对应的工作区运行 `metaverse admin update-space --visibility unlisted` 可收紧访问，运行 `metaverse admin update-space --visibility public --yes` 可确认公开已发布的历史。
+
 ```bash
 metaverse init front-hall
 cd front-hall
@@ -228,7 +230,7 @@ metaverse push --plot p1     # 地块
 metaverse publish <草稿编号>
 ```
 
-发布后就是时间线上的一次提交，所有人（凭分享链接）都能看到，也能回放到发布前。所用 agent key 的操作范围要包含发布接口；实体区的改动建议由人用自己的身份发布。
+发布后就是时间线上的一次提交，能访问该空间的访客可以查看，也能回放到发布前。所用 agent key 的操作范围要包含发布接口；实体区的改动建议由人用自己的身份发布。
 
 已发布的数据只追加、不修改：发现问题就再建一个草稿改回来。
 
@@ -319,7 +321,7 @@ POST /api/v1/spaces/{space_id}/sources/{source}/corrections
 
 ### 6.3 查看
 
-组合的分享链接形如 `https://<应用域名>/u/<组合编号>#share=<分享令牌>`；单个空间是 `/s/<空间编号>#share=<分享令牌>`。分享令牌在 `#` 后面，不会随请求发给服务器或外链。
+公开空间与组合均可直接打开 `https://<应用域名>/s/<空间编号>`。凭链接查看时在地址末尾加 `#share=<分享令牌>`，查看器从片段读取令牌，通过请求头向公开接口提交。
 
 ---
 

@@ -704,9 +704,19 @@ async fn old_revisions_are_kept_and_new_revisions_append() {
         demo_seed::run(&app.state, &config, once()).await.unwrap(),
         SeedOutcome::Created { job_id: None }
     );
+    // 配置后来省略可见性时，已有种子空间继续使用创建时保存的权限。
+    let mut defaulted: Value = serde_json::from_str(&bare).unwrap();
+    defaulted.as_object_mut().unwrap().remove("visibility");
+    let defaulted = parse_seed(&defaulted.to_string(), &hosts);
     assert_eq!(
-        demo_seed::run(&app.state, &config, once()).await.unwrap(),
+        demo_seed::run(&app.state, &defaulted, once())
+            .await
+            .unwrap(),
         SeedOutcome::NothingToImport
+    );
+    assert_eq!(
+        space_doc(&app, SPACE).await.get_str("visibility").unwrap(),
+        "unlisted"
     );
     assert_eq!(count(&app, "commits", doc! {"spaceId": SPACE}).await, 1);
     // 线上第 3 版的 scan_import 任务（同一个编号公式）。

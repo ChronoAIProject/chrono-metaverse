@@ -50,8 +50,8 @@ metaverse bundle check 据此提前检查）。
 选项：
   --scan              另外下载这个版本的原始扫描到 scan/（zip 写成 scan/scan.zip），分段下载（每段 64 MiB），
                       中途断了再运行一次接着下；同时写 scan/transform.json（扫描坐标 → 空间坐标）
-  --share <分享链接>  不经 NyxID，只读公开快照（https://<网站>/s/<空间编号>#share=<分享令牌>；令牌也可以
-                      用环境变量 METAVERSE_SHARE_TOKEN 给）：写 space.json（标记为只读，不能推送）、entities.json、
+  --share <分享链接>  只读公开快照。公开空间用 https://<网站>/s/<空间编号>，凭链接查看时在末尾加
+                      #share=<分享令牌> 或设 METAVERSE_SHARE_TOKEN。写 space.json（标记为只读）、entities.json、
                       anchors.json（只有公开锚点）、区块和 scan/transform.json。分享令牌只在内存里用，不写进工作区
   --assets            另外把这个版本引用的网页用模型（全部档）、物件模型和贴图下载到 assets/（按哈希核对；
                       贴图按文件头起扩展名）。metaverse-recon bundle --from-snapshot 要用（例如退回旧版本时）`;

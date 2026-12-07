@@ -316,6 +316,21 @@ mod tests {
     }
 
     #[test]
+    fn 建空间请求允许省略可见性并声明默认公开() {
+        let document = full_document();
+        for name in ["CreateSpaceRequest", "CreateUniverseRequest"] {
+            let request = &document["components"]["schemas"][name];
+            let visibility = &request["properties"]["visibility"];
+            assert_eq!(visibility["type"], "string", "{name}");
+            assert_eq!(visibility["default"], "public", "{name}");
+            assert!(!request["required"]
+                .as_array()
+                .unwrap()
+                .contains(&serde_json::json!("visibility")));
+        }
+    }
+
+    #[test]
     fn 样式读写契约公开图层枚举与类别过滤() {
         let document = full_document();
         let schemas = &document["components"]["schemas"];

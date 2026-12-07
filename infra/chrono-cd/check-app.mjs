@@ -364,8 +364,9 @@ export function seedProblems(seed, { targetOrg, hosts, maxManifestBytes = MAX_MA
       bad(`owner.id（${owner.id}）不是部署这个应用的组织（target_org_id ${targetOrg}）`);
     }
   }
-  const visibility = seed.visibility ?? 'unlisted';
-  if (!['unlisted', 'public'].includes(visibility)) bad('visibility 只能是 unlisted 或 public');
+  if (seed.visibility !== undefined && !['unlisted', 'public'].includes(seed.visibility)) {
+    bad('visibility 只能是 unlisted 或 public');
+  }
   if (seed.revision !== undefined && !(Number.isInteger(seed.revision) && seed.revision >= 1 && seed.revision <= U32_MAX)) {
     bad('revision 必须是从 1 开始的整数');
   }
@@ -467,12 +468,12 @@ function checkSeed(spec, seedText, problems) {
   const maxManifestBytes = Math.min(parsePositiveInt(env.UPLOAD_MAX_BUNDLE_BYTES) ?? MAX_MANIFEST_BYTES, MAX_MANIFEST_BYTES);
   problems.push(...seedProblems(seed, { targetOrg: spec.target_org_id, hosts: env[SEED_HOSTS_VAR], maxManifestBytes }));
   const secrets = service.secret_keys ?? [];
-  if ((seed.visibility ?? 'unlisted') === 'unlisted' && !secrets.includes(SEED_TOKEN_VAR)) {
+  if (seed?.visibility === 'unlisted' && !secrets.includes(SEED_TOKEN_VAR)) {
     problems.push(
       `${API_SERVICE}：种子是凭链接查看（unlisted），secret_keys 里要有 ${SEED_TOKEN_VAR}（分享令牌原文，用 set_app_secrets 设置）`,
     );
   }
-  if (secrets.includes(SEED_TOKEN_VAR) && SEED_TOKEN_VAR in env) {
+  if (SEED_TOKEN_VAR in env) {
     problems.push(`${API_SERVICE}：${SEED_TOKEN_VAR} 是密钥，不能写进 env（get_app 会原样返回）`);
   }
 }

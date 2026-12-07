@@ -362,13 +362,13 @@ impl TestApp {
         self.send(Method::GET, path, &headers, Payload::None).await
     }
 
-    /// 建组织空间，返回分享令牌。
+    /// 建凭分享令牌访问的组织空间，返回分享令牌。
     pub async fn create_space(&self, id: &str) -> String {
         let reply = self
             .org(
                 Method::POST,
                 "/api/v1/admin/spaces",
-                Some(json!({"id": id, "name": "测试空间", "owner": {"kind": "org", "id": ORG}})),
+                Some(json!({"id": id, "name": "测试空间", "visibility": "unlisted", "owner": {"kind": "org", "id": ORG}})),
             )
             .await;
         assert_eq!(reply.status, StatusCode::CREATED, "{:?}", reply.body);

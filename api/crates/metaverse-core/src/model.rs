@@ -104,12 +104,12 @@ pub enum OrgRole {
 // 空间（设计 4.1）
 // ---------------------------------------------------------------------------
 
-/// 空间和组合的可见性。第一步只用 `unlisted`（凭分享令牌）。
+/// 空间和组合的可见性。新建时默认公开，`unlisted` 允许凭分享令牌查看。
 #[derive(Debug, Clone, Copy, PartialEq, Eq, Default, Serialize, Deserialize)]
 #[serde(rename_all = "lowercase")]
 pub enum Visibility {
-    #[default]
     Unlisted,
+    #[default]
     Public,
 }
 

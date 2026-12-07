@@ -409,7 +409,7 @@ async function ensureCarolSpace(ctx) {
   expectStatus(
     await call('POST', '/api/v1/admin/spaces', {
       as: 'carol',
-      body: { id: carolSpace, name: 'carol 的房间', owner: { kind: 'person', id: 'carol' } },
+      body: { id: carolSpace, name: 'carol 的房间', owner: { kind: 'person', id: 'carol' }, visibility: 'unlisted' },
     }),
     201,
     'carol 建个人空间',
@@ -433,6 +433,13 @@ const steps = [
       ctx.share = created.body?.shareToken?.token;
       check(typeof ctx.share === 'string' && ctx.share.length > 0, '响应里没有分享令牌', created.body);
       check(created.body.space?.ownerEvidence?.basis === 'org_admin', '归属证据不是 org_admin', created.body.space);
+      expectStatus(await call('GET', `/api/public/spaces/${spaceId}`), 200, '匿名读取默认公开的空间');
+      expectStatus(
+        await call('PATCH', `/api/v1/admin/spaces/${spaceId}`, { as: 'alice', body: { visibility: 'unlisted' } }),
+        200,
+        '改为凭链接查看，供后续步骤验证分享令牌',
+      );
+      expectStatus(await call('GET', `/api/public/spaces/${spaceId}`), 404, '收紧权限后匿名读取');
       const layout = expectStatus(
         await call('PUT', `/api/v1/admin/spaces/${spaceId}/layout`, { as: 'alice', body: LAYOUT }),
         200,
