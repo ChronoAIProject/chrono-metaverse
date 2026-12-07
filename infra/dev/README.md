@@ -69,7 +69,7 @@ METAVERSE_DEMO_SEED_HOSTS=raw.githubusercontent.com,github.com,release-assets.gi
 `up.sh --demo-seed[=<种子.json>]`（或环境变量 `METAVERSE_DEV_DEMO_SEED=<种子.json>`）让接口服务启动后像线上一样按部署配置种子建演示空间、导入按哈希固定的重建包（种子格式见 [`api/README.md`](../../api/README.md)"部署配置种子"和 `docs/design/server-slim.md` 7.1，线上的配置是 [`infra/chrono-cd/demo-seed.json`](../chrono-cd/demo-seed.json)，不给文件时就用它）：
 
 - 种子压缩成一行交给接口服务的 `METAVERSE_DEMO_SEED`（`node infra/dev/demo-seed.mjs compact <种子.json>`）；
-- 分享令牌取 `METAVERSE_DEMO_SHARE_TOKEN`，没设时生成一个存在 `infra/dev/.run/demo-share-token`，之后复用（空间里只存第一次的哈希）。脚本打印的 `http://127.0.0.1:5173/s/<空间>#share=<令牌>` 可查看仓库中显式配置为 `unlisted` 的演示空间。自定义种子省略 `visibility` 时，建好的空间默认公开，直接打开 `http://127.0.0.1:5173/s/<空间>` 即可。
+- 分享令牌取 `METAVERSE_DEMO_SHARE_TOKEN`，没设时生成一个存在 `infra/dev/.run/demo-share-token`，之后复用（空间里只存第一次的哈希）。种子省略 `visibility` 或设为 `unlisted` 时，访客使用脚本打印的 `http://127.0.0.1:5173/s/<空间>#share=<令牌>` 查看。显式设为 `public` 时可直接打开 `http://127.0.0.1:5173/s/<空间>`。
 - 主人默认是配置里的线上组织编号（公开读不受影响，但本地没人能管理它）；`METAVERSE_DEV_DEMO_SEED_OWNER=chronoai` 换成模拟 NyxID 的组织，alice 就能经 `/api/v1` 管理；
 - 允许下载的主机取 `METAVERSE_DEMO_SEED_HOSTS`，没设时用线上那一组（GitHub 的 raw 地址和发布页、Scaniverse）；种子带重建包时后台执行器从来源表下载空间里还没有的文件（前厅第 4 版的新库是 41 个文件、约 40MB）；旧格式（`files`、`hints`、`authored` 等）`demo-seed.mjs` 直接报错；
 - 进度看 `infra/dev/.run/api.log`（`部署配置种子完成 … outcome=Created`、`部署配置种子：已发布`）。线上现在的种子是第 4 版、带包：本地新库从 raw 地址、GitHub 发布页和 Scaniverse 下载、导入，发布为第 2 次提交（4 核机器约 17 秒）；
@@ -150,7 +150,7 @@ node infra/dev/e2e.mjs --only 1,8,9                 # 不要扫描的三步
 
 | 步骤 | 做法 | 断言 |
 |---|---|---|
-| 1. 建组织空间 | alice（`chronoai` 的 admin）以默认设置建空间，匿名读取后用 `PATCH /api/v1/admin/spaces/<编号>` 改成 `unlisted`，再定义布局并运行 `metaverse init` | 创建返回 201、分享令牌和归属证据 `org_admin`。匿名读取从 200 变为 404 |
+| 1. 建组织空间 | alice（`chronoai` 的 admin）以默认设置建空间，确认公开历史后改为 `public`，再收紧为 `unlisted` 并初始化工作区 | 创建返回 201、分享令牌和归属证据 `org_admin`。初始匿名读取返回 404，凭分享令牌读取返回 200。公开后匿名读取返回 200，收紧后返回 404 |
 | 2. 本地工具产出重建包 | 工作区里 `metaverse pull`（写 `space.json`、`limits.json`）；扫描复制到 `scan/`；`metaverse-recon align`（首次自动对齐，写 `scan/transform.json`）→ `prepare` → `bundle --algorithm --anchors`（`--anchors`：按类别建议的锚点也进包，默认只列出建议；最后经 `PATH` 里的 `metaverse` 调 `bundle check`）；再 `metaverse bundle check --json` | 不需要服务；包里有扫描、网页用模型和贴图；清单的 `base` 是拉取时的版本；检查通过 |
 | 3. 上传并发布 | rita（组织管理员）`metaverse bundle push --publish --part-size 0.25 --json`；同一个包 `--publish` 再推一次（不带 `--replay`）；本空间、carol 的空间各按扫描的哈希建一次上传 | 扫描分成多片、核对完成；提交的类别 `rebuild`，带扫描和网页用模型，重建层编号 `rb.` 开头，建议锚点建好；再推一次文件全部复用、`unchanged`、不写提交；本空间直接复用，carol 的空间要完整上传 |
 | 4. 公开快照 | 凭分享令牌读公开提交列表、`snapshot?seq=` 重建前后两个版本、网页用模型、原始扫描 | 重建后有物件、重建前为空；资源 `immutable`；原始扫描不公开（404）；没带或带错令牌 404 |
@@ -176,7 +176,7 @@ node infra/dev/e2e.mjs --only 1,8,9                 # 不要扫描的三步
 
 ## 实测示例
 
-下面的响应摘自 2026-11-09 的本地实测。创建命令显式选择 `unlisted`，以便在当前版本复现分享令牌的流程。省略 `visibility` 会创建公开空间，可以直接打开 `/s/front-hall`。
+下面的响应摘自 2026-11-09 的本地实测。创建命令省略 `visibility`，访客凭有效分享令牌查看空间。若要允许匿名访问，可在创建时设置 `"visibility":"public"`。
 
 ```bash
 # 终端 1：模拟 NyxID
@@ -195,7 +195,7 @@ cargo run -p metaverse-api
 
 ```bash
 node infra/dev/call.mjs --as alice POST /api/v1/admin/spaces \
-  '{"id":"front-hall","name":"公司前厅","description":"本地演示","owner":{"kind":"org","id":"chronoai"},"visibility":"unlisted"}'
+  '{"id":"front-hall","name":"公司前厅","description":"本地演示","owner":{"kind":"org","id":"chronoai"}}'
 ```
 
 ```text

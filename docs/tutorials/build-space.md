@@ -137,7 +137,7 @@ AI 的调用顺序大致是：
 
 ### 4.1 init：建工作区
 
-新建的线上空间默认公开，访客可直接打开 `/s/<空间编号>`。需要凭链接查看时，管理员在 `metaverse admin create-space` 命令后加 `--visibility unlisted`。对于已有空间，在对应的工作区运行 `metaverse admin update-space --visibility unlisted` 可收紧访问，运行 `metaverse admin update-space --visibility public --yes` 可确认公开已发布的历史。
+新建的线上空间默认凭分享链接查看。管理员可以将创建时返回的 `/s/<空间编号>#share=<分享令牌>` 发给访客。如需让访客直接通过空间地址访问，在 `metaverse admin create-space` 命令后加 `--visibility public`。对于已有空间，在对应的工作区运行 `metaverse admin update-space --visibility unlisted` 可收紧访问，运行 `metaverse admin update-space --visibility public --yes` 可确认公开已发布的历史。
 
 ```bash
 metaverse init front-hall

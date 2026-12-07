@@ -693,7 +693,7 @@ async fn old_revisions_are_kept_and_new_revisions_append() {
     // 先只建空间（不带包）：模拟线上已有的种子空间。
     let bare =
         json!({"spaceId": SPACE, "name": "ChronoAI 前厅", "owner": {"kind": "org", "id": ORG},
-                      "visibility": "unlisted", "revision": 3})
+                      "visibility": "public", "revision": 3})
         .to_string();
     let Some(app) = start(&server, &bare).await else {
         return;
@@ -716,7 +716,7 @@ async fn old_revisions_are_kept_and_new_revisions_append() {
     );
     assert_eq!(
         space_doc(&app, SPACE).await.get_str("visibility").unwrap(),
-        "unlisted"
+        "public"
     );
     assert_eq!(count(&app, "commits", doc! {"spaceId": SPACE}).await, 1);
     // 线上第 3 版的 scan_import 任务（同一个编号公式）。

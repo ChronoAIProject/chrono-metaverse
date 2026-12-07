@@ -3,7 +3,7 @@
 实体空间的数字孪生 + 虚拟扩展，按一条时间线记录和回放。
 
 - 导入 Scaniverse 扫描模型，AI 按扫描轮廓重建出干净的优化模型；虚拟区可以用方块建造
-- 新建空间默认公开，访客可直接打开空间地址，查看三种视图并回放时间线。管理员也可以设为凭分享链接查看
+- 新建空间默认凭分享链接查看，管理员也可以设为公开。访客可查看三种视图并回放时间线
 - 所有更新走接口，鉴权和权限完全使用 NyxID：每个 agent 一把 NyxID agent key，能做什么由人在 NyxID 里配置
 - 多个空间可组合展示，跨空间事件同步回放
 - 部署在 chrono-cd，数据存 MongoDB
@@ -36,10 +36,10 @@ infra/dev/up.sh       # MongoDB（复用或新起）+ 模拟 NyxID + 接口服�
 # 接口服务  http://127.0.0.1:8080/api/healthz
 # 模拟 NyxID http://127.0.0.1:8090（组织角色见 infra/dev/org-roles.json）
 
-# 以 chronoai 组织的 admin（alice）身份建一个默认公开的空间
+# 以 chronoai 组织的 admin（alice）身份建一个空间，复制创建响应中的 shareToken.token
 node infra/dev/call.mjs --as alice POST /api/v1/admin/spaces \
   '{"id":"front-hall","name":"公司前厅","owner":{"kind":"org","id":"chronoai"}}'
-# 然后打开 http://127.0.0.1:5173/s/front-hall
+# 然后打开 http://127.0.0.1:5173/s/front-hall#share=<分享令牌>
 
 infra/dev/down.sh     # 停止
 ```

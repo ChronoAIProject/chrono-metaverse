@@ -506,19 +506,22 @@ test('种子：凭链接查看要声明分享令牌密钥，令牌不能写进 e
   const leaked = variant((copy) => (apiEnv(copy).METAVERSE_DEMO_SHARE_TOKEN = 'x'.repeat(43)));
   assertProblem(checkApp(leaked, { seed: seedText }), /是密钥，不能写进 env/);
 
-  // 显式公开和采用默认值的空间都可以省略分享令牌。
+  // 默认凭链接查看，只有显式公开的空间可以省略分享令牌。
   const defaultSeed = { ...seed };
   delete defaultSeed.visibility;
-  for (const publicSeed of [defaultSeed, { ...seed, visibility: 'public' }]) {
-    const publicApp = variant((copy) => {
-      const service = copy.services[API_SERVICE];
-      service.secret_keys = service.secret_keys.filter((key) => key !== 'METAVERSE_DEMO_SHARE_TOKEN');
-      apiEnv(copy).METAVERSE_DEMO_SEED = JSON.stringify(publicSeed);
-    });
-    assert.deepEqual(checkApp(publicApp, { seed: JSON.stringify(publicSeed) }), []);
-    apiEnv(publicApp).METAVERSE_DEMO_SHARE_TOKEN = 'x'.repeat(43);
-    assertProblem(checkApp(publicApp, { seed: JSON.stringify(publicSeed) }), /是密钥，不能写进 env/);
-  }
+  const defaultText = JSON.stringify(defaultSeed);
+  const defaultApp = variant((copy) => (apiEnv(copy).METAVERSE_DEMO_SEED = defaultText));
+  assert.deepEqual(checkApp(defaultApp, { seed: defaultText }), []);
+  const service = defaultApp.services[API_SERVICE];
+  service.secret_keys = service.secret_keys.filter((key) => key !== 'METAVERSE_DEMO_SHARE_TOKEN');
+  assertProblem(checkApp(defaultApp, { seed: defaultText }), /secret_keys 里要有 METAVERSE_DEMO_SHARE_TOKEN/);
+
+  const publicText = JSON.stringify({ ...seed, visibility: 'public' });
+  const publicApp = structuredClone(defaultApp);
+  apiEnv(publicApp).METAVERSE_DEMO_SEED = publicText;
+  assert.deepEqual(checkApp(publicApp, { seed: publicText }), []);
+  apiEnv(publicApp).METAVERSE_DEMO_SHARE_TOKEN = 'x'.repeat(43);
+  assertProblem(checkApp(publicApp, { seed: publicText }), /是密钥，不能写进 env/);
 
   const withoutSecretDoc = readme.replaceAll('`METAVERSE_DEMO_SHARE_TOKEN`', '分享令牌');
   assertProblem(checkApp(spec, { readme: withoutSecretDoc }), /没有 metaverse-api 的 `METAVERSE_DEMO_SHARE_TOKEN`/);

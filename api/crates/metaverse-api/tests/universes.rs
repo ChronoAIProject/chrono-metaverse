@@ -285,9 +285,19 @@ async fn create_rules() {
     // 不给主人时就是调用者本人。
     let reply = create(who("alice"), json!({"id": "alice-u", "name": "我的组合"})).await;
     assert_eq!(reply.status, StatusCode::CREATED);
-    assert_eq!(reply.body["universe"]["visibility"], "public");
+    assert_eq!(reply.body["universe"]["visibility"], "unlisted");
     assert_eq!(
         app.public("/api/public/universes/alice-u", None, &[])
+            .await
+            .status,
+        StatusCode::NOT_FOUND
+    );
+    let share = format!(
+        "Share {}",
+        reply.body["shareToken"]["token"].as_str().unwrap()
+    );
+    assert_eq!(
+        app.public("/api/public/universes/alice-u", Some(&share), &[])
             .await
             .status,
         StatusCode::OK
@@ -305,10 +315,16 @@ async fn create_rules() {
     assert_eq!(reply.status, StatusCode::FORBIDDEN);
     let reply = create(
         who_with("carol", "admin-token"),
-        json!({"id": "carol-u", "name": "x", "owner": {"kind": "org", "id": ORG}}),
+        json!({"id": "carol-u", "name": "x", "owner": {"kind": "org", "id": ORG}, "visibility": "public"}),
     )
     .await;
     assert_eq!(reply.status, StatusCode::CREATED, "{:?}", reply.body);
+    assert_eq!(
+        app.public("/api/public/universes/carol-u", None, &[])
+            .await
+            .status,
+        StatusCode::OK
+    );
     // 查看：组织成员可读（看不到令牌），陌生人 404。
     let reply = app
         .call(who_with("bob", "member-token"), Method::GET, U, None)

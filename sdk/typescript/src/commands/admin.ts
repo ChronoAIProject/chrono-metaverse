@@ -23,7 +23,7 @@ export const ADMIN_HELP = `metaverse admin <子命令> …（管理接口 /api/v
 子命令：
   create-space <空间编号> --name <名称> [--description <说明>] [--owner-kind org|person]
                --owner <NyxID 主体编号> [--visibility unlisted|public]
-      新空间默认公开，任何人都能查看已发布的内容。指定 --visibility unlisted 可限制为凭分享链接查看。
+      新空间默认凭分享链接查看。指定 --visibility public 可允许访客直接按空间编号查看已发布的内容。
       组织空间要求调用者是组织本身（组织的 agent key）或组织 admin。
       分享令牌原文只在创建时返回这一次，请妥善保存。
   update-space [--name <名称>] [--description <说明>] [--visibility unlisted|public] [--yes]

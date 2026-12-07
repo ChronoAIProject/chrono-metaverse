@@ -433,13 +433,22 @@ const steps = [
       ctx.share = created.body?.shareToken?.token;
       check(typeof ctx.share === 'string' && ctx.share.length > 0, '响应里没有分享令牌', created.body);
       check(created.body.space?.ownerEvidence?.basis === 'org_admin', '归属证据不是 org_admin', created.body.space);
-      expectStatus(await call('GET', `/api/public/spaces/${spaceId}`), 200, '匿名读取默认公开的空间');
+      const publicPath = `/api/public/spaces/${spaceId}`;
+      const settingsPath = `/api/v1/admin/spaces/${spaceId}`;
+      expectStatus(await call('GET', publicPath), 404, '匿名读取默认空间');
+      expectStatus(await call('GET', publicPath, { share: ctx.share }), 200, '凭创建时返回的分享令牌读取空间');
       expectStatus(
-        await call('PATCH', `/api/v1/admin/spaces/${spaceId}`, { as: 'alice', body: { visibility: 'unlisted' } }),
+        await call('PATCH', settingsPath, { as: 'alice', body: { visibility: 'public', confirmPublicHistory: true } }),
+        200,
+        '管理员确认公开空间历史',
+      );
+      expectStatus(await call('GET', publicPath), 200, '空间公开后匿名读取');
+      expectStatus(
+        await call('PATCH', settingsPath, { as: 'alice', body: { visibility: 'unlisted' } }),
         200,
         '改为凭链接查看，供后续步骤验证分享令牌',
       );
-      expectStatus(await call('GET', `/api/public/spaces/${spaceId}`), 404, '收紧权限后匿名读取');
+      expectStatus(await call('GET', publicPath), 404, '收紧权限后匿名读取');
       const layout = expectStatus(
         await call('PUT', `/api/v1/admin/spaces/${spaceId}/layout`, { as: 'alice', body: LAYOUT }),
         200,
