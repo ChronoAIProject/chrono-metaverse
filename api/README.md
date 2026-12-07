@@ -187,7 +187,7 @@ NyxID 地址只接受 https；明文 http 只允许本机地址（本地测试�
 | `POST /api/v1/spaces/{space_id}/sources/{source}/corrections` | `write_corrections` | `{corrections: [...]}`：替换或撤回，`corrects`（事件编号）或 `correctsSourceEventId`；只能更正同一数据源的事件；同一批里多条更正指向同一条原事件时 422 `duplicate_target`（它们的记录时间相同，无法按调用方的先后顺序决定哪条生效，请分批写，后写的生效）；每条原事件最多 100 条更正，超过 422 `too_many_corrections`（同一批重试不算） |
 | `GET /api/v1/spaces/{space_id}/events?from=&to=&since=&types=&after=&limit=&raw=` | `list_events` | 含内部级，更正已应用（`raw=true` 返回原始记录）；时间窗 ≤ 24 小时；每页默认 200、最多 1000 |
 | `GET /api/v1/spaces/{space_id}/event-types` | `list_event_types` | 事件类型全部版本（含 schema） |
-| `POST /api/v1/universes` | `create_universe` | `{id, name, owner?, visibility?}`；默认主人是调用者本人，省略 `visibility` 时新组合空间为 `public`；分享令牌原文只返回一次 |
+| `POST /api/v1/universes` | `create_universe` | `{id, name, owner?, visibility?}`；默认主人是调用者本人，省略 `visibility` 时新组合空间为 `unlisted`；分享令牌原文只返回一次 |
 | `GET /api/v1/universes/{universe_id}` | `get_universe` | 组合主人和主人组织成员可读；ETag 是最新修订 seq |
 | `PATCH /api/v1/universes/{universe_id}` | `update_universe` | 只有组合主人：`{baseSeq?, message?, name?, visibility?, members?(摆放), links?, invitations?, rotateShareToken?, revokeShareTokens?}`；也认 `If-Match` |
 | `POST /api/v1/universes/{universe_id}/members/{space_id}` | `join_universe` | `{offset, rotation, baseSeq?, message?}`；调用者要能管理该空间，并且能管理组合或空间在邀请列表里 |
@@ -197,7 +197,7 @@ NyxID 地址只接受 https；明文 http 只允许本机地址（本地测试�
 
 | 接口 | operationId | 说明 |
 |---|---|---|
-| `POST /api/v1/admin/spaces` | `admin_create_space` | 省略 `visibility` 默认 `public`（匿名可读），指定 `unlisted` 可凭分享链接查看；个人空间由本人建；组织空间要求调用者是组织本身，或经 NyxID 现场核验是 admin，写入归属证据（`basis` 是 `org_subject` 或 `org_admin`）；返回一次性的分享令牌原文；随即写第一次提交（`_space` 锚点 + 通用方块表）。写入路径 `create_space_with` 与部署配置种子共用 |
+| `POST /api/v1/admin/spaces` | `admin_create_space` | 省略 `visibility` 默认 `unlisted`（凭分享链接查看），显式指定 `public` 可开放匿名读取；个人空间由本人建；组织空间要求调用者是组织本身，或经 NyxID 现场核验是 admin，写入归属证据（`basis` 是 `org_subject` 或 `org_admin`）；返回一次性的分享令牌原文；随即写第一次提交（`_space` 锚点 + 通用方块表）。写入路径 `create_space_with` 与部署配置种子共用 |
 | `PATCH /api/v1/admin/spaces/{space_id}` | `admin_update_space` | `{name?, description?, visibility?, confirmPublicHistory?}`；凭链接查看 → 公开必须 `confirmPublicHistory: true`，否则 409 `confirmation_required` |
 | `POST /api/v1/admin/spaces/{space_id}/share-tokens` | `admin_rotate_share_token` | 吊销全部现有分享令牌，新令牌原文只返回一次 |
 | `PUT /api/v1/admin/spaces/{space_id}/layout` | `admin_set_layout` | `{regions, plots, message?, baseSeq?}`，写成一次提交（`regionsHash`） |
@@ -399,7 +399,7 @@ universeRevisions { _id: "<组合编号>:<seq>", universeId, owner, seq, at, act
                          "sha256": "…", "size": 4567}}}
 ```
 
-- `spaceId`、`name`、`description` 按建空间接口的规则校验；`owner` 只能是组织；`visibility` 默认 `public`，分享令牌可选（配置后只存哈希）。显式设为 `unlisted` 时必须配置 `METAVERSE_DEMO_SHARE_TOKEN`；`revision`（默认 1）是导入版本；
+- `spaceId`、`name`、`description` 按建空间接口的规则校验；`owner` 只能是组织；`visibility` 默认 `unlisted`，必须配置 `METAVERSE_DEMO_SHARE_TOKEN`。显式设为 `public` 时令牌可选（配置后只存哈希）；`revision`（默认 1）是导入版本；
 - `bundle`（可选，不给时只保证空间存在）：清单 ≤ `UPLOAD_MAX_BUNDLE_BYTES`、来源表 ≤ 1 MiB，地址必须在 `METAVERSE_DEMO_SEED_HOSTS` 里（只用 https，本机测试可用 `http://127.0.0.1:<端口>`，列表里写带端口的本机地址）；
 - **来源表**（`chrono-metaverse-bundle-sources` 版本 1）：键是清单 `files[]` 的 sha256（不在清单里的键拒绝；空间里已有的文件可以不列），值是 `{url}` 或 `{zip: [{name, url, sha256, size}, …]}`（1–32 个成员、每个 ≤ 128 MiB，只用于 `scan` 用途、`.zip` 结尾的文件，按数组顺序打包成 stored zip，打包后的长度必须等于清单写的大小）；
 - **旧格式**（出现 `files`、`rebuild`、`voxelize`、`hints`、`authored`、`observedAt`）：记错误日志、跳过种子，服务照常启动；其他不合法时启动失败。

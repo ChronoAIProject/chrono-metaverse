@@ -117,8 +117,8 @@ tsconfig.json、node_modules/@chrono-metaverse/sdk（指向这份 SDK 的链接�
 
 每个命令加 `--help` 看完整说明；`--json` 输出机器可读的结果。
 
-`metaverse admin create-space` 默认创建公开空间，访客可以直接打开 `/s/<空间编号>`。
-要限制为凭分享链接查看，创建时加 `--visibility unlisted`。在已有空间的工作区中运行
+`metaverse admin create-space` 默认创建 `unlisted` 空间，访客通过命令输出的带令牌链接查看。
+创建时加 `--visibility public` 即可允许访客直接打开 `/s/<空间编号>`。在已有空间的工作区中运行
 `metaverse admin update-space --visibility unlisted` 可收紧访问，运行
 `metaverse admin update-space --visibility public --yes` 可确认公开已发布的历史。
 

@@ -696,7 +696,7 @@ export async function startFakeApi(init: Partial<FakeState> = {}): Promise<FakeA
     if (apiPath === '/api/v1/admin/spaces' && request.method === 'POST') {
       const req = parsed();
       return json(201, {
-        space: { id: req.id, name: req.name, visibility: req.visibility ?? 'public' },
+        space: { id: req.id, name: req.name, visibility: req.visibility ?? 'unlisted' },
         shareToken: { id: 'st_1', token: 'share-secret-1' },
       });
     }

@@ -316,13 +316,13 @@ mod tests {
     }
 
     #[test]
-    fn 建空间请求允许省略可见性并声明默认公开() {
+    fn 建空间请求允许省略可见性并声明默认凭分享令牌访问() {
         let document = full_document();
         for name in ["CreateSpaceRequest", "CreateUniverseRequest"] {
             let request = &document["components"]["schemas"][name];
             let visibility = &request["properties"]["visibility"];
             assert_eq!(visibility["type"], "string", "{name}");
-            assert_eq!(visibility["default"], "public", "{name}");
+            assert_eq!(visibility["default"], "unlisted", "{name}");
             assert!(!request["required"]
                 .as_array()
                 .unwrap()

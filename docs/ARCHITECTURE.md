@@ -140,7 +140,7 @@ spaces {
   owner: { kind: person | org, id }   // 主人：NyxID 个人或组织（9.2）
   ownerEvidence?: { issuer, orgId, verifiedBy, verifiedAt, basis, roleAtVerification? }   // 组织空间创建时的核验记录，之后只读
                                    // basis：org_subject | org_admin | operator_seed（部署配置种子，9.2）
-  visibility: unlisted | public    // 新建默认 public，unlisted 表示凭分享令牌查看
+  visibility: unlisted | public    // 新建默认 unlisted（凭分享令牌查看），public 允许匿名查看
   shareTokens: [ { id, hash, createdAt, revokedAt } ]   // 至少 128 位随机数，按哈希核验，可轮换、可吊销
   workspaceShare?: string  // 工作台分享令牌密文，轮换令牌时删除
   frame: { fixedAt, referenceScan } // 坐标系：首次导入扫描时固定，之后不变
@@ -576,7 +576,7 @@ jobs { _id, spaceId, owner, kind, params, status: queued|running|done|failed, no
 包括：创建空间、修改名称和可见性、轮换分享令牌、定义区域和地块、登记事件类型、抹除事件。这组接口不写进注册给 NyxID 的 OpenAPI，所以不会成为 AI 工具，由命令行调用。
 
 - **创建空间**：个人空间由本人创建；组织空间要求调用者是该组织的 admin，创建时现场核验并写入 `ownerEvidence`（9.2）。第一步默认建在 ChronoAI 组织下。
-- **默认访问权限**：管理接口、部署种子和兼容的组合创建接口在省略 `visibility` 时统一采用 `public`，显式传入 `unlisted` 可要求分享令牌。两种值都写入 `spaces.visibility`。公开读取以库中保存的值授权，再按 8.2 投影公开内容。已有空间和迁移的组合沿用已保存的值，无须回填。
+- **默认访问权限**：管理接口、部署种子和兼容的组合创建接口在省略 `visibility` 时统一采用 `unlisted`，匿名访客直接打开空间地址会收到 404。带有效分享令牌可以读取公开内容。管理员显式传入 `public` 可开放匿名读取。两种值都写入 `spaces.visibility`。公开读取以库中保存的值授权，再按 8.2 投影公开内容。已有空间和迁移的组合沿用已保存的值，无须回填。
 - **修改访问权限**：管理员通过 `PATCH /api/v1/admin/spaces/{space_id}` 更新可见性。省略该字段会保留原设置，由 `unlisted` 转为 `public` 要求显式确认历史公开（`confirmPublicHistory: true`）。
 - **不写进 OpenAPI 不等于安全**：这只是为了减少 AI 误用，不是安全边界——NyxID 代理会转发本服务下的任意路径。服务端对每个管理接口都按 9.2 要求"管理"级别。agent key 的操作范围不应包含 `/api/v1/admin` 路径。
 

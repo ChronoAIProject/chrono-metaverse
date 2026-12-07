@@ -468,7 +468,7 @@ function checkSeed(spec, seedText, problems) {
   const maxManifestBytes = Math.min(parsePositiveInt(env.UPLOAD_MAX_BUNDLE_BYTES) ?? MAX_MANIFEST_BYTES, MAX_MANIFEST_BYTES);
   problems.push(...seedProblems(seed, { targetOrg: spec.target_org_id, hosts: env[SEED_HOSTS_VAR], maxManifestBytes }));
   const secrets = service.secret_keys ?? [];
-  if (seed?.visibility === 'unlisted' && !secrets.includes(SEED_TOKEN_VAR)) {
+  if ((seed?.visibility ?? 'unlisted') === 'unlisted' && !secrets.includes(SEED_TOKEN_VAR)) {
     problems.push(
       `${API_SERVICE}：种子是凭链接查看（unlisted），secret_keys 里要有 ${SEED_TOKEN_VAR}（分享令牌原文，用 set_app_secrets 设置）`,
     );

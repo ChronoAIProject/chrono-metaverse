@@ -237,7 +237,8 @@ async fn browser_share_requires_management_and_reuses_a_read_only_link_until_rot
         StatusCode::OK
     );
 
-    let public_space = space_body("open-hall", "person", "browser-owner");
+    let mut public_space = space_body("open-hall", "person", "browser-owner");
+    public_space["visibility"] = json!("public");
     assert_eq!(
         app.create(&identity("browser-owner"), None, public_space)
             .await
