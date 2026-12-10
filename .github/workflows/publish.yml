@@ -73,6 +73,30 @@ jobs:
             type=ref,event=branch
             type=raw,value=latest,enable=${{ github.ref == 'refs/heads/main' }}
 
+      # 静态文件放到对象存储 CDN（docs/ASSET_CDN.md）：只对网站镜像、并且本环境设了变量
+      # ASSET_CDN_BASE 时启用。没设变量时 base 为空，构建、推送、部署都和以前一样。
+      # 设了变量却没有密钥 NYXID_API_KEY 时直接失败：页面会指向 CDN，而文件传不上去。
+      - name: 静态文件 CDN 地址
+        id: cdn
+        env:
+          IMAGE: ${{ matrix.image }}
+          ASSET_CDN_BASE: ${{ vars.ASSET_CDN_BASE }}
+          HAS_NYXID_API_KEY: ${{ secrets.NYXID_API_KEY != '' }}
+        run: |
+          if [[ "$IMAGE" != web || -z "$ASSET_CDN_BASE" ]]; then
+            echo "base=" >> "$GITHUB_OUTPUT"
+            exit 0
+          fi
+          if [[ ! "$ASSET_CDN_BASE" =~ ^https://[^/]+/.+/$ ]]; then
+            echo "::error::ASSET_CDN_BASE 要写成 https://<域名>/<路径>/（以 / 结尾），现在是 ${ASSET_CDN_BASE}"
+            exit 1
+          fi
+          if [[ "$HAS_NYXID_API_KEY" != true ]]; then
+            echo "::error::设了 ASSET_CDN_BASE 但本环境没有密钥 NYXID_API_KEY，静态文件传不上去"
+            exit 1
+          fi
+          echo "base=${ASSET_CDN_BASE}" >> "$GITHUB_OUTPUT"
+
       # 网站镜像包含当前构建身份。
       - uses: docker/build-push-action@c3c9e263c25d99ce0380d002d59b67737d91b0dc # v7.4.0
         id: push
@@ -87,12 +111,60 @@ jobs:
             CHRONO_BUILD=${{ steps.build.outputs.version }}
             CHRONO_BUILD_SHA=${{ github.sha }}
             CHRONO_BUILD_ARTIFACT=promotable
+            VITE_ASSET_BASE=${{ steps.cdn.outputs.base }}
           # 单平台清单，不附加证明清单：这里返回的摘要就是 chrono-cd 按摘要拉取的那个清单。
           provenance: false
           # 不读写 Actions 缓存：缓存按仓库和分支共用、不分工作流，同一分支上任何一个 CI 任务里的
           # action（或它能拿到的缓存令牌）都能写进构建层，发布镜像会原样带上。每次从头构建
           # （runner 本来就是全新的，no-cache 只是写明这一点）。
           no-cache: true
+
+      # 部署之前把这次镜像里的 assets 传到 CDN。文件从刚推送的镜像（按摘要）里取出，传上去的就是
+      # nginx 里的同一批文件，不再单独构建一次（两次构建的哈希不保证相同）。推送只移动标签，部署
+      # 按摘要固定、在后面的 deploy 任务里做；这一步失败时本任务失败，不保存摘要，也就不会部署。
+      # 对象存储只能新建、不能覆盖：带哈希的文件名不变就跳过，所以重跑是安全的。
+      - name: 上传静态文件到 CDN（部署之前）
+        if: steps.cdn.outputs.base != ''
+        env:
+          IMAGE_REF: ghcr.io/chronoaiproject/chrono-metaverse-web@${{ steps.push.outputs.digest }}
+          ASSET_CDN_BASE: ${{ steps.cdn.outputs.base }}
+          APP: ${{ github.ref_name == 'main' && 'chrono-metaverse-prod' || 'chrono-metaverse' }}
+          ORG: 52aa284c-b5b2-49bd-9d12-79f24772dbd7
+          # nyxid 命令行从 NYXID_ACCESS_TOKEN 读令牌，没有时读 NYXID_API_KEY。
+          NYXID_API_KEY: ${{ secrets.NYXID_API_KEY }}
+          NYXID_URL: https://nyx-api.chrono-ai.fun
+          NYXID_VERSION: v0.79.0
+          NYXID_SHA256: 152f3c4fc28c27f8450bdd82954083775d791a26348dd834319765f5f7881627
+        run: |
+          set -euo pipefail
+          # nyxid 命令行按版本和 sha256 固定。
+          curl -fsSL --retry 5 --retry-delay 5 --retry-all-errors -o "$RUNNER_TEMP/nyxid.tar.gz" \
+            "https://github.com/ChronoAIProject/NyxID/releases/download/${NYXID_VERSION}/nyxid-cli-x86_64-unknown-linux-gnu.tar.gz"
+          echo "${NYXID_SHA256}  $RUNNER_TEMP/nyxid.tar.gz" | sha256sum -c -
+          tar -xzf "$RUNNER_TEMP/nyxid.tar.gz" -C "$RUNNER_TEMP"
+          export PATH="$RUNNER_TEMP/nyxid-cli-x86_64-unknown-linux-gnu:$PATH"
+          nyxid --version
+          jq --version
+
+          container=$(docker create --platform linux/amd64 "$IMAGE_REF")
+          docker cp "$container:/usr/share/nginx/html/assets" "$RUNNER_TEMP/web-assets"
+          docker cp "$container:/usr/share/nginx/html/index.html" "$RUNNER_TEMP/index.html"
+          docker rm "$container" >/dev/null
+          if ! grep -qF "${ASSET_CDN_BASE}assets/" "$RUNNER_TEMP/index.html"; then
+            echo "::error::镜像里的 index.html 没有指向 ${ASSET_CDN_BASE}"
+            exit 1
+          fi
+
+          bash infra/web/upload.sh --project metaverse --app "$APP" --org "$ORG" \
+            --prefix assets "$RUNNER_TEMP/web-assets"
+
+          # 逐个确认 CDN 上取得到：变量指错了应用时在这里失败，而不是部署之后页面打不开。
+          count=0
+          for file in "$RUNNER_TEMP"/web-assets/*; do
+            curl -fsS --retry 3 --retry-delay 2 --head -o /dev/null "${ASSET_CDN_BASE}assets/$(basename "$file")"
+            count=$((count + 1))
+          done
+          echo "已上传并从 ${ASSET_CDN_BASE}assets/ 取到 ${count} 个文件" | tee -a "$GITHUB_STEP_SUMMARY"
 
       # 部署用的摘要：build-push-action 返回的就是推上去的清单摘要（单平台、不带证明清单，
       # 和 chrono-cd 解析出来的一致）。拿不到合法摘要时让运行失败，不给出没法用的结果。
