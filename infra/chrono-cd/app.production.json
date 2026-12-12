@@ -1,7 +1,8 @@
 {
   "target_org_id": "52aa284c-b5b2-49bd-9d12-79f24772dbd7",
   "addons": {
-    "mongodb": {}
+    "mongodb": {},
+    "object_storage": {}
   },
   "services": {
     "metaverse-prod-web": {
