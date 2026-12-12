@@ -18,8 +18,6 @@ COPY web/ ./
 ARG CHRONO_BUILD=dev
 ARG CHRONO_BUILD_SHA=
 ARG CHRONO_BUILD_ARTIFACT=local
-# 静态文件的 CDN 地址（docs/ASSET_CDN.md）：空着就是 '/'，由本镜像的 nginx 提供，和以前一样。
-ARG VITE_ASSET_BASE=
 RUN npm run build
 
 # ---- 运行 ----

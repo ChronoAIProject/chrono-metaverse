@@ -1,76 +1,17 @@
-# 网站静态文件放到对象存储 CDN
+# Web 构建资源与独立公开资产
 
-网站构建出来的带哈希文件（`dist/assets` 下的脚本、样式、webp 贴图、glb 模型、字体、draco 解码器，共约 21 MB）
-可以由 chrono-cd 对象存储插件的 CDN（Cloudflare，`cdn.unidrop.io`）提供，网站的 nginx 只回答入口页面
-`index.html`、`favicon.svg`、两个 Worker 脚本和 `/api/` 转发。默认不开：本环境没设变量时一切照旧。
+## Web 构建资源走应用同源
 
-用户上传的 3D 文件（GridFS 里的扫描、模型、贴图）不在这次范围内，之后单独设计。
+Vite 构建的 JS、CSS、按需加载的 chunk、两个 Web Worker 入口，以及随构建变化的贴图、模型和解码器都保留在 Web 镜像中。页面使用相对路径或应用域名下的 `/assets/`。静态文件由现有 Nginx 提供，已配置的边缘 CDN 可以按源站响应头缓存带哈希的公开文件。入口 HTML 保持 `no-store`，缺失的静态文件返回 `404` 和 `no-store`。
 
-## 流程
+Web 构建不读取 `ASSET_CDN_BASE` 或 `VITE_ASSET_BASE`。独立媒体上传也不参与镜像发布。若要求 staging 和 prod 使用同一个镜像，应复用已在 staging 验证的最终 OCI digest。当前 CI 在各环境对应的发布流程内构建镜像，本 PR 只移除了由 CDN 地址引入的环境差异。
 
-1. 构建时设 `VITE_ASSET_BASE`（`web/vite.config.ts` 的 `base`），`index.html`、样式和代码里引用的带哈希文件
-   都写成 `<VITE_ASSET_BASE>assets/<文件名>`。不设时是 `/`，构建产物和以前逐字节相同。
-2. 两类文件仍从页面自己的域名取（`web/build/assetBase.ts`）：
-   - Worker 脚本：浏览器只允许用和页面同源的地址创建 Worker。按文件名认（源文件一律叫 `*Worker.ts`，
-     `assetBase.test.ts` 检查）；
-   - `public/` 下的文件（`favicon.svg`）：不带哈希，不上传。
-3. 镜像里照旧带着全部 `dist/assets`，nginx 的 `/assets/` 规则保留作后备（Worker 也从这里取）。
-4. 发布工作流（`.github/workflows/publish.yml`，网站镜像）：
-   1. 构建并按摘要推送镜像（推送只移动标签，不会部署）；
-   2. 从刚推送的镜像里取出 `assets/` 和 `index.html`，核对页面指向 `ASSET_CDN_BASE`；
-   3. 用 `infra/web/upload.sh`（chrono-cd 技能 2.28 的 `scripts/upload.sh`，原样拷贝）以 `assets/` 为前缀上传；
-   4. 逐个确认 `<ASSET_CDN_BASE>assets/<文件名>` 在 CDN 上取得到；
-   5. 以上都成功才保存摘要，`deploy` 任务才会按摘要部署。
+开启或修改边缘缓存前，在隔离环境核对 HTML 透传、公开哈希资产命中、带 Cookie 或 Authorization 的请求旁路，以及错误响应不进入缓存。发布 B 或回滚到 A 时，验证两个版本已打开的页面都能从冷缓存加载各自的 chunk 和 Worker。把两个版本仍可引用的资产留在接流量的源站，覆盖回滚和旧页面的兼容窗口。
 
-**先上传，后部署**：新页面引用的文件在部署前已经在 CDN 上；旧页面引用的文件也还在（不会删），
-发布过程中新旧两版页面都能打开。
+## 独立发布的公开资产走 cdn.unidrop.io
 
-## 需要设置的内容（由 metaverse 团队设置）
+可以把公开的贴图、GLB 模型、SDK 和下载包按接口支持的文件类型作为独立制品发布。staging 和 prod 的应用规格各自声明 `object_storage`。应用管理员按 [部署说明](../infra/chrono-cd/README.md) 申请或启用插件，并从应用状态读取 `addons.object_storage.base_url`，等待状态为 `ready`。只替换镜像的自动部署不会代替管理员启用插件。
 
-都设在 GitHub 环境上（`staging`、`production` 各一份），因为两个环境是两个应用、两个 CDN 地址：
+使用 Chrono-CD skill 的上传脚本和有目标应用上传权限的凭据。以内容哈希或不可变版本区分对象路径。把上传返回的完整 URL 放入媒体清单、内容数据或应用运行时配置。在更新引用前验证 URL、MIME 和预期内容。相同对象路径保留相同字节，回退时切回旧引用并保留旧对象。
 
-| 种类 | 名称 | `staging`（`dev`，应用 `chrono-metaverse`） | `production`（`main`，应用 `chrono-metaverse-prod`） |
-| ---- | ---- | ---- | ---- |
-| 变量 | `ASSET_CDN_BASE` | `https://cdn.unidrop.io/chronoai/chrono-metaverse/` | `https://cdn.unidrop.io/chronoai/chrono-metaverse-prod/` |
-| 密钥 | `NYXID_API_KEY` | 组织 `chronoai` 拥有的 NyxID Key | 同左（或另建一把） |
-
-- 地址必须以 `/` 结尾；就是应用的对象存储插件给出的 `base_url`，以 chrono-cd 返回的为准。
-- `NYXID_API_KEY` 是组织拥有的 Key，只允许 `chrono-cd`，能读本应用、列出对象存储里的文件、申请上传链接
-  （`.../addons/object_storage/objects`、`.../uploads`、`.../uploads/complete`）。不要复用部署用的
-  `CHRONO_CD_API_KEY`：它的操作范围只有读取应用、读取状态和 PUT 应用。`nyxid` 命令行从
-  `NYXID_ACCESS_TOKEN` 读令牌，没有时读 `NYXID_API_KEY`。
-- 设了变量却没有密钥时，工作流直接失败，不会构建出指向 CDN 却没有文件的页面。
-
-开启之前，先给两个应用加上对象存储插件：`app.json`、`app.production.json` 里已经写了
-`"object_storage": {}`，但自动部署只替换镜像、保留线上配置，所以要由组织管理员按
-`infra/chrono-cd/README.md` 第 4 步整份 `PUT` 一次（先 `GET` 同步线上值）。插件就绪后（应用的
-`addons.object_storage.state` 为 `ready`）再设变量。线上配置变了，部署 Key 的操作范围也要按
-"更新部署权限"一节更新，否则下一次自动部署会被拒绝。
-
-## 存储规则
-
-- 文件公开，任何人知道地址都能取；只放构建产物。
-- 只能新建、不能覆盖：同一路径、同样大小和类型的文件重跑时跳过；同一路径内容不同会报错，而带哈希的文件名
-  不会出现这种情况。
-- 文件名带 8 位以上哈希的，按 `public, max-age=31536000, immutable` 提供；`upload.sh` 认不出哈希的名字
-  （例如哈希里有 `-`，或者全是字母）按默认的 5 分钟缓存，内容一样正确，只是会多回源。
-- 允许跨域（`*`），`.wasm` 按 `application/wasm` 提供；不接受 HTML；单个文件最多 100 MB。
-
-## 回退
-
-- 删掉本环境的 `ASSET_CDN_BASE` 变量，再发布一次（重跑 "发布与部署" 或推一个提交）：构建回到 `/`，
-  页面从 nginx 取全部文件。CDN 上的文件不用删。
-- 回到以前某个用过 CDN 的镜像也可以：它引用的文件还在 CDN 上，镜像里也带着这些文件。
-
-## 本地核对
-
-```bash
-cd web
-npm ci
-VITE_ASSET_BASE=https://cdn.unidrop.io/chronoai/chrono-metaverse/ npm run build
-grep -o 'https://cdn.unidrop.io/chronoai/chrono-metaverse/assets/[^"]*' dist/index.html
-bash ../infra/web/upload.sh --project metaverse --app chrono-metaverse \
-  --org 52aa284c-b5b2-49bd-9d12-79f24772dbd7 --prefix assets --dry-run dist/assets
-```
-
-`--dry-run` 只列出要上传的文件和缓存时间，不需要登录，也不发请求。
+当前对象存储接口拒绝 MP4 和 HLS 上传类型。视频使用支持目标格式与访问权限的视频服务。上传接口单文件上限默认为 100 MB，skill 附带的上传脚本以 100 MB 为上限。需要登录或空间权限的媒体继续使用鉴权路径。现有用户上传及 GridFS 资源保持原有访问方式。

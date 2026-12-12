@@ -2,19 +2,11 @@ import { defineConfig } from 'vitest/config';
 import react from '@vitejs/plugin-react';
 import { buildIdentity, buildIdentityEvidence } from './build/identity';
 import { devFixtures } from './build/devFixtures';
-import { sameOriginUrl } from './build/assetBase';
 
 // 沿用 CMA web/vite.config.ts：构建身份、夹具模式插件、vitest 配置。
 export default defineConfig(({ command, mode }) => {
   const identity = buildIdentity(process.env);
-  const assetBase = process.env.VITE_ASSET_BASE;
   return {
-    // 静态文件的地址前缀：不设时是 '/'，和以前一样由 nginx 提供；发布时设成 CDN 地址
-    // （VITE_ASSET_BASE，以 / 结尾，见 docs/ASSET_CDN.md），index.html 和代码里引用的带哈希文件都指向 CDN。
-    base: assetBase || '/',
-    // 用 CDN 时 Worker 脚本和 public/ 下的文件仍从页面自己的域名取（原因见 build/assetBase.ts）。
-    // 不用 CDN 时不设，构建产物和以前逐字节相同。
-    ...(assetBase ? { experimental: { renderBuiltUrl: sameOriginUrl } } : {}),
     // `npm run dev:fixtures` 时由 build/devFixtures.ts 在本地回答 /api/public。
     plugins: [
       react(),
