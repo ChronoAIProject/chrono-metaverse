@@ -43,7 +43,8 @@ export async function verify(base, entry, request = fetch) {
   let response = await download().catch(() => null);
   if (!response || response.status === 429 || response.status >= 500) {
     await response?.body?.cancel();
-    await pause(2000);
+    const retryAfter = Number(response?.headers.get('retry-after'));
+    await pause(response?.status === 429 ? Math.max(5, retryAfter || 60) * 1000 : 2000);
     response = await download();
   }
   const get = (name) => response.headers.get(name);
@@ -115,7 +116,16 @@ export async function publish(entries, api = control, request = fetch, publishIn
     }
     await uploadBatch(api, pending.slice(i, i + 100), request);
   }
-  await parallel(entries, (entry) => verify(base, entry, request));
+  // 公网下载还有独立的速率限制。平滑分配请求，避免短时集中回源。
+  let nextRead = Date.now();
+  await parallel(entries, async (entry) => {
+    if (request === fetch) {
+      const start = Math.max(Date.now(), nextRead);
+      nextRead = start + 165;
+      await pause(start - Date.now());
+    }
+    await verify(base, entry, request);
+  });
   if (index) {
     if (old?.md5 !== index.file.md5) await uploadBatch(api, [index], request, Boolean(old));
     await verify(base, index, request);
