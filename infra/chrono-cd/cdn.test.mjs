@@ -234,6 +234,21 @@ test('资源未通过公网校验时保留旧索引，恢复后只替换并清�
   assert.equal(f.batches.length, 2);
 });
 
+test('只追加新文件，保留原索引的所有条目，拒绝过期的公网索引', async () => {
+  const f = fixture();
+  await publish([f.entry], f.api, f.request);
+  const path = 'scene/index.json';
+  const old = f.objects.get(path);
+  const data = Buffer.from('next');
+  const next = { ...describe(null, 'scene/asset.' + digest(data) + '.glb', data, glb), bytes: data };
+  await publish([next], f.api, f.request, 'append');
+  const files = JSON.parse(f.objects.get(path).bytes).files;
+  assert.equal(Object.keys(files).length, 2);
+  assert.equal(files[digest('cdn:' + f.entry.sha256)], 'glb');
+  assert.equal(files[digest('cdn:' + next.sha256)], 'glb');
+  await assert.rejects(publish([next], f.api, async () => new Response(old.bytes), 'append'), /摘要不符/);
+});
+
 test('索引版本冲突时保留旧内容，不通知刷新缓存', async () => {
   const f = fixture();
   f.objects.set(f.entry.file.path, f.entry);

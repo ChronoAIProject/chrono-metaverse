@@ -1,0 +1,8 @@
+[
+  { "id": "chronoai-lobby", "name": "ChronoAI 前厅" },
+  { "id": "chronoai-office", "name": "ChronoAI 办公室" },
+  { "id": "flower-town", "name": "街角花店" },
+  { "id": "marina-bay", "name": "Marina Bay" },
+  { "id": "marina-bay-office", "name": "Marina Bay + ChronoAI 办公室" },
+  { "id": "street-corner", "name": "街角：前厅与花店" }
+]
