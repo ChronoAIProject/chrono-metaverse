@@ -27,11 +27,18 @@ spikes/       第 0 阶段验证代码与结果
 .github/      持续集成（ci.yml）与镜像构建（publish.yml）
 ```
 
-## 桌面版
+## 本地 Blender 渲染
 
-[本地工作室使用与构建](desktop/README.md) · [需求、架构和路线图](docs/design/local-studio.md)
+用 Chrono Studio 打开自带的「松影会客厅」、导入 GLB，或从 staging 下载公开空间。取景后点「渲染当前镜头」，本机 Blender Cycles 会输出 PNG 和可继续编辑的 `scene.blend`。普通预览和桌面渲染都能在没有独立显卡的 Apple 芯片 Mac 上完成。
 
-Apple 芯片 Mac 可直接运行独立应用。预览不需要服务器和账号；渲染复用已安装的官方 Blender，缺少时在应用内按需下载。
+![松影会客厅，使用本机 Blender Cycles 渲染的 4K 成片缩略图](desktop/studio-render.jpg)
+
+| 想做什么 | 从哪里开始 | 输出 |
+| --- | --- | --- |
+| 自己选机位，继续在 Blender 中编辑 | [安装和使用 Chrono Studio](desktop/README.md) | 16:9，最高 3840 × 2160，PNG 和 Blender 工程 |
+| 不打开应用，批量拍摄在线空间 | [命令行试拍、离线复拍和批量出图](tools/cinema/README.md) | 21:9，默认 3360 × 1440，PNG 和机位记录，可选 Metal |
+
+导入时记录空间版本。保存到本机后可以断网渲染，灯光和材质调整留在本地。两种流程都无需部署渲染服务器，也不会自动改写网页。
 
 ## 快速开始（本地全套）
 
