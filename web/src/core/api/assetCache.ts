@@ -3,6 +3,20 @@ import { sha256Hex } from '../hash';
 export const ASSET_CACHE_NAME = 'chrono-metaverse-models-v1';
 export const ASSET_CACHE_LIMIT = 512 * 1024 * 1024;
 
+/** 从缓存或 CDN 读取的资源都按场景引用的 SHA-256 验证。 */
+export async function matchesAssetHash(blob: Blob, hash: string): Promise<boolean> {
+  const bytes = await blob.arrayBuffer();
+  if (globalThis.crypto?.subtle) {
+    try {
+      const digest = new Uint8Array(await crypto.subtle.digest('SHA-256', bytes));
+      return Array.from(digest, (b) => b.toString(16).padStart(2, '0')).join('') === hash;
+    } catch {
+      // WebCrypto 不可用时使用同一份同步校验实现。
+    }
+  }
+  return sha256Hex(new Uint8Array(bytes)) === hash;
+}
+
 /** 只存资源字节；调用方先重新验证预览授权，作用域使用令牌的哈希，不保存令牌原文。 */
 export class BrowserAssetCache {
   private opened: Promise<Cache | null> | null = null;
@@ -23,19 +37,6 @@ export class BrowserAssetCache {
     }));
   }
 
-  private async valid(blob: Blob, hash: string): Promise<boolean> {
-    const bytes = await blob.arrayBuffer();
-    if (globalThis.crypto?.subtle) {
-      try {
-        const digest = new Uint8Array(await crypto.subtle.digest('SHA-256', bytes));
-        return Array.from(digest, (b) => b.toString(16).padStart(2, '0')).join('') === hash;
-      } catch {
-        // WebCrypto 不可用时使用同一份同步校验实现。
-      }
-    }
-    return sha256Hex(new Uint8Array(bytes)) === hash;
-  }
-
   get(scope: string, hash: string, load: () => Promise<Blob>): Promise<Blob> {
     const origin = globalThis.location?.origin ?? 'https://cache.invalid';
     const key = `${origin}/__metaverse_asset_cache__/${scope}/${hash}`;
@@ -54,7 +55,7 @@ export class BrowserAssetCache {
         const stored = await cache.match(key);
         if (stored) {
           const blob = await stored.blob();
-          if (await this.valid(blob, hash)) return blob;
+          if (await matchesAssetHash(blob, hash)) return blob;
           await cache.delete(key);
           this.entries?.delete(key);
         }
@@ -65,7 +66,7 @@ export class BrowserAssetCache {
     const blob = await load();
     if (!cache || blob.size > this.limit) return blob;
     try {
-      if (!(await this.valid(blob, hash))) return blob;
+      if (!(await matchesAssetHash(blob, hash))) return blob;
     } catch {
       // 本地校验不可用时正常返回在线资源。
       return blob;

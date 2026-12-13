@@ -21,6 +21,9 @@ test('正式规格复用完整校验，并隔离服务、登录、数据库与 n
     assert.notEqual(prodApi.env[key], stageApi.env[key], key);
   }
   assert.deepEqual(production.addons.mongodb, {});
+  assert.deepEqual(staging.addons.object_storage, {});
+  assert.equal(production.addons.object_storage, undefined);
+  assert.deepEqual(Object.values(production.services).map(s => s.replicas), [0, 0]);
   assert.deepEqual(prodApi.addon_env.mongodb, { uri: 'MONGODB_URI', database: 'MONGODB_DATABASE' });
   assert.equal(prodApi.env.MONGODB_URI, undefined);
   for (const key of prodApi.secret_keys) assert.equal(prodApi.env[key], undefined);

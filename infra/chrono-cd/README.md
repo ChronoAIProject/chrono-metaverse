@@ -14,6 +14,8 @@ chrono-metaverse 部署在 chrono-cd 的 ChronoAI 组织下：项目 `metaverse`
 | `dev`（默认） | `staging` | `chrono-metaverse` | https://chrono-metaverse-chronoai.apps.nyxid.ai |
 | `main` | `production` | `chrono-metaverse-prod` | https://chrono-metaverse-prod-chronoai.apps.nyxid.ai |
 
+测试版已启用对象存储，用于[已发布模型和贴图的 CDN 分发与增量同步](../../docs/design/cdn.md)。正式版网站和 API 已缩至零副本，保留 MongoDB。恢复服务时同步核对部署权限基线。
+
 当前已有的应用、地址和数据归测试版。正式版使用 [`app.production.json`](app.production.json)，
 服务名是 `metaverse-prod-web` / `metaverse-prod-api`。正式网站以配置文件覆盖 nginx 上游，
 只转发到正式接口；两个应用各自申请 MongoDB 插件，各自设置 OAuth 客户端、加密密钥和分享令牌。

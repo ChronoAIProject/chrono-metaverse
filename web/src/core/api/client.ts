@@ -3,6 +3,7 @@ import type { ExternalRequest } from '../externalSource';
 import { decompressChunk } from '../chunk';
 import { sha256HexOfText } from '../hash';
 import { browserAssetCache } from './assetCache';
+import { sceneCdnBlob } from './sceneCdn';
 import type {
   CommitSummary,
   EventDensity,
@@ -284,11 +285,12 @@ export function trimTrailingSlashes(value: string): string {
 }
 
 const PREVIEW_DOWNLOAD_CONCURRENCY = 6;
+const defaultFetch: typeof fetch = (input, init) => globalThis.fetch(input, init);
 
 export function createPublicClient(options: PublicClientOptions = {}): PublicClient {
   const base = trimTrailingSlashes(options.baseUrl ?? '');
   const universe = options.universe ?? undefined;
-  const fetcher = options.fetch ?? ((input, init) => globalThis.fetch(input, init));
+  const fetcher = options.fetch ?? defaultFetch;
   let activeDownloads = 0;
   const waitingDownloads: (() => void)[] = [];
   const previewGrants = new Map<string, { scope: string; expires: number }>();
@@ -369,6 +371,27 @@ export function createPublicClient(options: PublicClientOptions = {}): PublicCli
   const q = (params: Record<string, string | number | readonly string[] | undefined> = {}) =>
     query({ ...params, universe });
 
+  async function publishedBlob(hash: string, onProgress?: ProgressCallback): Promise<Blob> {
+    const checked = checkedHash(hash);
+    if (!base) {
+      // 校验通过后再报告完成，损坏的响应不能提前结束进度条。
+      const blob = await sceneCdnBlob(fetcher, checked, (response) =>
+        readBody(
+          response,
+          onProgress &&
+            ((loaded, total) => {
+              if (total === null || loaded < total) onProgress(loaded, total);
+            }),
+        ),
+      );
+      if (blob) {
+        onProgress?.(blob.size, blob.size);
+        return blob;
+      }
+    }
+    return readBody(await request(`/assets/${checked}.bin${q()}`), onProgress);
+  }
+
   return {
     scene: (spaceId, at) => json<UniverseView>(`/spaces/${segment(spaceId)}/scene${query({ at })}`),
     forComposition: (path) => createPublicClient({ ...options, universe: path }),
@@ -406,13 +429,9 @@ export function createPublicClient(options: PublicClientOptions = {}): PublicCli
       return decompressChunk(new Uint8Array(await response.arrayBuffer()), checked);
     },
     async asset(hash, onProgress) {
-      const response = await request(`/assets/${checkedHash(hash)}.bin${q()}`);
-      return (await readBody(response, onProgress)).arrayBuffer();
+      return (await publishedBlob(hash, onProgress)).arrayBuffer();
     },
-    async assetBlob(hash, onProgress) {
-      const response = await request(`/assets/${checkedHash(hash)}.bin${q()}`);
-      return readBody(response, onProgress);
-    },
+    assetBlob: publishedBlob,
     universe: (universeId, at) =>
       json<UniverseView>(`/universes/${segment(universeId)}${query({ at })}`),
     universeRevision: (universeId, seq) =>
