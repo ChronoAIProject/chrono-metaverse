@@ -58,6 +58,7 @@ import {
 } from '../core/shapes/types';
 import { materialKey, shapeBounds } from '../core/shapes/build';
 import type { VoxelPart, VoxelSource } from '../core/voxels';
+import { voxelGeometry } from './voxelGeometry';
 import { sha256Hex } from '../core/hash';
 import { anchorKey, linkRoute, type AnchorRef, type Visual } from '../core/visuals';
 import {
@@ -278,26 +279,6 @@ function geometryKey(local: Shape, used: TemplateTable): string {
       .sort()
       .map((id) => [id, used[id]]),
   ]);
-}
-
-function voxelGeometry(part: VoxelPart): THREE.BufferGeometry {
-  const geometry = new THREE.BufferGeometry();
-  const colors = new Float32Array(part.colors.length);
-  const c = new THREE.Color();
-  for (let i = 0; i < part.colors.length; i += 3) {
-    c.setRGB(part.colors[i]!, part.colors[i + 1]!, part.colors[i + 2]!, THREE.SRGBColorSpace);
-    colors[i] = c.r;
-    colors[i + 1] = c.g;
-    colors[i + 2] = c.b;
-  }
-  geometry.setAttribute('position', new THREE.BufferAttribute(part.positions, 3));
-  geometry.setAttribute('normal', new THREE.BufferAttribute(part.normals, 3));
-  geometry.setAttribute('color', new THREE.BufferAttribute(colors, 3));
-  geometry.setAttribute('uv', new THREE.BufferAttribute(part.uvs, 2));
-  geometry.setIndex(new THREE.BufferAttribute(part.indices, 1));
-  geometry.computeBoundingBox();
-  geometry.computeBoundingSphere();
-  return geometry;
 }
 
 /** 按图层、坐标、内容哈希、区域过滤和调色板复用体素几何，不包含样式外观。 */

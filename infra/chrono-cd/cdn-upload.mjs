@@ -5,7 +5,7 @@ import { setTimeout as pause } from 'node:timers/promises';
 import { resolve } from 'node:path';
 import { fileURLToPath } from 'node:url';
 import { ORG } from './deploy.mjs';
-import { digest, indexFor, parallel, scenes } from './cdn-files.mjs';
+import { describe, digest, indexFor, parallel, scenes } from './cdn-files.mjs';
 
 const app = 'chrono-metaverse';
 export async function control(op = '', data, params = {}) {
@@ -82,6 +82,24 @@ async function uploadBatch(api, entries, request, replace = false) {
   }
 }
 
+// 增量更新时以存储清单校验旧索引，拒绝用过期的边缘缓存覆盖其他发布。
+async function appendIndex(base, old, entries, request) {
+  if (!old) throw new Error('增量发布缺少原索引');
+  const response = await request(base + old.path, { redirect: 'error', signal: AbortSignal.timeout(30000) });
+  const bytes = Buffer.from(await response.arrayBuffer());
+  if (!response.ok || digest(bytes, 'md5') !== old.md5) throw new Error('旧索引摘要不符');
+  const doc = JSON.parse(bytes);
+  if (doc.version !== 1 || !doc.files || typeof doc.files !== 'object' || Array.isArray(doc.files)) {
+    throw new Error('旧索引格式不符');
+  }
+  for (const [key, ext] of Object.entries(JSON.parse(indexFor(entries).bytes).files)) {
+    if (Object.hasOwn(doc.files, key) && doc.files[key] !== ext) throw new Error('索引扩展名冲突');
+    doc.files[key] = ext;
+  }
+  const merged = Buffer.from(JSON.stringify(doc));
+  return { ...describe(null, old.path, merged, 'application/json', 'public, max-age=300'), bytes: merged };
+}
+
 export async function publish(entries, api = control, request = fetch, publishIndex = true) {
   const view = await api();
   const storage = view.addons?.object_storage;
@@ -100,8 +118,9 @@ export async function publish(entries, api = control, request = fetch, publishIn
     return false;
   });
   const total = [...objects.values(), ...pending.map(({ file }) => file)].reduce((sum, item) => sum + item.size, 0);
-  const index = publishIndex ? indexFor(entries) : null;
   const old = objects.get('scene/index.json');
+  const index = publishIndex === 'append' ? await appendIndex(base, old, entries, request)
+    : publishIndex ? indexFor(entries) : null;
   const count = objects.size + pending.length + (index && !old ? 1 : 0);
   const size = total + (index ? index.file.size - (old?.size ?? 0) : 0);
   if (count > storage.max_objects || size > storage.max_bytes) {
