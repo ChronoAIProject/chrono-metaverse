@@ -308,6 +308,12 @@ export function fixtureEvents(now: number = Date.now()): SpaceEvent[] {
     anchorId: '_space',
     data: { status: '营业中' },
   });
+  // 固定送花日的花束两天后过期。现在模式单独摆一束，与花店正在路上的订单无关。
+  drafts.push({
+    at: t0 - HOUR,
+    type: 'decor.placed',
+    anchorId: 'counter-01',
+  });
   drafts.push({
     at: t0 - 20 * 60_000,
     type: 'table.occupancy',

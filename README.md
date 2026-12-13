@@ -15,6 +15,7 @@ api/          接口服务：Rust 工作区（axum + mongodb + utoipa）
   crates/metaverse-core   区块编码、内容哈希、回放、操作、形状词表（纯计算）
   crates/metaverse-api    公开读、写、管理接口；NyxID 身份令牌校验与组织角色查询
 web/          只读查看器：React + Vite + three.js（沿用 CMA 前端工程），nginx 托管
+desktop/      Chrono Studio 本地工作室，离线打开 GLB，用本机 Blender 渲染并保存工程
 worker/       处理服务：Python（上传校验、扫描对齐、重建、体素化、网页用模型、清理）
 sdk/typescript  metaverse 命令行与建造脚本工具包
 infra/
@@ -25,6 +26,12 @@ docs/         整体设计、建设计划、形状词表、教程
 spikes/       第 0 阶段验证代码与结果
 .github/      持续集成（ci.yml）与镜像构建（images.yml）
 ```
+
+## 桌面版
+
+[本地工作室使用与构建](desktop/README.md) · [需求、架构和路线图](docs/design/local-studio.md)
+
+Apple 芯片 Mac 可直接运行独立应用。预览不需要服务器和账号；渲染复用已安装的官方 Blender，缺少时在应用内按需下载。
 
 ## 快速开始（本地全套）
 

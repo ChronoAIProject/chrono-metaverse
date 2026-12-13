@@ -49,17 +49,18 @@ describe('回放', () => {
   it('提交取完全部页；时刻换算成 seq 取快照，不走 ?at=；事件按不超过 24 小时一段取', async () => {
     const { client, urls } = setup();
     runtime = new SpaceRuntime(client, SPACE_ID);
+    // 启动时就定位到回放时刻，避免读到默认“现在”的锚点状态。
+    runtime.setTime(Date.parse('2026-10-27T10:40:00Z'), false, 15 * 60_000);
     runtime.start();
     await until(() => runtime!.getState().status === 'ready', '加载完');
     expect(runtime.getState().commits.map((c) => c.seq)).toEqual([1, 2, 3, 4]);
 
-    runtime.setTime(Date.parse('2026-10-27T10:40:00Z'), false, 15 * 60_000);
     await until(() => runtime!.getState().scene?.seq === 3, '版本 3 的场景');
     await until(() => runtime!.getState().events.length > 0, '事件');
     await until(() => runtime!.getState().states.size > 0, '锚点状态');
     const state = runtime.getState();
     expect(state.events.some((e) => e.type === 'delivery.arrived')).toBe(true);
-    expect(state.states.get('counter-01')?.get('decor')).toBeDefined();
+    expect(state.states.get('counter-01')?.get('decor')?.at).toBe('2026-10-27T10:30:00.000Z');
 
     const snapshots = urls().filter((u) => u.includes('/snapshot'));
     expect(snapshots.length).toBeGreaterThan(0);
