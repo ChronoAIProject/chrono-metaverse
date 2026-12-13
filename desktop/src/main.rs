@@ -1,7 +1,9 @@
 mod engine;
+mod network;
 mod projects;
 mod render;
 
+use projects::transfer::Transfers;
 use projects::{Output, Project};
 use std::{path::PathBuf, process::Command, sync::Mutex};
 use tauri::{ipc::Response, AppHandle, Emitter, Manager};
@@ -50,6 +52,98 @@ async fn import_model(app: AppHandle) -> Result<Option<Project>, String> {
         projects::import(&root, selected.path()).map(Some)
     })
     .await
+}
+
+#[tauri::command]
+async fn save_online(app: AppHandle, request: tauri::ipc::Request<'_>) -> Result<Project, String> {
+    let header = |key: &str| {
+        request
+            .headers()
+            .get(key)
+            .and_then(|s| s.to_str().ok())
+            .ok_or("缺少在线空间信息。")
+    };
+    let id = header("x-space-id")?.to_owned();
+    let name = percent_encoding::percent_decode_str(header("x-space-name")?)
+        .decode_utf8()
+        .map_err(|_| "空间名称格式不正确。")?
+        .into_owned();
+    let seq = header("x-space-seq")?
+        .parse()
+        .map_err(|_| "空间版本无效。")?;
+    let tauri::ipc::InvokeBody::Raw(bytes) = request.body() else {
+        return Err("未收到模型。".into());
+    };
+    if bytes.len() > projects::BLOCK {
+        return Err("大模型需要分块写入。".into());
+    }
+    let bytes = bytes.clone();
+    local(app, move |root, _| {
+        projects::save_online(&root, &id, &name, seq, &bytes)
+    })
+    .await
+}
+
+#[tauri::command]
+async fn online_start(
+    app: AppHandle,
+    id: String,
+    name: String,
+    seq: u64,
+    bytes: u64,
+) -> Result<String, String> {
+    local(app, move |root, app| {
+        app.state::<Transfers>()
+            .start_upload(&root, &id, &name, seq, bytes)
+    })
+    .await
+}
+
+#[tauri::command]
+async fn online_part(app: AppHandle, request: tauri::ipc::Request<'_>) -> Result<(), String> {
+    let header = |name: &str| {
+        request
+            .headers()
+            .get(name)
+            .and_then(|v| v.to_str().ok())
+            .ok_or("无效的分块信息。")
+    };
+    let token = header("x-transfer")?;
+    let offset = header("x-offset")?
+        .parse()
+        .map_err(|_| "无效的分块位置。")?;
+    let tauri::ipc::InvokeBody::Raw(block) = request.body() else {
+        return Err("缺少分块内容。".into());
+    };
+    app.state::<Transfers>().append(token, offset, block)
+}
+
+#[tauri::command]
+async fn online_finish(app: AppHandle, token: String) -> Result<Project, String> {
+    local(app, move |root, app| {
+        app.state::<Transfers>().finish(&root, &token)
+    })
+    .await
+}
+
+#[tauri::command]
+async fn model_start(app: AppHandle, id: String, bytes: u64) -> Result<String, String> {
+    local(app, move |root, app| {
+        app.state::<Transfers>().start_read(&root, &id, bytes)
+    })
+    .await
+}
+
+#[tauri::command]
+async fn model_part(app: AppHandle, token: String, offset: u64) -> Result<Response, String> {
+    app.state::<Transfers>()
+        .next(&token, offset)
+        .map(Response::new)
+}
+
+#[tauri::command]
+fn abort_transfer(app: AppHandle, token: String) {
+    app.state::<Transfers>().abort(&token);
 }
 
 #[tauri::command]
@@ -151,11 +245,19 @@ fn finish_smoke(app: AppHandle, ok: bool, detail: String) {
 }
 
 fn main() {
-    let builder = tauri::Builder::default();
+    let builder = tauri::Builder::default().manage(Transfers::default());
     #[cfg(feature = "smoke")]
     let builder = builder
         .setup(|app| {
-            let root = tempfile::tempdir()?;
+            let root = if let Some(dir) = std::env::var_os("STUDIO_TEST_KEEP") {
+                let kept = tempfile::Builder::new()
+                    .disable_cleanup(true)
+                    .tempdir_in(dir)?;
+                eprintln!("保留验收数据 {}", kept.path().display());
+                kept
+            } else {
+                tempfile::tempdir()?
+            };
             if let Some(runtime) = std::env::var_os("STUDIO_TEST_RUNTIME") {
                 #[cfg(unix)]
                 std::os::unix::fs::symlink(runtime, root.path().join("runtime"))?;
@@ -165,7 +267,10 @@ fn main() {
         })
         .on_page_load(|webview, payload| {
             if matches!(payload.event(), tauri::webview::PageLoadEvent::Finished) {
-                webview.eval(include_str!("../tests/window.js")).unwrap();
+                let space = std::env::var("STUDIO_TEST_SPACE").unwrap_or_default();
+                let script = include_str!("../tests/window.js")
+                    .replace("__TEST_SPACE__", &serde_json::to_string(&space).unwrap());
+                webview.eval(script).unwrap();
             }
         });
     builder
@@ -173,6 +278,14 @@ fn main() {
             #[cfg(feature = "smoke")]
             finish_smoke,
             projects,
+            network::staging_get,
+            save_online,
+            online_start,
+            online_part,
+            online_finish,
+            model_start,
+            model_part,
+            abort_transfer,
             import_model,
             model,
             image,

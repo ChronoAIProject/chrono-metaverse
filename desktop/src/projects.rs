@@ -1,14 +1,17 @@
 use serde::{Deserialize, Serialize};
 use std::{
     fs,
-    io::Read,
+    io::{Read, Seek},
     path::{Path, PathBuf},
     time::SystemTime,
 };
 use uuid::Uuid;
+pub mod transfer;
 
 const DEMO: &[u8] = include_bytes!("../assets/studio.glb");
-const LIMIT: u64 = 256 * 1024 * 1024;
+pub const LIMIT: u64 = 256 * 1024 * 1024;
+pub const ONLINE_LIMIT: u64 = 896 * 1024 * 1024;
+pub const BLOCK: usize = 8 * 1024 * 1024;
 const STORAGE: &str = "本地项目读写失败，请检查磁盘空间和目录权限。";
 const INVALID: &str = "模型不完整或格式不支持，请导出带内嵌资源的 GLB 2.0 文件。";
 
@@ -74,17 +77,26 @@ fn validate(bytes: &[u8]) -> Result<(), String> {
     if glb.header.length as usize != bytes.len() {
         return Err(INVALID.into());
     }
-    let json: gltf::json::Root = serde_json::from_slice(&glb.json).map_err(|_| INVALID)?;
+    validate_json(&glb.json, glb.bin.ok_or(INVALID)?.len())
+}
+
+fn validate_json(json: &[u8], bin_len: usize) -> Result<(), String> {
+    let json: gltf::json::Root = serde_json::from_slice(json)
+        .map_err(|e| format!("模型描述无法解析，位置 {}。", e.column()))?;
     if json.buffers.iter().any(|b| b.uri.is_some()) || json.images.iter().any(|i| i.uri.is_some()) {
         return Err("请把纹理和缓冲区嵌入 GLB 的二进制区后重新导入。".into());
     }
-    let doc = gltf::Document::from_json(json).map_err(|_| INVALID)?;
-    let bin = glb.bin.ok_or(INVALID)?;
+    let doc = gltf::Document::from_json(json).map_err(|e| {
+        format!(
+            "GLB 结构校验失败。{}",
+            e.to_string().chars().take(120).collect::<String>()
+        )
+    })?;
     if doc.buffers().len() != 1
-        || doc.buffers().any(|b| b.length() > bin.len())
+        || doc.buffers().any(|b| b.length() > bin_len)
         || doc
             .views()
-            .any(|v| v.offset().saturating_add(v.length()) > bin.len())
+            .any(|v| v.offset().saturating_add(v.length()) > bin_len)
         || doc.meshes().next().is_none()
         || doc.scenes().next().is_none()
     {
@@ -93,8 +105,46 @@ fn validate(bytes: &[u8]) -> Result<(), String> {
     Ok(())
 }
 
+// GLB 的网格和贴图都在 BIN 区。校验只需加载有界的 JSON 和两段头部。
+fn validate_file(input: &mut fs::File) -> Result<u64, String> {
+    fn word(input: &mut fs::File) -> Result<u64, String> {
+        let mut buf = [0; 4];
+        input.read_exact(&mut buf).map_err(|_| INVALID)?;
+        Ok(u32::from_le_bytes(buf).into())
+    }
+    let size = input.metadata().map_err(|_| STORAGE)?.len();
+    input.rewind().map_err(|_| STORAGE)?;
+    if size > ONLINE_LIMIT
+        || word(input)? != 0x46546c67
+        || word(input)? != 2
+        || word(input)? != size
+    {
+        return Err(INVALID.into());
+    }
+    let json_len = word(input)?;
+    if json_len > 64 * 1024 * 1024
+        || !json_len.is_multiple_of(4)
+        || json_len + 28 > size
+        || word(input)? != 0x4e4f534a
+    {
+        return Err(INVALID.into());
+    }
+    let mut json = vec![0; json_len as usize];
+    input.read_exact(&mut json).map_err(|_| INVALID)?;
+    let bin_len = word(input)?;
+    if !bin_len.is_multiple_of(4) || bin_len + json_len + 28 != size || word(input)? != 0x004e4942 {
+        return Err(INVALID.into());
+    }
+    validate_json(&json, bin_len as usize)?;
+    input.rewind().map_err(|_| STORAGE)?;
+    Ok(size)
+}
+
 fn read_model(path: &Path) -> Result<Vec<u8>, String> {
     let source = fs::File::open(file(path.to_owned())?).map_err(|_| STORAGE)?;
+    if source.metadata().map_err(|_| STORAGE)?.len() > LIMIT {
+        return Err("单个模型不能超过 256 MiB，请先简化模型。".into());
+    }
     let mut bytes = Vec::new();
     source
         .take(LIMIT + 1)
@@ -108,7 +158,11 @@ fn read_model(path: &Path) -> Result<Vec<u8>, String> {
 }
 
 pub fn model(root: &Path, id: &str) -> Result<Vec<u8>, String> {
-    read_model(&project_path(root, id)?.join("model.glb"))
+    let path = file(project_path(root, id)?.join("model.glb"))?;
+    if path.metadata().map_err(|_| STORAGE)?.len() > BLOCK as u64 {
+        return Err("大模型需要分块读取。".into());
+    }
+    read_model(&path)
 }
 
 fn describe(dir: &Path, id: String) -> Result<Project, String> {
@@ -168,6 +222,35 @@ pub fn import(root: &Path, source: &Path) -> Result<Project, String> {
     describe(&path, id)
 }
 
+pub fn save_online(
+    root: &Path,
+    source: &str,
+    name: &str,
+    seq: u64,
+    bytes: &[u8],
+) -> Result<Project, String> {
+    let title = online_title(source, name, seq)?;
+    validate(bytes)?;
+    let id = Uuid::new_v4().to_string();
+    let path = save(root, &id, &title, bytes)?;
+    describe(&path, id)
+}
+
+fn online_title(source: &str, name: &str, seq: u64) -> Result<String, String> {
+    if !(3..=64).contains(&source.len())
+        || !source
+            .bytes()
+            .all(|b| b.is_ascii_lowercase() || b.is_ascii_digit() || b == b'-')
+        || seq == 0
+        || name.trim().is_empty()
+        || name.len() > 1024
+        || name.chars().any(char::is_control)
+    {
+        return Err("在线空间的编号、名称或版本无效。".into());
+    }
+    Ok(format!("{} · {source} · v{seq}", name.trim()))
+}
+
 pub fn list(root: &Path) -> Result<Vec<Project>, String> {
     let base = library(root)?;
     if !base.join("demo").try_exists().map_err(|_| STORAGE)? {
@@ -195,7 +278,16 @@ pub fn export(
     let project = project_path(root, id)?;
     let input = tempfile::tempdir_in(&project).map_err(|_| STORAGE)?;
     let snapshot = input.path().join("source.glb");
-    fs::write(&snapshot, model(root, id)?).map_err(|_| STORAGE)?;
+    let source = fs::File::open(file(project.join("model.glb"))?).map_err(|_| STORAGE)?;
+    let mut target = fs::File::options()
+        .create_new(true)
+        .read(true)
+        .write(true)
+        .open(&snapshot)
+        .map_err(|_| STORAGE)?;
+    std::io::copy(&mut source.take(ONLINE_LIMIT + 1), &mut target).map_err(|_| STORAGE)?;
+    validate_file(&mut target)?;
+    drop(target);
     let out = tempfile::tempdir_in(&project).map_err(|_| STORAGE)?;
     run(&snapshot, out.path())?;
     let item = Output {
@@ -215,6 +307,19 @@ pub fn export(
 #[cfg(test)]
 mod tests {
     use super::*;
+
+    #[test]
+    fn saves_valid_online_versions_as_independent_projects() {
+        let root = tempfile::tempdir().unwrap();
+        let save = |seq, data| save_online(root.path(), "online-id", "在线前厅", seq, data);
+        assert!(save(0, DEMO).is_err());
+        assert!(save(5, b"invalid").is_err());
+        let p = save(5, DEMO).unwrap();
+        assert_eq!(p.name, "在线前厅 · online-id · v5");
+        assert_ne!(p.id, save(6, DEMO).unwrap().id);
+        assert_eq!(list(root.path()).unwrap().len(), 3);
+        assert_eq!(model(root.path(), &p.id).unwrap(), DEMO);
+    }
 
     #[test]
     fn offline_import_is_a_copy_and_survives_reopening() {

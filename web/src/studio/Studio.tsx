@@ -7,6 +7,7 @@ import {
   ChevronDown,
   ChevronRight,
   CircleAlert,
+  CloudDownload,
   Download,
   FolderOpen,
   Frame,
@@ -23,6 +24,7 @@ import {
   X,
 } from 'lucide-react';
 import { studio, type Project, type Quality, type Engine, type Output } from './bridge';
+import { Online } from './Online';
 import { createView, type View } from './view';
 
 const qualities = {
@@ -113,18 +115,21 @@ function Workspace({
     const signal = controller.signal;
     const surface = canvas.current!;
     studio
-      .model(id)
+      .model(id, project.bytes)
       .then((data) => {
         if (!signal.aborted) return createView(surface, data, id === 'demo', signal);
       })
       .then((next) => {
-        if (next && !signal.aborted) setView(next);
+        if (next && !signal.aborted) {
+          setView(next);
+          setFov(next.snapshot().fov);
+        }
       })
       .catch((err) => {
         if (!signal.aborted) setError(message(err));
       });
     return () => controller.abort();
-  }, [id, attempt]);
+  }, [id, attempt, project.bytes]);
 
   function render() {
     if (!view || !engine) return;
@@ -204,7 +209,7 @@ function Workspace({
                 disabled={!view}
                 onClick={() => {
                   view?.reset();
-                  setFov(33);
+                  setFov(view?.snapshot().fov ?? 33);
                 }}
               >
                 <RotateCcw />
@@ -394,13 +399,20 @@ export function Studio() {
   const [error, setError] = useState('');
   const [locked, setLocked] = useState(false);
   const [busy, setBusy] = useState('');
+  const [online, setOnline] = useState(false);
   const [engine, setEngine] = useState<Engine | null>();
   const project = projects.find((p) => p.id === selected);
 
   function load() {
     return studio.projects().then((list) => {
       setProjects(list);
-      select(list[0]?.id ?? '');
+      const previous = localStorage.getItem('studio.lastProject');
+      select(
+        list.find((item) => item.id === previous)?.id ??
+          list.find((item) => item.id !== 'demo')?.id ??
+          list[0]?.id ??
+          '',
+      );
     });
   }
   function check() {
@@ -412,6 +424,9 @@ export function Studio() {
         throw err;
       });
   }
+  useEffect(() => {
+    if (selected) localStorage.setItem('studio.lastProject', selected);
+  }, [selected]);
   useEffect(() => {
     load().catch((err) => setError(message(err)));
     check().catch((err) => setError(message(err)));
@@ -438,11 +453,15 @@ export function Studio() {
       list.map((p) => (p.id === selected ? { ...p, outputs: [output, ...p.outputs] } : p)),
     );
   }
-  async function open() {
-    const next = await studio.importModel();
-    if (!next) return;
+  function activate(next: Project) {
     setProjects((list) => [next, ...list.filter((p) => p.id !== next.id)]);
     select(next.id);
+    setError('');
+    setOnline(false);
+  }
+  async function open() {
+    const next = await studio.importModel();
+    if (next) activate(next);
   }
   return (
     <div className="studio">
@@ -483,11 +502,21 @@ export function Studio() {
           </button>
         )}
         <div className="grow" />
+        <button
+          className="import online-open"
+          disabled={locked}
+          aria-haspopup="dialog"
+          onClick={() => setOnline(true)}
+        >
+          <CloudDownload />
+          在线空间
+        </button>
         <button className="import" disabled={locked} onClick={() => run(open)}>
           <Import />
           导入 GLB
         </button>
       </header>
+      {online && <Online activate={activate} close={() => setOnline(false)} />}
       {project ? (
         <Workspace
           key={selected}

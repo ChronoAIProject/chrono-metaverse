@@ -2,7 +2,7 @@ import * as T from 'three';
 import { GLTFLoader } from 'three/addons/loaders/GLTFLoader.js';
 import { OrbitControls } from 'three/addons/controls/OrbitControls.js';
 import type { Camera } from './bridge';
-import { initialView } from './camera';
+import { frameScene } from './camera';
 
 function release(root: T.Object3D) {
   root.traverse((node) => {
@@ -34,15 +34,21 @@ export async function createView(
     return url;
   });
   const { scene } = await new GLTFLoader(manager).parseAsync(data, '');
-  const bounds = new T.Box3().setFromObject(scene);
+  const { bounds, full, initial } = frameScene(scene, demo);
   const length = bounds.getSize(new T.Vector3()).length();
-  if (signal.aborted || !Number.isFinite(length) || !length) {
+  const extent = full.getSize(new T.Vector3()).length();
+  if (signal.aborted || !Number.isFinite(length) || !Number.isFinite(extent) || !length) {
     release(scene);
     throw Error('找不到有效的三维模型。');
   }
-  const initial = initialView(bounds, demo);
   const center = bounds.getCenter(new T.Vector3());
-  const camera = new T.PerspectiveCamera(initial.fov, 16 / 9, length / 500, length * 40);
+  const distance = new T.Vector3(...initial.position).distanceTo(new T.Vector3(...initial.target));
+  const camera = new T.PerspectiveCamera(
+    initial.fov,
+    16 / 9,
+    Math.min(length / 500, distance / 100),
+    Math.max(length * 40, extent * 2 + distance),
+  );
   let renderer: T.WebGLRenderer;
   try {
     renderer = new T.WebGLRenderer({ canvas, antialias: true, alpha: true });
@@ -89,8 +95,8 @@ export async function createView(
   fill.position.set(2, 2, 3);
   scene.add(fill);
   const controls = new OrbitControls(camera, canvas);
-  controls.minDistance = length / 250;
-  controls.maxDistance = length * 18;
+  controls.minDistance = Math.min(length / 250, distance / 10);
+  controls.maxDistance = Math.max(length * 18, distance * 2);
   controls.minPolarAngle = 0.012;
   controls.maxPolarAngle = Math.PI - 0.012;
   // 静态取景仅在相机或尺寸变化时重画。
