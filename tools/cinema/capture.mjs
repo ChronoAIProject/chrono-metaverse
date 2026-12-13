@@ -23,8 +23,7 @@ const target = fileURLToPath(
   new URL('../../desktop/dist/cinema/web/' + phase + '/', import.meta.url),
 );
 await mkdir(target, { recursive: true });
-const touch = phase.endsWith('-mobile');
-const viewport = touch ? { width: 390, height: 844 } : { width: 1440, height: 900 };
+const viewport = { width: 1440, height: 900 };
 const browser = await chromium.launch({
   channel: 'chrome',
   args: ['--enable-gpu', '--use-angle=metal'],
@@ -71,8 +70,6 @@ function measure() {
 async function capture(id) {
   const page = await browser.newPage({
     viewport,
-    isMobile: touch,
-    hasTouch: touch,
     deviceScaleFactor: 1,
     locale: 'zh-CN',
     colorScheme: 'dark',
@@ -173,17 +170,8 @@ async function capture(id) {
     const steps = 72;
     const durationMs = 3000;
     readings.gesture = { from, dx, steps, durationMs };
-    const session = touch ? await page.context().newCDPSession(page) : null;
-    const gesture = (type, x) =>
-      session.send('Input.dispatchTouchEvent', {
-        type,
-        touchPoints: type === 'touchEnd' ? [] : [{ x, y: from[1] }],
-      });
-    if (touch) await gesture('touchStart', from[0]);
-    else {
-      await page.mouse.move(...from);
-      await page.mouse.down();
-    }
+    await page.mouse.move(...from);
+    await page.mouse.down();
     await page.evaluate(() => {
       window.recordFrames = true;
     });
@@ -191,12 +179,9 @@ async function capture(id) {
     for (let i = 1; i <= steps; i++) {
       const wait = (durationMs * i) / steps - (performance.now() - startTime);
       if (wait > 0) await new Promise((resolve) => setTimeout(resolve, wait));
-      const x = from[0] + (dx * i) / steps;
-      if (touch) await gesture('touchMove', x);
-      else await page.mouse.move(x, from[1]);
+      await page.mouse.move(from[0] + (dx * i) / steps, from[1]);
     }
-    if (touch) await gesture('touchEnd');
-    else await page.mouse.up();
+    await page.mouse.up();
     await page.evaluate(() => {
       window.recordFrames = false;
     });
