@@ -308,12 +308,6 @@ export function fixtureEvents(now: number = Date.now()): SpaceEvent[] {
     anchorId: '_space',
     data: { status: '营业中' },
   });
-  // 固定送花日的花束两天后过期。现在模式单独摆一束，与花店正在路上的订单无关。
-  drafts.push({
-    at: t0 - HOUR,
-    type: 'decor.placed',
-    anchorId: 'counter-01',
-  });
   drafts.push({
     at: t0 - 20 * 60_000,
     type: 'table.occupancy',
@@ -326,6 +320,12 @@ export function fixtureEvents(now: number = Date.now()): SpaceEvent[] {
     type: 'table.occupancy',
     anchorId: 'seat-02',
     data: { status: '有人', party: 1 },
+  });
+  // 今天早些时候前台摆上的花束：现在模式总能看到（不依赖上面写死日期的送花日，那些两天后就失效）。
+  drafts.push({
+    at: t0 - 90 * 60_000,
+    type: 'decor.placed',
+    anchorId: 'counter-01',
   });
   drafts.push({
     at: t0 - 10 * 60_000,

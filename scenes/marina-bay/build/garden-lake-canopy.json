@@ -1,0 +1,70 @@
+[
+  {
+    "entityId": "bay.garden-lake-canopy-1",
+    "kind": "structure",
+    "layer": "ext",
+    "regionId": "marina-bay-exterior",
+    "label": "滨海湾花园 · 蜻蜓湖林带 1",
+    "assetHash": "f5e0281d64b91aea214505163071f4efe898c28c44c1a23b74883a80e515f686",
+    "bounds": {
+      "min": [
+        -1373.838530776525,
+        -60.262481206637325,
+        311.65008660381
+      ],
+      "max": [
+        -770.01688699424,
+        -46.26248120663732,
+        770.2765297424803
+      ]
+    },
+    "material": {
+      "shading": "albedo"
+    },
+    "props": {
+      "background": true,
+      "surfaceRole": "landscape",
+      "survey": "Gardens by the Bay canopy reconstructed from aerial and satellite data. Individual trees are estimated.",
+      "attribution": "Singapore Land Authority, OneMap aerial imagery, https://www.onemap.gov.sg/ | Meta and World Resources Institute, High Resolution Canopy Height Maps, https://registry.opendata.aws/dataforgood-fb-forests/ | ESA WorldCover 2021 v200, CC BY 4.0, https://doi.org/10.5281/zenodo.7254221 | Lang, Jetz, Schindler & Wegner (2023), A high-resolution canopy height model of the Earth, CC BY 4.0, https://doi.org/10.3929/ethz-b-000609802 and https://doi.org/10.1038/s41559-023-02206-6 | Poly Haven, Tree Small 02 and Island Tree 01, CC0, https://polyhaven.com/a/tree_small_02 and https://polyhaven.com/a/island_tree_01",
+      "树冠高光": "根据步行与跨湖全景估算整簇叶片的镜面反射，给受光树冠保留柔和亮部。",
+      "crownSpecular": {
+        "material": "tree_small_02 garden crown",
+        "intensity": 0.3
+      }
+    }
+  },
+  {
+    "entityId": "bay.garden-lake-canopy-2",
+    "kind": "structure",
+    "layer": "ext",
+    "regionId": "marina-bay-exterior",
+    "label": "滨海湾花园 · 蜻蜓湖林带 2",
+    "assetHash": "4e662dd4e61e57e9d178554053c15825fc64626c1b1f6af60f63a39d06b1dfab",
+    "bounds": {
+      "min": [
+        -1375.7811792755183,
+        -60.266402824975415,
+        313.82336635187625
+      ],
+      "max": [
+        -765.8482484458985,
+        -46.166402824975414,
+        767.3226884573745
+      ]
+    },
+    "material": {
+      "shading": "albedo"
+    },
+    "props": {
+      "background": true,
+      "surfaceRole": "landscape",
+      "survey": "Gardens by the Bay canopy reconstructed from aerial and satellite data. Individual trees are estimated.",
+      "attribution": "Singapore Land Authority, OneMap aerial imagery, https://www.onemap.gov.sg/ | Meta and World Resources Institute, High Resolution Canopy Height Maps, https://registry.opendata.aws/dataforgood-fb-forests/ | ESA WorldCover 2021 v200, CC BY 4.0, https://doi.org/10.5281/zenodo.7254221 | Lang, Jetz, Schindler & Wegner (2023), A high-resolution canopy height model of the Earth, CC BY 4.0, https://doi.org/10.3929/ethz-b-000609802 and https://doi.org/10.1038/s41559-023-02206-6 | Poly Haven, Tree Small 02 and Island Tree 01, CC0, https://polyhaven.com/a/tree_small_02 and https://polyhaven.com/a/island_tree_01",
+      "树冠高光": "根据步行与跨湖全景估算整簇叶片的镜面反射，给受光树冠保留柔和亮部。",
+      "crownSpecular": {
+        "material": "island_tree_01 garden crown",
+        "intensity": 0.3
+      }
+    }
+  }
+]

@@ -1,0 +1,12 @@
+{
+  "source": "https://tiles.openfreemap.org/planet/20261122_124456_pt/{z}/{x}/{y}.pbf",
+  "attribution": "OpenStreetMap contributors, OpenMapTiles and OpenFreeMap",
+  "licence": "https://opendatacommons.org/licenses/odbl/1-0/",
+  "detailZoom": 14,
+  "displayZoom": 13,
+  "columns": [6454, 6464],
+  "rows": [4061, 4072],
+  "minimumHeightMetres": 25,
+  "simplifyTileUnits": 2.5,
+  "description": "Surveyed and estimated render_height values as provided by the source. At the coarse tile level a single feature often represents many footprints without individual height attributes."
+}

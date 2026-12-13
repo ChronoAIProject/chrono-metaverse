@@ -137,6 +137,8 @@ AI 的调用顺序大致是：
 
 ### 4.1 init：建工作区
 
+新建的线上空间默认凭分享链接查看。管理员可以将创建时返回的 `/s/<空间编号>#share=<分享令牌>` 发给访客。如需让访客直接通过空间地址访问，在 `metaverse admin create-space` 命令后加 `--visibility public`。对于已有空间，在对应的工作区运行 `metaverse admin update-space --visibility unlisted` 可收紧访问，运行 `metaverse admin update-space --visibility public --yes` 可确认公开已发布的历史。
+
 ```bash
 metaverse init front-hall
 cd front-hall
@@ -228,7 +230,7 @@ metaverse push --plot p1     # 地块
 metaverse publish <草稿编号>
 ```
 
-发布后就是时间线上的一次提交，所有人（凭分享链接）都能看到，也能回放到发布前。所用 agent key 的操作范围要包含发布接口；实体区的改动建议由人用自己的身份发布。
+发布后就是时间线上的一次提交，能访问该空间的访客可以查看，也能回放到发布前。所用 agent key 的操作范围要包含发布接口；实体区的改动建议由人用自己的身份发布。
 
 已发布的数据只追加、不修改：发现问题就再建一个草稿改回来。
 
@@ -236,8 +238,8 @@ metaverse publish <草稿编号>
 
 | 命令 | 作用 |
 |---|---|
-| `metaverse scan <文件>` | 分片上传扫描（Scaniverse 导出的 glb、Draco 网格等），发起导入任务：对齐 → 网页用模型 → AI 重建；进度用任务接口查 |
-| `metaverse voxelize` | 用和云端相同的处理镜像在本地试跑体素化，调参用，结果不直接上传（需要 Docker） |
+| `metaverse bundle check` / `metaverse bundle push` | 重建层（扫描、结构、物体）在本地用 `metaverse-recon` 做成重建包，`bundle check` 先在本地检查，`bundle push` 经 `/rebuild/` 路径上传、交包、生成预览；要求令牌带 `metaverse:rebuild:write`（见 `sdk/typescript/README.md`、[`docs/design/server-slim.md`](../design/server-slim.md) 第 6 节）。原来的 `metaverse scan`、`rebuild`、`voxelize` 已删除 |
+| `metaverse pull --scan` / `--share <分享链接>` | 另外下载原始扫描和它的变换（本地重建用，分段下载、能续传）；或者不经 NyxID 只读公开快照 |
 | `metaverse admin …` | 管理命令：建空间、轮换分享令牌、定义区域和地块、登记事件类型、抹除事件。要求"管理"级别（空间主人、组织本身或组织 admin），用人的身份执行，不交给 agent key |
 
 ---
@@ -319,7 +321,7 @@ POST /api/v1/spaces/{space_id}/sources/{source}/corrections
 
 ### 6.3 查看
 
-组合的分享链接形如 `https://<应用域名>/u/<组合编号>#share=<分享令牌>`；单个空间是 `/s/<空间编号>#share=<分享令牌>`。分享令牌在 `#` 后面，不会随请求发给服务器或外链。
+公开空间与组合均可直接打开 `https://<应用域名>/s/<空间编号>`。凭链接查看时在地址末尾加 `#share=<分享令牌>`，查看器从片段读取令牌，通过请求头向公开接口提交。
 
 ---
 

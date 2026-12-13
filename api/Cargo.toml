@@ -20,6 +20,7 @@ base64 = "0.22"
 flate2 = "1"
 futures-util = "0.3"
 # 公开接口按来源地址限流（与 CMA 相同的版本和特性）。
+httpdate = "1"
 governor = { version = "0.10", default-features = false, features = ["std", "dashmap"] }
 mongodb = { version = "3", default-features = false, features = [
     "bson-3",
@@ -35,6 +36,7 @@ reqwest = { version = "0.12", default-features = false, features = [
 ] }
 ring = "0.17.14"
 serde = { version = "1", features = ["derive"] }
+serde_ignored = "0.1"
 # float_roundtrip：解析浮点数时精确舍入。默认的快速解析偶尔差 1 个 ulp，
 # 会让规范化 JSON 和内容哈希与其他语言不一致（SHAPES 5）。
 serde_json = { version = "1", features = ["float_roundtrip"] }
@@ -47,6 +49,7 @@ tokio = { version = "1", features = [
     "rt-multi-thread",
     "net",
     "io-util",
+    "fs",
     "sync",
     "time",
     "signal",

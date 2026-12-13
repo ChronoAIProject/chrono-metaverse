@@ -1,7 +1,13 @@
 import { act, fireEvent, render, screen, waitFor } from '@testing-library/react';
 import userEvent from '@testing-library/user-event';
 import { afterEach, describe, expect, it } from 'vitest';
-import { App, FIXTURE_LINK, FIXTURE_PREVIEW_LINK, FIXTURE_UNIVERSE_LINK } from './App';
+import {
+  App,
+  FIXTURE_LINK,
+  FIXTURE_MATERIALS_LINK,
+  FIXTURE_PREVIEW_LINK,
+  FIXTURE_UNIVERSE_LINK,
+} from './App';
 import { createPublicClient } from './core/api/client';
 import type { Visual } from './core/visuals';
 import { fixtureFetch } from './fixtures/server';
@@ -13,6 +19,12 @@ const createClient = (share: string | null, universe?: string) =>
 
 function lastVisuals(view: { visuals: (readonly Visual[])[] }): readonly Visual[] {
   return view.visuals[view.visuals.length - 1] ?? [];
+}
+
+function 显示控件() {
+  const button = screen.getByRole('button', { name: '显示设置' });
+  if (button.getAttribute('aria-expanded') !== 'true') fireEvent.click(button);
+  return screen;
 }
 
 function visit(url: string) {
@@ -27,7 +39,7 @@ describe('应用外壳', () => {
   it('首页在夹具模式下给出演示空间的链接', () => {
     visit('/');
     render(<App createClient={createClient} showFixtureLink />);
-    expect(screen.getByRole('heading', { name: 'chrono-metaverse 查看器' })).toBeInTheDocument();
+    expect(screen.getByRole('heading', { name: '你的空间，聊着改' })).toBeInTheDocument();
     expect(screen.getByRole('link', { name: /演示前厅/ })).toHaveAttribute('href', FIXTURE_LINK);
   });
 
@@ -47,6 +59,10 @@ describe('应用外壳', () => {
     expect(screen.getByRole('link', { name: /草稿预览/ })).toHaveAttribute(
       'href',
       FIXTURE_PREVIEW_LINK,
+    );
+    expect(screen.getByRole('link', { name: /材质样板/ })).toHaveAttribute(
+      'href',
+      FIXTURE_MATERIALS_LINK,
     );
   });
 
@@ -78,11 +94,11 @@ describe('应用外壳', () => {
     expect(await screen.findByRole('heading', { name: '街角' })).toBeInTheDocument();
     await waitFor(() => expect(views[0]?.last().members.length).toBe(2));
     const content = views[0]!.last();
-    const florist = content.members.find((m) => m.spaceId === 'demo-florist')!;
+    const florist = content.members.find((m) => m.spaceId === 'demo-street/demo-florist')!;
     expect(florist.placement).toEqual({ offset: [120, 0, 240], rotation: 180 });
     expect(florist.name).toBe('街角花店');
     expect(content.links).toHaveLength(1);
-    expect(screen.getByText(/组合修订 #2/)).toBeInTheDocument();
+    expect(screen.getByText(/版本 #2/, { selector: '.space__version' })).toBeInTheDocument();
     await waitFor(() => {
       const path = lastVisuals(views[0]!).find((v) => v.kind === 'path');
       expect(path).toMatchObject({ correlationId: 'demo-florist:live', progress: null });
@@ -98,16 +114,18 @@ describe('应用外壳', () => {
     render(<App createClient={createClient} createView={factory} />);
     await screen.findByRole('heading', { name: '街角' });
     await userEvent.click(await screen.findByRole('button', { name: /跳到提交 演示前厅 #3/ }));
-    await waitFor(() => expect(screen.getByText(/组合修订 #1/)).toBeInTheDocument());
     await waitFor(() =>
-      expect(views[0]!.last().members.map((m) => m.spaceId)).toEqual(['demo-lobby']),
+      expect(screen.getByText(/版本 #1/, { selector: '.space__version' })).toBeInTheDocument(),
+    );
+    await waitFor(() =>
+      expect(views[0]!.last().members.map((m) => m.spaceId)).toEqual(['demo-street/demo-lobby']),
     );
   });
 
   it('组合页：令牌不对时统一提示链接无效', async () => {
     visit('/u/demo-street#share=wrong');
     render(<App createClient={createClient} createView={fakeViewFactory().factory} />);
-    expect(await screen.findByRole('alert')).toHaveTextContent('链接无效，或者组合不存在');
+    expect(await screen.findByRole('alert')).toHaveTextContent('链接无效，或者空间不存在');
   });
 
   it('预览页：标明草稿预览，草稿里的物件和区块交给场景', async () => {
@@ -131,6 +149,38 @@ describe('应用外壳', () => {
     visit('/preview#t=wrong');
     render(<App createClient={createClient} createView={fakeViewFactory().factory} />);
     expect(await screen.findByRole('alert')).toHaveTextContent('预览链接无效或已过期');
+  });
+
+  it('材质样板：平铺、着色方式、法线和粗糙度贴图交给场景，引用的贴图都能下载', async () => {
+    const { factory, views } = fakeViewFactory();
+    visit(FIXTURE_MATERIALS_LINK);
+    render(<App createClient={createClient} createView={factory} />);
+    expect(await screen.findByRole('heading', { name: '材质样板' })).toBeInTheDocument();
+    await waitFor(() => expect(views[0]?.contents.length).toBeGreaterThan(0));
+    const { entities } = views[0]!.last().members[0]!.view;
+    const byId = new Map(entities.map((e) => [e.entityId, e]));
+    expect(byId.get('floor')?.shape?.material).toMatchObject({
+      tile: [1, 1],
+      shading: 'albedo',
+      uv: 'planar',
+    });
+    expect(byId.get('wall-stretched')?.shape?.material).not.toHaveProperty('tile');
+    expect(byId.get('crate-baked')?.material).toBeUndefined();
+    expect(byId.get('crate-albedo')?.material).toEqual({ shading: 'albedo' });
+    // 贴图、法线、粗糙度贴图和模型都能经公开接口下载
+    const hashes = new Set<string>();
+    for (const entity of entities) {
+      const material = entity.shape?.material as Record<string, unknown> | undefined;
+      for (const key of ['texture', 'normalMap', 'roughnessMap']) {
+        if (typeof material?.[key] === 'string') hashes.add(material[key] as string);
+      }
+      if (entity.assetHash) hashes.add(entity.assetHash);
+    }
+    expect(hashes.size).toBe(7);
+    const client = createClient('fixture-materials-token-13579bdf2468ace0');
+    for (const hash of hashes) {
+      expect((await client.asset(hash)).byteLength).toBeGreaterThan(0);
+    }
   });
 
   it('打开夹具空间：加载场景，切换三种视图，剖切传给场景', async () => {
@@ -162,7 +212,7 @@ describe('应用外壳', () => {
     await userEvent.click(screen.getByRole('button', { name: '优化' }));
     await waitFor(() => expect(view.cutaway).toBeCloseTo(2.75));
     // 拖过滑块就按用户的，换视图也不变
-    fireEvent.change(screen.getByRole('slider', { name: '剖切高度' }), {
+    fireEvent.change(显示控件().getByRole('slider', { name: '剖切高度' }), {
       target: { value: '1.5' },
     });
     await waitFor(() => expect(view.cutaway).toBeCloseTo(1.5));
@@ -170,7 +220,7 @@ describe('应用外壳', () => {
     await waitFor(() => expect(last().mode).toBe('raw'));
     expect(view.cutaway).toBeCloseTo(1.5);
 
-    await userEvent.click(screen.getByRole('checkbox', { name: '剖切' }));
+    await userEvent.click(显示控件().getByRole('checkbox', { name: '剖切' }));
     await waitFor(() => expect(view.cutaway).toBeNull());
   });
 
@@ -178,13 +228,17 @@ describe('应用外壳', () => {
     const { factory, views } = fakeViewFactory();
     visit(FIXTURE_LINK);
     render(<App createClient={createClient} createView={factory} />);
-    const group = await screen.findByRole('group', { name: '重建层画法' });
+    await userEvent.click(await screen.findByRole('button', { name: '显示设置' }));
+    const group = await 显示控件().findByRole('group', { name: '重建层画法' });
     const member = () => views[0]!.last().members[0]!;
     await waitFor(() => expect(member().view.style).toBe('shapes'));
     expect(member().view.voxels.chunks.every((c) => c.layer === 'ext')).toBe(true);
-    expect(screen.getByRole('button', { name: '形状' })).toHaveAttribute('aria-pressed', 'true');
+    expect(显示控件().getByRole('button', { name: '形状' })).toHaveAttribute(
+      'aria-pressed',
+      'true',
+    );
 
-    await userEvent.click(screen.getByRole('button', { name: '方块' }));
+    await userEvent.click(显示控件().getByRole('button', { name: '方块' }));
     await waitFor(() => expect(member().view.style).toBe('blocks'));
     expect(member().view.entities).toEqual([]);
     expect(member().view.voxels.chunks.some((c) => c.layer === 'rebuilt')).toBe(true);
@@ -194,10 +248,10 @@ describe('应用外壳', () => {
 
     // 原始视图只画扫描：切换禁用。
     await userEvent.click(screen.getByRole('button', { name: '原始' }));
-    expect(screen.getByRole('button', { name: '方块' })).toBeDisabled();
+    expect(显示控件().getByRole('button', { name: '方块' })).toBeDisabled();
     await userEvent.click(screen.getByRole('button', { name: '优化' }));
 
-    await userEvent.click(screen.getByRole('button', { name: '形状' }));
+    await userEvent.click(显示控件().getByRole('button', { name: '形状' }));
     await waitFor(() => expect(member().view.style).toBe('shapes'));
     expect(window.location.search).toBe('');
     expect(window.location.hash).toBe('#share=fixture-share-token-0123456789abcdef');
@@ -205,7 +259,9 @@ describe('应用外壳', () => {
 
     // 重建之前（版本 #1）重建层什么都没有：不显示切换。
     await userEvent.click(screen.getByRole('button', { name: /跳到提交 #1/ }));
-    await waitFor(() => expect(screen.getByText(/版本 #1/)).toBeInTheDocument());
+    await waitFor(() =>
+      expect(screen.getByText(/版本 #1/, { selector: '.space__version' })).toBeInTheDocument(),
+    );
     await waitFor(() =>
       expect(screen.queryByRole('group', { name: '重建层画法' })).not.toBeInTheDocument(),
     );
@@ -217,7 +273,10 @@ describe('应用外壳', () => {
     render(<App createClient={createClient} createView={factory} />);
     expect(await screen.findByRole('heading', { name: '演示前厅' })).toBeInTheDocument();
     await waitFor(() => expect(views[0]?.last().members[0]?.view.style).toBe('blocks'));
-    expect(screen.getByRole('button', { name: '方块' })).toHaveAttribute('aria-pressed', 'true');
+    expect(显示控件().getByRole('button', { name: '方块' })).toHaveAttribute(
+      'aria-pressed',
+      'true',
+    );
   });
 
   it('打开带 ?view=raw 的链接：直接进原始视图；切换视图时更新地址，# 后面的令牌不受影响', async () => {
@@ -237,7 +296,7 @@ describe('应用外壳', () => {
     expect(window.location.hash).toBe('#share=fixture-share-token-0123456789abcdef');
 
     // 和画法参数互不影响；切回默认的优化视图时地址里不写 view。
-    await userEvent.click(screen.getByRole('button', { name: '方块' }));
+    await userEvent.click(显示控件().getByRole('button', { name: '方块' }));
     expect(window.location.search).toBe('?view=extended&style=blocks');
     await userEvent.click(screen.getByRole('button', { name: '优化' }));
     await waitFor(() => expect(views[0]!.last().mode).toBe('optimized'));
@@ -272,18 +331,18 @@ describe('应用外壳', () => {
     expect(window.location.hash).toBe('#t=fixture-preview-token-aabbccddeeff00112233445566778899');
   });
 
-  it('显示全部标签：开关传给场景', async () => {
+  it('更多标签：开关传给场景', async () => {
     const { factory, views } = fakeViewFactory();
     visit(FIXTURE_LINK);
     render(<App createClient={createClient} createView={factory} />);
-    const toggle = await screen.findByRole('checkbox', { name: '显示全部标签' });
-    expect(views[0]!.allLabels).toBe(false);
+    const toggle = await screen.findByRole('checkbox', { name: '更多标签' });
+    expect(views[0]!.moreLabels).toBe(false);
     await userEvent.click(toggle);
-    await waitFor(() => expect(views[0]!.allLabels).toBe(true));
+    await waitFor(() => expect(views[0]!.moreLabels).toBe(true));
     await userEvent.click(screen.getByRole('button', { name: '回到全景' }));
     expect(views[0]!.frameContent).toHaveBeenCalled();
     await userEvent.click(toggle);
-    await waitFor(() => expect(views[0]!.allLabels).toBe(false));
+    await waitFor(() => expect(views[0]!.moreLabels).toBe(false));
   });
 
   it('跳到第一次提交：优化视图为空并提示', async () => {
@@ -292,7 +351,9 @@ describe('应用外壳', () => {
     render(<App createClient={createClient} createView={factory} />);
     await screen.findByRole('heading', { name: '演示前厅' });
     await userEvent.click(await screen.findByRole('button', { name: /跳到提交 #1/ }));
-    await waitFor(() => expect(screen.getByText(/版本 #1/)).toBeInTheDocument());
+    await waitFor(() =>
+      expect(screen.getByText(/版本 #1/, { selector: '.space__version' })).toBeInTheDocument(),
+    );
     await waitFor(() => {
       const view = views[0]!;
       expect(view.last().members[0]!.view.entities).toEqual([]);
@@ -346,4 +407,19 @@ describe('查看器外壳', () => {
     unmount();
     expect(views[0]!.dispose).toHaveBeenCalled();
   });
+});
+
+it.each([true, false])('首页样式卡片分别链接到对应命名样式（夹具：`%s`）', (showFixtureLink) => {
+  window.history.replaceState(null, '', '/');
+  const { container } = render(<App showFixtureLink={showFixtureLink} />);
+  const links = [...container.querySelectorAll<HTMLAnchorElement>('.home__style-card')];
+  expect(links.map((link) => new URL(link.href).searchParams.get('look'))).toEqual([
+    'raw-scan',
+    'arch-realistic',
+    'voxel-blocks',
+    'maquette',
+    'blueprint',
+    'night-neon',
+    'minimal-office',
+  ]);
 });

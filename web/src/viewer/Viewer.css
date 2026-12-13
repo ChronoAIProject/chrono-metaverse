@@ -12,6 +12,7 @@
 }
 
 .viewer__canvas {
+  position: relative;
   display: block;
   width: 100%;
   height: 100%;
@@ -19,10 +20,70 @@
   touch-action: none;
 }
 
-.viewer__labels {
+.viewer__live-screens {
   position: absolute;
   inset: 0;
   pointer-events: none;
+}
+
+.viewer__live-screens iframe {
+  border: 0;
+  backface-visibility: hidden;
+}
+
+.viewer__labels {
+  position: absolute;
+  z-index: 0;
+  inset: 0;
+  pointer-events: none;
+}
+
+.viewer__landmark {
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  padding: 0;
+  border: 0;
+  background: none;
+  pointer-events: auto;
+  cursor: pointer;
+  font-family: var(--font-ui);
+}
+
+.viewer__landmark-caption {
+  padding: 6px 12px;
+  border-radius: var(--radius-pill);
+  background: var(--accent);
+  color: var(--on-accent);
+  border: 2px solid var(--surface);
+  box-shadow: 0 2px 12px #0006;
+  font-size: var(--text-note);
+  font-weight: 600;
+  white-space: nowrap;
+}
+
+.viewer__landmark-pin {
+  height: 22px;
+  width: 2px;
+  background: var(--accent);
+  position: relative;
+}
+
+.viewer__landmark-pin::after {
+  content: '';
+  position: absolute;
+  bottom: 0;
+  left: -5px;
+  width: 12px;
+  height: 12px;
+  border-radius: 50%;
+  background: var(--accent);
+  border: 2px solid var(--surface);
+  box-shadow: 0 0 0 5px #0003;
+}
+
+.viewer__landmark:focus-visible .viewer__landmark-caption {
+  box-shadow: var(--focus-ring);
 }
 
 .viewer__anchor,
@@ -30,6 +91,8 @@
 .viewer__event,
 .viewer__link,
 .viewer__virtual-tag {
+  pointer-events: auto;
+  cursor: pointer;
   font-family: var(--font-ui);
   white-space: nowrap;
 }
@@ -42,7 +105,9 @@
   font-size: var(--text-meta);
   font-weight: 500;
   line-height: 18px;
-  transform: translateY(-18px);
+  max-width: min(32ch, 55vw);
+  overflow: hidden;
+  text-overflow: ellipsis;
   border: 1px solid var(--rule);
 }
 
@@ -103,14 +168,12 @@
   padding: 3px 9px 3px 5px;
 }
 
-/* 用独立的 scale 属性，不覆盖 CSS2DRenderer 写在 transform 上的定位。 */
+/* 保持入场动画的标签边界稳定。 */
 @keyframes viewer-pop {
   from {
-    scale: 0.6;
     opacity: 0;
   }
   to {
-    scale: 1;
     opacity: 1;
   }
 }
@@ -131,7 +194,7 @@
   filter: brightness(1.08);
 }
 
-.viewer__link:focus-visible {
+.viewer__labels button:focus-visible {
   box-shadow: var(--focus-ring);
 }
 
@@ -223,12 +286,10 @@
   accent-color: var(--accent);
 }
 
-/*
- * 右下角：工具按钮，下面贴着画面底边是模型署名（有 CC BY 模型时常驻，像地图的署名一样）。
- * 左下角留给页面自己的信息（空间页的版本信息）；容器的空白处不挡画布的拖拽。
- */
+/* 容器的空白处不挡画布的拖拽。 */
 .viewer__bottom {
   position: absolute;
+  z-index: 1;
   left: var(--space-4);
   right: var(--space-4);
   bottom: var(--space-4);
@@ -243,6 +304,7 @@
   pointer-events: auto;
 }
 
+.viewer__actions,
 .viewer__tools {
   display: flex;
   flex-wrap: wrap;
@@ -250,68 +312,77 @@
   gap: var(--space-2);
 }
 
-/* 简短署名：放不下时先截短标题（完整列表点"全部来源"展开），许可、项数和按钮一直看得见。 */
-.viewer__credit {
-  display: flex;
-  align-items: center;
-  gap: var(--space-2);
-  max-width: min(720px, calc(100% - 240px));
-  height: var(--control-h);
-  padding: 0 4px 0 12px;
-  border-radius: var(--radius);
-  background: color-mix(in srgb, var(--surface) 88%, transparent);
+.camera-controls {
+  padding: 5px;
   border: 1px solid var(--rule-2);
-  color: var(--ink-2);
-  font-size: var(--text-meta);
-}
-
-.viewer__credit-text {
-  display: flex;
-  align-items: center;
-  min-width: 0;
-  overflow: hidden;
-  white-space: nowrap;
-}
-
-/* 一行放不下时只截短标题，作者、许可和"共 N 项"不缩（作者名极长、超过四分之三行宽时才截它的末尾）。 */
-.viewer__credit-title {
-  flex: 0 1 auto;
-  min-width: 0;
-  overflow: hidden;
-  text-overflow: ellipsis;
-}
-
-.viewer__credit-rest {
-  flex: none;
-  max-width: 75%;
-  overflow: hidden;
-  text-overflow: ellipsis;
-  white-space: pre;
-}
-
-.viewer__credit a {
+  border-radius: var(--radius-md);
+  background: var(--surface);
   color: var(--ink);
-  text-decoration: underline;
-  text-decoration-color: var(--rule-2);
-  text-underline-offset: 3px;
+  box-shadow: var(--lift-plate);
+  user-select: none;
 }
 
-.viewer__credit a:hover {
-  text-decoration-color: var(--accent);
-}
-
-.viewer__credit-toggle {
-  flex: none;
-  height: calc(var(--control-h) - 8px);
-  padding: 0 8px;
+.camera-controls__modes {
+  display: grid;
+  grid-template-columns: 1fr 1fr;
+  padding: 2px;
   border-radius: var(--radius);
-  color: var(--ink);
-  font-size: var(--text-meta);
-  white-space: nowrap;
+  background: var(--inset);
 }
 
-.viewer__credit-toggle:hover {
+.camera-controls__modes button {
+  min-height: var(--control-h-sm);
+  padding-inline: 5px;
+  border-radius: var(--radius-sm);
+  color: var(--ink-2);
+  font-size: var(--text-note);
+}
+
+.camera-controls__modes button[aria-pressed='true'] {
+  background: var(--primary-fill);
+  color: var(--on-primary);
+  font-weight: 600;
+}
+
+.camera-controls__actions {
+  display: flex;
+  gap: 6px;
+  padding-top: 4px;
+}
+
+.camera-controls__group > span {
+  display: block;
+  margin-block: 2px;
+  font-size: var(--text-meta);
+  text-align: center;
+  color: var(--ink-2);
+}
+
+.camera-controls__keys {
+  display: grid;
+  grid-template-rows: repeat(2, var(--hit));
+  grid-template-columns: repeat(1, var(--hit));
+  gap: 2px;
+}
+
+.camera-controls__group:first-child .camera-controls__keys {
+  grid-template-columns: repeat(3, var(--hit));
+}
+
+.camera-controls__keys button {
+  display: grid;
+  place-items: center;
+  background: var(--raised);
+  border: 1px solid var(--rule);
+  border-radius: var(--radius-sm);
+  font-size: 18px;
+  line-height: 1;
+}
+
+.camera-controls button:hover:not([aria-pressed='true']),
+.camera-controls button:active {
   background: var(--tint-hover);
+  color: var(--accent);
 }
 
 .viewer__tool {
@@ -401,14 +472,14 @@
   overflow-wrap: anywhere;
 }
 
-/* 模型来源：外部模型的署名（标题链到来源页、作者、许可、模型库），在右下角按钮的上方展开。 */
+/* 引用版权面板在入口上方展开。 */
 .viewer__sources {
   position: absolute;
   right: var(--space-4);
   bottom: calc(var(--space-4) + var(--control-h) + var(--space-2));
   z-index: 2;
-  width: min(360px, calc(100% - 32px));
-  max-height: calc(100% - 140px);
+  width: min(400px, calc(100% - 2 * var(--space-4)));
+  max-height: calc(100% - 2 * var(--space-4) - var(--control-h) - var(--space-2));
   overflow: auto;
   padding: 12px 14px;
   border-radius: var(--radius-md);
@@ -419,16 +490,11 @@
   font-size: var(--text-note);
 }
 
-.viewer--credited .viewer__sources {
-  bottom: calc(var(--space-4) + 2 * var(--control-h) + 2 * var(--space-2));
-}
-
 .viewer__sources header {
   display: flex;
   align-items: center;
   justify-content: space-between;
   gap: 8px;
-  margin-bottom: 4px;
 }
 
 .viewer__sources h2 {
@@ -485,9 +551,16 @@
   font-size: var(--text-meta);
 }
 
-.viewer__info-source {
-  display: grid;
-  gap: 2px;
+.viewer__sources h3 {
+  margin-bottom: 4px;
+  font-size: var(--text-note);
+}
+
+.viewer__sources section + .viewer__provider-credits:not(:empty),
+.viewer__provider-credits section + section {
+  margin-top: var(--space-3);
+  padding-top: var(--space-3);
+  border-top: 1px solid var(--rule);
 }
 
 @media (max-width: 720px) {
@@ -501,35 +574,84 @@
     right: var(--space-4);
     width: auto;
   }
+}
 
-  .viewer__sources {
-    left: var(--space-4);
-    width: auto;
-    bottom: calc(var(--space-4) + 2 * var(--control-h) + 2 * var(--space-2));
+.viewer__map-credit,
+.viewer__external-credits {
+  display: grid;
+  gap: 4px;
+  overflow-wrap: anywhere;
+}
+
+.viewer__map-credit a,
+.viewer__external-credits a {
+  color: inherit;
+  text-decoration: underline;
+  text-underline-offset: 3px;
+}
+
+.viewer__source-credit,
+.viewer__source-credit > a,
+.viewer__external-credit {
+  display: inline-flex;
+  align-items: center;
+  flex-wrap: wrap;
+  gap: 4px 8px;
+}
+
+.viewer__source-credit img {
+  max-width: 72px;
+  max-height: 22px;
+  object-fit: contain;
+}
+
+.viewer__broadcast {
+  position: absolute;
+  left: 50%;
+  bottom: var(--space-4);
+  transform: translateX(-50%);
+  z-index: 2;
+  display: flex;
+  align-items: center;
+  padding: 4px;
+  max-width: calc(100% - 2 * var(--space-3));
+  overflow-x: auto;
+  border: 1px solid #78c9d955;
+  border-radius: var(--radius-pill);
+  background: #0d1826ed;
+}
+
+.viewer__broadcast button {
+  min-height: 34px;
+  padding: 4px 14px;
+  border-radius: inherit;
+  color: #e1eded;
+  font-size: var(--text-note);
+  white-space: nowrap;
+  cursor: pointer;
+}
+.viewer__broadcast button[aria-pressed='true'] {
+  background: #b5fbeb;
+  color: #102128;
+}
+.viewer__broadcast .viewer__tour {
+  color: #fff;
+  border-radius: 0;
+  border-right: 1px solid #78c9d94d;
+  margin-right: 4px;
+}
+.viewer__tour span {
+  color: #83efe6;
+}
+@media (max-width: 900px) {
+  .viewer__broadcast {
+    top: calc(var(--space-3) + var(--control-h) + var(--space-2));
+    bottom: auto;
+    left: var(--space-3);
+    right: auto;
+    transform: none;
   }
-
-  /* 窄屏：版本信息不显示，署名可以占满宽度，文字最多折成两行（手机上按钮高 44 像素，放得下）；
-     面板再往上让一行。 */
-  .viewer__credit {
-    max-width: 100%;
-  }
-
-  .viewer__credit-text {
-    display: -webkit-box;
-    -webkit-box-orient: vertical;
-    -webkit-line-clamp: 2;
-    line-clamp: 2;
-    white-space: normal;
-    line-height: 1.35;
-  }
-
-  .viewer__credit-title,
-  .viewer__credit-rest {
-    display: inline;
-    white-space: normal;
-  }
-
-  .viewer--credited .viewer__sources {
-    bottom: calc(var(--space-4) + 3 * var(--control-h) + 3 * var(--space-2));
+  .viewer__broadcast button {
+    padding: 3px 8px;
   }
 }

@@ -10,6 +10,9 @@
 //! | 其他人 | 无 | 无 |
 //!
 //! 以后需要成员也能写，只改 [`ORG_ROLE_ACCESS`]。
+//!
+//! 重建路径（`/api/v1/spaces/{space_id}/rebuild/`）也按这张表算访问级别；写操作要求管理权，
+//! 不需要额外平台角色。组织 member/viewer 只读，平台权限不能替代空间管理权。
 
 use metaverse_core::model::{OrgRole, Owner, OwnerKind};
 

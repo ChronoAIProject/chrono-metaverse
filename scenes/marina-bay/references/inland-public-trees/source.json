@@ -1,0 +1,25 @@
+{
+  "inventory": "Singapore NParks public tree census, distributed by sgtreesdata",
+  "source": "https://github.com/cheeaun/sgtreesdata/tree/c97d9454adfddfc984f6fa0693c57739b002e79e",
+  "inputDigests": {
+    "trees.csv": "5dd28a89bbbf1bcb71c9070f071a95841172dba9e17facfeb057fba35ba74413",
+    "r117-species.json": "34b9d820f666c6785756b7fb10b3d6f61f3a7b9e590a05a2fc7dcadcb4c43070"
+  },
+  "coordinates": "Published census positions projected to bay member metres at zero geodetic altitude. Heights follow the census estimate. Genus determines a broad or narrow scan silhouette.",
+  "selection": "Broadleaf trees 1.5–4.4 km from the map origin, height 4–45 m, excluding previously authored tree IDs, existing landscape asset bounds and palms. The registered ID sets a stable smooth density transition over 350 m inside and 650 m outside.",
+  "bayCenterXZ": [
+    -95,
+    530
+  ],
+  "atlas": {
+    "license": "CC0",
+    "source": [
+      "https://polyhaven.com/a/tree_small_02",
+      "https://polyhaven.com/a/island_tree_01",
+      "https://polyhaven.com/a/jacaranda_tree"
+    ],
+    "layout": "Four 128-pixel azimuths per species, at 17, 107, 197 and 287 degrees and a 12-degree elevation. The fourth row is unused. RGB extends beyond the cutout silhouette for filtered edges."
+  },
+  "plotBoundary": "Keep each whole crown inside the exterior plot. Smoothly thin the final 210 metres at its outer edges using a second deterministic sample per inventory ID.",
+  "stems": 9845
+}

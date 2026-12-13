@@ -1,10 +1,24 @@
-import { useCallback, useEffect, useMemo, useRef, useState } from 'react';
+import { ViewerToolsContext } from '../workspace/viewerTools';
+import {
+  useCallback,
+  useContext,
+  useEffect,
+  useLayoutEffect,
+  useId,
+  useMemo,
+  useRef,
+  useState,
+} from 'react';
 import type { Texture } from 'three';
-import { viewHasGeometry, type SceneContent } from '../core/scene';
-import { attributionCredits, sceneSources } from '../core/sources';
+import { sceneChange, viewHasGeometry, type SceneContent } from '../core/scene';
+import { sceneSources } from '../core/sources';
 import type { Visual } from '../core/visuals';
+import type { ViewCameraAction } from './cameraPose';
+import { CameraControls } from './CameraControls';
+import type { CameraPerspective } from './cameraPerspective';
+import type { CameraStep } from './cameraNavigation';
 import { InfoPanel } from './InfoPanel';
-import { CreditLine, ModelSources } from './ModelSources';
+import { ModelSources } from './ModelSources';
 import {
   SceneView,
   type LoadStep,
@@ -12,6 +26,7 @@ import {
   type SceneViewOptions,
   type Selection,
 } from './sceneView';
+import type { BroadcastView } from './broadcast/venue';
 import './Viewer.css';
 
 /** 查看器需要的场景能力；测试里可以换成假的实现（jsdom 没有 WebGL）。 */
@@ -19,10 +34,21 @@ export interface SceneViewLike {
   setContent(content: SceneContent): Promise<void>;
   setVisuals(visuals: readonly Visual[]): void;
   setCutaway(height: number | null): void;
+  setShowRoomCeilings?(enabled: boolean): void;
   select(selection: Selection | null): void;
   frameContent(): void;
-  /** 显示全部锚点标签；false 时只显示有意义的几类（见 labelLayout.ts）。 */
-  setShowAllLabels(all: boolean): void;
+  toggleTour?(): void;
+  showBroadcast?(shot: string): void;
+  stepCamera(step: CameraStep): void;
+  setPerspective(mode: CameraPerspective): void;
+  focusMember?(spaceId: string | null): void;
+  focusAnchor?(
+    ref: { readonly spaceId: string; readonly anchorId: string } | null,
+    moveCamera?: boolean,
+  ): void;
+  applyCamera?(action: ViewCameraAction, content: SceneContent): boolean;
+  /** 扩大锚点标签的显示范围和数量上限。 */
+  setMoreLabels(more: boolean): void;
   getStats(): SceneStats;
   dispose(): void;
 }
@@ -36,23 +62,33 @@ export interface ViewerProps {
   readonly visuals?: readonly Visual[];
   /** 剖切高度（米）；null 表示不剖切。 */
   readonly cutaway: number | null;
+  readonly showRoomCeilings?: boolean;
   readonly loadTexture?: (hash: string) => Promise<Texture>;
   readonly loadModel?: (hash: string) => Promise<ArrayBuffer>;
   readonly createView?: SceneViewFactory;
   /** 场景生成完以后报告扫描天花板的高度（米；没有扫描或没扫到天花板时是 null），页面据此定默认剖切高度。 */
   readonly onScanCeiling?: (height: number | null) => void;
+  readonly camera?: { id: string; actions: ViewCameraAction[] };
+  readonly onCameraResult?: (success: boolean) => void;
+  /** 组合工作台的成员镜头聚焦；`null` 表示全景总览。 */
+  readonly onNavigateLink?: SceneViewOptions['onNavigateLink'];
+  readonly focusedSpaceId?: string | null;
+  /** 每次点击全景总览时递增，重复点击也生效。 */
+  readonly overviewRequest?: number;
+  /** 空间锚点导览的镜头目标；`null` 表示清除锚点高亮。 */
+  readonly focusedAnchor?: { readonly spaceId: string; readonly anchorId: string } | null;
 }
 
 /** 内容对应的提示：原始视图那时还没有扫描、优化视图那时还没有模型。 */
 function noticeFor(content: SceneContent): string | null {
   if (content.members.length === 0) return null;
-  if (content.mode === 'raw') {
-    return content.members.every((m) => m.view.scanMissing)
-      ? '这个时刻之前还没有导入扫描模型。'
-      : null;
-  }
-  return content.members.some((m) => viewHasGeometry(m.view))
-    ? null
+  if (content.members.some((member) => member.view.showScan || viewHasGeometry(member.view)))
+    return null;
+  if (content.members.every((member) => member.view.scanMissing))
+    return '这个时刻之前还没有导入扫描模型。';
+  if (content.mode === 'raw') return null;
+  return content.members.some((member) => member.view.visibleLayers !== undefined)
+    ? '当前样式没有可见内容，可以切换样式或查看模式。'
     : '这个时刻还没有优化模型，可以切到"原始"视图看扫描。';
 }
 
@@ -61,31 +97,141 @@ export function Viewer({
   content,
   visuals = [],
   cutaway,
+  showRoomCeilings = false,
   loadTexture,
   loadModel,
   createView = createSceneView,
   onScanCeiling,
+  camera,
+  onCameraResult,
+  focusedSpaceId,
+  focusedAnchor,
+  onNavigateLink,
+  overviewRequest = 0,
 }: ViewerProps) {
   const viewRef = useRef<SceneViewLike | null>(null);
   const hostRef = useRef<HTMLDivElement | null>(null);
   const textureRef = useRef(loadTexture);
   const modelRef = useRef(loadModel);
   const ceilingRef = useRef(onScanCeiling);
+  const cameraRef = useRef(camera);
+  const cameraResultRef = useRef(onCameraResult);
+  const focusedSpaceRef = useRef(focusedSpaceId);
+  const focusedAnchorRef = useRef(focusedAnchor);
+  const pendingAnchorFlight = useRef(false);
+  const navigateRef = useRef(onNavigateLink);
+  useLayoutEffect(() => {
+    navigateRef.current = onNavigateLink;
+  }, [onNavigateLink]);
+  const lastCamera = useRef('');
+  const readyContent = useRef<SceneContent | null>(null);
+  const [tour, setTour] = useState(false);
+  const [broadcast, setBroadcast] = useState<BroadcastView | null>(null);
+  const [perspective, setPerspective] = useState<CameraPerspective>('third');
   const [unsupported, setUnsupported] = useState<string | null>(null);
   const [step, setStep] = useState<LoadStep | null>(null);
   const [selection, setSelection] = useState<Selection | null>(null);
-  const [allLabels, setAllLabels] = useState(false);
+  const sdkViewer = useContext(ViewerToolsContext);
+  const currentSelection = useRef(selection);
+  useLayoutEffect(() => {
+    currentSelection.current = selection;
+  }, [selection]);
+  useLayoutEffect(() => {
+    if (!sdkViewer || !content) return;
+    return sdkViewer.bind({
+      selection() {
+        const picked = currentSelection.current;
+        return picked && readyContent.current === content
+          ? { spaceId: picked.spaceId, entityId: picked.entity.entityId }
+          : null;
+      },
+      focus(target) {
+        return (
+          readyContent.current === content &&
+          (viewRef.current?.applyCamera?.({ kind: 'focus', ...target }, content) ?? false)
+        );
+      },
+    });
+  }, [sdkViewer, content]);
+  const [moreLabels, setMoreLabels] = useState(false);
   const [sourcesOpen, setSourcesOpen] = useState(false);
-  // 场景里外部模型的署名：有 CC BY 的模型时底部常驻一行简短署名（署名必须可见），
-  // 只有 CC0 的模型时右下角放"模型来源"按钮；两者都能展开完整的模型来源面板。
+  const [hasProviderCredits, setHasProviderCredits] = useState(false);
+  const providerCreditsRef = useRef<HTMLDivElement>(null);
+  const sourcesTriggerRef = useRef<HTMLButtonElement>(null);
+  const sourcesCloseRef = useRef<HTMLButtonElement>(null);
+  const sourcesId = useId();
   const credits = useMemo(() => sceneSources(content), [content]);
-  const attribution = attributionCredits(credits).length > 0;
+  const hasSources = credits.length > 0 || hasProviderCredits;
+  if (!hasSources && sourcesOpen) setSourcesOpen(false);
+
+  useEffect(() => {
+    const host = providerCreditsRef.current;
+    if (!host) return;
+    // 地图和流式内容由渲染器挂载署名，跟随实际加载的来源显示入口。
+    const update = () => setHasProviderCredits(host.childElementCount > 0);
+    const observer = new MutationObserver(update);
+    observer.observe(host, { childList: true });
+    update();
+    return () => observer.disconnect();
+  }, []);
+
+  useEffect(() => {
+    if (sourcesOpen) sourcesCloseRef.current?.focus();
+  }, [sourcesOpen]);
+
+  const closeSources = () => {
+    setSourcesOpen(false);
+    sourcesTriggerRef.current?.focus();
+  };
 
   useEffect(() => {
     textureRef.current = loadTexture;
     modelRef.current = loadModel;
     ceilingRef.current = onScanCeiling;
   }, [loadTexture, loadModel, onScanCeiling]);
+  const applyCamera = useCallback((view: SceneViewLike, content: SceneContent) => {
+    const command = cameraRef.current;
+    if (!command || lastCamera.current === command.id) return;
+    lastCamera.current = command.id;
+    const results = command.actions.map((action) => view.applyCamera?.(action, content) ?? false);
+    const success = results.every(Boolean);
+    if (hostRef.current) hostRef.current.dataset.cameraCommand = command.id;
+    cameraResultRef.current?.(success);
+  }, []);
+  useEffect(() => {
+    viewRef.current?.setShowRoomCeilings?.(showRoomCeilings);
+  }, [showRoomCeilings, createView]);
+  useEffect(() => {
+    viewRef.current?.setCutaway(cutaway);
+  }, [cutaway, content]);
+  useEffect(() => {
+    cameraRef.current = camera;
+    cameraResultRef.current = onCameraResult;
+    if (
+      content &&
+      readyContent.current === content &&
+      viewRef.current &&
+      hostRef.current?.dataset.ready === 'true'
+    )
+      applyCamera(viewRef.current, content);
+  }, [camera, onCameraResult, content, applyCamera]);
+
+  useEffect(() => {
+    focusedSpaceRef.current = focusedSpaceId;
+    if (focusedSpaceId != null) viewRef.current?.focusMember?.(focusedSpaceId);
+  }, [focusedSpaceId]);
+
+  useEffect(() => {
+    if (focusedAnchorRef.current === focusedAnchor) return;
+    focusedAnchorRef.current = focusedAnchor;
+    pendingAnchorFlight.current = !!focusedAnchor && readyContent.current !== content;
+    if (!pendingAnchorFlight.current && focusedAnchor !== undefined)
+      viewRef.current?.focusAnchor?.(focusedAnchor);
+  }, [focusedAnchor, content]);
+
+  useEffect(() => {
+    if (overviewRequest > 0) viewRef.current?.frameContent();
+  }, [overviewRequest]);
 
   // 场景在宿主元素挂上时创建一次（回调 ref，React 19 支持返回清理函数）。
   const attach = useCallback(
@@ -95,6 +241,7 @@ export function Viewer({
       let view: SceneViewLike;
       try {
         view = createView(host, {
+          providerCreditsHost: providerCreditsRef.current ?? undefined,
           loadTexture: (hash) =>
             textureRef.current
               ? textureRef.current(hash)
@@ -103,13 +250,21 @@ export function Viewer({
             modelRef.current
               ? modelRef.current(hash)
               : Promise.reject(new Error('没有模型加载函数')),
+          onBroadcastTour: setTour,
+          onBroadcastShot: setBroadcast,
+          onPerspectiveChange: setPerspective,
           onProgress: setStep,
           onSelect: setSelection,
+          onNavigateLink: (target) => {
+            if (navigateRef.current) navigateRef.current(target);
+            else view.focusAnchor?.(target);
+          },
         });
       } catch (error) {
         setUnsupported(error instanceof Error ? error.message : String(error));
         return;
       }
+      setPerspective('third');
       viewRef.current = view;
       return () => {
         view.dispose();
@@ -145,8 +300,20 @@ export function Viewer({
         host.dataset.scan = String(stats.hasScan);
         host.dataset.scanCeiling = stats.scanCeiling === null ? '' : stats.scanCeiling.toFixed(3);
         ceilingRef.current?.(stats.scanCeiling);
-        host.dataset.sources = String(sceneSources(content).length);
+        host.dataset.sources = String(credits.length);
         host.dataset.ready = 'true';
+        const enteringSpace = sceneChange(readyContent.current, content) === 'space';
+        readyContent.current = content;
+        if (enteringSpace && focusedSpaceRef.current != null && !focusedAnchorRef.current)
+          view.focusMember?.(focusedSpaceRef.current);
+        // A rebuild recreates the anchor label. Only a new navigation request moves the eye.
+        if (focusedAnchorRef.current)
+          view.focusAnchor?.(
+            focusedAnchorRef.current,
+            enteringSpace || pendingAnchorFlight.current,
+          );
+        pendingAnchorFlight.current = false;
+        applyCamera(view, content);
       })
       .catch((error: unknown) => {
         if (!cancelled) setUnsupported(error instanceof Error ? error.message : String(error));
@@ -154,19 +321,15 @@ export function Viewer({
     return () => {
       cancelled = true;
     };
-  }, [content]);
-
-  useEffect(() => {
-    viewRef.current?.setCutaway(cutaway);
-  }, [cutaway, content]);
+  }, [content, credits, applyCamera]);
 
   useEffect(() => {
     viewRef.current?.setVisuals(visuals);
   }, [visuals, content]);
 
   useEffect(() => {
-    viewRef.current?.setShowAllLabels(allLabels);
-  }, [allLabels, content]);
+    viewRef.current?.setMoreLabels(moreLabels);
+  }, [moreLabels, content]);
 
   // 换了内容（换时刻、换视图）时，原来选中的物件可能已经不在了。
   const [selectedContent, setSelectedContent] = useState(content);
@@ -176,12 +339,9 @@ export function Viewer({
   }
 
   const notice = content !== null && unsupported === null ? noticeFor(content) : null;
+  const showTools = content !== null && unsupported === null;
   return (
-    <div
-      className={attribution ? 'viewer viewer--credited' : 'viewer'}
-      ref={attach}
-      data-ready="false"
-    >
+    <div className="viewer" ref={attach} data-ready="false">
       {unsupported !== null && (
         <div className="viewer__notice" role="alert">
           <strong>无法显示三维场景</strong>
@@ -210,48 +370,101 @@ export function Viewer({
           }}
         />
       )}
-      <ModelSources credits={credits} open={sourcesOpen} onClose={() => setSourcesOpen(false)} />
-      {content !== null && unsupported === null && (
+      {showTools && broadcast && (
+        <nav className="viewer__broadcast" aria-label="发布会机位">
+          <button
+            className="viewer__tour"
+            type="button"
+            onClick={() => viewRef.current?.toggleTour?.()}
+          >
+            <span aria-hidden="true">{tour ? '■' : '▶'}</span> {tour ? '停止拉远' : '播放拉远'}
+          </button>
+          {broadcast.stops.map(({ id, label }) => (
+            <button
+              key={id}
+              type="button"
+              aria-pressed={broadcast.active === id}
+              onClick={() => viewRef.current?.showBroadcast?.(id)}
+            >
+              {label}
+            </button>
+          ))}
+        </nav>
+      )}
+      {(showTools || hasSources) && (
         <div className="viewer__bottom">
-          <CreditLine
-            credits={credits}
-            open={sourcesOpen}
-            onToggle={() => setSourcesOpen((open) => !open)}
-          />
-          <div className="viewer__tools">
-            {credits.length > 0 && !attribution && (
+          <div className="viewer__actions">
+            {showTools && (
+              <div className="viewer__tools">
+                <label
+                  className="viewer__tool viewer__tool--check"
+                  title="显示更多物件名称，标签会自动避让"
+                >
+                  <input
+                    type="checkbox"
+                    checked={moreLabels}
+                    onChange={(event) => setMoreLabels(event.target.checked)}
+                  />
+                  更多标签
+                </label>
+                <button
+                  type="button"
+                  className="viewer__tool"
+                  onClick={() => viewRef.current?.frameContent()}
+                >
+                  回到全景
+                </button>
+              </div>
+            )}
+            {hasSources && (
               <button
                 type="button"
                 className="viewer__tool"
+                ref={sourcesTriggerRef}
                 aria-expanded={sourcesOpen}
-                aria-controls="viewer-model-sources"
-                title="场景里外部模型的标题、作者、许可和来源页"
+                aria-controls={sourcesId}
                 onClick={() => setSourcesOpen((open) => !open)}
               >
-                模型来源 · {credits.length}
+                引用版权
               </button>
             )}
-            <label
-              className="viewer__tool viewer__tool--check"
-              title="默认只显示桌子、前台、区域、门和有事件的锚点"
-            >
-              <input
-                type="checkbox"
-                checked={allLabels}
-                onChange={(event) => setAllLabels(event.target.checked)}
-              />
-              显示全部标签
-            </label>
-            <button
-              type="button"
-              className="viewer__tool"
-              onClick={() => viewRef.current?.frameContent()}
-            >
-              回到全景
-            </button>
           </div>
+          {showTools && (
+            <CameraControls
+              perspective={perspective}
+              onPerspective={(mode) => viewRef.current?.setPerspective(mode)}
+              onStep={(step) => viewRef.current?.stepCamera(step)}
+            />
+          )}
         </div>
       )}
+      <section
+        className="viewer__sources"
+        aria-labelledby={`${sourcesId}-title`}
+        id={sourcesId}
+        hidden={!sourcesOpen}
+        onKeyDown={(event) => {
+          if (event.key === 'Escape') {
+            event.stopPropagation();
+            closeSources();
+          }
+        }}
+      >
+        <header>
+          <h2 id={`${sourcesId}-title`}>引用版权</h2>
+          <button
+            type="button"
+            className="viewer__info-close"
+            ref={sourcesCloseRef}
+            onClick={closeSources}
+            aria-label="关闭"
+          >
+            ×
+          </button>
+        </header>
+        <ModelSources credits={credits} />
+        <div className="viewer__provider-credits" ref={providerCreditsRef} />
+      </section>
     </div>
   );
 }

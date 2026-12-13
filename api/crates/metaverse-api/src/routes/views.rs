@@ -1,7 +1,9 @@
 //! 接口返回的视图。公开视图按设计 8.2 的数据投影规则：不返回用户编号、归属证据、
 //! 分享令牌和配额信息，锚点只给公开级。
 
-use metaverse_core::model::{OwnerEvidence, OwnerKind, Plot, Region, Space, Visibility};
+use metaverse_core::model::{
+    OwnerEvidence, OwnerKind, Plot, Region, Space, SpaceStyleSpec, Visibility,
+};
 use metaverse_core::record::AnchorBody;
 use metaverse_core::Timestamp;
 use serde::Serialize;
@@ -37,6 +39,7 @@ pub struct SpaceView {
     pub id: String,
     pub name: String,
     pub description: String,
+    pub composition_enabled: bool,
     pub owner: OwnerView,
     /// 组织空间创建时的核验记录。
     #[serde(skip_serializing_if = "Option::is_none")]
@@ -52,11 +55,19 @@ pub struct SpaceView {
     /// 地块：`{ id, regionId, boxes, name? }`。
     #[schema(value_type = Vec<Object>)]
     pub plots: Vec<Plot>,
+    #[serde(default, skip_serializing_if = "Vec::is_empty")]
+    pub styles: Vec<SpaceStyleSpec>,
+    #[serde(skip_serializing_if = "Option::is_none")]
+    pub default_style_id: Option<String>,
     /// 锚点当前状态（含内部级）。
     #[schema(value_type = Vec<Object>)]
     pub anchors: Vec<AnchorBody>,
     pub storage_limit_bytes: u64,
     pub storage_used_bytes: u64,
+    /// 各用途的上传上限（当前配置；只在 `GET /api/v1/spaces/{space_id}` 返回）。
+    #[serde(skip_serializing_if = "Option::is_none")]
+    #[schema(value_type = Option<Object>)]
+    pub upload_limits: Option<metaverse_core::limits::UploadLimits>,
     #[schema(value_type = String, format = DateTime)]
     pub created_at: Timestamp,
     #[schema(value_type = String, format = DateTime)]
@@ -69,6 +80,7 @@ impl SpaceView {
             id: space.id,
             name: space.name,
             description: space.description,
+            composition_enabled: space.composition_enabled,
             owner: OwnerView {
                 kind: space.owner.kind,
                 id: space.owner.id,
@@ -82,9 +94,12 @@ impl SpaceView {
             },
             regions: space.regions,
             plots: space.plots,
+            styles: space.styles,
+            default_style_id: space.default_style_id,
             anchors,
             storage_limit_bytes: space.storage_limit_bytes,
             storage_used_bytes: space.storage_used_bytes,
+            upload_limits: None,
             created_at: space.created_at,
             updated_at: space.updated_at,
         }
@@ -98,6 +113,7 @@ pub struct PublicSpaceView {
     pub id: String,
     pub name: String,
     pub description: String,
+    pub composition_enabled: bool,
     #[schema(value_type = String, example = "unlisted")]
     pub visibility: Visibility,
     /// 最新 seq、at，以及最新公开可见变化的记录时间 `recordedAt`（与 `/head` 相同）。
@@ -106,6 +122,10 @@ pub struct PublicSpaceView {
     pub regions: Vec<crate::timeline::views::RegionView>,
     /// 地块（公开形状：`{id, regionId, label?, boxes}`）。
     pub plots: Vec<crate::timeline::views::PlotView>,
+    #[serde(default, skip_serializing_if = "Vec::is_empty")]
+    pub styles: Vec<SpaceStyleSpec>,
+    #[serde(skip_serializing_if = "Option::is_none")]
+    pub default_style_id: Option<String>,
     /// 只含公开级锚点。
     #[schema(value_type = Vec<Object>)]
     pub anchors: Vec<AnchorBody>,
@@ -120,6 +140,7 @@ impl PublicSpaceView {
             id: space.id,
             name: space.name,
             description: space.description,
+            composition_enabled: space.composition_enabled,
             visibility: space.visibility,
             head: super::public_events::PublicHeadView {
                 seq: space.head.seq,
@@ -128,6 +149,8 @@ impl PublicSpaceView {
             },
             regions: space.regions.into_iter().map(Into::into).collect(),
             plots: space.plots.into_iter().map(Into::into).collect(),
+            styles: space.styles,
+            default_style_id: space.default_style_id,
             anchors,
             event_types: Vec::new(),
         }

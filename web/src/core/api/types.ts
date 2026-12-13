@@ -1,4 +1,4 @@
-import type { Rgb, Shape, Vec3 } from '../shapes/types';
+import type { Rgb, Shading, Shape, Vec3 } from '../shapes/types';
 
 /**
  * 公开读接口（设计 8.2）的数据类型。字段名照抄设计文档第 4、5 节（驼峰），
@@ -54,6 +54,49 @@ export interface Anchor {
 
 export type Layer = 'rebuilt' | 'ext';
 
+/** 空间样式在公开接口中的可序列化定义。字段缺省时由客户端使用默认样式。 */
+export interface SpaceStyleLook {
+  readonly stripTextures?: boolean;
+  readonly structureColor?: readonly [number, number, number];
+  readonly objectColor?: readonly [number, number, number];
+  readonly tint?: readonly [number, number, number];
+  readonly roughness?: number;
+  readonly metalness?: number;
+  readonly opacity?: number;
+  readonly wireframe?: boolean;
+  readonly unlit?: boolean;
+  readonly edgeColor?: string;
+}
+
+export type LightingPreset = 'daylight' | 'warm' | 'night' | 'studio' | 'blueprint';
+export type StyleLayer = 'scan' | 'rebuilt' | 'ext';
+
+/** 样式扩展使用普通 `JSON` 值，允许嵌套结构；服务端校验键名、有限数值与容量。 */
+export type StyleExtensionValue =
+  | null
+  | boolean
+  | number
+  | string
+  | readonly StyleExtensionValue[]
+  | { readonly [key: string]: StyleExtensionValue };
+
+export type StyleExtensions = Readonly<Record<string, StyleExtensionValue>>;
+
+export interface SpaceStyleSpec {
+  readonly id: string;
+  readonly name: string;
+  readonly description?: string;
+  readonly swatch?: string;
+  readonly mode?: 'raw' | 'optimized' | 'extended';
+  readonly rebuiltStyle?: 'shapes' | 'blocks';
+  readonly visibleLayers?: readonly StyleLayer[];
+  readonly filterKinds?: readonly ('structure' | 'object')[];
+  readonly lighting?: LightingPreset;
+  readonly backgroundColor?: string;
+  readonly look?: SpaceStyleLook;
+  readonly extensions?: StyleExtensions;
+}
+
 /** 物件记录的 body（docs/SHAPES.md 第 3 节）。模板也是物件，`kind: "template"`。 */
 export interface EntityBody {
   readonly entityId: string;
@@ -64,18 +107,29 @@ export interface EntityBody {
   readonly regionId?: string;
   readonly shape?: Shape;
   /**
-   * 处理服务重新导出的物件模型（glb，`/api/public/assets/{hash}.bin`）。没有 `shape` 时，
-   * 查看器加载这个模型，按 `bounds` 的底面中心摆放（模型坐标的原点在底面中心）。
+   * 物件模型（glb，`/api/public/assets/{hash}.bin`）。没有 `shape` 时，查看器加载这个模型，
+   * 按 `bounds` 的底面中心摆放（模型坐标的原点在底面中心；实际比 `bounds` 大时兜底缩进去）。
    */
   readonly assetHash?: string;
   /**
-   * 模型（assetHash）整体的外观：`tint` 乘到模型原来的颜色上，`opacity` 半透明，`unlit` 不受光照。
-   * 只和 assetHash 一起出现（docs/SHAPES.md 第 3 节）。
+   * 模型（assetHash）整体的外观：`tint` 乘到模型原来的颜色上，`opacity` 半透明，`unlit` 不受光照；
+   * `shading` 是模型里材质的看法：`baked`（默认）按扫描烘焙的看法画带颜色贴图的材质，`albedo`
+   * 按 glb 里的材质原样完整受光。只和 assetHash 一起出现（docs/SHAPES.md 第 3 节）。
    */
   readonly material?: {
     readonly tint?: Rgb;
     readonly opacity?: number;
     readonly unlit?: boolean;
+    readonly shading?: Shading;
+  };
+  /**
+   * 模型（assetHash）绕自己的原点转的角度（只有旋转，位置由 `bounds` 定）：转过之后模型包围盒的外包盒
+   * 底面中心对齐 `bounds` 的底面中心（docs/SHAPES.md 第 3 节，`viewer/modelPlacement.ts`）。
+   */
+  readonly transform?: {
+    readonly yaw?: number;
+    readonly pitch?: number;
+    readonly roll?: number;
   };
   readonly textures?: readonly string[];
   readonly bounds?: { readonly min: Vec3; readonly max: Vec3 };
@@ -85,8 +139,8 @@ export interface EntityBody {
     readonly coverage3cm?: number;
   };
   /**
-   * 不透明的键值，网站只按纯文本列出。例外：`source` 是对象时是外部模型的署名
-   * （core/sources.ts），在"模型来源"面板和信息面板里显示。
+   * 物件属性。`source` 提供「引用版权」面板显示的模型署名，
+   * `liveScreen` 配置形状面板的直播源。
    */
   readonly props?: Readonly<Record<string, unknown>>;
 }
@@ -145,6 +199,11 @@ export interface Head {
  * 区块清单里是两层（重建层、扩展层）的区块引用；方块表内联。
  */
 export interface Snapshot {
+  readonly composition?: {
+    readonly members: readonly UniverseMember[];
+    readonly links: readonly UniverseLink[];
+    readonly themeId?: string;
+  };
   readonly spaceId: string;
   readonly seq: number;
   readonly at: Timestamp;
@@ -156,6 +215,8 @@ export interface Snapshot {
   readonly regions: readonly Region[];
   readonly plots: readonly Plot[];
   readonly scan?: ScanRef | null;
+  readonly styles?: readonly SpaceStyleSpec[];
+  readonly defaultStyleId?: string;
 }
 
 export type EventDisplayKind = 'highlight' | 'icon' | 'label' | 'path' | 'spawnEntity' | 'heat';
@@ -187,6 +248,7 @@ export interface EventTypeDef {
 }
 
 export interface SpaceInfo {
+  readonly compositionEnabled?: boolean;
   readonly id: string;
   readonly name: string;
   readonly description?: string;
@@ -197,6 +259,8 @@ export interface SpaceInfo {
   readonly head?: Head;
   /** 公开的事件类型及显示规则（只读查看器据此可视化事件）。 */
   readonly eventTypes?: readonly EventTypeDef[];
+  readonly styles?: readonly SpaceStyleSpec[];
+  readonly defaultStyleId?: string;
 }
 
 /** 提交列表的公开投影（设计 8.2 数据投影规则）。 */
@@ -283,6 +347,9 @@ export interface StateAt {
 }
 
 export interface UniverseMember {
+  /** 原始空间编号与当前实例的授权路径；旧组合接口省略。 */
+  readonly sourceSpaceId?: string;
+  readonly accessPath?: string | null;
   readonly spaceId: string;
   /** 以格为单位。 */
   readonly offset: Vec3;
@@ -292,6 +359,7 @@ export interface UniverseMember {
   readonly seq?: number | null;
   /** 成员空间的名称（可选，没有时查看器再取 `GET /spaces/{id}?universe=`）。 */
   readonly name?: string;
+  readonly styleId?: string;
 }
 
 export interface UniverseLink {
@@ -312,6 +380,7 @@ export interface UniverseView {
   readonly at: Timestamp;
   readonly members: readonly UniverseMember[];
   readonly links: readonly UniverseLink[];
+  readonly themeId?: string;
 }
 
 export interface UniverseRevision {
@@ -322,6 +391,7 @@ export interface UniverseRevision {
   readonly state: {
     readonly members: readonly UniverseMember[];
     readonly links: readonly UniverseLink[];
+    readonly themeId?: string;
   };
 }
 

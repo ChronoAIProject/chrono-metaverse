@@ -10,23 +10,30 @@ import {
   effectiveCutHeight,
   sceneHeightRange,
   selectView,
+  selectViewForStyle,
   type SceneContent,
   type SceneDocument,
   type ViewMode,
 } from '../core/scene';
+import { resolveSpaceStyles } from '../core/styles';
 import { useAssetLoaders } from '../data/hooks';
 import { runtimeError, type LoadProgress, type RuntimeError } from '../data/spaceRuntime';
-import { useRebuiltStyle, useViewMode } from '../routing/routes';
+import { useViewOverrides, lookFromSearch, searchWithLook } from '../routing/routes';
 import { formatTime } from '../timeline/TimelineBar';
 import { Viewer, type SceneViewFactory } from '../viewer/Viewer';
+import { previewPose } from '../viewer/cameraPose';
 import {
   CutawayControl,
+  RoomCeilingControl,
   ErrorCard,
   LoadingCard,
   StyleSwitch,
+  StyleGallerySwitch,
+  AnchorQuickBar,
   ThemeToggle,
   ViewModeSwitch,
 } from './controls';
+import { ViewerPanel, SettingSection } from './DisplaySettings';
 import './SpacePage.css';
 
 export interface PreviewPageProps {
@@ -43,7 +50,7 @@ export interface PreviewPageProps {
  *
  * - `GET /api/public/previews`，令牌放在 `Authorization: Preview <令牌>` 里（在 # 后面，不进日志）；
  * - 草稿的区块和资源（包括新上传的贴图）全部走 `/api/public/previews/chunks|assets/{hash}`；
- * - 响应不缓存；页面明确标出"草稿预览"，只显示公开锚点，没有时间轴。
+ * - 每次打开先验证预览；资源字节按授权与修订隔离保存在浏览器，页面没有时间轴。
  */
 export function PreviewPage({
   token,
@@ -51,8 +58,25 @@ export function PreviewPage({
   createView,
   initialMode = 'extended',
 }: PreviewPageProps) {
-  const [mode, setMode] = useViewMode(initialMode);
-  const [style, setStyle] = useRebuiltStyle();
+  const {
+    mode: fallbackMode,
+    style: fallbackStyle,
+    explicitMode,
+    explicitStyle,
+    setMode,
+    setStyle,
+    resetOverrides,
+  } = useViewOverrides(initialMode);
+  const [linkedCamera] = useState(() => {
+    const pose = previewPose(window.location.search);
+    return pose ? { id: 'preview-pose', actions: [pose] } : undefined;
+  });
+  const [lookId, setLookId] = useState<string | null>(() => lookFromSearch(window.location.search));
+  const [focusedAnchor, setFocusedAnchor] = useState<{ spaceId: string; anchorId: string } | null>(
+    null,
+  );
+  const [overviewRequest, setOverviewRequest] = useState(0);
+  const [showRoomCeilings, setShowRoomCeilings] = useState(false);
   const [cutEnabled, setCutEnabled] = useState(true);
   // 剖切高度：null 表示用户还没拖过滑块，按天花板算默认值（只切掉天花板）。
   const [cutChoice, setCutHeight] = useState<number | null>(null);
@@ -67,6 +91,14 @@ export function PreviewPage({
 
   const assets = useMemo(
     () => ({
+      external: client.previewExternal
+        ? (
+            _space: string,
+            _seq: number,
+            resource: import('../core/externalSource').ExternalRequest,
+            signal: AbortSignal,
+          ) => client.previewExternal!(token ?? '', resource, signal)
+        : undefined,
       chunk: (hash: string) => client.previewChunk(token ?? '', hash),
       asset: (hash: string) => client.previewAsset(token ?? '', hash),
       assetBlob: (hash: string) => client.previewAssetBlob(token ?? '', hash),
@@ -99,7 +131,18 @@ export function PreviewPage({
     };
   }, [client, token, assets, attempt]);
 
-  const scanHash = mode === 'raw' ? scene?.scan?.webModelHashes[0] : undefined;
+  const styles = useMemo(() => resolveSpaceStyles(scene), [scene]);
+  const activeStyle = styles.find(
+    (candidate) => candidate.id === (lookId ?? scene?.defaultStyleId),
+  );
+  const mode = explicitMode ?? activeStyle?.mode ?? fallbackMode;
+  const style =
+    explicitStyle ?? (activeStyle ? (activeStyle.rebuiltStyle ?? 'shapes') : fallbackStyle);
+
+  const showScan = explicitMode
+    ? explicitMode === 'raw'
+    : (activeStyle?.visibleLayers?.includes('scan') ?? mode === 'raw');
+  const scanHash = showScan ? scene?.scan?.webModelHashes[0] : undefined;
   useEffect(() => {
     if (scanHash === undefined || token === null) return;
     let cancelled = false;
@@ -126,7 +169,13 @@ export function PreviewPage({
 
   const content = useMemo<SceneContent | null>(() => {
     if (scene === null) return null;
-    const view = selectView(scene, mode, style);
+    const view = activeStyle
+      ? selectViewForStyle(
+          scene,
+          { ...activeStyle, rebuiltStyle: style },
+          explicitMode ?? undefined,
+        )
+      : selectView(scene, mode, style);
     const bytes = scan !== null && scan.hash === scanHash ? scan.bytes : null;
     if (view.showScan && bytes === null) return null;
     return {
@@ -138,14 +187,16 @@ export function PreviewPage({
           view,
           scan: bytes,
           scanTransform: scene.scan?.transform,
+          entryCamera: scene.entryCamera,
+          external: scene.external,
           placement: IDENTITY_PLACEMENT,
         },
       ],
       links: [],
     };
-  }, [scene, mode, style, scan, scanHash]);
+  }, [scene, mode, style, explicitMode, activeStyle, scan, scanHash]);
   const heights = useMemo(() => (scene ? sceneHeightRange(scene) : { min: 0, max: 3 }), [scene]);
-  const ceiling = useMemo(() => (scene ? ceilingCutHeight(scene) : null), [scene]);
+  const ceiling = useMemo(() => (scene ? ceilingCutHeight(scene, mode) : null), [scene, mode]);
   const cutHeight = effectiveCutHeight(cutChoice, defaultCutHeight(mode, ceiling, scanCeiling));
 
   if (token === null) {
@@ -192,30 +243,72 @@ export function PreviewPage({
               : '正在读取草稿'}
           </p>
         </div>
-        <div className="space__switches">
+        <div className="space__primary-actions">
           <ViewModeSwitch mode={mode} onChange={setMode} />
-          {scene !== null && hasStyleChoice(scene) && (
-            <StyleSwitch style={style} disabled={mode === 'raw'} onChange={setStyle} />
-          )}
+          <ViewerPanel label="显示设置">
+            <SettingSection label="空间样式">
+              <StyleGallerySwitch
+                styles={styles}
+                activeId={activeStyle?.id}
+                onChange={(next) => {
+                  setLookId(next.id);
+                  const search = searchWithLook(window.location.search, next.id);
+                  window.history.replaceState(
+                    window.history.state,
+                    '',
+                    `${window.location.pathname}${search}${window.location.hash}`,
+                  );
+                  resetOverrides();
+                }}
+              />
+              {scene !== null && hasStyleChoice(scene) && (
+                <StyleSwitch style={style} disabled={mode === 'raw'} onChange={setStyle} />
+              )}
+            </SettingSection>
+            <SettingSection label="室内剖切">
+              <RoomCeilingControl
+                content={content}
+                checked={showRoomCeilings}
+                onChange={setShowRoomCeilings}
+              />
+              <CutawayControl
+                enabled={cutEnabled}
+                height={Math.min(cutHeight, heights.max)}
+                max={heights.max}
+                onToggle={setCutEnabled}
+                onHeight={setCutHeight}
+              />
+            </SettingSection>
+            <SettingSection label="界面外观">
+              <ThemeToggle />
+            </SettingSection>
+          </ViewerPanel>
         </div>
-        <CutawayControl
-          enabled={cutEnabled}
-          height={Math.min(cutHeight, heights.max)}
-          max={heights.max}
-          onToggle={setCutEnabled}
-          onHeight={setCutHeight}
-        />
-        <ThemeToggle />
       </header>
       <section className="space__stage" aria-label="三维视图">
         <Viewer
           content={content}
+          camera={linkedCamera}
+          showRoomCeilings={showRoomCeilings}
           cutaway={cutEnabled ? cutHeight : null}
           onScanCeiling={setScanCeiling}
           loadTexture={loaders.loadTexture}
           loadModel={loaders.loadModel}
           createView={createView}
+          overviewRequest={overviewRequest}
+          focusedAnchor={focusedAnchor}
         />
+        <ViewerPanel label="空间导览" className="viewer-panel--navigation">
+          <AnchorQuickBar
+            anchors={scene?.anchors ?? []}
+            onFocus={(anchor) => {
+              if (!anchor) setOverviewRequest((value) => value + 1);
+              setFocusedAnchor(
+                anchor && scene ? { spaceId: scene.spaceId, anchorId: anchor.anchorId } : null,
+              );
+            }}
+          />
+        </ViewerPanel>
         {(scene === null || progress !== null) && (
           <LoadingCard
             label={progress?.label ?? '读取草稿'}

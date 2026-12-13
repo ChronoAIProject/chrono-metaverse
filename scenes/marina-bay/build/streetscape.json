@@ -1,0 +1,2727 @@
+[
+  {
+    "entityId": "bay.fullerton-planting",
+    "regionId": "marina-bay-exterior",
+    "layer": "ext",
+    "kind": "object",
+    "assetHash": "5dfd24a806223f953c0f51cdaa781181afbbea953242b293baa28c33bc6dbce3",
+    "label": "浮尔顿步道 · 灌木花槽",
+    "bounds": {
+      "min": [
+        261.38139401300623,
+        -59.7922,
+        466.35196634313957
+      ],
+      "max": [
+        268.2009550815629,
+        -58.78184246712546,
+        529.0640166379134
+      ]
+    },
+    "material": {
+      "shading": "albedo"
+    },
+    "props": {
+      "background": true,
+      "surfaceRole": "landscape",
+      "source": {
+        "library": "polyhaven",
+        "id": "shrub_04",
+        "page": "https://polyhaven.com/a/shrub_04",
+        "title": "Shrub 04",
+        "author": "Rico Cilliers",
+        "license": "CC0-1.0"
+      },
+      "位置依据": "OneMap · One Fullerton 底层沿步道可见的绿化色带，花槽断面和枝叶分布为重建估值。",
+      "植被": "保留四个花槽的原位置及槽体。采用 Poly Haven 四株灌木参考样本，树种、株数和冠幅为估值。",
+      "backgroundView": {
+        "focus": [
+          264.7815759344645,
+          -59.24733412437696,
+          497.56273697583185
+        ],
+        "maxDistance": 115
+      }
+    }
+  },
+  {
+    "entityId": "bay.fullerton-street-trees",
+    "regionId": "marina-bay-exterior",
+    "layer": "ext",
+    "kind": "object",
+    "assetHash": "9a9adc6e6c5b9ea0a5665793c88ae813487e84ced68a4043e23270683cbcef3a",
+    "label": "浮尔顿路 · 金蒲桃行道树",
+    "bounds": {
+      "min": [
+        301.56238898244726,
+        -60.320121912275255,
+        445.58251675042885
+      ],
+      "max": [
+        323.05212900593983,
+        -49.90781518289871,
+        598.4078709901971
+      ]
+    },
+    "material": {
+      "shading": "albedo"
+    },
+    "props": {
+      "background": true,
+      "surfaceRole": "landscape",
+      "树名": "Golden Myrtle · Xanthostemon chrysanthus",
+      "资料": "Trees.sg / National Parks Board，2021 年公开快照。树冠、枝形及树皮为视觉近似。",
+      "来源地址": "https://github.com/cheeaun/sgtreesdata/tree/c97d9454adfddfc984f6fa0693c57739b002e79e",
+      "树木编号": [
+        "11409580",
+        "11409581",
+        "11409582",
+        "11409583",
+        "11409584",
+        "11405124",
+        "11405128",
+        "11405129",
+        "11405130",
+        "11405131",
+        "11405132",
+        "11405133",
+        "11405968",
+        "11405969"
+      ],
+      "叶片与树皮": "Island Tree 01、Eucalyptus Bark · Poly Haven · CC0",
+      "根颈与覆盖物": "树干在近地处分叉外展；树基覆盖物按草带和树穴高度贴地。根形和覆盖范围为估值。",
+      "地表素材": "Brown Mud Leaves 01 · Poly Haven · CC0 · https://polyhaven.com/a/brown_mud_leaves_01"
+    }
+  },
+  {
+    "entityId": "bay.fullerton-road-sidewalk",
+    "regionId": "marina-bay-exterior",
+    "layer": "ext",
+    "kind": "structure",
+    "assetHash": "5839070a239d57bcd76bf11db1de644278aae4c61bba4aa8f1fcffc7f37a85e6",
+    "label": "浮尔顿路 · 人行道与树穴",
+    "bounds": {
+      "min": [
+        296.87157368701025,
+        -60.32838997810663,
+        438.6432665169494
+      ],
+      "max": [
+        319.11107274033867,
+        -60.121297789887976,
+        605.2405352702118
+      ]
+    },
+    "material": {
+      "shading": "albedo"
+    },
+    "props": {
+      "background": true,
+      "surfaceRole": "landscape",
+      "来源地址": "https://www.openstreetmap.org/way/515143393",
+      "版权": "© OpenStreetMap contributors · ODbL；Granite Tile 04 · Poly Haven (CC0)",
+      "说明": "按人行道中心线重建，扣除服务车道交叉口及名录树穴。路宽、路缘高度和树穴轮廓为估值。"
+    }
+  },
+  {
+    "entityId": "bay.fullerton-carriageways",
+    "regionId": "marina-bay-exterior",
+    "layer": "ext",
+    "kind": "structure",
+    "assetHash": "cc62e008e858155945e9f2c3d7f000b48ed837a2b39baee4ad385828df117762",
+    "label": "浮尔顿路 · 沥青车道与标线",
+    "bounds": {
+      "min": [
+        301.0046928545528,
+        -60.285073573532685,
+        295.82849239383313
+      ],
+      "max": [
+        353.12503382548033,
+        -60.11966379236985,
+        605.5538742990241
+      ]
+    },
+    "material": {
+      "shading": "albedo"
+    },
+    "props": {
+      "background": true,
+      "surfaceRole": "landscape",
+      "绿带轮廓": "Map Data © Singapore Land Authority / OneMap 正射影像；Sparse Grass · Poly Haven · CC0",
+      "道路来源": "https://www.openstreetmap.org/way/22919331",
+      "道路编号": [
+        22919331,
+        670664313,
+        635276800,
+        479332225,
+        634751407,
+        1124074831,
+        1083770146,
+        679952923,
+        515143393
+      ],
+      "材质来源": "https://polyhaven.com/a/asphalt_01",
+      "版权": "© OpenStreetMap contributors · ODbL；Asphalt 01 · Poly Haven · CC0",
+      "说明": "中心线、路口和车道数来自 OSM。路宽、渐变段、标线位置及磨耗为估值。"
+    }
+  },
+  {
+    "entityId": "bay.fullerton-dining-terraces",
+    "regionId": "marina-bay-exterior",
+    "layer": "ext",
+    "kind": "structure",
+    "label": "One Fullerton · 临水餐饮露台",
+    "assetHash": "beada8ceaeb8e3d236d93077713d33d6d5377dd77b62d41cfec5543787240e0c",
+    "bounds": {
+      "min": [
+        261.97713136643426,
+        -60.0222,
+        462.5173718372776
+      ],
+      "max": [
+        277.65585939967656,
+        -47.96276241906738,
+        524.9358346644849
+      ]
+    },
+    "material": {
+      "shading": "albedo"
+    },
+    "props": {
+      "background": true,
+      "surfaceRole": "landscape",
+      "现场参考": "https://commons.wikimedia.org/wiki/File:One_Fullerton_12-05-2024(7).jpg",
+      "建筑来源": "Map Data © Singapore Land Authority / OneMap",
+      "木材来源": "Teak Veneer · Poly Haven · CC0 · https://polyhaven.com/a/teak_veneer",
+      "说明": "沿 OneMap 两段既有双坡棚顶配设支架、矮边和用餐区。桌椅样式、数量与排列为视觉近似。",
+      "桌面木纹": "颜色、法线与粗糙度取自 Poly Haven 的 CC0 Teak Veneer。同一浅棚下两个桌高机位的线性辐射亮度按粗糙度 0.65 预过滤，用于日间宽高光。",
+      "藤椅参考": "https://commons.wikimedia.org/wiki/File:One_Fullerton_12-05-2024(8).jpg",
+      "藤椅": "浅色雨棚下的编织靠背、扶手和细金属椅脚参照现场照片。藤条宽度、桌边倒角和排布为估值。",
+      "庭院店面参考": "https://commons.wikimedia.org/wiki/File:One_Fullerton_12-05-2024(10).jpg",
+      "庭院店面": "沿 OneMap 约 17.3 米的一层墙线重建。柱、门框、内退玻璃和檐下空间参照街景照片，分隔、进深及室内陈设为估值。",
+      "入口玻璃倒影": "在窗前沿线三个机位采集庭院、树池和海湾，反射随视线与玻璃位置变化。采集反映场景当前的日间布置。",
+      "幕墙参考": "https://commons.wikimedia.org/wiki/File:One_Fullerton_12-05-2024(6).jpg",
+      "幕墙": "二层五个窗面沿折线合计约 52 米，采用 OneMap 原始立面和影像。主窗框按影像配准，框深、颜色和反射强度为估值。",
+      "棚顶": "两座棚体的坡面采用 SLA 实测坐标。屋面分段和屋脊色带参照正射影像。浅棚底的褶面、矩形横梁及分段檐板参照藤椅现场照片。折距、梁距、厚度和日间颜色为估值。",
+      "棚下间接光": "按日间环境与周围建筑、木平台和梁架的一次漫反射估算间接照明。棚底光照纹理与褶面法线采用独立坐标，金属杆件按面向分别采样。",
+      "二层玻璃倒影": "在临水窗带外侧三个高度采集当前海湾、步道和雨棚的日间光照，按玻璃粗糙度预过滤。暗窗底色、镀膜及粗糙度参照日间照片估计。",
+      "棚面来源": "Poly Haven CC0 · https://polyhaven.com/a/corrugated_iron_03 · https://polyhaven.com/a/blue_metal_plate"
+    }
+  },
+  {
+    "entityId": "bay.fullerton-middle-terraces",
+    "regionId": "marina-bay-exterior",
+    "layer": "ext",
+    "kind": "structure",
+    "label": "One Fullerton · 中段临水茶座",
+    "assetHash": "edfca1ca6fdaea1bafe28506050cd3600b18da5bde0b4a1c50fcfd0da72d2330",
+    "bounds": {
+      "min": [
+        265.66854860159896,
+        -60.0222,
+        517.8703527159549
+      ],
+      "max": [
+        275.67602619155195,
+        -55.032854011016845,
+        537.7008177239587
+      ]
+    },
+    "material": {
+      "shading": "albedo"
+    },
+    "props": {
+      "background": true,
+      "surfaceRole": "landscape",
+      "现场参考": "https://commons.wikimedia.org/wiki/File:One_Fullerton_12-05-2024(7).jpg",
+      "建筑来源": "Map Data © Singapore Land Authority / OneMap",
+      "木材来源": "Teak Veneer · Poly Haven · CC0 · https://polyhaven.com/a/teak_veneer",
+      "说明": "沿 OneMap 两段既有双坡棚顶配设支架、矮边和用餐区。桌椅样式、数量与排列为视觉近似。",
+      "棚顶": "屋脊和檐口坐标取自 SLA 原模型。帆布颜色参照现场照片，分幅、垂度与棚架尺寸为估值。",
+      "棚下间接光": "中段茶座的金属棚架按朝向采样天空和周围表面的一次漫反射。",
+      "棚面来源": "Poly Haven CC0 · https://polyhaven.com/a/corrugated_iron_03 · https://polyhaven.com/a/blue_metal_plate"
+    }
+  },
+  {
+    "entityId": "bay.fullerton-courtyard-trees",
+    "regionId": "marina-bay-exterior",
+    "label": "One Fullerton · 临水树池与石铺小广场",
+    "kind": "structure",
+    "layer": "ext",
+    "assetHash": "9740d4d4ed2e439fca65a882ad55ea5707ea5307c6739bde8a2c5d10d01d9efb",
+    "bounds": {
+      "min": [
+        262.451982969216,
+        -59.9222,
+        506.36607025589655
+      ],
+      "max": [
+        273.59325333524004,
+        -51.7622,
+        521.0346417971699
+      ]
+    },
+    "material": {
+      "shading": "albedo"
+    },
+    "props": {
+      "background": true,
+      "surfaceRole": "landscape",
+      "现场参考": "https://commons.wikimedia.org/wiki/File:One_Fullerton_12-05-2024(5).jpg",
+      "树模型": "https://polyhaven.com/a/island_tree_01",
+      "树冠参考": "OneMap OrthoJPG，20 级，南段与中段雨棚间两处树冠。",
+      "定位": "树冠中心和宽度按航拍估读。树干位置、高度、树池及铺装接缝为估值，树种未核实。",
+      "素材": "Poly Haven · Island Tree 01、Shrub 01、Brown Mud Leaves 01 及花岗岩 · CC0。"
+    }
+  },
+  {
+    "entityId": "bay.sands-skypark-gardens",
+    "layer": "ext",
+    "kind": "structure",
+    "regionId": "marina-bay-exterior",
+    "label": "滨海湾金沙 · 空中花园树群",
+    "assetHash": "a950f639de3698f1c7032824831f25030fc8db9083f7d345840dc89df7e6e9ab",
+    "bounds": {
+      "min": [
+        -499.137785409,
+        135.8703379144575,
+        518.2023769998
+      ],
+      "max": [
+        -471.3960934274,
+        143.43703131961257,
+        733.2763459564
+      ]
+    },
+    "material": {
+      "shading": "albedo"
+    },
+    "props": {
+      "background": true,
+      "surfaceRole": "landscape",
+      "backgroundView": {
+        "focus": [
+          -485.26693941819997,
+          139.65368461703503,
+          625.7393614780999
+        ],
+        "maxDistance": 425
+      },
+      "建筑与冠幅": "Map Data © Singapore Land Authority / OneMap。两片树群的位置及冠幅由模型屋顶原始影像估计，根部高程依实测露台平面。",
+      "树木来源": "Poly Haven Island Tree 01 · CC0 · https://polyhaven.com/a/island_tree_01",
+      "说明": "按屋顶图像中可单独辨识的 16 处树冠配设阔叶树。树种、株数、树干位置和树高为近似。硬质铺地沿实测露台平面，树池边界及石材为估值。"
+    }
+  },
+  {
+    "entityId": "bay.sands-skypark-distant-canopy",
+    "layer": "ext",
+    "kind": "structure",
+    "regionId": "marina-bay-exterior",
+    "label": "滨海湾金沙 · 空中花园树群远景",
+    "assetHash": "9b7374324d5a0e51333210597ee9ee020ecaf755074ce3226191c96c11df24bb",
+    "bounds": {
+      "min": [
+        -499.137785409,
+        135.6691264616926,
+        518.2023769998
+      ],
+      "max": [
+        -471.3960934274,
+        143.7343677712775,
+        734.4276444066772
+      ]
+    },
+    "material": {
+      "shading": "albedo"
+    },
+    "props": {
+      "background": true,
+      "surfaceRole": "landscape",
+      "backgroundView": {
+        "focus": [
+          -485.26693941819997,
+          139.65368461703503,
+          625.7393614780999
+        ],
+        "minDistance": 425
+      },
+      "建筑与冠幅": "Map Data © Singapore Land Authority / OneMap。两片树群的位置及冠幅由模型屋顶原始影像估计，根部高程依实测露台平面。",
+      "树木来源": "Poly Haven Island Tree 01 · CC0 · https://polyhaven.com/a/island_tree_01",
+      "说明": "按屋顶图像中可单独辨识的 16 处树冠配设阔叶树。树种、株数、树干位置和树高为近似。硬质铺地沿实测露台平面，树池边界及石材为估值。"
+    }
+  },
+  {
+    "entityId": "bay.sands-skypark-pool",
+    "layer": "ext",
+    "kind": "structure",
+    "regionId": "marina-bay-exterior",
+    "label": "滨海湾金沙 · 空中花园泳池",
+    "assetHash": "a7f39f8d2125f1a176c7aae8d0290c6dd5b26d9527293ea044eeb3383b911cc9",
+    "bounds": {
+      "min": [
+        -474.8918054125977,
+        133.87274773991928,
+        547.750114480957
+      ],
+      "max": [
+        -458.81388640625005,
+        133.88590368728165,
+        689.014389078125
+      ]
+    },
+    "material": {
+      "shading": "albedo"
+    },
+    "props": {
+      "background": true,
+      "surfaceRole": "landscape",
+      "来源": "Map Data © Singapore Land Authority / OneMap。三段水面沿酒店测绘网格轮廓配准。",
+      "材质": "池底颜色、泳池砖尺度及小波纹为日间视觉近似。"
+    }
+  },
+  {
+    "entityId": "bay.sands-skypark-poolside",
+    "layer": "ext",
+    "kind": "structure",
+    "regionId": "marina-bay-exterior",
+    "label": "滨海湾金沙 · 池畔木平台与日光躺椅",
+    "assetHash": "ce425c92e3b1d367c35fe5c582e872fa5679dcde338cfed039a90e1d15989b88",
+    "bounds": {
+      "min": [
+        -480.35571429135,
+        133.93725408627992,
+        541.6432442656
+      ],
+      "max": [
+        -458.09917147075,
+        134.81946794242978,
+        702.7301732745999
+      ]
+    },
+    "material": {
+      "shading": "albedo"
+    },
+    "props": {
+      "background": true,
+      "surfaceRole": "landscape",
+      "backgroundView": {
+        "focus": [
+          -469.22744288105,
+          134.37836101435485,
+          622.1867087700999
+        ],
+        "maxDistance": 320
+      },
+      "平台来源": "Map Data © Singapore Land Authority / OneMap。铺面配准分段测绘网格。",
+      "现场参考": "https://commons.wikimedia.org/wiki/File:Infinity_pool_at_Sands_Sky_Park,_Marina_Bay_Sands_Hotel,_Singapore_-_20100820.jpg",
+      "木材来源": "Poly Haven · Wooden Planks、Weathered Planks 与 Teak Veneer · CC0",
+      "说明": "依影像估配 48 张躺椅。椅型、面料、木板宽度和具体间距为视觉近似。"
+    }
+  },
+  {
+    "entityId": "bay.fullerton-planting-distant",
+    "regionId": "marina-bay-exterior",
+    "layer": "ext",
+    "kind": "object",
+    "assetHash": "a2e4c7e0123b9b31e6a2f22ad2855197c852183d798a1003f9dd03623b04fe37",
+    "label": "浮尔顿步道 · 灌木花槽远景",
+    "bounds": {
+      "min": [
+        261.38139401300623,
+        -59.7922,
+        466.35196634313957
+      ],
+      "max": [
+        268.2009550815629,
+        -58.78184246712546,
+        529.0640166379134
+      ]
+    },
+    "material": {
+      "shading": "albedo"
+    },
+    "props": {
+      "background": true,
+      "surfaceRole": "landscape",
+      "source": {
+        "library": "polyhaven",
+        "id": "shrub_04",
+        "page": "https://polyhaven.com/a/shrub_04",
+        "title": "Shrub 04",
+        "author": "Rico Cilliers",
+        "license": "CC0-1.0"
+      },
+      "位置依据": "OneMap · One Fullerton 底层沿步道可见的绿化色带，花槽断面和枝叶分布为重建估值。",
+      "植被": "保留四个花槽的原位置及槽体。采用 Poly Haven 四株灌木参考样本，树种、株数和冠幅为估值。",
+      "backgroundView": {
+        "focus": [
+          264.7815759344645,
+          -59.24733412437696,
+          497.56273697583185
+        ],
+        "minDistance": 115
+      }
+    }
+  },
+  {
+    "entityId": "bay.merlion-fountain-water",
+    "layer": "ext",
+    "kind": "object",
+    "regionId": "marina-bay-exterior",
+    "label": "鱼尾狮公园 · 喷泉水柱",
+    "assetHash": "e0e838b02afb8e596e8e018585b904a4f10794936968ce9a0ca5bc56c6385ed9",
+    "bounds": {
+      "min": [
+        272.1908058866747,
+        -60.13519149329538,
+        662.5464787501949
+      ],
+      "max": [
+        284.0959566548771,
+        -49.93214366498974,
+        671.1437040196753
+      ]
+    },
+    "material": {
+      "shading": "albedo"
+    },
+    "props": {
+      "background": true,
+      "surfaceRole": "water",
+      "雕像": "bay.a900c832-9448-4b5c-a1ef-a8828bfe76a9",
+      "地理参考": "https://www.openstreetmap.org/way/182819157",
+      "影像": "Map Data © Singapore Land Authority / OneMap OrthoJPG",
+      "现场参考": "https://commons.wikimedia.org/wiki/File:Merlion_Singapore_2018.tif",
+      "说明": "出水口取自 OneMap 雕像，喷射方向和落点参照正射影像。水流宽度、破碎程度与水花高度为日间估值。"
+    }
+  },
+  {
+    "entityId": "bay.merlion-park-steps",
+    "kind": "structure",
+    "layer": "ext",
+    "regionId": "marina-bay-exterior",
+    "assetHash": "e0d174d2037c3597c8687ad422a12001813e461c558bb213414cd9a5f25fa772",
+    "label": "鱼尾狮公园 · 滨水石阶",
+    "material": {
+      "shading": "albedo"
+    },
+    "bounds": {
+      "min": [
+        263.8863382810836,
+        -60.30264800000003,
+        639.4626315429066
+      ],
+      "max": [
+        308.5922024642569,
+        -57.704648,
+        692.6837846909024
+      ]
+    },
+    "props": {
+      "background": true,
+      "surfaceRole": "landscape",
+      "现场参考": "https://commons.wikimedia.org/wiki/File:Merlion_Singapore_2018.tif",
+      "影像": "Map Data © Singapore Land Authority / OneMap OrthoJPG",
+      "石材": "Granite Tile 04 · Poly Haven · CC0",
+      "说明": "沿正射影像三段折线铺设七级石阶，扣除实测雕像基座。低处踏面衔接矢量水岸约 1.1–1.5 米的配准差。踏步尺寸、石柱间距和陆侧过渡坡度按照片估配。",
+      "水际石材": "沿岸线高差估算溅水区湿痕和上层干石过渡，临水踢面与底部支柱单独校准反射亮度。"
+    }
+  },
+  {
+    "entityId": "bay.fullerton-woven-pendants",
+    "layer": "ext",
+    "kind": "object",
+    "regionId": "marina-bay-exterior",
+    "label": "浮尔顿露台 · 编织吊灯",
+    "assetHash": "c999fafb595856b5d072edd25e9c5db76c3c2c80a2c74ff75b2187e6e0526e93",
+    "bounds": {
+      "min": [
+        264.00390830739303,
+        -57.902311117033435,
+        486.0724032567502
+      ],
+      "max": [
+        271.05396909367994,
+        -56.74491872127209,
+        507.2508931548583
+      ]
+    },
+    "material": {
+      "shading": "albedo"
+    },
+    "props": {
+      "background": true,
+      "现场参考": "https://commons.wikimedia.org/wiki/File:One_Fullerton_12-05-2024(8).jpg",
+      "建筑来源": "Map Data © Singapore Land Authority / OneMap",
+      "backgroundView": {
+        "focus": [
+          267.5289387005365,
+          -57.32361491915276,
+          496.6616482058042
+        ],
+        "maxDistance": 180
+      },
+      "吊灯": "根据 2024 年现场晚间照片重建编织灯罩。吊绳按实测坡面收顶，两排共 14 盏的位置、尺寸和日间灯芯亮度为估值。"
+    }
+  },
+  {
+    "entityId": "bay.fullerton-pavilion-pontoon",
+    "layer": "ext",
+    "kind": "structure",
+    "regionId": "marina-bay-exterior",
+    "label": "浮尔顿水上圆亭 · 南侧与西侧平台",
+    "assetHash": "9ce432668a7bb7beaf36982aa1e65424a0c964d6b88333a71d3030f228ee52a0",
+    "bounds": {
+      "min": [
+        215.7762476492711,
+        -60.172000000000004,
+        365.8910471244782
+      ],
+      "max": [
+        256.5222237367871,
+        -58.7945,
+        422.90609526737296
+      ]
+    },
+    "material": {
+      "shading": "albedo"
+    },
+    "props": {
+      "background": true,
+      "岸线参考": "https://www.openstreetmap.org/way/1173004263",
+      "影像来源": "Map Data © Singapore Land Authority / OneMap",
+      "木材来源": "Poly Haven · Teak Veneer · CC0 · https://polyhaven.com/a/teak_veneer",
+      "建模依据": "两座平台轮廓及南侧五处圆形构件按 OneMap 20 级正射影像描绘。西侧平台约长 60 米、宽 2.4 米，两座铺板的相对颜色取自同幅影像。平台离水 0.62 米、导桩高度、护舷截面和铺板材料为估值。"
+    }
+  },
+  {
+    "entityId": "bay.fullerton-pavilion-pier-planting",
+    "layer": "ext",
+    "regionId": "marina-bay-exterior",
+    "kind": "object",
+    "label": "浮尔顿圆亭栈桥 · 岸侧植被",
+    "assetHash": "8c19be9a50860202f0298c92e6a85380d3704c4af4056a272a161c5b91fa900f",
+    "bounds": {
+      "min": [
+        227.25723903181932,
+        -59.175,
+        369.8463005554808
+      ],
+      "max": [
+        251.49588622741103,
+        -58.32722317967082,
+        429.40508009905926
+      ]
+    },
+    "material": {
+      "shading": "albedo"
+    },
+    "props": {
+      "background": true,
+      "backgroundView": {
+        "focus": [
+          239.3765626296152,
+          -58.7511115898354,
+          399.62569032727004
+        ],
+        "maxDistance": 185
+      },
+      "影像来源": "Map Data © Singapore Land Authority / OneMap",
+      "植被位置": "十三处冠丛中心取自 20 级正射影像，根部放在 SLA 栈桥三角面上。树种、冠高、枝形为估值。",
+      "植被素材": "Poly Haven · Shrub 04 · Rico Cilliers · CC0 · https://polyhaven.com/a/shrub_04"
+    }
+  },
+  {
+    "entityId": "bay.queen-elizabeth-walk-trees",
+    "kind": "structure",
+    "layer": "ext",
+    "regionId": "marina-bay-exterior",
+    "label": "伊丽莎白女王步道 · 十株双翼豆",
+    "assetHash": "6a205aee98235e899bcfa5a8e187840d0acbe704baebc9b27d5a3166270f83d5",
+    "bounds": {
+      "min": [
+        480.61907723459524,
+        -60.36,
+        696.9112697456862
+      ],
+      "max": [
+        506.12454712260467,
+        -44.04491203809597,
+        819.252233563248
+      ]
+    },
+    "material": {
+      "shading": "albedo"
+    },
+    "props": {
+      "background": true,
+      "surfaceRole": "landscape",
+      "树木名录": "https://github.com/cheeaun/sgtreesdata/tree/c97d9454adfddfc984f6fa0693c57739b002e79e",
+      "树木来源": "NParks Trees.sg，2021 年快照。编号 10530702–10530711，双翼豆 Peltophorum pterocarpum。",
+      "定位": "经纬度、树种、树高和胸围档取自名录。根部依浏览器地表交点，单株冠幅按 SLA / OneMap 正射影像四向估读。相接冠缘、档内高度、胸围和枝形为估值。",
+      "树形素材": "Poly Haven · Island Tree 01 · CC0 · https://polyhaven.com/a/island_tree_01"
+    }
+  },
+  {
+    "entityId": "bay.queen-elizabeth-walk-paving",
+    "kind": "structure",
+    "layer": "ext",
+    "regionId": "marina-bay-exterior",
+    "label": "伊丽莎白女王步道 · 临河铺石",
+    "assetHash": "460b451cd6e6ca8d1b916e81083c4d3c82370260eef0f8b1f8368e4679733688",
+    "bounds": {
+      "min": [
+        473.5119871235315,
+        -60.34094873447037,
+        693.3939308189542
+      ],
+      "max": [
+        498.2863628888526,
+        -59.99140764225494,
+        834.9415875407212
+      ]
+    },
+    "material": {
+      "shading": "albedo"
+    },
+    "props": {
+      "background": true,
+      "surfaceRole": "landscape",
+      "路线": "https://www.openstreetmap.org/way/467451181/history/7",
+      "地图来源": "© OpenStreetMap contributors, ODbL 1.0",
+      "影像来源": "Map Data © Singapore Land Authority / OneMap",
+      "铺装": "中心线、铺石类型来自 OSM。两侧宽度依正射影像估读，石材、砖缝及路面高程为估值。",
+      "材质来源": "Poly Haven · Granite Tile 04 · CC0 · https://polyhaven.com/a/granite_tile_04"
+    }
+  },
+  {
+    "entityId": "bay.fullerton-entrance-passage",
+    "regionId": "marina-bay-exterior",
+    "layer": "ext",
+    "kind": "structure",
+    "label": "One Fullerton · 临水入口门廊",
+    "assetHash": "c75b0e2387752bfbd1e0e32c202840151a6fd9c1830b7af464f5bf7c6a8491ac",
+    "bounds": {
+      "min": [
+        281.1987454154042,
+        -60.267199999999995,
+        545.8726976213021
+      ],
+      "max": [
+        295.40161428052545,
+        -51.8722,
+        563.8396168430005
+      ]
+    },
+    "material": {
+      "shading": "albedo"
+    },
+    "props": {
+      "background": true,
+      "入口参考": "https://commons.wikimedia.org/wiki/File:Singapore_-_panoramio_(109).jpg",
+      "门廊纹理署名": "Андрей Бобровский · Singapore - panoramio (109) · 2014 · https://creativecommons.org/licenses/by/3.0/ · 裁切、透视纠正并调整阴影。石材纹理 Poly Haven Granite Tile 04 · CC0。",
+      "门廊": "玻璃侧墙、铺石与后方台阶依实景照片重建。进深、室内尺寸与材料为估值。地坪按场景前方广场标高衔接。",
+      "天光": "由入口及平台开口的可见立体角烘焙环境遮蔽，随拍摄光照保留玻璃墙反射。漫反射回填为估值。"
+    }
+  },
+  {
+    "entityId": "bay.fullerton-entrance-approach",
+    "kind": "structure",
+    "layer": "ext",
+    "regionId": "marina-bay-exterior",
+    "label": "One Fullerton · 临水入口广场",
+    "assetHash": "b5f68c90a5f57fa6666c72c3b05d34337e7806bd117199a9028f7950da893b8a",
+    "bounds": {
+      "min": [
+        268.0054661328103,
+        -60.3022,
+        541.3683883618269
+      ],
+      "max": [
+        281.80387481660256,
+        -59.74525198109902,
+        563.8395251108889
+      ]
+    },
+    "material": {
+      "shading": "albedo"
+    },
+    "props": {
+      "background": true,
+      "影像来源": "Map Data © Singapore Land Authority / OneMap",
+      "现场照片": "https://commons.wikimedia.org/wiki/File:Singapore_-_panoramio_(109).jpg",
+      "材质来源": "Poly Haven · Granite Tile 04 · CC0",
+      "入口广场": "由 OneMap 正射影像中的 35 个嵌石中心拟合铺装排列，可见边线依影像估读。石缝、色泽和遮挡范围内的铺排为估值。坡面衔接场景既有步道与门槛标高。"
+    }
+  },
+  {
+    "entityId": "bay.fullerton-entrance-trees",
+    "kind": "structure",
+    "layer": "ext",
+    "regionId": "marina-bay-exterior",
+    "label": "One Fullerton · 入口北侧两株临水树",
+    "assetHash": "0e4bb5e84d2dd126e722c05beaf2939f2287bb65ab2c500fcb59fec6b9cacf48",
+    "bounds": {
+      "min": [
+        265.9781392108121,
+        -60.322199999999995,
+        556.6898106200401
+      ],
+      "max": [
+        273.9430625664708,
+        -52.508199999999995,
+        569.3939834942998
+      ]
+    },
+    "material": {
+      "shading": "albedo"
+    },
+    "props": {
+      "background": true,
+      "surfaceRole": "landscape",
+      "影像来源": "Map Data © Singapore Land Authority / OneMap · OrthoJPG z20",
+      "实景参照": "https://commons.wikimedia.org/wiki/File:Singapore_-_panoramio_(109).jpg",
+      "植被依据": "两株树冠边界依正射影像估读。邻接冠缘、树干位置、树高、胸围和树池细部为估值。此处树种未经树木名录核实。",
+      "树形素材": "Poly Haven · Island Tree 01 · CC0 · https://polyhaven.com/a/island_tree_01"
+    }
+  },
+  {
+    "entityId": "bay.fullerton-entrance-shrubs",
+    "kind": "structure",
+    "layer": "ext",
+    "regionId": "marina-bay-exterior",
+    "label": "One Fullerton · 入口北侧矮篱与红叶种植带",
+    "assetHash": "34e302c3a8a672be2881c8927673e12faddfecd24f75e3049341bd90aaf39e0e",
+    "bounds": {
+      "min": [
+        269.32539127005543,
+        -59.78658472795196,
+        556.9038380320309
+      ],
+      "max": [
+        273.9798040776256,
+        -58.51178105164622,
+        569.5676655285897
+      ]
+    },
+    "material": {
+      "shading": "albedo"
+    },
+    "props": {
+      "background": true,
+      "surfaceRole": "landscape",
+      "实景参照": "https://commons.wikimedia.org/wiki/File:Singapore_-_panoramio_(109).jpg",
+      "种植依据": "拟合 2014 年实景中临水侧矮篱、中央绿篱、北端红叶灌木的相对顺序和高度。株位、颜色、品种及当代修剪状态未经现场核实。",
+      "素材": "Poly Haven · Shrub 04 · Rico Cilliers · CC0 · https://polyhaven.com/a/shrub_04"
+    }
+  },
+  {
+    "entityId": "bay.fullerton-arcade-south-glazing",
+    "kind": "structure",
+    "layer": "ext",
+    "regionId": "marina-bay-exterior",
+    "label": "One Fullerton · 门廊南侧玻璃窗格",
+    "assetHash": "aa6dcd55bfc0ed74f350fb5898433583703a70bbc9ed0315315c67ecacc30aba",
+    "bounds": {
+      "min": [
+        281.21389149594665,
+        -60.267199999999995,
+        543.6028734648634
+      ],
+      "max": [
+        281.7317133950212,
+        -51.8722,
+        546.9076527585578
+      ]
+    },
+    "material": {
+      "shading": "albedo"
+    },
+    "props": {
+      "background": true,
+      "实景照片": "https://commons.wikimedia.org/wiki/File:Singapore_-_panoramio_(109).jpg",
+      "窗格": "依据 OneMap 测绘面和 2014 年照片重建三列七行窗格。窗框深度、涂层、透射色与玻璃内退为估计值。",
+      "局部倒影": "沿玻璃面外侧三个位置采样滨水广场半球，近景反光随观察方向变化。倒影深度取代表性广场距离。",
+      "窗后色彩署名": "Андрей Бобровский · Singapore - panoramio (109) · CC BY 3.0 · 透视校正、分格裁切和降采样 · https://creativecommons.org/licenses/by/3.0/"
+    }
+  },
+  {
+    "entityId": "bay.ritz-millenia-bay-windows",
+    "kind": "structure",
+    "layer": "ext",
+    "regionId": "marina-bay-exterior",
+    "label": "丽思卡尔顿美年酒店 · 临湾窗带",
+    "assetHash": "2d415698b53f3faed71169170760625cce45f0cb8c1b1d57b5725c9c39b7eea4",
+    "bounds": {
+      "min": [
+        -149.85852839408696,
+        -23.930981723618082,
+        1287.5516686849758
+      ],
+      "max": [
+        -46.19215598966808,
+        67.4046220811732,
+        1296.7360426766318
+      ]
+    },
+    "material": {
+      "shading": "albedo"
+    },
+    "props": {
+      "background": true,
+      "立面调查": "Map Data © Singapore Land Authority / OneMap · bay.d23a14f1-ee9f-4731-9bb5-080032ef42b4",
+      "实景参考": "https://commons.wikimedia.org/wiki/File:The_Ritz-Carlton_Millenia_Singapore_-_20050505.jpg",
+      "重建": "从官方立面纹理提取窗列并投回原三角面，按实景区分横向长窗、八角窗及方形开口。玻璃色、窗高与遮阳沿突出量为估值。",
+      "材质校准来源": "db04dea9253a476a0a29f179104ac5bc25b8f3d9e04e7be43c4c9ef08eca352b",
+      "日间材质": "临湾暗玻璃与遮阳沿按跨湾照片校准窗墙明暗差。",
+      "临湾日间材质": "按已配准的客房外窗开口估计窗头与侧边的天空遮蔽。窗内反射在酒店前方三个高度的现场渲染环境之间插值。",
+      "已测窗数": 622
+    }
+  },
+  {
+    "entityId": "bay.mandarin-oriental-bay-front",
+    "kind": "structure",
+    "layer": "ext",
+    "regionId": "marina-bay-exterior",
+    "label": "文华东方酒店 · 临湾客房立面",
+    "assetHash": "b571b8dbdfe5fb151f5639c672547a3b8457a9af82f835f54de484aaa525131b",
+    "material": {
+      "shading": "albedo"
+    },
+    "bounds": {
+      "min": [
+        55.05453347683976,
+        -33.42317921609501,
+        1189.6792517748963
+      ],
+      "max": [
+        109.27641116725002,
+        14.726815026497185,
+        1195.5498319569185
+      ]
+    },
+    "props": {
+      "background": true,
+      "立面调查": "Map Data © Singapore Land Authority / OneMap · bay.cba4c479-1333-4eb8-a531-9f6e1049408e",
+      "实景参考": "https://commons.wikimedia.org/wiki/File:Mandarin_Oriental_Building_Singapore_Meqqal.jpg",
+      "重建": "16 层、13 开间按原始立面纹理定位。横梁、窗间柱挑出量和玻璃材质按照片估值。",
+      "临湾日间材质": "客房玻璃根据同一楼址三个高度的环境采样反映邻楼与天空。窗槽依据横梁、窗框的挑出量近似天光遮挡。"
+    }
+  },
+  {
+    "entityId": "bay.fullerton-seawall",
+    "regionId": "marina-bay-exterior",
+    "kind": "structure",
+    "layer": "ext",
+    "label": "浮尔顿滨水步道 · 菱砌驳岸",
+    "assetHash": "694efcb76502fb8b6773de4fe76be69e4d7d3a68f6e4165ba97b868caa895b55",
+    "bounds": {
+      "min": [
+        256.10130875942156,
+        -60.45,
+        342.85674
+      ],
+      "max": [
+        310.07376,
+        -59.5182000084877,
+        617.2880517554636
+      ]
+    },
+    "material": {
+      "shading": "albedo"
+    },
+    "props": {
+      "background": true,
+      "岸线": "https://www.openstreetmap.org/way/687912605",
+      "地图来源": "© OpenStreetMap contributors · ODbL",
+      "照片参考": "https://commons.wikimedia.org/wiki/File:Singapore_-_panoramio_(109).jpg",
+      "材质来源": "Poly Haven · Granite Tile 04 · CC0",
+      "砌石": "沿已配准的岸线重建照片可见的菱形石缝与压条。块材尺寸、墙身坡度和湿痕宽度依照片估值，水线随场景水面配准。"
+    }
+  },
+  {
+    "entityId": "bay.fullerton-seawall-fittings",
+    "kind": "structure",
+    "layer": "ext",
+    "regionId": "marina-bay-exterior",
+    "label": "浮尔顿驳岸 · 临水侧圆形构件",
+    "assetHash": "8ed921913ca8e503b212d29697a43f69b8f84a7af59b23bf494a62b3acc1eb8f",
+    "bounds": {
+      "min": [
+        256.437537808808,
+        -59.81281777618896,
+        455.90504037575414
+      ],
+      "max": [
+        267.53128240204575,
+        -59.56890911763492,
+        574.7680841641476
+      ]
+    },
+    "material": {
+      "shading": "albedo"
+    },
+    "props": {
+      "background": true,
+      "实景参考": "https://commons.wikimedia.org/wiki/File:Singapore_-_panoramio_(109).jpg",
+      "岸线": "https://www.openstreetmap.org/way/687912605",
+      "backgroundView": {
+        "focus": [
+          261.98441010542683,
+          -59.69086344691193,
+          515.3365622699508
+        ],
+        "maxDistance": 300
+      },
+      "构件依据": "45 处圆形轮廓来自 2014 年岸线照片，沿岸位置按广场嵌石换算。照片范围外留空。构件高度、曲率与表面颜色为照片估值，功能和现状未经现场核实。"
+    }
+  },
+  {
+    "entityId": "bay.fullerton-entrance-lettering",
+    "regionId": "marina-bay-exterior",
+    "kind": "structure",
+    "layer": "ext",
+    "label": "One Fullerton · 海湾入口立体字",
+    "assetHash": "5e5733d82440a98d91022a18776b294b547604f9a792085be5c7f7e9e940afe2",
+    "bounds": {
+      "min": [
+        278.3735656738281,
+        -50.292198181152344,
+        547.6983032226562
+      ],
+      "max": [
+        279.39849853515625,
+        -49.2099494934082,
+        557.6846313476562
+      ]
+    },
+    "material": {
+      "shading": "albedo"
+    },
+    "props": {
+      "background": true,
+      "建筑定位": "Map Data © Singapore Land Authority / OneMap · 临水入口雨棚",
+      "实景参考": "https://commons.wikimedia.org/wiki/File:Singapore_-_panoramio_(109).jpg",
+      "字标": "按 2014 年实景照片估读十二个字母的间距、宽高和金属色；Gentilis 字形近似，厚度及安装进深为估值。",
+      "字形来源": "Gentilis · Copyright 2003–2008 SIL International · SIL Open Font License 1.1",
+      "backgroundView": {
+        "focus": [
+          278.8860321044922,
+          -49.75107383728027,
+          552.6914672851562
+        ],
+        "maxDistance": 320
+      }
+    }
+  },
+  {
+    "entityId": "bay.fullerton-entrance-lamps",
+    "kind": "structure",
+    "layer": "ext",
+    "regionId": "marina-bay-exterior",
+    "label": "One Fullerton · 临水步道双灯罩路灯",
+    "assetHash": "954def168af71057755c5267e7f5a8179c133e12deb14813d7ca3471d90de7a3",
+    "bounds": {
+      "min": [
+        258.70737438570956,
+        -59.76584246563776,
+        463.37690579162654
+      ],
+      "max": [
+        269.6566139575004,
+        -54.03621228337462,
+        570.5676014329317
+      ]
+    },
+    "material": {
+      "shading": "albedo"
+    },
+    "props": {
+      "background": true,
+      "实景照片": "https://commons.wikimedia.org/wiki/File:Singapore_-_panoramio_(109).jpg",
+      "灯位": "由 2014 年照片中 25 个广场嵌石中心配准至 OneMap 正射影像。入口北端灯位在控制点外，中间灯脚受植栽遮挡。南段七个灯脚以相邻深灰石带定位，横向位置按入口三杆中位数估读。",
+      "灯具": "浅色渐缩杆、双层高低灯罩及乳白扩散罩依照片重建。5.72 米杆高、灯臂朝向与涂层为影像估值。"
+    }
+  },
+  {
+    "entityId": "bay.esplanade-park-stand",
+    "regionId": "marina-bay-exterior",
+    "layer": "ext",
+    "kind": "structure",
+    "label": "滨海公园 · 步道与康乐通道林冠",
+    "assetHash": "de4c0d8a6e6f6937f20f436a874055cfccbba9ad50980e192557fe5e87f1ee80",
+    "bounds": {
+      "min": [
+        476.00759487527444,
+        -60.427817244940215,
+        664.126313068503
+      ],
+      "max": [
+        586.2798535133475,
+        -42.81907247464057,
+        1166.0690942029462
+      ]
+    },
+    "material": {
+      "shading": "albedo"
+    },
+    "props": {
+      "background": true,
+      "surfaceRole": "landscape",
+      "树木名录": "https://github.com/cheeaun/sgtreesdata/tree/c97d9454adfddfc984f6fa0693c57739b002e79e",
+      "树木依据": "树位、树种与树高档来自 NParks 2021 名录。航拍参考树冠色差。各树枝形、冠径与档内高度为估值。",
+      "林荫道": "康乐通道两侧额外 41 株雨树，树根高度取自浏览器地表。33 株树冠按 OneMap 航拍估读纵横冠幅及偏向。",
+      "南侧草坪": "另有六株雨树与一株印度紫檀，树位及高度档取自名录。树冠相接的部分按航拍估读。",
+      "道路位置": "https://www.openstreetmap.org/way/843399102/history/13",
+      "树形素材": "Poly Haven · Island Tree 01、Jacaranda Tree · CC0。雨树借用蓝花楹展开的分枝形态，按名录高度和估计冠宽拟合；其余树使用 Island Tree 01。",
+      "crownSkylightMaterial": "Esplanade Park layered broadleaf canopy",
+      "crownNormalMoments": [
+        0.49375,
+        -0.00942,
+        0.58916,
+        0.14175
+      ]
+    }
+  },
+  {
+    "entityId": "bay.marina-boulevard-sindora",
+    "regionId": "marina-bay-exterior",
+    "layer": "ext",
+    "kind": "structure",
+    "label": "滨海大道 · 两侧行道树",
+    "assetHash": "00b57ccce3bd4652496b85c9cdedf182da23db03734c76365b061a3b457f537a",
+    "bounds": {
+      "min": [
+        -186.92140264305294,
+        -60.294000000000004,
+        -4.321416419470943
+      ],
+      "max": [
+        305.0394152000819,
+        -45.99436328526246,
+        94.34958101040287
+      ]
+    },
+    "material": {
+      "shading": "albedo"
+    },
+    "props": {
+      "background": true,
+      "surfaceRole": "landscape",
+      "树木名录": "https://github.com/cheeaun/sgtreesdata/tree/c97d9454adfddfc984f6fa0693c57739b002e79e",
+      "树木依据": "49 株 Sindora wallichii 的树位取自 NParks 2021 名录。46 株按 2026-11-28 读取的 TreesSG 高度档更新。冠幅和偏向按航片估读，档内高度与枝形为估值。",
+      "树高来源": "https://www.arcgis.com/home/item.html?id=99c6dc8d43634507ab4599e4de416b3e",
+      "街区天光": "按周边建筑及地表遮挡估计叶片能收到的天空漫射光，包括一次反弹。保留已有树冠间的遮蔽，并按叶片两侧的入射照度加权。",
+      "滨水步道": "03391 站朝湾一侧另有两株树，冠幅与冠心来自航拍，树种未确认。树高分别估为 12 米和 9 米，枝形借用同一扫描。",
+      "树形素材": "Poly Haven · Tree Small 02 · CC0。使用 Burkea africana 的枝叶与主干近似同为豆科的 Sindora。"
+    }
+  },
+  {
+    "entityId": "bay.esplanade-drive-grove",
+    "regionId": "marina-bay-exterior",
+    "layer": "ext",
+    "kind": "structure",
+    "label": "滨海公园 · 东侧林带",
+    "assetHash": "8592dc6693092bca0f4cfb9610d2dbc3971abf7e09e9583e511cfdc093396cc7",
+    "bounds": {
+      "min": [
+        434.99230226961896,
+        -60.411994021648134,
+        826.9432510274172
+      ],
+      "max": [
+        525.5977511843134,
+        -43.17836058044063,
+        1113.050485732557
+      ]
+    },
+    "material": {
+      "shading": "albedo"
+    },
+    "props": {
+      "background": true,
+      "surfaceRole": "landscape",
+      "树木名录": "https://github.com/cheeaun/sgtreesdata/tree/c97d9454adfddfc984f6fa0693c57739b002e79e",
+      "树木依据": "靠 Esplanade Drive 的 67 株双翼豆与洋红风铃木。树位、树种和高度档取自 NParks 2021 名录，根部按地面定位，冠幅与偏向按 OneMap 航拍估读。",
+      "树形素材": "Poly Haven · CC0。双翼豆借用 Jacaranda Tree 的分枝，洋红风铃木借用 Island Tree 01。",
+      "crownSkylightMaterial": "Esplanade Drive layered crowns",
+      "crownNormalMoments": [
+        0.49375,
+        -0.00942,
+        0.58916,
+        0.14175
+      ]
+    }
+  },
+  {
+    "entityId": "bay.sands-event-plaza-trees",
+    "regionId": "marina-bay-exterior",
+    "layer": "ext",
+    "kind": "structure",
+    "label": "金沙活动广场 · 临水阔叶树",
+    "assetHash": "3d3dac51f429941ba22dc046505b2b252587167412d4c84b352e30124a6b7825",
+    "bounds": {
+      "min": [
+        -255.78207146593707,
+        -60.3251,
+        534.0804979170101
+      ],
+      "max": [
+        -232.91591860835513,
+        -41.82346273400785,
+        639.8705577549819
+      ]
+    },
+    "material": {
+      "shading": "albedo"
+    },
+    "props": {
+      "background": true,
+      "surfaceRole": "landscape",
+      "树木依据": "两侧六株阔叶树的冠心、冠幅与偏向取自 SLA / OneMap 正射影像。以冠心近似树位，按鱼尾狮公园实拍估读树高。",
+      "树形素材": "Poly Haven · Tree Small 02 · CC0。树种未确认，使用扫描阔叶树的枝干近似。",
+      "实拍参考": "https://commons.wikimedia.org/wiki/File:Marina_Bay_Sands_view_from_Merlion_Park,_Singapore_(Ank_Kumar)_01.jpg"
+    }
+  },
+  {
+    "entityId": "bay.sands-waterfront-palms",
+    "regionId": "marina-bay-exterior",
+    "layer": "ext",
+    "kind": "structure",
+    "label": "金沙滨水步道 · 棕榈树列",
+    "assetHash": "ed15d01da72677ef0b5ab48381ac1ff23e08adad631839f7f496c81a511523be",
+    "bounds": {
+      "min": [
+        -254.18130975854714,
+        -60.3255,
+        481.17417617499757
+      ],
+      "max": [
+        -228.02738898049884,
+        -45.3212,
+        683.9291060535991
+      ]
+    },
+    "material": {
+      "shading": "albedo"
+    },
+    "props": {
+      "background": true,
+      "surfaceRole": "landscape",
+      "树木依据": "树冠按 OneMap 正射影像定位，树高按鱼尾狮公园实拍估读。树种未确认，借用王棕的树干和羽状叶片。",
+      "树形素材": "Royal palm meshes and textures adapted from 0 A.D., Wildfire Games (https://wildfiregames.com/), CC BY-SA 3.0 (https://creativecommons.org/licenses/by-sa/3.0/). Scaled, rotated, tinted and batched for the Sands waterfront.",
+      "素材来源": "https://github.com/0ad/0ad/tree/61a3b9507d974084e6badb88a0826bd89a6d5b8b/binaries/data/mods/public/art"
+    }
+  },
+  {
+    "entityId": "bay.empress-lawn-obelisk-court",
+    "kind": "structure",
+    "layer": "ext",
+    "regionId": "marina-bay-exterior",
+    "label": "皇后坊 · 大草坪与达尔豪西纪念碑步道",
+    "assetHash": "9aeb2e8e4bbc739ff8d631147f334b74f243e2a4eb4d89b05a8655c93e558e86",
+    "bounds": {
+      "min": [
+        494.98935236691,
+        -60.062790646380996,
+        561.3938874068609
+      ],
+      "max": [
+        630.5535445245855,
+        -59.89375355338781,
+        722.6796682891292
+      ]
+    },
+    "material": {
+      "shading": "albedo"
+    },
+    "props": {
+      "background": true,
+      "surfaceRole": "landscape",
+      "影像依据": "Map Data © Singapore Land Authority / OneMap, OrthoJPG",
+      "地图来源": "© OpenStreetMap contributors · ODbL",
+      "参考道路": [
+        "https://www.openstreetmap.org/way/106086883/history/5",
+        "https://www.openstreetmap.org/way/106086885/history/5",
+        "https://www.openstreetmap.org/way/299642838/history/10",
+        "https://www.openstreetmap.org/way/385202254/history/9",
+        "https://www.openstreetmap.org/way/1348174518/history/2",
+        "https://www.openstreetmap.org/way/106086895/history/6",
+        "https://www.openstreetmap.org/way/509046102/history/3",
+        "https://www.openstreetmap.org/way/474982557/history/5"
+      ],
+      "现场照片": "https://commons.wikimedia.org/wiki/File:2016_Singapur,_Downtown_Core,_Dalhousie_Obelisk.jpg",
+      "材质素材": "Poly Haven Grass Ground、 Granite Tile 04 · CC0",
+      "地面重建": "边界按正射影像与通道中心线定位。树冠下的边缘、铺装尺寸和高程为估值。",
+      "草皮反射率依据": "按 2026-04-16、2026-06-13 两期 Sentinel-2 地表反射率校准草坪红、绿通道的十米尺度变化。"
+    }
+  },
+  {
+    "entityId": "bay.boat-quay-shophouses",
+    "layer": "ext",
+    "kind": "structure",
+    "label": "驳船码头 · 临河店屋与骑楼",
+    "regionId": "marina-bay-exterior",
+    "assetHash": "45ae0062fb238c038afb1721442fa21eff399617d819a78d7fc0fb6fd65b0283",
+    "bounds": {
+      "min": [
+        782.9476742612511,
+        -60.757,
+        405.65816690963163
+      ],
+      "max": [
+        915.0170297819159,
+        -43.38211381933429,
+        609.5078526904193
+      ]
+    },
+    "material": {
+      "shading": "albedo"
+    },
+    "props": {
+      "background": true,
+      "依据": "© OpenStreetMap contributors · ODbL, OneMap 正射影像，河岸现场照片",
+      "重建范围": "45 至 85 号内有测绘记录的 40 栋。门窗样式、屋脊、雨棚与分户立面配色按同街实拍近似。",
+      "材质版权": "Footprints © OpenStreetMap contributors (ODbL). Roof colour survey: OneMap, Singapore Land Authority. Cropped and rectified textures: Shophouses on Boat Quay, Singapore (2023)-L1003691 by Frank Schulenburg, Boat Quay in Singapore (Cropped) by Chensiyuan (both CC BY-SA 4.0), and SG-riverside-boat-quay by Balou46 (CC BY-SA 3.0). Adapted textures and model: https://creativecommons.org/licenses/by-sa/4.0/."
+    }
+  },
+  {
+    "entityId": "bay.victoria-porticos",
+    "kind": "structure",
+    "layer": "ext",
+    "label": "维多利亚剧院与纪念堂 · 草坪侧双门廊",
+    "regionId": "marina-bay-exterior",
+    "assetHash": "ec8d84e329d78d2bdd3524fcbe6dc497bc44122e72c0fd3241a9b6e38ea3f133",
+    "bounds": {
+      "min": [
+        615.6905632639232,
+        -60.070099059231104,
+        645.6475323161404
+      ],
+      "max": [
+        630.5511299404059,
+        -31.951491988978997,
+        705.3661763846286
+      ]
+    },
+    "material": {
+      "shading": "baked"
+    },
+    "props": {
+      "background": true,
+      "建筑数据": "OneMap · Map Data © Singapore Land Authority",
+      "现场照片": "https://commons.wikimedia.org/wiki/File:Victoria_Theatre_and_Victoria_Concert_Hall,_with_54m_high_Clock_Tower.jpg",
+      "材质版权": "Survey geometry: Map Data © Singapore Land Authority / OneMap. Portico textures cropped, rectified and retouched from Victoria Theatre and Victoria Concert Hall, with 54m high Clock Tower by TTangMonuments (CC BY-SA 4.0), https://commons.wikimedia.org/wiki/File:Victoria_Theatre_and_Victoria_Concert_Hall,_with_54m_high_Clock_Tower.jpg. Adapted texture atlas and model: https://creativecommons.org/licenses/by-sa/4.0/.",
+      "细节说明": "两翼位置与山花取自测绘表面。六扇拱窗、楼上六个柱间及柱身参照照片；进深为估值。"
+    }
+  },
+  {
+    "entityId": "bay.raffles-statue-fountain",
+    "kind": "structure",
+    "layer": "ext",
+    "label": "皇后坊 · 莱佛士铜像与双碗喷泉",
+    "regionId": "marina-bay-exterior",
+    "assetHash": "f13d04327c01c340de64162e6b1f3153c896d6ebe28c94399b30a5964938ab1a",
+    "bounds": {
+      "min": [
+        594.0310896557544,
+        -59.858000000000004,
+        660.5823916403576
+      ],
+      "max": [
+        633.4841399470301,
+        -54.42500461292267,
+        688.6617077826298
+      ]
+    },
+    "material": {
+      "shading": "albedo"
+    },
+    "props": {
+      "background": true,
+      "测量": "Map Data © Singapore Land Authority / OneMap OrthoJPG z20. Bowl centres, pedestal and pool edge traced from the registered orthophoto.",
+      "地图依据": [
+        "https://www.openstreetmap.org/way/688830991/history/2",
+        "https://www.openstreetmap.org/node/512071002"
+      ],
+      "材质版权": "Fountain and statue registration: OneMap, Map Data © Singapore Land Authority and © OpenStreetMap contributors, ODbL. Photos adapted from Stamford Raffles Monument, Singapore, August 2023 by Ralff Nestor Nacor and At Singapore 2023 090 and 093 by Mike Peel. Photographs, adapted atlas and model: CC BY-SA 4.0. Paving: Poly Haven Granite Tile 04 (CC0). https://creativecommons.org/licenses/by-sa/4.0/.",
+      "重建说明": "两只喷泉与雕像基座按影像配准。铜像由三个实拍角度重建，背部、基座高度和水位为估值。"
+    }
+  },
+  {
+    "entityId": "bay.high-street-centre-facade",
+    "kind": "structure",
+    "layer": "ext",
+    "regionId": "marina-bay-exterior",
+    "assetHash": "93ff733524aa2cd5805ad38021077067c70bf39e72e5e28f44369d157f05f013",
+    "label": "高街中心 · 塔楼立面",
+    "bounds": {
+      "min": [
+        967.3469119086596,
+        -36.37933708597089,
+        719.9383514941709
+      ],
+      "max": [
+        1002.3856473282111,
+        55.62571848299663,
+        750.8110958720805
+      ]
+    },
+    "material": {
+      "shading": "albedo"
+    },
+    "props": {
+      "background": true,
+      "来源": "https://www.openstreetmap.org/way/243430457/history",
+      "重建": "按测绘轮廓与高度配准。窗带从实拍校正，背面与遮挡部分复用同楼可见立面，柱宽与出挑深度为估值。",
+      "材质版权": "Footprint © OpenStreetMap contributors (ODbL 1.0). Photograph by Sengkang (Copyrighted free use), https://commons.wikimedia.org/wiki/File:High_Street_Centre_2,_Dec_05.JPG. Cropped, rectified and exposure-adjusted. Photograph by Sengkang (Copyrighted free use), https://commons.wikimedia.org/wiki/File:High_Street_Centre,_Dec_05.JPG. Cropped, rectified and exposure-adjusted.",
+      "backgroundView": {
+        "focus": [
+          984.8662796184353,
+          9.623190698512872,
+          735.3747236831257
+        ],
+        "maxDistance": 4100
+      },
+      "外装表面": "Poly Haven (CC0): concrete_wall_007."
+    }
+  },
+  {
+    "entityId": "bay.peninsula-plaza-facade",
+    "kind": "structure",
+    "layer": "ext",
+    "regionId": "marina-bay-exterior",
+    "assetHash": "bf5ff1178b5e7cde9617a6aeb5b5853cf4d50d4973b90f77b2a630a2264a685b",
+    "label": "半岛广场 · 塔楼立面",
+    "bounds": {
+      "min": [
+        898.3072313498765,
+        -42.417075808182176,
+        1033.0855608063846
+      ],
+      "max": [
+        936.8396290031149,
+        50.59253967353516,
+        1071.3461840004693
+      ]
+    },
+    "material": {
+      "shading": "albedo"
+    },
+    "props": {
+      "background": true,
+      "来源": "https://www.openstreetmap.org/way/257193902/history",
+      "重建": "按测绘轮廓与高度配准。窗带从实拍校正，背面与遮挡部分复用同楼可见立面，柱宽与出挑深度为估值。",
+      "材质版权": "Footprint © OpenStreetMap contributors (ODbL 1.0). Photograph by Diego Delso (CC BY-SA 4.0), https://commons.wikimedia.org/wiki/File:Peninsula_Plaza,_Singapur,_2023-08-18,_DD_19.jpg. Cropped, rectified and exposure-adjusted. Adapted atlas and model: CC BY-SA 4.0, https://creativecommons.org/licenses/by-sa/4.0/.",
+      "backgroundView": {
+        "focus": [
+          917.5734301764957,
+          4.0877319326764905,
+          1052.215872403427
+        ],
+        "maxDistance": 4100
+      },
+      "外装表面": "Poly Haven (CC0): concrete_wall_007."
+    }
+  },
+  {
+    "entityId": "bay.state-courts-office-facade",
+    "kind": "structure",
+    "layer": "ext",
+    "regionId": "marina-bay-exterior",
+    "assetHash": "fe6e5463c00a60fce710a456444372a39d027f317e089a89bf30d671f47cad26",
+    "label": "国家法院 · 办公塔 · 塔楼立面",
+    "bounds": {
+      "min": [
+        1325.571347431644,
+        -60.401315731608975,
+        40.771707038502534
+      ],
+      "max": [
+        1361.7817519604744,
+        117.60344938314842,
+        131.39162611403054
+      ]
+    },
+    "material": {
+      "shading": "albedo"
+    },
+    "props": {
+      "background": true,
+      "来源": "https://www.openstreetmap.org/way/699163978/history",
+      "重建": "按测绘轮廓与高度配准。窗带从实拍校正，背面与遮挡部分复用同楼可见立面，柱宽与出挑深度为估值。",
+      "材质版权": "Footprint © OpenStreetMap contributors (ODbL 1.0). Photograph by Wzhkevin (CC BY-SA 4.0), https://commons.wikimedia.org/wiki/File:State_Court_Tower,_Singapore_-_2022-07-26.jpg. Cropped, rectified and exposure-adjusted. Adapted atlas and model: CC BY-SA 4.0, https://creativecommons.org/licenses/by-sa/4.0/.",
+      "backgroundView": {
+        "focus": [
+          1343.6765496960593,
+          28.60106682576972,
+          86.08166657626654
+        ],
+        "maxDistance": 4100
+      },
+      "外装表面": "Poly Haven (CC0): concrete_wall_007."
+    }
+  },
+  {
+    "entityId": "bay.state-courts-court-facade",
+    "kind": "structure",
+    "layer": "ext",
+    "regionId": "marina-bay-exterior",
+    "assetHash": "68b21817fa2a21449be2bdb70adf2e677bab89ff8d1186e21794e5f3e4e5faf8",
+    "label": "国家法院 · 审判塔 · 塔楼立面",
+    "bounds": {
+      "min": [
+        1354.1178978700634,
+        -60.41014278865853,
+        39.66041736218179
+      ],
+      "max": [
+        1408.4144308340155,
+        117.59883986426749,
+        134.80263700259943
+      ]
+    },
+    "material": {
+      "shading": "albedo"
+    },
+    "props": {
+      "background": true,
+      "来源": "https://www.openstreetmap.org/way/699163979/history",
+      "重建": "按测绘轮廓与高度配准。窗带从实拍校正，背面与遮挡部分复用同楼可见立面，柱宽与出挑深度为估值。",
+      "材质版权": "Footprint © OpenStreetMap contributors (ODbL 1.0). Photograph by Wzhkevin (CC BY-SA 4.0), https://commons.wikimedia.org/wiki/File:State_Court_Tower,_Singapore_-_2022-07-26.jpg. Cropped, rectified and exposure-adjusted. Adapted atlas and model: CC BY-SA 4.0, https://creativecommons.org/licenses/by-sa/4.0/.",
+      "backgroundView": {
+        "focus": [
+          1381.2661643520396,
+          28.59434853780448,
+          87.23152718239061
+        ],
+        "maxDistance": 4100
+      },
+      "外装表面": "Poly Haven (CC0): concrete_wall_007."
+    }
+  },
+  {
+    "entityId": "bay.empress-garden-trees",
+    "kind": "structure",
+    "layer": "ext",
+    "regionId": "marina-bay-exterior",
+    "label": "皇后坊 · 纪念碑园路树冠",
+    "assetHash": "e771cd64be41bf963ce15af1feac84cf7dd8336c59025ea6dc1ee5243dbc704a",
+    "bounds": {
+      "min": [
+        496.34514623392306,
+        -60.033,
+        605.0591719670133
+      ],
+      "max": [
+        544.4538657248509,
+        -45.943,
+        646.7164598832749
+      ]
+    },
+    "material": {
+      "shading": "albedo"
+    },
+    "props": {
+      "background": true,
+      "surfaceRole": "landscape",
+      "树位依据": [
+        "https://www.openstreetmap.org/node/2971097471/history/1",
+        "https://www.openstreetmap.org/node/2971097474/history/1",
+        "https://www.openstreetmap.org/node/6435167604/history/2"
+      ],
+      "地图来源": "© OpenStreetMap contributors · ODbL",
+      "树冠依据": "Map Data © Singapore Land Authority / OneMap, OrthoJPG",
+      "现场照片": "https://commons.wikimedia.org/wiki/File:2016_Singapur,_Downtown_Core,_Dalhousie_Obelisk.jpg",
+      "树形素材": "Poly Haven · Island Tree 01 · CC0",
+      "植被依据": "树位来自地图，冠幅和偏向按正射影像估读。树高、胸围和枝形为近似值。"
+    }
+  },
+  {
+    "entityId": "bay.helix-bridge",
+    "layer": "ext",
+    "kind": "structure",
+    "label": "双螺旋桥与四处观景台",
+    "regionId": "marina-bay-exterior",
+    "assetHash": "ca9dfc16f5407db9bb1537540d67d9c3535b3f1477ee26249ab2b9ca23ec912b",
+    "bounds": {
+      "min": [
+        -324.8987481504143,
+        -60.68843919182357,
+        882.0914669651925
+      ],
+      "max": [
+        -187.54479826864372,
+        -44.342332960881706,
+        1162.6032195852956
+      ]
+    },
+    "material": {
+      "shading": "albedo"
+    },
+    "props": {
+      "background": true,
+      "平面来源": "https://www.openstreetmap.org/relation/18007977/history/2",
+      "建筑参考": "https://www.coxarchitecture.com.au/project/the-helix-bridge/",
+      "材质版权": "Plan geometry © OpenStreetMap contributors (ODbL). Architectural proportions interpreted from COX Architecture, The Helix Bridge. Asphalt 01, Concrete Floor 02 and Metal Plate 02 by Poly Haven (CC0).",
+      "遮棚玻璃": "参考 COX 日间照片估算夹胶玻璃的透光、丝印及板缝，按五处桥上视点为三个桥段估计局部反射。",
+      "重建范围": "桥线与四处观景台据 OSM 和 OneMap 配准。桥面纵坡、净宽、螺旋节距、顶棚分段及支座比例参照建筑师立面与照片估读。"
+    }
+  },
+  {
+    "entityId": "bay.bayfront-bridge",
+    "layer": "ext",
+    "kind": "structure",
+    "label": "海湾舫桥与双螺旋桥联络步道",
+    "regionId": "marina-bay-exterior",
+    "assetHash": "0e96d6082b1f3ee872575d29babe0f80221e4cb7bdc220d7fc2d5f860acc27dd",
+    "bounds": {
+      "min": [
+        -430.24012249362096,
+        -61.68843919182356,
+        819.5613437754259
+      ],
+      "max": [
+        -234.072708796837,
+        -43.19051591643465,
+        1202.0943753053707
+      ]
+    },
+    "material": {
+      "shading": "albedo"
+    },
+    "props": {
+      "background": true,
+      "平面来源": "https://www.openstreetmap.org/way/1160851851/history/7",
+      "影像参考": "Map Data © Singapore Land Authority / OneMap",
+      "材质版权": "Plan geometry © OpenStreetMap contributors (ODbL). Asphalt 01, Concrete Floor 02 and Metal Plate 02 by Poly Haven (CC0).",
+      "重建范围": "OSM 桥面轮廓、车道数、两侧步道和联络通道与 OneMap 航片配准。桥面坡度、桥墩位置、灯杆和栏杆尺寸参照现场照片估读。"
+    }
+  },
+  {
+    "entityId": "bay.ns-square-waterfront",
+    "label": "NS Square 施工期临水平台与围护",
+    "kind": "structure",
+    "layer": "ext",
+    "regionId": "marina-bay-exterior",
+    "assetHash": "1658581bb765839065e6fce9f18ea092cf6ce8a99206a9488ba0d4b9628877fd",
+    "material": {
+      "shading": "albedo"
+    },
+    "bounds": {
+      "min": [
+        -238.73537016190497,
+        -60.690000000000005,
+        946.8441016365741
+      ],
+      "max": [
+        81.03432,
+        -57.06315321248269,
+        1175.73085
+      ]
+    },
+    "props": {
+      "background": true,
+      "施工地表": "依 2026-10-31 Sentinel-2 干地区域与施工边界延伸至平台后方。地表以 10 米卫星反射率估计大面积色差，近处采用 Poly Haven Concrete Floor 02（CC0）扫描纹理，看台下按施工几何估计间接光遮蔽。地面标高与材质衔接为估计。 施工通道的压实轮迹和临时堆放区色差按平台空间和作业尺度估计。 钢材、模板及预制件的临时堆放位置为场景布置估计。",
+      "工区边界来源": "© OpenStreetMap contributors, https://www.openstreetmap.org/way/1221351351",
+      "外装表面": "Poly Haven (CC0): concrete_wall_007, metal_plate_02."
+    }
+  },
+  {
+    "entityId": "bay.riverwalk-surveyed-facade",
+    "kind": "structure",
+    "layer": "ext",
+    "regionId": "marina-bay-exterior",
+    "assetHash": "dec447622d5610ecb93b91e320d9f17ca31787be8b8dab1da4be4d7b61a4e889",
+    "label": "河畔公寓 · 实景立面",
+    "bounds": {
+      "min": [
+        949.5654020133085,
+        -30.36135096336195,
+        563.6906478007509
+      ],
+      "max": [
+        988.3147811208646,
+        39.645322374449435,
+        599.716556490587
+      ]
+    },
+    "material": {
+      "shading": "albedo"
+    },
+    "props": {
+      "background": true,
+      "来源": "https://www.openstreetmap.org/way/326926544",
+      "材质版权": "Footprint © OpenStreetMap contributors, ODbL 1.0. Photo by Terence Ong (CC BY 2.5), https://commons.wikimedia.org/wiki/File:Singapore_River_5.JPG. Rectified and exposure-corrected. Daylight tone reference: Dmitry Rozhkov, CC BY-SA 3.0 (separate image used for relative luminance measurement only).",
+      "重建": "轮廓与标高取自地图。将可见一面的实拍纹理按墙宽配准，其他朝向复用同楼的窗面细部。"
+    }
+  },
+  {
+    "entityId": "bay.central-office-one-surveyed-facade",
+    "kind": "structure",
+    "layer": "ext",
+    "regionId": "marina-bay-exterior",
+    "assetHash": "1e81c07e6fa204483c5b929fc08345e9e1d32e09cf086933d49d34ff8db2b6b8",
+    "label": "克拉码头中央广场一号办公楼 · 实景立面",
+    "bounds": {
+      "min": [
+        1174.6129952735348,
+        -42.39253968471785,
+        462.142324248172
+      ],
+      "max": [
+        1206.9129122379925,
+        24.617652576006307,
+        531.9464493306087
+      ]
+    },
+    "material": {
+      "shading": "albedo"
+    },
+    "props": {
+      "background": true,
+      "来源": "https://www.openstreetmap.org/way/325903782",
+      "材质版权": "Footprint © OpenStreetMap contributors, ODbL 1.0. Photo by LN9267 (CC BY-SA 4.0), https://commons.wikimedia.org/wiki/File:Clarke_Quay_Central_09-11-2023.jpg. Rectified and exposure-corrected. Adapted texture and model: CC BY-SA 4.0, https://creativecommons.org/licenses/by-sa/4.0/.",
+      "重建": "轮廓与标高取自地图。将可见一面的实拍纹理按墙宽配准，其他朝向复用同楼的窗面细部。"
+    }
+  },
+  {
+    "entityId": "bay.hotel-waterfront-daylight",
+    "kind": "structure",
+    "layer": "ext",
+    "regionId": "marina-bay-exterior",
+    "assetHash": "7a0393b614000c144625fa941f528e82cdb6ad1fcea5d447df656a5e6a09a014",
+    "label": "浮尔顿酒店 · 临湾坡屋面",
+    "bounds": {
+      "min": [
+        362.9015002587953,
+        -30.07907427364804,
+        497.0591574385292
+      ],
+      "max": [
+        428.09584002292917,
+        -25.426593280486568,
+        599.5452343186671
+      ]
+    },
+    "material": {
+      "shading": "albedo"
+    },
+    "props": {
+      "background": true,
+      "来源建筑": "bay.462d5ad9-51a7-43f8-8148-02cf56282df7",
+      "材质版权": "Photograph: Jukkabrother, Singapore Skyline from Esplanade, CC BY-SA 4.0, https://commons.wikimedia.org/wiki/File:Singapore_Skyline_from_Esplanade.jpg. Cropped, rectified, exposure-adjusted and repeated. Adapted model and texture: CC BY-SA 4.0, https://creativecommons.org/licenses/by-sa/4.0/. Placement reference: Map Data © 2026 SLA.",
+      "重建": "沿临水坡屋面配准实拍瓦面和老虎窗，以可见的一段沿屋脊重复。"
+    }
+  },
+  {
+    "entityId": "bay.maybank-waterfront-daylight",
+    "kind": "structure",
+    "layer": "ext",
+    "regionId": "marina-bay-exterior",
+    "assetHash": "b3ff51807b2005f1dc905e6c0d351a1976ebda4fbfe35a9764b6f3b5dd152635",
+    "label": "马来亚银行大厦 · 临湾窗带",
+    "bounds": {
+      "min": [
+        431.4327396477583,
+        -28.672208379712714,
+        469.3840448949672
+      ],
+      "max": [
+        466.29092392441174,
+        95.47582297925054,
+        491.66161348753553
+      ]
+    },
+    "material": {
+      "shading": "albedo"
+    },
+    "props": {
+      "background": true,
+      "来源建筑": "bay.a7ebea59-8db8-4310-9789-f8f23da30b9c",
+      "材质版权": "Photograph: Jukkabrother, Singapore Skyline from Esplanade, CC BY-SA 4.0, https://commons.wikimedia.org/wiki/File:Singapore_Skyline_from_Esplanade.jpg. Cropped, rectified, exposure-adjusted and repeated. Adapted model and texture: CC BY-SA 4.0, https://creativecommons.org/licenses/by-sa/4.0/. Placement reference: Map Data © 2026 SLA.",
+      "重建": "以实拍连续五层楼的深蓝窗带和浅色饰面按测绘外墙配准。侧面复用临湾立面。"
+    }
+  },
+  {
+    "entityId": "bay.empress-place-daylight-windows",
+    "kind": "structure",
+    "layer": "ext",
+    "regionId": "marina-bay-exterior",
+    "assetHash": "f6e3759645d0aa2356396e6678d2016bb0b635d3f4a78c62aaef8b6c98fa90e4",
+    "label": "皇后坊大厦 · 临园窗洞和拱券",
+    "bounds": {
+      "min": [
+        563.269320896912,
+        -58.704646999999994,
+        533.4710960464806
+      ],
+      "max": [
+        677.6254228869689,
+        -46.806726999999995,
+        625.1771349035554
+      ]
+    },
+    "material": {
+      "shading": "albedo"
+    },
+    "props": {
+      "background": true,
+      "来源建筑": "bay.330831bd-c70b-4e25-86d9-6d252d737532",
+      "材质版权": "Windows: Terence Ong, Asian Civilisations Museum, Empress Place 7, CC BY 2.5, https://creativecommons.org/licenses/by/2.5/. Rectified and repeated on registered survey bays. https://commons.wikimedia.org/wiki/File:Asian_Civilisations_Museum,_Empress_Place_7.JPG. Placement: Map Data © 2026 Singapore Land Authority / OneMap.",
+      "位置与形制": "以测绘图集配准两向立面的 34 个开间，采用 97 组方窗与拱窗。窗套进深为估值，窗扇使用同栋楼的代表性样本。"
+    }
+  },
+  {
+    "entityId": "bay.esplanade-road-bridge",
+    "label": "滨海桥 · 七跨公路桥",
+    "kind": "structure",
+    "layer": "ext",
+    "regionId": "marina-bay-exterior",
+    "assetHash": "33aa9a0c458cd1c356f52319b3cbd2b1f8b3a6ee3edfa2de8a43880e07cbff10",
+    "bounds": {
+      "min": [
+        312.8685085019049,
+        -61.397,
+        581.6527019897756
+      ],
+      "max": [
+        457.31400708205814,
+        -44.81123762671767,
+        983.6607530809939
+      ]
+    },
+    "material": {
+      "shading": "albedo"
+    },
+    "props": {
+      "background": true,
+      "平面来源": "© OpenStreetMap contributors, ODbL 1.0. Coordinates are longitude and latitude. Each way records its source version.",
+      "影像参考": "Singapore Land Authority, OneMap OrthoJPG, inspected at zoom 20.",
+      "结构参考": [
+        "https://commons.wikimedia.org/wiki/File:Singapore_Skyline_from_Esplanade.jpg",
+        "https://commons.wikimedia.org/wiki/File:Singapore_Marina-Bay-Panorama-02.jpg"
+      ],
+      "桥面与桥墩": "道路与步道按地图定位。桥墩、桥腹、栏杆和桥面坡度参照跨湾实拍估算。",
+      "外装表面": "Poly Haven (CC0): blue_metal_plate, concrete_wall_007.",
+      "花带影像": "Esplanade Bridge 2016 4.jpg · Orderinchaos · CC BY-SA 4.0. Cropped and blended flower texture. https://commons.wikimedia.org/wiki/File:Esplanade_Bridge_2016_4.jpg · https://creativecommons.org/licenses/by-sa/4.0/"
+    }
+  },
+  {
+    "entityId": "bay.jubilee-bridge",
+    "label": "禧年桥 · 弧形人行桥",
+    "kind": "structure",
+    "layer": "ext",
+    "regionId": "marina-bay-exterior",
+    "assetHash": "5adee81dddb944cf4072f18eccb5f2d83e393ff7315095f149d636363bdadd57",
+    "bounds": {
+      "min": [
+        300.6211410276216,
+        -61.06700000000001,
+        676.5511722910109
+      ],
+      "max": [
+        367.2679207434266,
+        -51.77084262890937,
+        884.3101954248166
+      ]
+    },
+    "material": {
+      "shading": "albedo"
+    },
+    "props": {
+      "background": true,
+      "平面来源": "© OpenStreetMap contributors, ODbL 1.0. Coordinates are longitude and latitude. Each way records its source version.",
+      "影像参考": "Singapore Land Authority, OneMap OrthoJPG, inspected at zoom 20.",
+      "结构参考": "https://www.coxarchitecture.com.au/project/jubilee-bridge",
+      "重建范围": "按地图定位弧形桥面与桥间通道。三跨两墩，变截面混凝土箱梁。桥高、墩位和栏杆尺寸为估值。",
+      "外装表面": "Poly Haven (CC0): concrete_wall_007, metal_plate_02."
+    }
+  },
+  {
+    "entityId": "bay.merlion-lookout",
+    "layer": "ext",
+    "kind": "structure",
+    "regionId": "marina-bay-exterior",
+    "label": "鱼尾狮公园 · 临水观景台",
+    "assetHash": "02f2d644b99748e94b2337bc5b6db58983d66ce9561196c367f8f541e96a0e6e",
+    "material": {
+      "shading": "albedo"
+    },
+    "bounds": {
+      "min": [
+        260.0979511289618,
+        -60.30210882539718,
+        673.9389013773373
+      ],
+      "max": [
+        301.3807165992582,
+        -56.57510882539718,
+        699.2364638015354
+      ]
+    },
+    "props": {
+      "background": true,
+      "岸线": "https://www.openstreetmap.org/way/164881352",
+      "影像": "Map Data © Singapore Land Authority / OneMap",
+      "表面": "Granite Tile 04, Concrete Floor 02 and Metal Plate 02 · Poly Haven · CC0. Surface finish approximated from the aerial image.",
+      "现场照片": "https://commons.wikimedia.org/wiki/File:Merlion_Statue_at_Merlion_Park,_Singapore_(Ank_Kumar)_02.jpg",
+      "水际石材": "沿岸线高差估算溅水区湿痕和上层干石过渡，临水踢面与底部支柱单独校准反射亮度。"
+    }
+  },
+  {
+    "entityId": "bay.west-bay-boat-landing",
+    "layer": "ext",
+    "kind": "structure",
+    "regionId": "marina-bay-exterior",
+    "label": "西岸 · 小艇浮码头",
+    "assetHash": "92fb919777ad18863d2de9cb2db61339664d11a3cfa195affb2a1737e7c58f11",
+    "material": {
+      "shading": "albedo"
+    },
+    "bounds": {
+      "min": [
+        173.19885941680263,
+        -60.021978708790904,
+        135.83144037428934
+      ],
+      "max": [
+        201.0943634000197,
+        -59.40197870879079,
+        153.33427044296715
+      ]
+    },
+    "props": {
+      "background": true,
+      "岸线": "https://www.openstreetmap.org/way/1388777630",
+      "影像": "Map Data © Singapore Land Authority / OneMap",
+      "表面": "Granite Tile 04, Concrete Floor 02 and Metal Plate 02 · Poly Haven · CC0. Surface finish approximated from the aerial image."
+    }
+  },
+  {
+    "entityId": "bay.south-bay-landing",
+    "layer": "ext",
+    "kind": "structure",
+    "regionId": "marina-bay-exterior",
+    "label": "南岸 · 临湾浮台",
+    "assetHash": "95d87cd821b85d9560149942d21e7c24703ddd4e6571b8c3a6254ef18e11cceb",
+    "material": {
+      "shading": "albedo"
+    },
+    "bounds": {
+      "min": [
+        -156.11552184756698,
+        -60.0261376436832,
+        288.7779505232722
+      ],
+      "max": [
+        -145.44811452528012,
+        -59.306137643683186,
+        323.291013339318
+      ]
+    },
+    "props": {
+      "background": true,
+      "岸线": "https://www.openstreetmap.org/way/172471577",
+      "影像": "Map Data © Singapore Land Authority / OneMap",
+      "表面": "Granite Tile 04, Concrete Floor 02 and Metal Plate 02 · Poly Haven · CC0. Surface finish approximated from the aerial image."
+    }
+  },
+  {
+    "entityId": "bay.gallery-landing",
+    "layer": "ext",
+    "kind": "structure",
+    "regionId": "marina-bay-exterior",
+    "label": "城市展览馆岸边 · 浮台与引桥",
+    "assetHash": "9d25ba875faa96c6cc1930f65b73f2b6ee0c1da741600d3fa56aff41b38a5ad1",
+    "material": {
+      "shading": "albedo"
+    },
+    "bounds": {
+      "min": [
+        -162.87193735935855,
+        -60.15166837159659,
+        106.15216947206493
+      ],
+      "max": [
+        -128.16861609468566,
+        -58.24857898939578,
+        152.84043474542813
+      ]
+    },
+    "props": {
+      "background": true,
+      "岸线": "https://www.openstreetmap.org/way/395113913",
+      "影像": "Map Data © Singapore Land Authority / OneMap",
+      "表面": "Granite Tile 04, Concrete Floor 02 and Metal Plate 02 · Poly Haven · CC0. Surface finish approximated from the aerial image."
+    }
+  },
+  {
+    "entityId": "bay.padang-playing-fields",
+    "kind": "structure",
+    "layer": "ext",
+    "regionId": "marina-bay-exterior",
+    "label": "政府大厦前大草场 · 南北球场",
+    "assetHash": "9f698cc4ee706cc8e3a2a700032bb726d601f8b3619dcfeeec4e00eebf0dc7d6",
+    "bounds": {
+      "min": [
+        560.2195923694571,
+        -60.31855428324724,
+        823.3970088992457
+      ],
+      "max": [
+        687.5046950438252,
+        -60.12941702759756,
+        1094.9406507013662
+      ]
+    },
+    "material": {
+      "shading": "albedo"
+    },
+    "props": {
+      "background": true,
+      "surfaceRole": "landscape",
+      "边界依据": "Map Data © Singapore Land Authority / OneMap, OrthoJPG",
+      "地图来源": "© OpenStreetMap contributors · ODbL",
+      "参考场地": "https://www.openstreetmap.org/way/21587770/history/10",
+      "材质素材": "Poly Haven Grass Ground、Granite Tile 04 · CC0",
+      "现场照片": [
+        "https://commons.wikimedia.org/wiki/File:Padang_and_Singapore_skyline.JPG",
+        "https://commons.wikimedia.org/wiki/File:Padang_singapore_skyline.JPG",
+        "https://commons.wikimedia.org/wiki/File:Schoolboy_rugby_at_the_Padang,_Singapore_-_20131026-03.jpg"
+      ],
+      "场地重建": "场界、球道和成片草色取自 OneMap 正射影像。树下草色由相邻日照草地估算。"
+    }
+  },
+  {
+    "entityId": "bay.artscience-promenade",
+    "kind": "structure",
+    "layer": "ext",
+    "regionId": "marina-bay-exterior",
+    "label": "艺术科学博物馆滨水廊架",
+    "assetHash": "bee6128ac6f07c867cebe5d7c338f4027229f2389475a94dbdfa6a73c2a513d2",
+    "bounds": {
+      "min": [
+        -352.5814532042327,
+        -60.30456849597076,
+        746.3439937106469
+      ],
+      "max": [
+        -166.48763108962407,
+        -57.20675292240973,
+        902.857795295504
+      ]
+    },
+    "material": {
+      "shading": "albedo"
+    },
+    "props": {
+      "background": true,
+      "平面依据": "Singapore Land Authority OneMap OrthoJPG",
+      "现场照片": [
+        "https://commons.wikimedia.org/wiki/File:Singapore_(SG),_ArtScience_Museum_--_2019_--_4544.jpg",
+        "https://commons.wikimedia.org/wiki/File:ArtScience_Museum_Birdview_from_Singapore_Flyer_20130209.JPG"
+      ],
+      "资料来源": "Layout interpreted from OneMap and OpenStreetMap contributors (ODbL). Granite Tile 04 by Poly Haven (CC0).",
+      "重建范围": "六段弧形廊架及棚下铺地。棚高取自地图标注，柱距和格栅尺寸据照片及正射图估读。",
+      "外装表面": "Poly Haven (CC0): blue_metal_plate."
+    }
+  },
+  {
+    "entityId": "bay.artscience-palm-court",
+    "kind": "structure",
+    "layer": "ext",
+    "regionId": "marina-bay-exterior",
+    "label": "艺术科学博物馆滨水棕榈广场",
+    "assetHash": "0f81d060ecfe4b0289a87c4258fbae5986ac175b1112dd157b88097b06778f6e",
+    "bounds": {
+      "min": [
+        -352.7371840387038,
+        -60.31789658855049,
+        884.2689661010089
+      ],
+      "max": [
+        -280.86929962162435,
+        -52.827864513519195,
+        901.1193179608437
+      ]
+    },
+    "material": {
+      "shading": "albedo"
+    },
+    "props": {
+      "background": true,
+      "surfaceRole": "landscape",
+      "平面依据": "Singapore Land Authority OneMap OrthoJPG",
+      "现场照片": [
+        "https://commons.wikimedia.org/wiki/File:Singapore_(SG),_ArtScience_Museum_--_2019_--_4544.jpg",
+        "https://commons.wikimedia.org/wiki/File:ArtScience_Museum_Birdview_from_Singapore_Flyer_20130209.JPG"
+      ],
+      "素材来源": "Royal palm meshes and textures adapted from 0 A.D., Wildfire Games (https://wildfiregames.com/), CC BY-SA 3.0 (https://creativecommons.org/licenses/by-sa/3.0/). Scaled, rotated, tinted and batched for the Sands waterfront.",
+      "重建范围": "树冠中心按正射影像定位。树高及冠幅按照片估读，复用王棕网格近似树形。"
+    }
+  },
+  {
+    "entityId": "bay.ns-square-construction-stand",
+    "label": "NS Square 施工期看台与吊装结构",
+    "layer": "ext",
+    "kind": "structure",
+    "regionId": "marina-bay-exterior",
+    "assetHash": "5e2f7ac8cb46183fb058a6c8ff9d40496ef0b4f1c2ae54b0901b344bfed27962",
+    "material": {
+      "shading": "albedo"
+    },
+    "props": {
+      "background": true,
+      "照片": "Actuall7, The Float@Marina Bay undergoing demolition, Sep 2026.jpg, CC BY 4.0. https://commons.wikimedia.org/wiki/File:The_Float@Marina_Bay_undergoing_demolition,_Sep_2026.jpg",
+      "图像日期": "2026-09-24",
+      "建模说明": "按照片可辨认的屋盖外沿、看台、吊臂与临时支撑建模。屋盖进深、开间与被遮挡面为估计。基于 2026 年 10 月的临水平台岸线。",
+      "三角形数": 20276,
+      "外装表面": "Poly Haven (CC0): concrete_wall_007, corrugated_iron_02, metal_plate_02."
+    },
+    "bounds": {
+      "min": [
+        -245.43224350114465,
+        -58.21028906463291,
+        1014.723433103085
+      ],
+      "max": [
+        -18.452123026277576,
+        34.22728754957639,
+        1109.86395350106
+      ]
+    }
+  },
+  {
+    "entityId": "bay.costa-rhu-and-passion-wave",
+    "label": "Costa Rhu 临水住宅群与百盛亲水天地",
+    "kind": "structure",
+    "layer": "ext",
+    "regionId": "marina-bay-exterior",
+    "assetHash": "321a9114b3b10420fa54b193f1181bcc71f8eb4cb4bb41c05069f2f1a623e2b7",
+    "material": {
+      "shading": "albedo"
+    },
+    "bounds": {
+      "min": [
+        -627.9092040416854,
+        -60.44930154147175,
+        2029.265156194988
+      ],
+      "max": [
+        -399.36737422999147,
+        12.610236763023218,
+        2340.243437105429
+      ]
+    },
+    "props": {
+      "background": true,
+      "测绘建筑": [
+        {
+          "名称": "COSTA RHU",
+          "编号": "SLA_BLDG2_b3e3be1f-a20f-4729-9000-c105329c55ab",
+          "高度": 63.434,
+          "分片": "5/20/2_3.b3dm"
+        },
+        {
+          "名称": "COSTA RHU",
+          "编号": "SLA_BLDG2_9e6010cc-9c01-4381-baac-6ac562c10ae6",
+          "高度": 72.168,
+          "分片": "5/20/2_3.b3dm"
+        },
+        {
+          "名称": "COSTA RHU",
+          "编号": "SLA_BLDG2_0047c335-91e0-4908-84ab-d7acdb4d5668",
+          "高度": 62.437,
+          "分片": "5/20/2_3.b3dm"
+        },
+        {
+          "名称": "COSTA RHU",
+          "编号": "SLA_BLDG2_579419ab-7b13-40c8-8dac-94c4271b2e25",
+          "高度": 73.058,
+          "分片": "5/20/3_3.b3dm"
+        },
+        {
+          "名称": "PASSION WAVE @ MARINA BAY",
+          "编号": "SLA_BLDG2_ba194c95-2a65-4b4b-b378-be87dd72e9a3",
+          "高度": 11.457,
+          "分片": "5/20/2_3.b3dm"
+        }
+      ],
+      "数据来源": "Map Data © Singapore Land Authority, OneMap. Archived simplified geometry from https://github.com/cheeaun/om3d/tree/ac451b84/optimized-tiles",
+      "立面影像": "Daniel Case，Costa Rhu, Singapore, from Downtown Core.jpg。取景裁切与颜色校正，CC BY-SA 4.0。https://commons.wikimedia.org/wiki/File:Costa_Rhu,_Singapore,_from_Downtown_Core.jpg https://creativecommons.org/licenses/by-sa/4.0/",
+      "材质说明": "按原始斜屋面和外墙法线分材质。住宅窗带由现场影像裁切，窗距、色调与亲水中心表面为估计。 依原楼栋间距和翼墙遮挡预计算漫射天光可见度，并按既有材质的粗糙度校正阳台窗带底色。",
+      "三角形数": 24196
+    }
+  },
+  {
+    "entityId": "bay.tanjong-rhu-residences",
+    "label": "丹戎禺住宅群 · Pebble Bay、Park Shore、Sanctuary Green 与 Water Place",
+    "kind": "structure",
+    "layer": "ext",
+    "regionId": "marina-bay-exterior",
+    "assetHash": "44727b7a1ddbf82ea3701b5c4eace108e4698126f04785e776422c2c0f97639e",
+    "material": {
+      "shading": "albedo"
+    },
+    "bounds": {
+      "min": [
+        -1147.2304084623331,
+        -60.66039345497627,
+        2287.669908161226
+      ],
+      "max": [
+        -763.7735264036442,
+        17.8553049188567,
+        2657.8280984354697
+      ]
+    },
+    "props": {
+      "background": true,
+      "测绘建筑": [
+        {
+          "名称": "WATER PLACE",
+          "编号": "SLA_BLDG2_daa8dd32-a3b4-4a64-84d5-e2a7e18f7f92",
+          "高度": 64.775,
+          "分片": "5/21/2_2.b3dm"
+        },
+        {
+          "名称": "WATER PLACE",
+          "编号": "SLA_BLDG2_9542beed-98e4-41a4-99b6-d7bc7d5da9ef",
+          "高度": 78.434,
+          "分片": "5/21/2_2.b3dm"
+        },
+        {
+          "名称": "WATER PLACE",
+          "编号": "SLA_BLDG2_309a5fd8-ed2a-4be8-83e3-68e8027b5ac5",
+          "高度": 54.787,
+          "分片": "5/21/3_2.b3dm"
+        },
+        {
+          "名称": "WATER PLACE",
+          "编号": "SLA_BLDG2_8ac6be05-43b2-431f-b761-62e3e227e15b",
+          "高度": 56.295,
+          "分片": "5/21/3_2.b3dm"
+        },
+        {
+          "名称": "PEBBLE BAY",
+          "编号": "SLA_BLDG2_9ec87663-0f65-4550-a1f5-96b414b0c781",
+          "高度": 42.149,
+          "分片": "5/21/3_2.b3dm"
+        },
+        {
+          "名称": "PARK SHORE",
+          "编号": "SLA_BLDG2_bd415414-8e31-4346-9bfa-c4fc16ef7e88",
+          "高度": 7.306,
+          "分片": "5/20/3_3.b3dm"
+        },
+        {
+          "名称": "SANCTUARY GREEN",
+          "编号": "SLA_BLDG2_ae71d632-4b24-4125-99a0-74c343b26952",
+          "高度": 46.371,
+          "分片": "5/20/3_3.b3dm"
+        },
+        {
+          "名称": "PARK SHORE",
+          "编号": "SLA_BLDG2_24d7e447-c5d2-428c-99d5-e46a4a49efbb",
+          "高度": 32.481,
+          "分片": "5/20/3_3.b3dm"
+        },
+        {
+          "名称": "PEBBLE BAY",
+          "编号": "SLA_BLDG2_bdef784c-019f-4fd7-89e6-2798571215ed",
+          "高度": 36.041,
+          "分片": "5/20/3_3.b3dm"
+        },
+        {
+          "名称": "PARK SHORE",
+          "编号": "SLA_BLDG2_47feb77e-88eb-47d7-9c20-78652f88928e",
+          "高度": 56.859,
+          "分片": "5/20/3_3.b3dm"
+        },
+        {
+          "名称": "SANCTUARY GREEN",
+          "编号": "SLA_BLDG2_b9dcc6bd-2c51-42b6-b20c-a77d71099d47",
+          "高度": 8.292,
+          "分片": "6/41/5_4.b3dm"
+        },
+        {
+          "名称": "SANCTUARY GREEN",
+          "编号": "SLA_BLDG2_11239c1b-b2af-4209-9dff-baa0187b45c0",
+          "高度": 46.995,
+          "分片": "6/41/5_4.b3dm"
+        },
+        {
+          "名称": "WATER PLACE",
+          "编号": "SLA_BLDG2_81c39a56-59e3-4486-99bd-818067fb1273",
+          "高度": 62.77,
+          "分片": "6/41/5_4.b3dm"
+        },
+        {
+          "名称": "SANCTUARY GREEN",
+          "编号": "SLA_BLDG2_9f7117ad-7f6f-4004-9824-1a47e9e27db1",
+          "高度": 58.412,
+          "分片": "6/41/5_4.b3dm"
+        },
+        {
+          "名称": "WATER PLACE",
+          "编号": "SLA_BLDG2_52c852a0-232c-4ba3-8c32-58d98966a318",
+          "高度": 54.859,
+          "分片": "6/41/5_4.b3dm"
+        },
+        {
+          "名称": "PARK SHORE",
+          "编号": "SLA_BLDG2_43e9deaf-908d-4d82-aa67-4cb229b187cf",
+          "高度": 33.192,
+          "分片": "6/41/5_4.b3dm"
+        },
+        {
+          "名称": "SANCTUARY GREEN",
+          "编号": "SLA_BLDG2_922ff31e-5fbe-49cb-8d9f-721da88d1403",
+          "高度": 72.792,
+          "分片": "6/41/5_4.b3dm"
+        },
+        {
+          "名称": "SANCTUARY GREEN",
+          "编号": "SLA_BLDG2_e16ffb4f-927e-4d7c-b4fc-dd215f9cc976",
+          "高度": 59.662,
+          "分片": "6/41/5_4.b3dm"
+        },
+        {
+          "名称": "PEBBLE BAY",
+          "编号": "SLA_BLDG2_1766e2ee-5be8-44ba-a517-633e9d6b0306",
+          "高度": 34.448,
+          "分片": "6/41/7_4.b3dm"
+        },
+        {
+          "名称": "PEBBLE BAY",
+          "编号": "SLA_BLDG2_f044209d-26e2-4fd8-a0b2-36995652a074",
+          "高度": 72.849,
+          "分片": "6/41/7_4.b3dm"
+        },
+        {
+          "名称": "PEBBLE BAY",
+          "编号": "SLA_BLDG2_68bd5f08-816b-41fd-a670-91743eb4c11c",
+          "高度": 64.435,
+          "分片": "6/41/7_4.b3dm"
+        },
+        {
+          "名称": "PEBBLE BAY",
+          "编号": "SLA_BLDG2_8d94b1de-7b59-49a3-ade0-dcc5670307ed",
+          "高度": 73.094,
+          "分片": "6/41/7_4.b3dm"
+        }
+      ],
+      "数据来源": "Map Data © Singapore Land Authority. https://github.com/cheeaun/om3d/tree/ac451b84/optimized-tiles",
+      "立面影像": [
+        "Erwin Soo, Pebble Bay, Tanjong Rhu (8166823267). Cropped, rectified and relit. CC BY 2.0. https://commons.wikimedia.org/wiki/File:Pebble_Bay,_Tanjong_Rhu_(8166823267).jpg https://creativecommons.org/licenses/by/2.0/",
+        "Robert Sim, Haze over Tanjong Rhu on Sept 14, 2026 - RSKY. Cropped, rectified and relit. CC BY-SA 4.0. https://commons.wikimedia.org/wiki/File:Haze_over_Tanjong_Rhu_on_Sept_14,_2026_-_RSKY.jpg https://creativecommons.org/licenses/by-sa/4.0/"
+      ],
+      "材质说明": "根据实拍推定窗墙节奏、侧墙颜色和屋面材料。按测绘楼间距与朝向估计遮蔽，按各组团庭院环境近似窗面倒影。",
+      "三角形数": 33714
+    }
+  },
+  {
+    "entityId": "bay.tanjong-rhu-waterway-residences",
+    "label": "丹戎禺水道住宅 · Casuarina Cove、Camelot 与 Tanjong Ria",
+    "kind": "structure",
+    "layer": "ext",
+    "regionId": "marina-bay-exterior",
+    "assetHash": "751c2ce9824b36674961bff32d30b40a30041eec9a3a697c7fc3899021ce8fcb",
+    "material": {
+      "shading": "albedo"
+    },
+    "bounds": {
+      "min": [
+        -1392.0935648070508,
+        -60.76527610488073,
+        2550.673452954666
+      ],
+      "max": [
+        -1154.080911184876,
+        16.631444362848537,
+        2791.5292685021514
+      ]
+    },
+    "props": {
+      "background": true,
+      "测绘建筑": [
+        {
+          "名称": "TANJONG RIA CONDOMINIUM",
+          "编号": "SLA_BLDG2_2e41e50d-8b9c-44f0-b6af-67bad4039125",
+          "高度": 6.605,
+          "分片": "5/21/3_2.b3dm"
+        },
+        {
+          "名称": "CAMELOT BY-THE-WATER",
+          "编号": "SLA_BLDG2_91d94ccb-57b9-475e-a590-80708c679227",
+          "高度": 5.437,
+          "分片": "5/21/3_2.b3dm"
+        },
+        {
+          "名称": "CASUARINA COVE",
+          "编号": "SLA_BLDG2_2de8ad4a-fab0-4066-b61b-103716c9276e",
+          "高度": 40.017,
+          "分片": "5/21/3_2.b3dm"
+        },
+        {
+          "名称": "CASUARINA COVE",
+          "编号": "SLA_BLDG2_b12a51d8-a9cc-4948-889e-5ed44021510b",
+          "高度": 62.606,
+          "分片": "5/21/3_2.b3dm"
+        },
+        {
+          "名称": "CASUARINA COVE",
+          "编号": "SLA_BLDG2_aeab21ca-9859-40fe-a39e-1dc74cff7f47",
+          "高度": 24.736,
+          "分片": "5/21/3_2.b3dm"
+        },
+        {
+          "名称": "CAMELOT BY-THE-WATER",
+          "编号": "SLA_BLDG2_b531bff0-8a2e-46a4-b897-bf9a9eb060fb",
+          "高度": 77.39,
+          "分片": "5/21/3_2.b3dm"
+        },
+        {
+          "名称": "CAMELOT BY-THE-WATER",
+          "编号": "SLA_BLDG2_b4f122ec-2bd8-4717-a042-66aff40f3730",
+          "高度": 57.137,
+          "分片": "5/21/3_2.b3dm"
+        },
+        {
+          "名称": "TANJONG RIA CONDOMINIUM",
+          "编号": "SLA_BLDG2_bc31abba-aad9-44a4-b067-33008970f626",
+          "高度": 73.785,
+          "分片": "5/21/3_2.b3dm"
+        }
+      ],
+      "数据来源": "Map Data © Singapore Land Authority. https://github.com/cheeaun/om3d/tree/ac451b84/optimized-tiles",
+      "立面影像": [
+        "Erwin Soo, Casuarina Cove, Tanjong Rhu (8157689712). Window spacing and recesses cropped and relit. CC BY 2.0. https://commons.wikimedia.org/wiki/File:Casuarina_Cove,_Tanjong_Rhu_(8157689712).jpg https://creativecommons.org/licenses/by/2.0/",
+        "Erwin Soo, Camelot by the Bay,Tanjong Rhu (8148366160). Window spacing and recesses cropped and relit. CC BY 2.0. https://commons.wikimedia.org/wiki/File:Camelot_by_the_Bay,Tanjong_Rhu_(8148366160).jpg https://creativecommons.org/licenses/by/2.0/",
+        "Robert Sim, Haze over Tanjong Rhu on Sept 14, 2026 - RSKY. Rectified, cropped and relit. CC BY-SA 4.0. https://commons.wikimedia.org/wiki/File:Haze_over_Tanjong_Rhu_on_Sept_14,_2026_-_RSKY.jpg https://creativecommons.org/licenses/by-sa/4.0/"
+      ],
+      "材质说明": "按 OneMap 测绘屋面、退台和短翼设置墙与斜屋顶。Casuarina Cove 与 Camelot 的暗窗取自现场夜景中的未点灯窗，日间底色与第三组住宅窗带参考同街区日景。楼间遮蔽与三层环境反射按各组团估算。",
+      "三角形数": 16100
+    }
+  },
+  {
+    "entityId": "bay.marina-centre-carriageways",
+    "kind": "structure",
+    "layer": "ext",
+    "regionId": "marina-bay-exterior",
+    "label": "滨海中心 · 莱佛士林荫道与淡马锡道",
+    "assetHash": "eebd34b3e0c303ce2c950a959d0bdcf339d7c225072737ab34f88c789a1b8ad8",
+    "material": {
+      "shading": "albedo"
+    },
+    "bounds": {
+      "min": [
+        -403.8271034701403,
+        -60.51597781686792,
+        1063.1151121883613
+      ],
+      "max": [
+        87.05789431952049,
+        -51.446034616199654,
+        1861.4034673958608
+      ]
+    },
+    "props": {
+      "background": true,
+      "surfaceRole": "landscape",
+      "版权": "Roads © OpenStreetMap contributors (ODbL). Map Data © Singapore Land Authority / OneMap. Asphalt 01, Concrete Floor 02, Granite Tile 04 and Leafy Grass by Poly Haven (CC0).",
+      "高架道路": "OSM 中心线与车道数，桥面高程、断面尺寸及墩位为视觉估值。",
+      "路旁地面": "按正射影像描绘绿地和铺装。石板尺寸、路缘高度、草色为估值。",
+      "道路材质": "扫描沥青与路面涂料。车道数和道路线形取自 OSM，路宽、标线及磨耗为视觉近似。"
+    }
+  },
+  {
+    "entityId": "bay.straits-boulevard",
+    "label": "海峡大道与沿线地面",
+    "kind": "structure",
+    "layer": "ext",
+    "regionId": "marina-bay-exterior",
+    "assetHash": "e11d3de45219b3fc0af4efb42cc8b6df8866e812f4cfbef24d332dde80b3648a",
+    "material": {
+      "shading": "albedo"
+    },
+    "bounds": {
+      "min": [
+        -410.1558859252894,
+        -60.3006687028579,
+        -827.4360448535317
+      ],
+      "max": [
+        248.87770383763947,
+        -59.74803942181018,
+        -619.2476440185437
+      ]
+    },
+    "props": {
+      "background": true,
+      "surfaceRole": "landscape",
+      "版权": "Roads © OpenStreetMap contributors (ODbL). Terrain reference © Singapore Land Authority / OneMap. Asphalt 01, Granite Tile 04, Dirt Aerial 02 and Sandy Gravel 02 by Poly Haven (CC0).",
+      "依据": "OSM 车行道及步道中心线、车道数与 OneMap 航片裸土范围。地表起伏、铺装宽度和路缘高度为视觉估值。"
+    }
+  },
+  {
+    "entityId": "bay.marina-promenade-park-ground",
+    "label": "滨海步道 · 河岸草地与混凝土慢行道",
+    "kind": "structure",
+    "layer": "ext",
+    "regionId": "marina-bay-exterior",
+    "bounds": {
+      "min": [
+        -342.7530846451835,
+        -60.803913112670294,
+        1890.1689609271693
+      ],
+      "max": [
+        -59.416446153808536,
+        -60.125018889906315,
+        2764.0919211835776
+      ]
+    },
+    "assetHash": "712c79d6d6f1d3f1a18bc784089fd14e90ee1367d8b058f2c4993dbe0e3e2a08",
+    "material": {
+      "shading": "albedo"
+    },
+    "props": {
+      "background": true,
+      "surfaceRole": "landscape",
+      "版权": "OpenStreetMap contributors (ODbL). Land-cover survey derived from OneMap orthophotography, Singapore Land Authority. Leafy Grass, concrete and Gravel Ground 01 scans by Poly Haven (CC0).",
+      "依据": "OSM 公园边界与步道中心线、OneMap z18 影像的植被和陆岸边界。临水作业地、碎石与草坡取自 OneMap z19 航片，岸坡高度、地表磨损与路面宽度为视觉估值。"
+    }
+  },
+  {
+    "entityId": "bay.marina-centre-worksite",
+    "label": "滨海中心 · 淡马锡道高架旁场地",
+    "kind": "structure",
+    "layer": "ext",
+    "regionId": "marina-bay-exterior",
+    "assetHash": "0a42e8b1ef305f0c3eb25f1f9b640a83a7e553f64d86a3823d9a943b81be379c",
+    "bounds": {
+      "min": [
+        -213.80720194772476,
+        -60.4506384141279,
+        1612.1522652349388
+      ],
+      "max": [
+        -7.9765181321309475,
+        -60.22811603040801,
+        1775.273055521936
+      ]
+    },
+    "material": {
+      "shading": "albedo"
+    },
+    "props": {
+      "background": true,
+      "surfaceRole": "landscape",
+      "版权": "Terrain interpretation © Singapore Land Authority / OneMap. Dirt Aerial 02 and Gravel Floor 02 by Poly Haven (CC0).",
+      "依据": "OneMap 航片内的裸土与压实通道。材质分界、色泽及地形起伏为估值。"
+    }
+  },
+  {
+    "entityId": "bay.south-service-court",
+    "label": "滨海南岸 · 作业场地与进场路",
+    "kind": "structure",
+    "layer": "ext",
+    "regionId": "marina-bay-exterior",
+    "assetHash": "40615d080e0670cf0dcc8c7ae401e66bc7ebf39e26a2ebd06e385283531b30d7",
+    "bounds": {
+      "min": [
+        122.22211204947688,
+        -60.35301168203292,
+        -1432.7285478239467
+      ],
+      "max": [
+        378.0186677897199,
+        -60.284121434136914,
+        -1105.2619807354865
+      ]
+    },
+    "material": {
+      "shading": "albedo"
+    },
+    "props": {
+      "background": true,
+      "surfaceRole": "landscape",
+      "版权": "Ground outlines and colour samples © Singapore Land Authority / OneMap. Concrete Floor 02 and Asphalt 01 by Poly Haven (CC0).",
+      "依据": "OneMap 航片可辨认的场地边界、路面和标线走向。表面标高、涂装宽度和磨损为视觉估值。"
+    }
+  },
+  {
+    "entityId": "bay.raffles-city-elevations",
+    "kind": "structure",
+    "layer": "ext",
+    "regionId": "marina-bay-exterior",
+    "label": "来福士城 · 酒店、办公楼与裙楼",
+    "assetHash": "1d11f7442387281b69926efda6267630c29c256d23fcf047f54755b65ce0a040",
+    "bounds": {
+      "min": [
+        647.3880540161341,
+        -60.46401553985643,
+        1232.2970450191303
+      ],
+      "max": [
+        822.3462348972781,
+        165.5817848031046,
+        1406.174972512202
+      ]
+    },
+    "material": {
+      "shading": "albedo"
+    },
+    "props": {
+      "background": true,
+      "参考照片": "https://commons.wikimedia.org/wiki/File:Swiss%C3%B4tel_The_Stamford,_Singapur,_2023-08-18,_DD_18.jpg",
+      "版权": "Footprints © OpenStreetMap contributors, ODbL. Deck layout and colours: Map Data © Singapore Land Authority / OneMap. Roof surface grain: Poly Haven (CC0). Photograph by Diego Delso, 2023. https://commons.wikimedia.org/wiki/File:Swiss%C3%B4tel_The_Stamford,_Singapur,_2023-08-18,_DD_18.jpg. Rectified facade strips and model: CC BY-SA 4.0, https://creativecommons.org/licenses/by-sa/4.0/.",
+      "立面": "按地图轮廓和高度配准。背面和遮挡处依据同楼的可见开间估计。"
+    }
+  },
+  {
+    "entityId": "bay.beach-road-terrace-roofs",
+    "label": "美芝路 · 店屋上层与陶瓦坡顶",
+    "kind": "structure",
+    "layer": "ext",
+    "regionId": "marina-bay-exterior",
+    "assetHash": "155b834fdc3b70c2a1a4e70f3620cac48bcd1bf45f5878c6c9ac618d5cd92791",
+    "bounds": {
+      "min": [
+        214.50640596909847,
+        -55.859177163608166,
+        2353.4382677103085
+      ],
+      "max": [
+        442.9856009526912,
+        -43.51658777252936,
+        2609.9856034853146
+      ]
+    },
+    "material": {
+      "shading": "albedo"
+    },
+    "props": {
+      "background": true,
+      "版权": "Footprints © OpenStreetMap contributors (ODbL 1.0), via OpenFreeMap. Roof survey and 3D measurements © Singapore Land Authority / OneMap. Clay and plaster scans by Amal Kumar, Poly Haven (CC0). Adapted photo textures: Shophouses on Boat Quay, Singapore (2023)-L1003691 by Frank Schulenburg and Boat Quay in Singapore (Cropped) by Chensiyuan (CC BY-SA 4.0), SG-riverside-boat-quay by Balou46 (CC BY-SA 3.0). Adapted textures and model: https://creativecommons.org/licenses/by-sa/4.0/.",
+      "依据": "按建筑轮廓和 OneMap 航片重建陶瓦屋面。27 栋采用 OneMap 测绘模型估算檐高和脊高，其余采用估计坡高。窗面借用驳船码头同类店屋实拍，分户配色和楼层划分为近似。"
+    }
+  },
+  {
+    "entityId": "bay.kampong-glam-lanes",
+    "kind": "structure",
+    "layer": "ext",
+    "regionId": "marina-bay-exterior",
+    "assetHash": "a27b3829286e39bc0e744bcb69323db9b1bee91ce5ca03348c8c555af7a2d690",
+    "bounds": {
+      "min": [
+        151.4712938046825,
+        -60.73595935486506,
+        2317.65686929982
+      ],
+      "max": [
+        455.87911411066005,
+        -60.628112995378764,
+        2580.5742117913883
+      ]
+    },
+    "label": "甘榜格南 · 店屋巷道与石铺步道",
+    "material": {
+      "shading": "albedo"
+    },
+    "props": {
+      "background": true,
+      "surfaceRole": "landscape",
+      "版权": "Paths © OpenStreetMap contributors (ODbL). Aerial interpretation © Singapore Land Authority / OneMap. Concrete Floor 02 and Granite Tile 04 by Poly Haven (CC0).",
+      "依据": "路面类型来自 OSM，道路宽度和材质冷暖按 OneMap 航片估计。"
+    }
+  },
+  {
+    "entityId": "bay.beach-road-carriageways",
+    "kind": "structure",
+    "layer": "ext",
+    "regionId": "marina-bay-exterior",
+    "assetHash": "e11fc1651a02e379805fe97be3a0aa582045714e4aa13caefcae5bbf4556e59b",
+    "bounds": {
+      "min": [
+        162.0738883292752,
+        -60.72695256760364,
+        2316.6733107878404
+      ],
+      "max": [
+        349.0981108973293,
+        -60.64840020678336,
+        2537.618090981363
+      ]
+    },
+    "label": "美芝路 · 店屋沿街车道",
+    "material": {
+      "shading": "albedo"
+    },
+    "props": {
+      "background": true,
+      "surfaceRole": "landscape",
+      "版权": "Roads © OpenStreetMap contributors (ODbL). Map Data © Singapore Land Authority / OneMap. Asphalt 01 by Poly Haven (CC0).",
+      "道路材质": "中心线与车道数取自 OSM。沥青色调参考 OneMap 航片，路宽与标线间距为估值。"
+    }
+  },
+  {
+    "entityId": "bay.esplanade-park-lateral-branches",
+    "label": "滨海公园 · 树冠侧枝",
+    "kind": "structure",
+    "regionId": "marina-bay-exterior",
+    "layer": "ext",
+    "assetHash": "1c299f48eff00a873e38f4bf8d74060fba6acec805dad1c41829b9f14728016a",
+    "bounds": {
+      "min": [
+        508.31182264059515,
+        -59.44496374344735,
+        670.9001837084296
+      ],
+      "max": [
+        582.8726673944367,
+        -49.4507377327246,
+        1160.0047212558236
+      ]
+    },
+    "material": {
+      "shading": "albedo"
+    },
+    "props": {
+      "background": true,
+      "surfaceRole": "landscape",
+      "树形素材": "Poly Haven · Jacaranda Tree · CC0。按园区树位、冠幅和朝向配准原扫描的侧枝。"
+    }
+  },
+  {
+    "entityId": "bay.esplanade-drive-lateral-branches",
+    "label": "滨海大道 · 树冠侧枝",
+    "kind": "structure",
+    "regionId": "marina-bay-exterior",
+    "layer": "ext",
+    "assetHash": "10de1803a29812a2a846841c6dff8f515892ec82bc49e128fe31d601a13f088e",
+    "bounds": {
+      "min": [
+        438.32266878023944,
+        -58.87890853815904,
+        835.308064994676
+      ],
+      "max": [
+        517.6845645337017,
+        -49.00585364909847,
+        1110.0915790919344
+      ]
+    },
+    "material": {
+      "shading": "albedo"
+    },
+    "props": {
+      "background": true,
+      "surfaceRole": "landscape",
+      "树形素材": "Poly Haven · Jacaranda Tree · CC0。按园区树位、冠幅和朝向配准原扫描的侧枝。"
+    }
+  }
+]

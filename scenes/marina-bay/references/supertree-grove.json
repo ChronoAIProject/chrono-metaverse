@@ -1,0 +1,364 @@
+{
+  "sources": [
+    "Singapore Land Authority · OneMap 3D, https://www.onemap.gov.sg/3d",
+    "Dragonfly Lake, Allie Caulfield, CC BY 2.0, https://commons.wikimedia.org/?curid=20457961",
+    "Supertree Grove from Dragonfly Lake, Dietmar Rabich, CC BY-SA 4.0, https://commons.wikimedia.org/?curid=85563664",
+    "Silver Garden crown structure, Ong Chi Hang, CC BY-SA 3.0, https://commons.wikimedia.org/wiki/File:Supertree_@_Silver_Garden_-_panoramio.jpg"
+  ],
+  "method": "Heights, upper crown areas and centres sampled from OneMap surfaces in the loaded garden. Coordinates below are in each source GLB. The open steelwork and platform supports approximate the silhouettes in two daylight photographs. Beam sections, branching and colour are estimates. For the three Silver Garden structures, measure the source envelope at the top four percent of height and check the retained central bowl and open outer frame against the ground photograph.",
+  "models": [
+    {
+      "entityId": "bay.ecc0e40b-014d-4a72-a9d1-c247f9e296be",
+      "source": "2585e5d76389101b54f905d1e32ed4efb17e0eeac0f5ba82240afc0fdcab6731",
+      "sourceOrigin": [
+        -913.21201,
+        -60.107054,
+        700.7685675
+      ],
+      "crowns": [
+        {
+          "centerXZ": [
+            0.034,
+            0.0473
+          ],
+          "groundY": -0.1499,
+          "height": 28.6,
+          "radius": 11.7536
+        }
+      ],
+      "daylight": {
+        "source": "ca073e498bc91b09cf61654c0b76e8cab2af012361ad2e2afa745494422493c6",
+        "output": "c12bb8f44948dfa8400c3f1ad6b9d9fab7fcb1088fb88831afc6ad4b658acbe5"
+      }
+    },
+    {
+      "entityId": "bay.bc15bec1-ed14-4cd8-a17f-23375c597dda",
+      "source": "942a9237182c94aa1e1714cd3e268e4676171a934efeaaef798b20ec758602d1",
+      "sourceOrigin": [
+        -862.77168,
+        -60.095825,
+        662.7601345
+      ],
+      "crowns": [
+        {
+          "centerXZ": [
+            0.0155,
+            0.0101
+          ],
+          "groundY": -0.1612,
+          "height": 30.3,
+          "radius": 14.273
+        }
+      ],
+      "daylight": {
+        "source": "4d6bbbf72b3bf57f8acf7d562b4fdb8057cfd1b695db64e62d9449dc545342cd",
+        "output": "c21d41f62b012ae08e1d9e55b8110c89141c8295924359a7b0d7c51322bc3145"
+      }
+    },
+    {
+      "entityId": "bay.ffbe29d2-b8a6-48e8-be30-d3ee89588ef5",
+      "source": "0cd4d07759b56fb2991928c2fff8184e2dabd872c49dfa86ee2047394bbd8421",
+      "sourceOrigin": [
+        -883.8008145,
+        -60.101503,
+        621.055873
+      ],
+      "crowns": [
+        {
+          "centerXZ": [
+            -13.7117,
+            46.9806
+          ],
+          "groundY": -0.1555,
+          "height": 43.4,
+          "radius": 19.9551
+        },
+        {
+          "centerXZ": [
+            -4.637,
+            -46.9259
+          ],
+          "groundY": -0.1555,
+          "height": 43.2,
+          "radius": 20.0029
+        }
+      ],
+      "daylight": {
+        "source": "9ff584d49b88a9f3e11e5efe7859feab0489c66ee8650819acb1a738a76008f3",
+        "output": "5143931ca969a24e798ea243ae0c7af0d69c9a487cdd981e3f030522dfdab554"
+      }
+    },
+    {
+      "entityId": "bay.d41cd196-b863-4ada-9f13-f7af3e71ac48",
+      "source": "2c910011fac0c88e39b810e0508fa84fa7e7d3bdc2c892808b89922b9d3bb360",
+      "sourceOrigin": [
+        -845.33312,
+        -60.090488,
+        632.8815905
+      ],
+      "crowns": [
+        {
+          "centerXZ": [
+            -0.048,
+            -0.0974
+          ],
+          "groundY": -0.1665,
+          "height": 37.3,
+          "radius": 17.7069
+        }
+      ],
+      "daylight": {
+        "source": "1969ad57a326186df505c5e48325da6e419021400a33b8d204c29712c178b962",
+        "output": "034d972ef67256d746d83fb590da838d8050d356d1d69d87d2aa6d995f327705"
+      }
+    },
+    {
+      "entityId": "bay.7eb7920b-123e-4e59-996e-e523a19f2f8d",
+      "source": "ee4cf61e98ae7cdb6567fd38854f6988e85f2270190293919dfee2c3828e0866",
+      "sourceOrigin": [
+        -930.9709815,
+        -60.106172,
+        669.2500385
+      ],
+      "crowns": [
+        {
+          "centerXZ": [
+            -0.0091,
+            0.0195
+          ],
+          "groundY": -0.1508,
+          "height": 28.6,
+          "radius": 11.7129
+        }
+      ],
+      "daylight": {
+        "source": "3be04419007be89b5051927b96b01c28ed56ba26a1c2c28dc81650bc9194ea31",
+        "output": "38ad19c012404e55d757827e9346a5dbe94e10f184fe74f8c51c1991798c0448"
+      }
+    },
+    {
+      "entityId": "bay.00a3960e-522e-400b-b175-bce54c6b68f6",
+      "source": "d1b0253c644b379e59aacaff0f150792920b8a73ddedd2fa226372dfab8262c5",
+      "sourceOrigin": [
+        -890.689838,
+        -60.095702,
+        619.661112
+      ],
+      "crowns": [
+        {
+          "centerXZ": [
+            -0.1038,
+            -0.0059
+          ],
+          "groundY": -0.1613,
+          "height": 51.3,
+          "radius": 23.8232
+        }
+      ],
+      "daylight": {
+        "source": "078ecbd64a449e2fbbe2b97c0598385dfcf8eefcd8d834387358ddc1410f64b3",
+        "output": "caa988f2df8d1c334853617ff684ddd914f1fbff49e460811ecda72d8bb32f8f"
+      }
+    },
+    {
+      "entityId": "bay.1de5c998-4118-40ff-b422-7de444fd1bbd",
+      "source": "0919a09af29178766ba3833a8841e4e320d66bbedf142f2324e6abe511a20153",
+      "sourceOrigin": [
+        -925.078785,
+        -60.102508,
+        642.757222
+      ],
+      "crowns": [
+        {
+          "centerXZ": [
+            -0.0703,
+            0.0451
+          ],
+          "groundY": -0.1545,
+          "height": 26.6,
+          "radius": 11.915
+        }
+      ],
+      "daylight": {
+        "source": "fdac991b6faf33da8903913197928e61b45e5ef528be70c7cd6e31e21f2121c9",
+        "output": "3ada2b0c34e8f3771fe37dbf924810301ed7e1186bd8498575e23772c2eb95ba"
+      }
+    },
+    {
+      "entityId": "bay.6feb4352-6165-451e-bd2b-0e8e13c35dbc",
+      "source": "ac40259d366a188ebe1a0e92fd080cb3c420147ff09713f466ff10b9d2410f89",
+      "sourceOrigin": [
+        -848.376625,
+        -60.08736,
+        598.6966555
+      ],
+      "crowns": [
+        {
+          "centerXZ": [
+            -0.0088,
+            0.0079
+          ],
+          "groundY": -0.1696,
+          "height": 30.6,
+          "radius": 14.3064
+        }
+      ],
+      "daylight": {
+        "source": "e8a69c8af78522a9dffa0cc9bb1f820c8fd2eb3610c0f69295cdf5443d7dd500",
+        "output": "df5b74228614e1d5a998063ada966ac8f8020bde92a7ba653d313ea6137fa1f6"
+      }
+    },
+    {
+      "entityId": "bay.676ed1c5-a36c-4795-a55e-2e8d6be79904",
+      "source": "3ed614788052bad21df8b331e3c5ff913c6ff4189cfe2e1ad4d2c9669b46d004",
+      "sourceOrigin": [
+        -946.598948,
+        -60.103664,
+        623.275032
+      ],
+      "crowns": [
+        {
+          "centerXZ": [
+            -0.0129,
+            0.0267
+          ],
+          "groundY": -0.1533,
+          "height": 25.8,
+          "radius": 11.9283
+        }
+      ],
+      "daylight": {
+        "source": "7ae323a178a1b2ab8125b0be909f7b2ca6a60285d11833e7b4f6895d2ebd0cd2",
+        "output": "0192d39ea234641e18351f7e3999aa7785f117a4c6ecdc0939549f530431faf1"
+      }
+    },
+    {
+      "entityId": "bay.7fa4ed5a-1b57-4249-98fa-6849e0660c9e",
+      "source": "103a6f2428a2043818d2880cb88588550c1ecd8d4b2793ff7dc83676e89a2e3c",
+      "sourceOrigin": [
+        -923.451583,
+        -60.097876,
+        598.521539
+      ],
+      "crowns": [
+        {
+          "centerXZ": [
+            0.0012,
+            -0.0418
+          ],
+          "groundY": -0.1591,
+          "height": 30.2,
+          "radius": 14.2841
+        }
+      ],
+      "daylight": {
+        "source": "8a6d59cb7c796f38f2b0c8224f934ce6bb7c1a5ff4c028ef4728ceefc9e42334",
+        "output": "05ef37edcab4d67f574f746c72e72b3d10213f07923e170c39ca1fa649031235"
+      }
+    },
+    {
+      "entityId": "bay.1816b1cf-b933-4684-b386-c4bba9f0e755",
+      "source": "a1c24fe5ed0ea5906548f4ceb9b7d25c5189c2f38c989abbd9cf6dfaae5ec81c",
+      "sourceOrigin": [
+        -892.2662715,
+        -60.088014,
+        540.8900245
+      ],
+      "crowns": [
+        {
+          "centerXZ": [
+            0.0067,
+            0.019
+          ],
+          "groundY": -0.169,
+          "height": 25.9,
+          "radius": 11.9016
+        }
+      ],
+      "daylight": {
+        "source": "7269f71d5f18143c42aaa856d1e74a4ce35d46422886d72a129fe33d2281e511",
+        "output": "429a865e86667743e26d0468c7998d8f82cbc2824c8514d9a825e599914a48a4"
+      }
+    },
+    {
+      "entityId": "bay.0e72bf1d-f57f-4f7c-a8e5-889ea40c3d1d",
+      "source": "3a444fb4d83d32a50593696587e4f3ca94e9406a5609795ccba7ff3a6064d79f",
+      "sourceOrigin": [
+        -759.635174,
+        -60.101961,
+        824.221284
+      ],
+      "crowns": [
+        {
+          "groundY": 0.0,
+          "centerXZ": [
+            0.0,
+            0.0
+          ],
+          "height": 31.037508010864258,
+          "radius": 14.191486566624505
+        }
+      ],
+      "daylight": {
+        "source": "2733f2d97fdecb215a19933e73037b85d859a9447752d9d5cec617e37769af23",
+        "output": "73a869374703f80385de6a9223c3355752aaf20d66a89c9352e00a435f4877ff"
+      }
+    },
+    {
+      "entityId": "bay.95b3d78c-231c-42d9-ae58-088a3e8657df",
+      "source": "027c8a1be75cefdda2b2d36ed9ba7070f00840019640b8a849b3d38b99051c83",
+      "sourceOrigin": [
+        -743.3991484999999,
+        -60.102687,
+        844.155918
+      ],
+      "crowns": [
+        {
+          "groundY": 0.0,
+          "centerXZ": [
+            0.0,
+            0.0
+          ],
+          "height": 26.177581787109375,
+          "radius": 11.990164364179115
+        }
+      ],
+      "daylight": {
+        "source": "ed1ecb6140fc4fb20be0df180e0781adf76342f55d61176b2026956e02f29148",
+        "output": "666e521e9c4fdd19e27abcc3686541fb171706d72b42d7720d1dde27a5b8dfc0"
+      }
+    },
+    {
+      "entityId": "bay.cbe3a2d7-8dcc-4a99-80dc-02b0d97588cb",
+      "source": "6eeede6d305623307d49a0588b0b19a7cd160c019ae6bf4e84e32d3a729fe97e",
+      "sourceOrigin": [
+        -722.748524,
+        -60.098517,
+        830.513462
+      ],
+      "crowns": [
+        {
+          "groundY": 0.0,
+          "centerXZ": [
+            0.0,
+            0.0
+          ],
+          "height": 31.69746971130371,
+          "radius": 14.200500938660083
+        }
+      ],
+      "daylight": {
+        "source": "05244ffbc75503362f810f46e1421e920c8d321f2be376cdb3d7153be689c1d7",
+        "output": "55f37e92a8a27762345ae2af9fd4b5d17e91dd2224cba4147792da43f23a4c4d"
+      }
+    }
+  ],
+  "daylightReferences": [
+    "https://commons.wikimedia.org/?curid=121317196",
+    "https://commons.wikimedia.org/?curid=85567180",
+    "https://commons.wikimedia.org/?curid=124097740",
+    "https://commons.wikimedia.org/?curid=20457961",
+    "https://commons.wikimedia.org/?curid=20457987"
+  ],
+  "daylightMethod": "Compare shafts, decks and open painted frames relative to the sky in three roof views and two views from the same lakeside photo series. Use the shaft and frame neighbourhoods, including the background visible between rods. Apply up to one stop to surveyed verticals and one stop to linear steel vertex colours."
+}

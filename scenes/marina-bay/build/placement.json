@@ -1,0 +1,379 @@
+{
+  "yaw": -6.545413288235196,
+  "translation": [
+    4.042260893679291,
+    0.0,
+    1.6059662806073796
+  ],
+  "headingDegrees": 18.454586711764804,
+  "officeFloor": 14,
+  "officeHeightMeters": 60.0,
+  "note": "按临滨海湾外墙及现有玻璃朝向配准，办公室位于楼体内。单元沿外墙的位置和楼层绝对标高仍待现场核准。",
+  "sectionPolygon": [
+    [
+      -14.598723767470428,
+      15.111448692786555
+    ],
+    [
+      -13.534972672855787,
+      -22.74258307117891
+    ],
+    [
+      -6.225547357341892,
+      -32.594976300812235
+    ],
+    [
+      -2.649377239273023,
+      -35.97656801755322
+    ],
+    [
+      -0.9550147607031176,
+      -35.95734113755559
+    ],
+    [
+      9.072199912254456,
+      -35.84352006646439
+    ],
+    [
+      38.06482653894732,
+      -35.29213640223429
+    ],
+    [
+      37.770956099912425,
+      -23.403754252367914
+    ],
+    [
+      36.896983810716904,
+      11.95172450477266
+    ],
+    [
+      26.0987381089802,
+      16.169970273789062
+    ],
+    [
+      4.566520964294595,
+      15.610330049977927
+    ],
+    [
+      -10.643836163245446,
+      15.214712167682594
+    ]
+  ],
+  "officeContained": true,
+  "minimumFacadeClearanceMeters": 0.12012601262662415,
+  "hostEntities": [
+    {
+      "entityId": "bay.tower1-below-office",
+      "layer": "ext",
+      "kind": "object",
+      "label": "MBFC Tower 1 · 十四层以下楼体（剖面）",
+      "regionId": "marina-bay-exterior",
+      "assetHash": "a21bd698e13626db3c15ef8c5d214fc2fb0ebded2f19caaf150f6c63eaffd657",
+      "bounds": {
+        "min": [
+          -20.402247,
+          -60.0,
+          -43.646572
+        ],
+        "max": [
+          42.572886,
+          -0.13,
+          16.343062
+        ]
+      },
+      "props": {
+        "数据来源": "OneMap 三维地图 · 新加坡土地管理局 SLA",
+        "来源地址": "https://www.onemap.gov.sg/3d",
+        "版权": "Map Data © 2026 SLA",
+        "官方建筑编号": "SLA_BLDG2_481e89dc-0dd1-4b88-8f8b-80303d6842a2",
+        "原始分片": "7/77/7_0.b3dm",
+        "数据创建日期": "2025-06-08",
+        "官方测量高度（米）": 185.782,
+        "三角形数": 1152,
+        "处理说明": "保留办公室以下的官方楼体，上方剖开以查看室内",
+        "background": true,
+        "landmark": {
+          "label": "ChronoAI · 14层办公室",
+          "position": [
+            5.75,
+            1.4,
+            15.7209848659808
+          ],
+          "minDistance": 80,
+          "focusBounds": {
+            "min": [
+              0.1999,
+              -0.0531,
+              -0.0269
+            ],
+            "max": [
+              11.3001,
+              2.8031,
+              15.4088
+            ]
+          }
+        },
+        "幕墙日间反射": "原测绘外墙按表面朝向区分玻璃、楼顶与底座。窗面使用跨湾实拍估计的底色，并按世界高度采样来自对岸和金融区的局部环境光。"
+      },
+      "material": {
+        "shading": "albedo"
+      }
+    },
+    {
+      "entityId": "bay.tower1-above-office",
+      "layer": "ext",
+      "kind": "object",
+      "label": "MBFC Tower 1 · 完整楼体上部",
+      "regionId": "marina-bay-exterior",
+      "assetHash": "cecc0ec70a9cbcb0afd4616e3d828ada77d4892660851601b91d3013acbcc0a1",
+      "bounds": {
+        "min": [
+          -14.597709,
+          3.21,
+          -35.969591
+        ],
+        "max": [
+          38.060906,
+          125.78154,
+          16.163776
+        ]
+      },
+      "props": {
+        "数据来源": "OneMap 三维地图 · 新加坡土地管理局 SLA",
+        "来源地址": "https://www.onemap.gov.sg/3d",
+        "版权": "Map Data © 2026 SLA",
+        "官方建筑编号": "SLA_BLDG2_481e89dc-0dd1-4b88-8f8b-80303d6842a2",
+        "原始分片": "7/77/7_0.b3dm",
+        "数据创建日期": "2025-06-08",
+        "官方测量高度（米）": 185.782,
+        "三角形数": 116,
+        "backgroundView": {
+          "focus": [
+            5.75,
+            1.375,
+            7.69095
+          ],
+          "minDistance": 80
+        },
+        "处理说明": "远看时显示所在楼层以上的完整官方楼体",
+        "background": true,
+        "幕墙日间反射": "原测绘外墙按表面朝向区分玻璃、楼顶与底座。窗面使用跨湾实拍估计的底色，并按世界高度采样来自对岸和金融区的局部环境光。"
+      },
+      "material": {
+        "shading": "albedo"
+      }
+    },
+    {
+      "entityId": "bay.tower1-office-facade-west",
+      "layer": "ext",
+      "kind": "object",
+      "label": "MBFC Tower 1 · 十四层外墙",
+      "regionId": "marina-bay-exterior",
+      "assetHash": "673f68d059ecbf3c5edc36855efdbd3c973fe31397bfc69d6d7197aa7732631f",
+      "bounds": {
+        "min": [
+          -14.59958,
+          -0.13,
+          -35.982471
+        ],
+        "max": [
+          -0.12,
+          3.21,
+          15.491644
+        ]
+      },
+      "props": {
+        "数据来源": "OneMap 三维地图 · 新加坡土地管理局 SLA",
+        "来源地址": "https://www.onemap.gov.sg/3d",
+        "版权": "Map Data © 2026 SLA",
+        "官方建筑编号": "SLA_BLDG2_481e89dc-0dd1-4b88-8f8b-80303d6842a2",
+        "原始分片": "7/77/7_0.b3dm",
+        "数据创建日期": "2025-06-08",
+        "官方测量高度（米）": 185.782,
+        "三角形数": 84,
+        "backgroundView": {
+          "focus": [
+            5.75,
+            1.375,
+            7.69095
+          ],
+          "minDistance": 80
+        },
+        "background": true,
+        "幕墙日间反射": "原测绘外墙按表面朝向区分玻璃、楼顶与底座。窗面使用跨湾实拍估计的底色，并按世界高度采样来自对岸和金融区的局部环境光。"
+      },
+      "material": {
+        "shading": "albedo"
+      }
+    },
+    {
+      "entityId": "bay.tower1-office-facade-east",
+      "layer": "ext",
+      "kind": "object",
+      "label": "MBFC Tower 1 · 十四层外墙",
+      "regionId": "marina-bay-exterior",
+      "assetHash": "18f44ea602afda0b6f43f4ba6855e17dcec52b2cc9ec38be6726b3a7b4d9c9a8",
+      "bounds": {
+        "min": [
+          11.62,
+          -0.13,
+          -35.796931
+        ],
+        "max": [
+          38.068141,
+          3.21,
+          16.175207
+        ]
+      },
+      "props": {
+        "数据来源": "OneMap 三维地图 · 新加坡土地管理局 SLA",
+        "来源地址": "https://www.onemap.gov.sg/3d",
+        "版权": "Map Data © 2026 SLA",
+        "官方建筑编号": "SLA_BLDG2_481e89dc-0dd1-4b88-8f8b-80303d6842a2",
+        "原始分片": "7/77/7_0.b3dm",
+        "数据创建日期": "2025-06-08",
+        "官方测量高度（米）": 185.782,
+        "三角形数": 58,
+        "backgroundView": {
+          "focus": [
+            5.75,
+            1.375,
+            7.69095
+          ],
+          "minDistance": 80
+        },
+        "background": true,
+        "幕墙日间反射": "原测绘外墙按表面朝向区分玻璃、楼顶与底座。窗面使用跨湾实拍估计的底色，并按世界高度采样来自对岸和金融区的局部环境光。"
+      },
+      "material": {
+        "shading": "albedo"
+      }
+    },
+    {
+      "entityId": "bay.tower1-office-facade-north",
+      "layer": "ext",
+      "kind": "object",
+      "label": "MBFC Tower 1 · 十四层外墙",
+      "regionId": "marina-bay-exterior",
+      "assetHash": "10a3512ed10fcba649c731bcf2acd7612d8330f318e4973168872a21486bef3d",
+      "bounds": {
+        "min": [
+          -0.12,
+          -0.13,
+          -35.952811
+        ],
+        "max": [
+          11.62,
+          3.21,
+          -35.792869
+        ]
+      },
+      "props": {
+        "数据来源": "OneMap 三维地图 · 新加坡土地管理局 SLA",
+        "来源地址": "https://www.onemap.gov.sg/3d",
+        "版权": "Map Data © 2026 SLA",
+        "官方建筑编号": "SLA_BLDG2_481e89dc-0dd1-4b88-8f8b-80303d6842a2",
+        "原始分片": "7/77/7_0.b3dm",
+        "数据创建日期": "2025-06-08",
+        "官方测量高度（米）": 185.782,
+        "三角形数": 14,
+        "backgroundView": {
+          "focus": [
+            5.75,
+            1.375,
+            7.69095
+          ],
+          "minDistance": 80
+        },
+        "background": true,
+        "幕墙日间反射": "原测绘外墙按表面朝向区分玻璃、楼顶与底座。窗面使用跨湾实拍估计的底色，并按世界高度采样来自对岸和金融区的局部环境光。"
+      },
+      "material": {
+        "shading": "albedo"
+      }
+    },
+    {
+      "entityId": "bay.tower1-office-facade-south",
+      "layer": "ext",
+      "kind": "object",
+      "label": "MBFC Tower 1 · 十四层外墙",
+      "regionId": "marina-bay-exterior",
+      "assetHash": "d63428487eb3c5d689f8f293be47c09e738cb5d5f9b782c744553136cf0d7e4c",
+      "bounds": {
+        "min": [
+          4.830842,
+          -0.13,
+          15.62
+        ],
+        "max": [
+          11.62,
+          3.21,
+          15.796584
+        ]
+      },
+      "props": {
+        "数据来源": "OneMap 三维地图 · 新加坡土地管理局 SLA",
+        "来源地址": "https://www.onemap.gov.sg/3d",
+        "版权": "Map Data © 2026 SLA",
+        "官方建筑编号": "SLA_BLDG2_481e89dc-0dd1-4b88-8f8b-80303d6842a2",
+        "原始分片": "7/77/7_0.b3dm",
+        "数据创建日期": "2025-06-08",
+        "官方测量高度（米）": 185.782,
+        "三角形数": 10,
+        "backgroundView": {
+          "focus": [
+            5.75,
+            1.375,
+            7.69095
+          ],
+          "minDistance": 80
+        },
+        "background": true,
+        "幕墙日间反射": "原测绘外墙按表面朝向区分玻璃、楼顶与底座。窗面使用跨湾实拍估计的底色，并按世界高度采样来自对岸和金融区的局部环境光。"
+      },
+      "material": {
+        "shading": "albedo"
+      }
+    },
+    {
+      "entityId": "bay.tower1-office-slab",
+      "layer": "ext",
+      "kind": "object",
+      "label": "MBFC Tower 1 · 十四层示意结构楼板",
+      "regionId": "marina-bay-exterior",
+      "assetHash": "3168803cc7949c91f8230cb8745cb66d3d7ed0868d2d7f3bdeb4ff09b1e6f0aa",
+      "bounds": {
+        "min": [
+          -14.598724,
+          -0.37,
+          -35.976568
+        ],
+        "max": [
+          38.064827,
+          -0.12,
+          16.16997
+        ]
+      },
+      "props": {
+        "数据来源": "OneMap 三维地图 · 新加坡土地管理局 SLA",
+        "来源地址": "https://www.onemap.gov.sg/3d",
+        "版权": "Map Data © 2026 SLA",
+        "官方建筑编号": "SLA_BLDG2_481e89dc-0dd1-4b88-8f8b-80303d6842a2",
+        "原始分片": "7/77/7_0.b3dm",
+        "数据创建日期": "2025-06-08",
+        "官方测量高度（米）": 185.782,
+        "三角形数": 44,
+        "backgroundView": {
+          "focus": [
+            5.75,
+            1.375,
+            7.69095
+          ],
+          "maxDistance": 80
+        },
+        "处理说明": "根据官方楼体截面生成的示意楼板，不代表完整室内平面图",
+        "background": true
+      }
+    }
+  ]
+}

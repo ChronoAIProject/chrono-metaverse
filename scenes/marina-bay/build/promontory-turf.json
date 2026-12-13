@@ -1,0 +1,31 @@
+{
+  "entityId": "bay.promontory-lawns",
+  "regionId": "marina-bay-exterior",
+  "kind": "structure",
+  "layer": "ext",
+  "label": "滨海大道 · 临水草坪",
+  "assetHash": "591d95650de57e339b3f62a23d23c087ad3eff0d89e557c86d9763e03602f15c",
+  "bounds": {
+    "min": [
+      -10.2,
+      -60.19956632769328,
+      67.933
+    ],
+    "max": [
+      210.381,
+      -60.1955116689206,
+      202.962
+    ]
+  },
+  "material": {
+    "shading": "albedo"
+  },
+  "props": {
+    "background": true,
+    "surfaceRole": "landscape",
+    "groundScanMaterials": [
+      "Promontory lawn"
+    ],
+    "attribution": "© OpenStreetMap contributors · SLA OneMap · Meta/WRI canopy height · Poly Haven Grass Ground (CC0)"
+  }
+}

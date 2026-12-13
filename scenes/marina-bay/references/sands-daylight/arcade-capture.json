@@ -1,0 +1,34 @@
+{
+  "entityId": "bay.e33331a5-741c-41d1-b700-4fe77186a470",
+  "worldPoints": [
+    [
+      -332.0,
+      -56.266192000000004,
+      692.0
+    ],
+    [
+      -332.0,
+      -48.566192,
+      692.0
+    ],
+    [
+      -332.0,
+      -40.866192,
+      692.0
+    ]
+  ],
+  "source": "2125fe955431aa962f3bd0b054c56580c44ebcbea70fb3f14dc907e04924fb1f",
+  "output": "bb851d72481c6004660c91b6a9477a693656817fa21e42d2f4b759de45385ff9",
+  "skyColor": [
+    0.7805,
+    1.01592,
+    1.48862
+  ],
+  "skyTexture": "31ef7b62bb658a628e8f717e0f29fea53451bd01f06187efb5cc7bd42e3d38dd",
+  "reflectionLevels": {
+    "first": 3.8,
+    "last": 19.2,
+    "count": 3,
+    "scale": 6
+  }
+}

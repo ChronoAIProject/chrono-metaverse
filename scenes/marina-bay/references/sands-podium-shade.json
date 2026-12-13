@@ -1,0 +1,28 @@
+{
+  "buildings": [
+    {
+      "entityId": "bay.8424544d-9df2-4930-b224-316591aac782",
+      "label": "MARINA BAY SANDS (MICE)",
+      "source": "418086ed544fd874d5e37bee5117c7378e581ff5e0164c1a19e8b964169b9cd9",
+      "materials": [
+        "dc2400187"
+      ],
+      "stops": 1.25,
+      "preserveHighlights": true,
+      "whitePoint": 0.24,
+      "output": "d9baf5c7974f9813bfc9d25581e713d736178cf3ab100605ec7fd684720aa21f"
+    },
+    {
+      "entityId": "bay.e33331a5-741c-41d1-b700-4fe77186a470",
+      "label": "THE SHOPPES AT MARINA BAY SANDS",
+      "source": "bb851d72481c6004660c91b6a9477a693656817fa21e42d2f4b759de45385ff9",
+      "materials": [
+        "dc2400175"
+      ],
+      "stops": 2.6,
+      "preserveHighlights": true,
+      "whitePoint": 0.24,
+      "output": "cfba0d7c9b0b727e08573a23998468f4b99f4ebaf285aa578eb0780c70ea6679"
+    }
+  ]
+}

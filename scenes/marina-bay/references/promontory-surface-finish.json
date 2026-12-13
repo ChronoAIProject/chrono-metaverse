@@ -1,0 +1,14 @@
+{
+  "surfaces": [
+    {
+      "entityId": "bay.promontory-lawns",
+      "source": "591d95650de57e339b3f62a23d23c087ad3eff0d89e557c86d9763e03602f15c",
+      "output": "fd45287bce2a64d29005c36ff1c21078a7454942727894f7cbd1b4ca0856e9d6"
+    },
+    {
+      "entityId": "bay.south-bay-promenade-edge",
+      "source": "38152969dca299fada1560de96febfc5a890a34eaef7cb456e0c9e20afa9b118",
+      "output": "eff263c8476e496f5a5a58e0760e6466312e3f8116609007d781265935b44900"
+    }
+  ]
+}

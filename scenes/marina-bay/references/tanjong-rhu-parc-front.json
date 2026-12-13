@@ -1,0 +1,88 @@
+{
+  "observed": "2026-09-06",
+  "source": "https://www.btohq.com/bto-project-spec/tanjong-rhu-parc-front",
+  "parcel": "https://www.openstreetmap.org/way/1332721451",
+  "tileSource": "https://tiles.openfreemap.org/planet",
+  "mapReference": {
+    "heading": 18.454586711764804,
+    "latitude": 1.280170677425135,
+    "longitude": 103.85419949862056,
+    "origin": [
+      12.698957563907662,
+      -60.257,
+      -12.785997359593134
+    ]
+  },
+  "excludeBounds": [
+    [
+      -2027,
+      2545,
+      -1886,
+      2630
+    ],
+    [
+      -1983,
+      2529,
+      -1981,
+      2531
+    ]
+  ],
+  "structures": [
+    {
+      "block": "32",
+      "way": "1358622931",
+      "modeledStoreys": 6
+    },
+    {
+      "block": "31B",
+      "way": "1358622936",
+      "modeledStoreys": 1
+    },
+    {
+      "block": "31A",
+      "way": "1358622937",
+      "modeledStoreys": 11
+    },
+    {
+      "block": "32A",
+      "way": "1358622938",
+      "modeledStoreys": 1
+    },
+    {
+      "block": "33A",
+      "way": "1358622939",
+      "modeledStoreys": 0
+    }
+  ],
+  "entity": {
+    "entityId": "bay.tanjong-rhu-parc-front",
+    "label": "丹戎禺 Parc Front · 2026 年 9 月施工阶段",
+    "kind": "structure",
+    "layer": "ext",
+    "regionId": "marina-bay-exterior",
+    "assetHash": "e231f8ecd39108cbd309f8dcb201e145beb8ce930d275f418af591becaaaf861",
+    "bounds": {
+      "min": [
+        -2035.9976839222488,
+        -61.166254184895585,
+        2527.2596312562446
+      ],
+      "max": [
+        -1844.7450572750206,
+        -12.24251699959214,
+        2644.3145313485084
+      ]
+    },
+    "material": {
+      "shading": "albedo"
+    },
+    "props": {
+      "background": true,
+      "周边矢量底图说明": "实测楼优先，轮廓取图高，窗材估算。",
+      "建筑轮廓": "© OpenStreetMap contributors, ODbL. https://www.openstreetmap.org/way/1332721451",
+      "施工记录": "https://www.btohq.com/bto-project-spec/tanjong-rhu-parc-front",
+      "观测日期": "2026-09-06",
+      "说明": "按现场记录估计楼层、围网和塔吊。塔吊位置、朝向与尺寸为远景近似。图像仅用作参考。"
+    }
+  }
+}

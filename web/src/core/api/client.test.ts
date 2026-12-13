@@ -177,6 +177,18 @@ describe('公开读接口客户端', () => {
     await expect(wrong.universe(UNIVERSE_ID)).rejects.toMatchObject({ status: 404 });
   });
 
+  it('组合修订通过 `state.themeId` 返回主题并省略蛇形字段', async () => {
+    const universe = createPublicClient({ share: UNIVERSE_SHARE_TOKEN, fetch: fixtureFetch });
+    for (const seq of [1, 2]) {
+      const revision = await universe.universeRevision(UNIVERSE_ID, seq);
+      expect(revision.universeId).toBe(UNIVERSE_ID);
+      expect(revision.seq).toBe(seq);
+      expect(revision.state.themeId).toBe('independent');
+      expect(revision.state).not.toHaveProperty('theme_id');
+      expect(revision.state.members).toHaveLength(seq);
+    }
+  });
+
   it('预览：草稿区块和草稿贴图只能经预览接口读取', async () => {
     const view = await client.preview(PREVIEW_TOKEN);
     expect(view.preview.baseSeq).toBe(4);
@@ -283,4 +295,152 @@ describe('分页：只以 nextAfter 判断有没有下一页', () => {
     // 时间窗左闭右开：to 那一刻的事件不在这一段里。
     expect(events.every((e) => Date.parse(e.at) < Date.parse(day.to))).toBe(true);
   });
+});
+
+describe('去掉地址末尾的斜杠', () => {
+  it('逐字符往回数，长串斜杠也是线性时间', async () => {
+    const { trimTrailingSlashes } = await import('./client');
+    expect(trimTrailingSlashes('https://a.example//')).toBe('https://a.example');
+    expect(trimTrailingSlashes('')).toBe('');
+    const long = 'x' + '/'.repeat(200_000) + 'y';
+    const started = Date.now();
+    expect(trimTrailingSlashes(long + '/'.repeat(200_000))).toBe(long);
+    expect(Date.now() - started).toBeLessThan(500);
+  });
+});
+
+it('uses session and CSRF only for fixed read-only browser space routes; published blobs remain anonymous', async () => {
+  const requests: { url: string; init: RequestInit | undefined }[] = [];
+  const request = vi.fn<typeof fetch>(async (input, init) => {
+    requests.push({ url: String(input), init });
+    return new Response(JSON.stringify({ name: 'Private space' }), {
+      headers: { 'Content-Type': 'application/json' },
+    });
+  });
+  const client = createPublicClient({ browser: { csrfToken: 'browser-csrf' }, fetch: request });
+  await client.space('private-lobby');
+  await client.asset('a'.repeat(64));
+  expect(requests[0]!.url).toBe('/api/auth/nyxid/view/spaces/private-lobby');
+  expect(requests[0]!.init?.method).toBe('POST');
+  expect(requests[0]!.init?.credentials).toBe('same-origin');
+  expect(requests[0]!.init?.cache).toBe('no-store');
+  expect(new Headers(requests[0]!.init?.headers).get('x-csrf-token')).toBe('browser-csrf');
+  expect(requests[1]!.url).toBe('/api/public/assets/' + 'a'.repeat(64) + '.bin');
+  expect(requests[1]!.init?.credentials).toBe('omit');
+  expect(new Headers(requests[1]!.init?.headers).has('x-csrf-token')).toBe(false);
+});
+
+it('工作台读取遇到短暂 503 时等待后重试一次', async () => {
+  vi.useFakeTimers();
+  try {
+    const request = vi
+      .fn<typeof fetch>()
+      .mockResolvedValueOnce(new Response(null, { status: 503, headers: { 'Retry-After': '1' } }))
+      .mockResolvedValueOnce(Response.json({ name: '街角' }));
+    const client = createPublicClient({ browser: { csrfToken: 'browser-csrf' }, fetch: request });
+    const result = client.space('street-corner');
+    await vi.advanceTimersByTimeAsync(999);
+    expect(request).toHaveBeenCalledTimes(1);
+    await vi.advanceTimersByTimeAsync(251);
+    await expect(result).resolves.toEqual({ name: '街角' });
+    expect(request).toHaveBeenCalledTimes(2);
+    expect(request.mock.calls[1]).toEqual(request.mock.calls[0]);
+  } finally {
+    vi.useRealTimers();
+  }
+});
+
+it('limits cold preview downloads through body completion and releases a slot on failure', async () => {
+  const bodies: ReadableStreamDefaultController<Uint8Array>[] = [];
+  const fetcher = vi.fn(
+    async () =>
+      new Response(
+        new ReadableStream<Uint8Array>({
+          start: (body) => {
+            bodies.push(body);
+          },
+        }),
+      ),
+  );
+  const client = createPublicClient({ fetch: fetcher });
+  const loads = Array.from({ length: 8 }, (_, i) =>
+    client.previewAssetBlob('draft', i.toString(16).repeat(64)),
+  );
+  const results = Promise.allSettled(loads);
+  await vi.waitFor(() => expect(bodies).toHaveLength(6));
+  bodies[0]!.error(new Error('interrupted stream'));
+  await vi.waitFor(() => expect(bodies).toHaveLength(7));
+  bodies[1]!.close();
+  await vi.waitFor(() => expect(bodies).toHaveLength(8));
+  for (const body of bodies.slice(2)) body.close();
+  expect((await results).map((result) => result.status)).toEqual([
+    'rejected',
+    ...Array<string>(7).fill('fulfilled'),
+  ]);
+});
+
+it('retries a transient asset failure with the same preview grant', async () => {
+  vi.useFakeTimers();
+  try {
+    const request = vi
+      .fn<typeof fetch>()
+      .mockResolvedValueOnce(new Response(null, { status: 503 }))
+      .mockResolvedValueOnce(new Response('model'));
+    const client = createPublicClient({ fetch: request });
+    const blob = client.previewAssetBlob('draft-token', 'a'.repeat(64));
+    await vi.advanceTimersByTimeAsync(1_250);
+    expect(await (await blob).text()).toBe('model');
+    expect(request).toHaveBeenCalledTimes(2);
+    expect(request.mock.calls[1]).toEqual(request.mock.calls[0]);
+    expect(new Headers(request.mock.calls[1]![1]?.headers).get('authorization')).toBe(
+      'Preview draft-token',
+    );
+  } finally {
+    vi.useRealTimers();
+  }
+});
+
+it('持续故障在一次重试后显示原错误，权限拒绝直接返回', async () => {
+  vi.useFakeTimers();
+  try {
+    const request = vi
+      .fn<typeof fetch>()
+      .mockResolvedValueOnce(new Response(null, { status: 503 }))
+      .mockResolvedValueOnce(Response.json({ code: 'org_membership_unavailable' }, { status: 503 }))
+      .mockResolvedValueOnce(new Response(null, { status: 401 }));
+    const client = createPublicClient({ browser: { csrfToken: 'browser-csrf' }, fetch: request });
+    const unavailable = expect(client.space('street-corner')).rejects.toMatchObject({
+      status: 503,
+      code: 'org_membership_unavailable',
+    });
+    await vi.advanceTimersByTimeAsync(1_250);
+    await unavailable;
+    await expect(client.space('street-corner')).rejects.toMatchObject({ status: 401 });
+    expect(request).toHaveBeenCalledTimes(3);
+  } finally {
+    vi.useRealTimers();
+  }
+});
+
+it('切换视图时取消三维分片的重试', async () => {
+  vi.useFakeTimers();
+  try {
+    const request = vi.fn<typeof fetch>().mockResolvedValue(new Response(null, { status: 503 }));
+    const client = createPublicClient({ browser: { csrfToken: 'browser-csrf' }, fetch: request });
+    const controller = new AbortController();
+    const result = client.external!(
+      'street-corner',
+      4,
+      { entity: 'background', kind: 'content', source: 0, url: 'https://example.com/tile.glb' },
+      controller.signal,
+    );
+    const aborted = expect(result).rejects.toMatchObject({ name: 'AbortError' });
+    await vi.advanceTimersByTimeAsync(100);
+    controller.abort();
+    await vi.runAllTimersAsync();
+    await aborted;
+    expect(request).toHaveBeenCalledTimes(1);
+  } finally {
+    vi.useRealTimers();
+  }
 });

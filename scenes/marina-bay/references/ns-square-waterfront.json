@@ -1,0 +1,273 @@
+{
+  "imageDate": "2026-10-31",
+  "satellite": "S2C_48NUG_20261031_0_L2A",
+  "footprint": [
+    [
+      103.8579329,
+      1.288833
+    ],
+    [
+      103.8579404,
+      1.2882134
+    ],
+    [
+      103.8580501,
+      1.2880398
+    ],
+    [
+      103.8582524,
+      1.2878743
+    ],
+    [
+      103.8584771,
+      1.2878138
+    ],
+    [
+      103.8588141,
+      1.2877742
+    ],
+    [
+      103.859587,
+      1.2877637
+    ],
+    [
+      103.8601487,
+      1.2877639
+    ],
+    [
+      103.8601483,
+      1.2886938
+    ],
+    [
+      103.8598652,
+      1.2887118
+    ],
+    [
+      103.8588317,
+      1.2887909
+    ]
+  ],
+  "exposedVertices": 9,
+  "corners": [
+    [
+      103.856854,
+      1.2898863
+    ],
+    [
+      103.8606286,
+      1.289888
+    ],
+    [
+      103.8568551,
+      1.2872631
+    ]
+  ],
+  "photograph": "https://commons.wikimedia.org/wiki/File:The_Float@Marina_Bay_undergoing_demolition,_Sep_2026.jpg",
+  "constructionArea": "https://www.openstreetmap.org/way/1221351351",
+  "resolutionMeters": 10,
+  "waterlineEdit": {
+    "tile": [
+      14,
+      12918,
+      8133
+    ],
+    "featureId": 95421463,
+    "extent": 4096,
+    "from": [
+      [
+        2710,
+        1396
+      ],
+      [
+        2739,
+        1416
+      ],
+      [
+        2749,
+        1439
+      ],
+      [
+        2776,
+        1489
+      ],
+      [
+        2811,
+        1544
+      ],
+      [
+        2833,
+        1570
+      ],
+      [
+        2896,
+        1609
+      ],
+      [
+        2984,
+        1614
+      ],
+      [
+        3246,
+        1601
+      ],
+      [
+        3251,
+        1426
+      ],
+      [
+        3256,
+        1420
+      ]
+    ],
+    "source": "https://tiles.openfreemap.org/planet",
+    "interior": [
+      [
+        2826,
+        1388
+      ],
+      [
+        2827,
+        1503
+      ],
+      [
+        2848,
+        1536
+      ],
+      [
+        2885,
+        1567
+      ],
+      [
+        2927,
+        1578
+      ],
+      [
+        2990,
+        1585
+      ],
+      [
+        3134,
+        1587
+      ],
+      [
+        3239,
+        1587
+      ],
+      [
+        3239,
+        1414
+      ]
+    ]
+  },
+  "groundMaterialReview": {
+    "linearBaseColorFactor": [
+      0.75,
+      0.75,
+      0.75,
+      1
+    ],
+    "method": "At the cross-bay camera, mask the drawn hardstand, match its pixel response against 15 neutral materials under the same lighting, then project samples back onto 10 m Sentinel-2 L2A pixels. Compare one value per dry, unclouded cell inside the surveyed perimeter. The apparent neutral reflectance and the satellite measurement include different viewing directions and illumination.",
+    "observations": {
+      "20260926": {
+        "cells": 83,
+        "observedMedian": 0.1692,
+        "effectiveMedian": {
+          "base": 0.2205,
+          "pigment90": 0.2011,
+          "pigment75": 0.1746
+        },
+        "biasEV": {
+          "base": 0.378,
+          "pigment90": 0.248,
+          "pigment75": 0.039
+        },
+        "medianAbsEV": {
+          "base": 0.378,
+          "pigment90": 0.248,
+          "pigment75": 0.101
+        }
+      },
+      "20261006": {
+        "cells": 13,
+        "observedMedian": 0.1634,
+        "effectiveMedian": {
+          "base": 0.312,
+          "pigment90": 0.2854,
+          "pigment75": 0.2622
+        },
+        "biasEV": {
+          "base": 0.997,
+          "pigment90": 0.869,
+          "pigment75": 0.656
+        },
+        "medianAbsEV": {
+          "base": 0.997,
+          "pigment90": 0.869,
+          "pigment75": 0.656
+        }
+      },
+      "20261001": {
+        "cells": 49,
+        "observedMedian": 0.1137,
+        "effectiveMedian": {
+          "base": 0.2149,
+          "pigment90": 0.1956,
+          "pigment75": 0.1666
+        },
+        "biasEV": {
+          "base": 0.774,
+          "pigment90": 0.638,
+          "pigment75": 0.432
+        },
+        "medianAbsEV": {
+          "base": 0.78,
+          "pigment90": 0.694,
+          "pigment75": 0.52
+        }
+      },
+      "20261031": {
+        "cells": 79,
+        "observedMedian": 0.1275,
+        "effectiveMedian": {
+          "base": 0.2335,
+          "pigment90": 0.2145,
+          "pigment75": 0.1844
+        },
+        "biasEV": {
+          "base": 0.827,
+          "pigment90": 0.704,
+          "pigment75": 0.487
+        },
+        "medianAbsEV": {
+          "base": 0.827,
+          "pigment90": 0.704,
+          "pigment75": 0.487
+        }
+      }
+    }
+  },
+  "surfaceGrain": {
+    "sourceSha256": "055077ded165f7b94bd2225d8048fbf170dfb210aa54553d90b6d41542d14487",
+    "assetSha256": "8374295a89bb846c051f1ad437384729487ebf16dcd9fb82efc30bbb21910297",
+    "periodMetres": 31,
+    "uvDisplacementScale": 0.045,
+    "walkPairs": 1717,
+    "walkCorrelationBefore": [
+      0.534,
+      0.537
+    ],
+    "walkCorrelationAfter": [
+      -0.004,
+      0.011
+    ],
+    "note": "Along the surveyed waterfront route, samples one former map period apart were projected into the same image. Correlations refer to high-pass display luminance in the visible ground. The lower eye-level view supplied only 127 pairs and showed no reduction in lit-surface correlation."
+  },
+  "constructionLaydown": {
+    "sourceSha256": "8374295a89bb846c051f1ad437384729487ebf16dcd9fb82efc30bbb21910297",
+    "assetSha256": "1658581bb765839065e6fce9f18ea092cf6ce8a99206a9488ba0d4b9628877fd",
+    "materialStacks": 22,
+    "placement": "Illustrative laydown of formwork, steel and precast components on existing level ground.",
+    "surface": "Estimated compacted haul routes and material storage patches with the surveyed concrete, roughness and normals.",
+    "geometry": "One subdivision of the surveyed ground. Two batched primitives for materials on dunnage."
+  }
+}

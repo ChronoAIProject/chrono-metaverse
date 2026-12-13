@@ -16,11 +16,13 @@ pub mod auth;
 pub mod config;
 pub mod demo_seed;
 pub mod error;
+pub mod external;
 pub mod health;
 pub mod ingest;
 pub mod openapi;
 pub mod repo;
 pub mod routes;
+pub mod runner;
 // 时间线与公开读分工：公开接口基础设施、时间线领域逻辑。
 pub mod public;
 pub mod timeline;
@@ -34,12 +36,18 @@ use repo::{Repo, RepoError};
 #[derive(Clone)]
 pub struct AppState {
     pub repo: Repo,
+    /// 外部地图、三维内容与依赖的有界磁盘缓存。
+    pub external: Arc<external::ExternalResources>,
     pub authenticator: Arc<Authenticator>,
     pub authorizer: Arc<Authorizer>,
     /// 上传、任务的上限和进程内状态（分片并发、`/head` 短缓存）。
     pub ingest: Arc<ingest::IngestRuntime>,
     /// 公开接口的限流、并发计数和进程内缓存。
     pub public: Arc<public::PublicServices>,
+    /// 叫醒本进程的后台执行器（完成上传、建好任务以后，不等轮询）。
+    pub job_signal: Arc<runner::JobSignal>,
+    /// 用户授权的凭据托管；不为业务接口提供浏览器身份认证。
+    pub oauth: Option<Arc<auth::oauth::OAuthService>>,
     ready: Arc<AtomicBool>,
 }
 
@@ -51,8 +59,23 @@ impl AppState {
             jwt::Verifier::new(config.verifier_config())
                 .map_err(|error| format!("NyxID 身份令牌校验配置不可用：{error}"))?,
         );
-        let organizations = OrganizationClient::new(&config.nyxid.base_url, verifier.clone())?;
+        let oauth = config
+            .oauth
+            .clone()
+            .map(|oauth| {
+                auth::oauth::OAuthService::new(
+                    oauth,
+                    &config.nyxid.base_url,
+                    &config.nyxid.issuer,
+                    repo.clone(),
+                )
+            })
+            .transpose()?;
+        let organizations = OrganizationClient::new(&config.nyxid.base_url, verifier.clone())?
+            .with_oauth(oauth.clone());
         Ok(Self {
+            external: external::ExternalResources::new(&config.external),
+            oauth,
             authenticator: Arc::new(Authenticator::new(verifier, repo.clone())),
             authorizer: Arc::new(Authorizer::new(
                 repo.clone(),
@@ -63,6 +86,7 @@ impl AppState {
             public: public::PublicServices::new(config.public.clone()),
             repo,
             ingest: Arc::new(ingest::IngestRuntime::new(config.ingest.clone())),
+            job_signal: Arc::new(runner::JobSignal::default()),
             ready: Arc::new(AtomicBool::new(false)),
         })
     }

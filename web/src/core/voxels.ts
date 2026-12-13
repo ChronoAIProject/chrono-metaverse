@@ -1,4 +1,5 @@
-import type { Layer, Palette, PaletteBlock } from './api/types';
+import { boxContainsCell } from './scene';
+import type { GridBox, Layer, Palette, PaletteBlock } from './api/types';
 import { BLOCK_AIR, BLOCK_EMPTY, CHUNK_CELLS, CHUNK_SIZE, GRID_UNIT, chunkIndex } from './chunk';
 
 /**
@@ -292,20 +293,21 @@ export function voxelMeshes(world: VoxelWorld, palette: Palette): VoxelMeshes {
 export interface VoxelSource {
   readonly chunks: readonly LayerChunk[];
   /** 只保留落在这些格子盒里的方块；null 表示不过滤。 */
-  readonly keepBoxes: readonly (readonly [number, number, number, number, number, number])[] | null;
+  readonly keepBoxes: readonly GridBox[] | null;
+  /** 无显式实体区时，剔除虚拟区域里的方块。 */
+  readonly excludeBoxes?: readonly GridBox[];
   readonly palette: Palette;
 }
 
 /** 叠加 + 过滤 + 可见面网格，一步完成（后台线程调用）。 */
 export function voxelSourceMeshes(source: VoxelSource): VoxelMeshes {
-  const boxes = source.keepBoxes;
+  const { keepBoxes, excludeBoxes } = source;
   const keep =
-    boxes === null
-      ? undefined
-      : (gx: number, gy: number, gz: number) =>
-          boxes.some(
-            (b) => gx >= b[0] && gy >= b[1] && gz >= b[2] && gx < b[3] && gy < b[4] && gz < b[5],
-          );
+    keepBoxes !== null || excludeBoxes?.length
+      ? (x: number, y: number, z: number) =>
+          (keepBoxes === null || keepBoxes.some((b) => boxContainsCell(b, x, y, z))) &&
+          !excludeBoxes?.some((b) => boxContainsCell(b, x, y, z))
+      : undefined;
   return voxelMeshes(composeVoxels(source.chunks, keep), source.palette);
 }
 

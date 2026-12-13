@@ -1,0 +1,80 @@
+{
+  "buildings": [
+    {
+      "entityId": "bay.6e5e6a36-a02d-4ff1-8661-ff9619e42b42",
+      "label": "MARINA BAY FINANCIAL CENTRE",
+      "material": "Surveyed office curtain wall",
+      "source": "3501987a56b7f61dac0a6c4fbef07aa65ebbd6185c57849fce6ab27b1c306b98",
+      "before": [
+        0.7,
+        0.78,
+        0.82,
+        1.0
+      ],
+      "after": [
+        0.8,
+        0.78,
+        0.6929,
+        1.0
+      ],
+      "output": "c068ca3e9e754664e768c1d019c182c03c05c2eeac2a2cdc8a8ee6bd4be16527"
+    },
+    {
+      "entityId": "bay.cb2ee51a-5128-416d-92dd-193db140cc02",
+      "label": "MARINA BAY FINANCIAL CENTRE",
+      "material": "Surveyed office curtain wall",
+      "source": "3a6c9b19d278a16125de5ca9546a2bbc5b12e9eaa7ce9293f8f129a793e98705",
+      "before": [
+        0.7,
+        0.8,
+        0.85,
+        1.0
+      ],
+      "after": [
+        0.8,
+        0.8,
+        0.7182,
+        1.0
+      ],
+      "output": "48569cbb0e07535b06a5fda2b7c8afdbd9ee343929ea47e00769eee5f358e5e0"
+    },
+    {
+      "entityId": "bay.tower1-above-office",
+      "label": "MBFC Tower 1 · 完整楼体上部",
+      "material": "MBFC Tower 1 bay-facing curtain wall",
+      "source": "1e66d1d769688d9ade1fd96b2e5526cb8a44b21e699468b6514201a4c610de83",
+      "output": "714b139b4b5770078140525ec60b8f44761cbf4aeda9a23cf1765401c98d7dfa",
+      "before": [
+        0.33264,
+        0.52976,
+        0.64064,
+        1
+      ],
+      "after": [
+        0.51,
+        0.647,
+        0.7,
+        1
+      ]
+    },
+    {
+      "entityId": "bay.tower1-below-office",
+      "label": "MBFC Tower 1 · 十四层以下楼体（剖面）",
+      "material": "MBFC Tower 1 bay-facing curtain wall",
+      "source": "c29ab1bdf05466ccfe931eeb85142d66b312520d34df1aaec25bff96823fe7e7",
+      "output": "9799c6c9c75ecacbe628f8a2a53a5574ef56b739ea694f42654e2f81f456ef9b",
+      "before": [
+        0.33264,
+        0.52976,
+        0.64064,
+        1
+      ],
+      "after": [
+        0.51,
+        0.647,
+        0.7,
+        1
+      ]
+    }
+  ]
+}

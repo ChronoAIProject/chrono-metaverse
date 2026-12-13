@@ -1,0 +1,25 @@
+{
+  "entityId": "bay.south-bay-promenade-edge",
+  "kind": "structure",
+  "layer": "ext",
+  "regionId": "marina-bay-exterior",
+  "label": "滨海湾南岸 · 草坪与步道石岸",
+  "assetHash": "38152969dca299fada1560de96febfc5a890a34eaef7cb456e0c9e20afa9b118",
+  "bounds": {
+    "min": [
+      -217.86761648768774,
+      -60.546983434100824,
+      44.21736560150699
+    ],
+    "max": [
+      210.11865821497344,
+      -58.577770114579515,
+      261.1109040666803
+    ]
+  },
+  "props": {
+    "background": true,
+    "依据": "水边取自场景水库轮廓，岸高、压顶和湿石色带为场景估值。",
+    "attribution": "© OpenStreetMap contributors (ODbL). Stone scan from the scene coastal finishes."
+  }
+}

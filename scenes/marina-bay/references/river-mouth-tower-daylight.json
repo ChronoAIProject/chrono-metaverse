@@ -1,0 +1,63 @@
+{
+  "buildings": [
+    {
+      "entityId": "bay.36169afe-f794-4e49-b12e-12839c44e978",
+      "label": "ONE RAFFLES PLACE",
+      "source": "e6470375a12ee008c1f845ca73b64b8db25c87459488ad1b34baff8bdb17d6da",
+      "material": "dc2400182",
+      "normalToWorld": [
+        [
+          1,
+          0,
+          0
+        ],
+        [
+          0,
+          1,
+          0
+        ],
+        [
+          0,
+          0,
+          1
+        ]
+      ],
+      "gains": {
+        "11": 2.15,
+        "15": 1.85
+      },
+      "whitePoint": 0.31,
+      "output": "701051e3a2a4683e96da8beb67a0eb3c5f1891eefe1a38ec39c1f2ec313ff526"
+    },
+    {
+      "entityId": "bay.7e3f94dd-6666-424e-ae59-d339e4f02df2",
+      "label": "CAPITASPRING",
+      "source": "9b3e64ead20c1b49a0fbcac872e01e61077752a42e52c9e7ac324b256099a655",
+      "material": "dc2400351",
+      "normalToWorld": [
+        [
+          1,
+          0,
+          0
+        ],
+        [
+          0,
+          1,
+          0
+        ],
+        [
+          0,
+          0,
+          1
+        ]
+      ],
+      "gains": {
+        "13": 1.8,
+        "15": 1.5,
+        "1": 1.25
+      },
+      "whitePoint": 0.36,
+      "output": "f5f1335fa5582cb1ebe247f68187510210b3f106e91bdeff84ed2a69c689d2d2"
+    }
+  ]
+}

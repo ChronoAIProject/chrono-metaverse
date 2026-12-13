@@ -1,0 +1,456 @@
+{
+  "waterSample": {
+    "source": "https://tiles.openfreemap.org/planet",
+    "featureIds": [
+      95421463,
+      95699013
+    ],
+    "center": [
+      103.8562245,
+      1.2852154
+    ],
+    "radius": 600,
+    "rmsGravitySlope": 0.04,
+    "gravityWaveFrom": 198.45,
+    "rmsRippleSlope": 0.135,
+    "reflectance": [
+      0.018774,
+      0.029661,
+      0.012908
+    ]
+  },
+  "daylightWaveSlopes": {
+    "rmsGravitySlope": 0.042,
+    "rmsRippleSlope": 0.085
+  },
+  "rippleWind": {
+    "fromDegrees": 106.6,
+    "station": "S111, Scotts Road (3.6 km from the bay centre)",
+    "interval": [
+      "2023-08-17T09:30:00+08:00",
+      "2023-08-17T10:30:00+08:00"
+    ],
+    "samples": 61,
+    "meanSpeedKnots": 5.26,
+    "method": "Speed-weighted circular mean of minute wind-from bearings for a representative Singapore morning. This is a nearby land-station estimate. Only the shorter pair of ripple wave vectors follow this bearing.",
+    "sources": [
+      "https://api.data.gov.sg/v1/environment/wind-direction?date=2023-08-17",
+      "https://api.data.gov.sg/v1/environment/wind-speed?date=2023-08-17"
+    ]
+  },
+  "processing": "Copernicus Sentinel-2 L2A surface reflectance. Use the supplied scale on offset-corrected Earth Search COGs. Within the mapped bay, erode valid SCL water by two 20-m pixels and stay 55 m off the mapped shore. Fit per-date median RGB against each shortwave infrared band with Theil\u2013Sen slopes and take the mean zero-SWIR intercept. The centre comes from pixels classified as water on at least five dates. Shore sampling and the blend radius are described in shoreCoverage. The Singapore River mouth shares the continuous water surface.",
+  "waves": {
+    "daylightDisplay": "A 207 m full-view crossing of Jubilee Bridge showed fine crests breaking up the reflected skyline. The daylight display uses a lower short-wave slope and a slightly higher gravity-wave slope so the three towers remain legible across the water as the camera moves.",
+    "gravityBearing": {
+      "method": "Stabilize three waterfront video segments against fixed shore features. Compare the orientation and concentration of moving crests in open water at two frame lags and three image scales, at two rendered animation phases. Use the crest-normal axis in the first view as the candidate and compare it with two bearings 20 degrees either side. The selected axis reduced the directional error in all three views. The half-turn ambiguity of a crest axis remains. The propagation sign is an estimate.",
+      "observations": ["POPTravel walking footage at 35:00 and 42:30", "Merlion waterfront at dusk, LN9267"],
+      "meanTemporalDirectionError": {"previous": 0.2697, "selected": 0.2006},
+      "meanRelativeFluctuationErrorEV": {"previous": 1.0607, "selected": 1.0155},
+      "sources": [
+        "https://commons.wikimedia.org/wiki/File:Walking_in_SINGAPORE_-_Suntec_City_to_Marina_Bay_-_4K_60fps_(UHD).webm"
+      ]
+    },
+    "ripples": "The original short-wave RMS slope of 0.115 was fitted to three daytime photographs. The previous morning setting used 0.1725. The exposed-water fit from seven photographs used a slope of 0.207. A mapped multiplier ramps from 0.58 to 1.20 times the previous slope between 35 and 400 m of upwind water. This fit uses seven daytime views in different weather. Large reflection contrast moved closer in six, while one museum-side view lost contrast. The polygon and upstream building shelter terms still apply. The short-wave strength also varies across elongated wind patches. The 24 m crosswind and 82 m downwind scales and 0.36 to 1.12 gain range are visual estimates. The same gain applies to resolved ripples and their unresolved slope variance.",
+    "daylightRipples": {
+      "method": "Select a calmer daylight display from full-view trials at 100%, 65% and 35% of the exposed short-wave slope. At 65% the quay and pier reflections read as connected shapes in motion and the foreground still shows short crests. This is a visual choice for the scene weather.",
+      "reference": "https://www.coxarchitecture.com.au/project/jubilee-bridge/",
+      "photographs": [
+        "209139_00_N11",
+        "209139_00_N10"
+      ]
+    },
+    "rippleReference": "https://commons.wikimedia.org/?curid=152986183",
+    "method": "Fit the metre-scale gravity-wave slope to open-water contrast in 12 windows per photograph. Compare the 1\u20133, 3\u20139 and 9\u201327 pixel bands after local brightness normalization. A slope of 0.04 improves all three bands in both fitted views. This represents one daylight water state over the reflectance sample area.",
+    "photographs": [
+      "https://commons.wikimedia.org/?curid=157871412",
+      "https://commons.wikimedia.org/?curid=137548517"
+    ]
+  },
+  "items": [
+    {
+      "id": "S2A_48NUG_20260903_0_L2A",
+      "pixels": 581,
+      "fraction": 0.9830795262267343,
+      "bands": {
+        "red": 0.09340000000000001,
+        "green": 0.1168,
+        "blue": 0.1038,
+        "nir": 0.0736,
+        "swir16": 0.0692,
+        "swir22": 0.063,
+        "aot": 0.324
+      },
+      "url": "https://earth-search.aws.element84.com/v1/collections/sentinel-2-l2a/items/S2A_48NUG_20260903_0_L2A"
+    },
+    {
+      "id": "S2B_48NUG_20260817_0_L2A",
+      "pixels": 577,
+      "fraction": 0.9763113367174281,
+      "bands": {
+        "red": 0.060000000000000005,
+        "green": 0.08660000000000001,
+        "blue": 0.0728,
+        "nir": 0.037700000000000004,
+        "swir16": 0.0429,
+        "swir22": 0.0395,
+        "aot": 0.258
+      },
+      "url": "https://earth-search.aws.element84.com/v1/collections/sentinel-2-l2a/items/S2B_48NUG_20260817_0_L2A"
+    },
+    {
+      "id": "S2B_48NUG_20261006_0_L2A",
+      "pixels": 579,
+      "fraction": 0.9796954314720813,
+      "bands": {
+        "red": 0.14930000000000002,
+        "green": 0.18100000000000002,
+        "blue": 0.1935,
+        "nir": 0.125,
+        "swir16": 0.0654,
+        "swir22": 0.044700000000000004,
+        "aot": 0.324
+      },
+      "url": "https://earth-search.aws.element84.com/v1/collections/sentinel-2-l2a/items/S2B_48NUG_20261006_0_L2A"
+    },
+    {
+      "id": "S2C_48NUG_20260613_0_L2A",
+      "pixels": 323,
+      "fraction": 0.5465313028764806,
+      "bands": {
+        "red": 0.0333,
+        "green": 0.051500000000000004,
+        "blue": 0.044000000000000004,
+        "nir": 0.0177,
+        "swir16": 0.0173,
+        "swir22": 0.013300000000000001,
+        "aot": 0.186
+      },
+      "url": "https://earth-search.aws.element84.com/v1/collections/sentinel-2-l2a/items/S2C_48NUG_20260613_0_L2A"
+    },
+    {
+      "id": "S2C_48NUG_20260812_0_L2A",
+      "pixels": 565,
+      "fraction": 0.9560067681895094,
+      "bands": {
+        "red": 0.057300000000000004,
+        "green": 0.0765,
+        "blue": 0.0584,
+        "nir": 0.040600000000000004,
+        "swir16": 0.0495,
+        "swir22": 0.045700000000000005,
+        "aot": 0.305
+      },
+      "url": "https://earth-search.aws.element84.com/v1/collections/sentinel-2-l2a/items/S2C_48NUG_20260812_0_L2A"
+    },
+    {
+      "id": "S2C_48NUG_20260822_0_L2A",
+      "pixels": 580,
+      "fraction": 0.9813874788494078,
+      "bands": {
+        "red": 0.07055,
+        "green": 0.09115000000000001,
+        "blue": 0.0752,
+        "nir": 0.0511,
+        "swir16": 0.05785,
+        "swir22": 0.0509,
+        "aot": 0.276
+      },
+      "url": "https://earth-search.aws.element84.com/v1/collections/sentinel-2-l2a/items/S2C_48NUG_20260822_0_L2A"
+    },
+    {
+      "id": "S2C_48NUG_20261001_0_L2A",
+      "pixels": 580,
+      "fraction": 0.9813874788494078,
+      "bands": {
+        "red": 0.08045000000000001,
+        "green": 0.0984,
+        "blue": 0.08510000000000001,
+        "nir": 0.05995,
+        "swir16": 0.0663,
+        "swir22": 0.057150000000000006,
+        "aot": 0.34800000000000003
+      },
+      "url": "https://earth-search.aws.element84.com/v1/collections/sentinel-2-l2a/items/S2C_48NUG_20261001_0_L2A"
+    },
+    {
+      "id": "S2C_48NUG_20261031_0_L2A",
+      "pixels": 580,
+      "fraction": 0.9813874788494078,
+      "bands": {
+        "red": 0.059800000000000006,
+        "green": 0.08175,
+        "blue": 0.0746,
+        "nir": 0.046650000000000004,
+        "swir16": 0.0371,
+        "swir22": 0.028900000000000002,
+        "aot": 0.366
+      },
+      "url": "https://earth-search.aws.element84.com/v1/collections/sentinel-2-l2a/items/S2C_48NUG_20261031_0_L2A"
+    }
+  ],
+  "fits": [
+    [
+      {
+        "slope": 1.102362559199035,
+        "intercept": 0.013468886968109052
+      },
+      {
+        "slope": 1.1200946424552551,
+        "intercept": 0.035335151262096826
+      },
+      {
+        "slope": 1.138607899807322,
+        "intercept": 0.024127902215799614
+      }
+    ],
+    [
+      {
+        "slope": 1.0471702629540331,
+        "intercept": 0.019988427487444185
+      },
+      {
+        "slope": 1.0620382893811104,
+        "intercept": 0.04117699966565784
+      },
+      {
+        "slope": 0.8967955941509478,
+        "intercept": 0.03561235291265545
+      }
+    ]
+  ],
+  "uncertainty": "Intercepts of separate SWIR1/SWIR2 fits, averaged across the two estimates. Seasonal water and aerosol variability remain in these estimates.",
+  "daylightWater": "For the morning display, use the 2026-08-22 observation. Subtract each fitted SWIR slope times its corresponding SWIR band from the same-date RGB medians, then average the two corrected estimates. This is a representative darker water state within the eight observed dates. Convert the corrected Sentinel-2C bands to scene-linear sRGB before passing the local sample to the renderer.",
+  "multiDateReflectance": [
+    0.016729,
+    0.038256,
+    0.02987
+  ],
+  "shoreCoverage": {
+    "gridMetres": 20,
+    "minimumWaterDates": 5,
+    "minimumDistanceFromMappedBankMetres": 29,
+    "sampleCount": 788,
+    "distanceFromCentreMetres": {
+      "p95": 416.7,
+      "p98": 488.5,
+      "maximum": 592.1
+    },
+    "observation": "Within the two mapped reservoir features, compare water-classified Sentinel pixels at 440\u2013540 m to those inside 352 m. After the existing two-SWIR correction the outer median green reflectance was lower on each of the eight dates (17\u201326 outer pixels per date). Beyond 540 m only 3\u20135 pixels per date were usable and several corrected medians were negative.",
+    "morningSample": {
+      "date": "2026-08-22",
+      "innerRgb": [
+        0.0122,
+        0.0318,
+        0.019
+      ],
+      "outerRgb": [
+        0.01,
+        0.0285,
+        0.0178
+      ]
+    },
+    "blend": "Keep the representative central sample through 480 m and fade to the regional water material by 600 m. The outer radius rounds the farthest stable sampled pixel to a 20 m grid cell. The existing smooth transition also applies to the gravity-wave amplitude."
+  },
+  "eastArm": {
+    "featureId": 95421463,
+    "gridMetres": 20,
+    "clearCells": 751,
+    "centerWGS84": [
+      103.8686293,
+      1.2852784
+    ],
+    "maximumCellDistanceMetres": 627.7,
+    "blendRadiusMetres": 640,
+    "date": "2026-08-22",
+    "linearReflectance": [
+      0.022933,
+      0.054399,
+      0.038646
+    ],
+    "displayColorimetry": {
+      "linearSRGB": [0.033325, 0.052111, 0.027695],
+      "method": "Apply the daylightColorimetry fit below to this station's August B4, B3 and B2 measurement. Use the displayed station footprint from channelCoverage.",
+      "heldOutLocalSpectra": 1150,
+      "heldOutDatasets": 40,
+      "medianDatasetErrorInSensorGreenUnits": {"directBands": 0.17052, "converted": 0.024534},
+      "rooftopPhotoCheck": "Within the station footprint, both red/green and blue/green moved towards the photographs in two registered conservatory views and away in a third. The three registered views included different amounts of unobstructed eastern water. Weather and observation dates differ."
+    },
+    "method": "Use the reservoir east arm between 103.866\u2013103.873\u00b0 E and 1.279\u20131.291\u00b0 N, 40 m inside the bank. Aggregate visible light to the native 20 m SWIR grid. Keep water-classified cells after a one-cell erosion. June, August and October provided five usable dates. Subtract each SWIR fit from the same-day red, green and blue medians and average the two estimates. The centre is the component-wise median of cells classified as water on at least four dates. Fade over the outer fifth of the radius.",
+    "photoCheck": "Two rooftop photographs and two directions from the barrage supplied 135, 61, 1509 and 1857 comparable water blocks. Both barrage views were taken seconds apart under the same overcast sky. With the August sample all four blue/green ratio errors improved. The red/green error increased in one rooftop view. Relative luminance error increased by 0.025 stops in the second barrage direction. A third rooftop view supplied no comparable blocks.",
+    "channelCoverage": {
+      "displayCenterWGS84": [103.8677308, 1.2852738],
+      "displayRadiusMetres": 740,
+      "method": "Move the display centre 100 m towards the main basin and extend its radius by the same distance. The original station above records the sampling footprint. Both coverage settings use the same measured RGB and water feature.",
+      "validation": "Project 20 m Sentinel-2 cells into the cross-bay camera. Exclude land, cells within 50 m of shore and occluded water. For 89 visible affected cells on the representative August 22 date, median absolute errors in R, G and B changed from 0.100, 0.236 and 0.474 stops to 0.061, 0.089 and 0.077. October 31 improved green while red and blue errors increased. An eye-level turn towards the conservatories shows the difference. A geometrically corrected spherical panorama from the Helix Bridge does not see the adjusted water."
+    },
+    "barragePhotographs": [
+      "https://commons.wikimedia.org/?curid=196603533",
+      "https://commons.wikimedia.org/?curid=196603583"
+    ],
+    "photoCredit": "RFNirmala, CC BY 4.0. Recorded positions and true bearings, equivalent focal length and the mapped opposite shore were used for registration. Mean residuals on held-out bank points were 1.77 and 1.75 pixels at 960\u00d7540."
+  },
+  "kallangBasin": {
+    "featureId": 95421463,
+    "date": "2026-08-22",
+    "itemId": "S2C_48NUG_20260822_0_L2A",
+    "sampleBoundsWGS84": [
+      103.8588,
+      1.2913,
+      103.8757,
+      1.3114
+    ],
+    "gridMetres": 20,
+    "clearCells": 810,
+    "centerWGS84": [
+      103.8687006,
+      1.300013
+    ],
+    "displayRadiusMetres": 1010,
+    "linearSRGB": [
+      0.027839,
+      0.038247,
+      0.015129
+    ],
+    "method": "Intersect the sampling box with Marina Reservoir relation 9542146, inset 55 m from the bank. Erode the Sentinel-2 water class twice on the 20 m grid. Average the two SWIR glint corrections per cell and take the median of positive finite corrected bands. Apply daylightColorimetry to the representative date. Centre the rendering footprint at the cell centroid; add 15 m to the farthest centre distance and round up to 10 m. This radius estimates a gradual colour transition within the mapped water feature.",
+    "observations": [
+      {
+        "item": "S2A_48NUG_20260903_0_L2A",
+        "cells": 826,
+        "rho": [
+          0.021974,
+          0.044556,
+          0.0334
+        ],
+        "linearRGB": [
+          0.030393,
+          0.042896,
+          0.024541
+        ]
+      },
+      {
+        "item": "S2B_48NUG_20260817_0_L2A",
+        "cells": 611,
+        "rho": [
+          0.031873,
+          0.063002,
+          0.05075
+        ],
+        "linearRGB": [
+          0.042613,
+          0.061551,
+          0.038452
+        ]
+      },
+      {
+        "item": "S2B_48NUG_20261006_0_L2A",
+        "cells": 773,
+        "rho": [
+          0.073171,
+          0.103756,
+          0.116821
+        ],
+        "linearRGB": [
+          0.078729,
+          0.111492,
+          0.09599
+        ]
+      },
+      {
+        "item": "S2C_48NUG_20260613_0_L2A",
+        "cells": 708,
+        "rho": [
+          0.022428,
+          0.045965,
+          0.030555
+        ],
+        "linearRGB": [
+          0.032426,
+          0.043228,
+          0.021173
+        ]
+      },
+      {
+        "item": "S2C_48NUG_20260812_0_L2A",
+        "cells": 805,
+        "rho": [
+          0.016185,
+          0.045571,
+          0.023442
+        ],
+        "linearRGB": [
+          0.026959,
+          0.0414,
+          0.013975
+        ]
+      },
+      {
+        "item": "S2C_48NUG_20260822_0_L2A",
+        "cells": 810,
+        "rho": [
+          0.017968,
+          0.041631,
+          0.023784
+        ],
+        "linearRGB": [
+          0.027839,
+          0.038247,
+          0.015129
+        ]
+      },
+      {
+        "item": "S2C_48NUG_20261001_0_L2A",
+        "cells": 518,
+        "rho": [
+          0.011427,
+          0.023565,
+          0.016473
+        ],
+        "linearRGB": [
+          0.016274,
+          0.022383,
+          0.01171
+        ]
+      },
+      {
+        "item": "S2C_48NUG_20261031_0_L2A",
+        "cells": 821,
+        "rho": [
+          0.024401,
+          0.047635,
+          0.039455
+        ],
+        "linearRGB": [
+          0.032167,
+          0.046818,
+          0.030219
+        ]
+      }
+    ]
+  },
+  "daylightColorimetry": {
+    "measurementDate": "2026-08-22",
+    "sensor": "Sentinel-2C MSI",
+    "itemId": "S2C_48NUG_20260822_0_L2A",
+    "sourceBandOrder": [
+      "B4",
+      "B3",
+      "B2"
+    ],
+    "sourceBandReflectance": [
+      0.012014,
+      0.031722,
+      0.019442
+    ],
+    "spectrumDataset": "https://doi.org/10.1594/PANGAEA.948492",
+    "sensorResponse": "https://raw.githubusercontent.com/acolite/acolite/7ff445c910ae061dfbf9654f191722859ef6b386/data/RSR/S2C_MSI_V4.txt",
+    "method": "Integrate 400\u2013700 nm GLORIA remote-sensing reflectance spectra under D65 against the MSI band responses and the CIE 1931 2-degree observer. Convert XYZ to linear sRGB. Normalize both triplets by the observed MSI green band for the fit.",
+    "usableSpectra": 5329,
+    "heldOutLocalSpectra": 1311,
+    "heldOutDatasets": 41,
+    "medianDatasetErrorInSensorGreenUnits": {
+      "directBands": 0.17238829428047686,
+      "converted": 0.023870430177208708
+    },
+    "fit": "Exclude flagged, suspect, incomplete, negative and nonpositive integrated spectra. Weight log(R/G),log(B/G) distances from the target with a Gaussian of width 0.27. Divide each dataset's weights by the larger of one and their sum. Fit the 3x3 transform with a ridge toward identity of 0.005 times total weight. Report errors on held-out datasets within log-chromaticity distance 0.35, as mean absolute channel error in units of the measured green band."
+  }
+}

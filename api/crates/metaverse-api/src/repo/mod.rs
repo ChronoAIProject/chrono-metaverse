@@ -18,21 +18,28 @@ use mongodb::{
     Client, Collection, Database, IndexModel,
 };
 
+mod catalog;
+mod oauth;
 mod spaces;
+pub(crate) use oauth::{OAuthGrantRecord, OAuthSessionRecord};
 
 pub use spaces::SpacePolicy;
 
 // 上传、任务、事件、组合（各自的文件里有说明）。
+mod cleanup;
+mod composition;
 mod events;
 mod jobs;
+mod runner;
 mod transactions;
 mod universes;
 mod uploads;
 
 pub use events::{Cursor, EventInsert, Lower};
 pub use jobs::{JobInsert, MAX_JOB_LIST};
+pub use runner::{ChunkSource, JobFence, VerifyFinish};
 pub use universes::{UniverseFieldsUpdate, UniversePolicy, UniverseWrite};
-pub use uploads::{AssetAvailability, CompleteWrite, PartWrite, PendingUploads};
+pub use uploads::{CompleteWrite, PartWrite, PendingUploads, Registered};
 // 时间线、草稿、内容寻址数据、管理写入（时间线与公开读分工）。
 mod blobs;
 mod commits;
@@ -40,14 +47,16 @@ mod drafts;
 mod space_admin;
 
 pub use blobs::{
-    AssetMeta, AssetRejection, AssetRole, AssetStream, PutAsset, UnusableAsset, MISSING_ASSET,
+    AssetMeta, AssetRejection, AssetRole, AssetRoleCheck, AssetStream, PutAsset, UnusableAsset,
+    MISSING_ASSET,
 };
 pub use commits::{
-    palette_hash, state_blob_hash, BlobKind, CommitError, CommitOutcome, CommitPlan, Layout,
-    StoredChunk,
+    palette_hash, state_blob_hash, BlobKind, CommitError, CommitOutcome, CommitPlan, JobDone,
+    Layout, StoredChunk,
 };
 pub use drafts::{
-    DraftDoc, DraftStatus, NewPreview, OpsAsset, OpsRef, OpsUpload, PreviewRecord, ProvisionalBlock,
+    DraftDoc, DraftScanDoc, DraftStatus, JobDraftSave, JobStep, NewPreview, OpsAsset, OpsRef,
+    OpsUpload, PreviewRecord, ProvisionalBlock,
 };
 pub use space_admin::{SpaceSettings, MAX_SHARE_TOKEN_RECORDS};
 
@@ -87,6 +96,8 @@ pub const REPLAY_RETENTION: Duration = Duration::from_secs(90);
 pub enum RepoError {
     #[error("数据库暂时不可用")]
     Unavailable,
+    #[error("子空间配置不合法：{0}")]
+    InvalidComposition(String),
     #[error("编号已存在")]
     Duplicate,
     #[error("授权凭据与写入内容不一致")]
@@ -172,6 +183,7 @@ impl Repo {
 
     /// 幂等地建立全部索引（设计 13.2）。多副本同时执行也安全。
     pub async fn ensure_indexes(&self) -> Result<(), RepoError> {
+        self.ensure_oauth_indexes().await?;
         use collections::*;
         let named = |name: &str| IndexOptions::builder().name(name.to_owned()).build();
         let unique = |name: &str| {
@@ -186,10 +198,17 @@ impl Repo {
         let plan: Vec<(&str, Vec<IndexModel>)> = vec![
             (
                 SPACES,
-                vec![index(
-                    doc! {"owner.kind": 1, "owner.id": 1, "updatedAt": 1},
-                    named("owner_updated"),
-                )],
+                vec![
+                    index(doc! {"members.spaceId": 1}, named("member_space")),
+                    index(
+                        doc! {"owner.kind": 1, "owner.id": 1, "updatedAt": 1},
+                        named("owner_updated"),
+                    ),
+                    index(
+                        doc! {"owner.kind":1,"owner.id":1,"_id":1},
+                        named("owner_catalog"),
+                    ),
+                ],
             ),
             (
                 COMMITS,
@@ -203,6 +222,11 @@ impl Repo {
                             .unique(true)
                             .partial_filter_expression(doc! {"jobId": {"$type": "string"}})
                             .build(),
+                    ),
+                    // 锚点的 ifNew 查"这个编号在本空间的时间线上出现过没有"（docs/design/server-slim.md 2.4）。
+                    index(
+                        doc! {"spaceId": 1, "changedAnchors.id": 1},
+                        named("space_changed_anchor"),
                     ),
                 ],
             ),
@@ -331,6 +355,7 @@ impl Repo {
         for (collection, indexes) in plan {
             self.collection(collection).create_indexes(indexes).await?;
         }
+        self.prepare_space_composition().await?;
         Ok(())
     }
 

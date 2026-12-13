@@ -6,6 +6,8 @@
 //!
 //! 第一步默认不启用（`METAVERSE_REQUIRE_PERMISSIONS=false`）：需要平台级限制时，请平台
 //! 管理员在 NyxID 建 `metaverse-user`、`metaverse-admin` 角色并分配下面的权限，再打开开关。
+//!
+//! 重建层编辑沿用空间管理权，不要求额外平台权限；见 `Authorizer::rebuild_space`。
 
 use std::collections::BTreeSet;
 
@@ -97,6 +99,10 @@ mod tests {
             "METAVERSE:SPACE:CREATE",
             "metaverse:spaces:create",
             "metaverse-admin",
+            "metaverse:rebuild:*",
+            "metaverse:rebuild",
+            "metaverse-rebuilder",
+            "metaverse:rebuild:write",
         ] {
             assert_eq!(
                 capabilities_from_permissions([permission]).iter().count(),

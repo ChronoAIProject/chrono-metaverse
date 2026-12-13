@@ -1,0 +1,144 @@
+{
+  "buildings": [
+    {
+      "entityId": "bay.3b2c3f12-5d43-4274-ace0-a4a32608288d",
+      "label": "ONE GEORGE STREET",
+      "source": "1f1e01eb592ac5dea50d0353af1e8dd61f27149f5d8115a08627e25e249ef7d4",
+      "output": "8b37a15c4cc762fc8972d51b16b464cb1e08e819af92e8f9666cea686156a760",
+      "material": "ONE GEORGE STREET silver screen and office glazing",
+      "before": [
+        0.41156951,
+        0.5638956,
+        0.5638956,
+        1
+      ],
+      "after": [
+        0.68868751,
+        0.94357782,
+        0.94357782,
+        1
+      ],
+      "sizeChange": 4
+    },
+    {
+      "entityId": "bay.tower1-above-office",
+      "label": "MBFC Tower 1 · 完整楼体上部",
+      "source": "cecc0ec70a9cbcb0afd4616e3d828ada77d4892660851601b91d3013acbcc0a1",
+      "output": "1e66d1d769688d9ade1fd96b2e5526cb8a44b21e699468b6514201a4c610de83",
+      "material": "MBFC Tower 1 bay-facing curtain wall",
+      "before": [
+        0.1188,
+        0.1892,
+        0.2288,
+        1
+      ],
+      "after": [
+        0.33264,
+        0.52976,
+        0.64064,
+        1
+      ],
+      "sizeChange": 4
+    },
+    {
+      "entityId": "bay.tower1-below-office",
+      "label": "MBFC Tower 1 · 十四层以下楼体（剖面）",
+      "source": "a21bd698e13626db3c15ef8c5d214fc2fb0ebded2f19caaf150f6c63eaffd657",
+      "output": "c29ab1bdf05466ccfe931eeb85142d66b312520d34df1aaec25bff96823fe7e7",
+      "material": "MBFC Tower 1 bay-facing curtain wall",
+      "before": [
+        0.1188,
+        0.1892,
+        0.2288,
+        1
+      ],
+      "after": [
+        0.33264,
+        0.52976,
+        0.64064,
+        1
+      ],
+      "sizeChange": 4
+    },
+    {
+      "entityId": "bay.tower1-office-facade-east",
+      "label": "MBFC Tower 1 · 十四层外墙",
+      "source": "18f44ea602afda0b6f43f4ba6855e17dcec52b2cc9ec38be6726b3a7b4d9c9a8",
+      "output": "0ebaa221bc7ae6cbec139faacb292acfefbcea859b12921189c2c988766e763a",
+      "material": "MBFC Tower 1 bay-facing curtain wall",
+      "before": [
+        0.1188,
+        0.1892,
+        0.2288,
+        1
+      ],
+      "after": [
+        0.33264,
+        0.52976,
+        0.64064,
+        1
+      ],
+      "sizeChange": 4
+    },
+    {
+      "entityId": "bay.tower1-office-facade-north",
+      "label": "MBFC Tower 1 · 十四层外墙",
+      "source": "10a3512ed10fcba649c731bcf2acd7612d8330f318e4973168872a21486bef3d",
+      "output": "69255d5d3583e08b16238cb1409957a95740bae8468af4b95af09c775333c966",
+      "material": "MBFC Tower 1 bay-facing curtain wall",
+      "before": [
+        0.1188,
+        0.1892,
+        0.2288,
+        1
+      ],
+      "after": [
+        0.33264,
+        0.52976,
+        0.64064,
+        1
+      ],
+      "sizeChange": 4
+    },
+    {
+      "entityId": "bay.tower1-office-facade-south",
+      "label": "MBFC Tower 1 · 十四层外墙",
+      "source": "d63428487eb3c5d689f8f293be47c09e738cb5d5f9b782c744553136cf0d7e4c",
+      "output": "282c60f21df09a082bf8e446c3b69a1ff3569c681dbd7f5d0e0f59b520eec297",
+      "material": "MBFC Tower 1 bay-facing curtain wall",
+      "before": [
+        0.1188,
+        0.1892,
+        0.2288,
+        1
+      ],
+      "after": [
+        0.33264,
+        0.52976,
+        0.64064,
+        1
+      ],
+      "sizeChange": 4
+    },
+    {
+      "entityId": "bay.tower1-office-facade-west",
+      "label": "MBFC Tower 1 · 十四层外墙",
+      "source": "673f68d059ecbf3c5edc36855efdbd3c973fe31397bfc69d6d7197aa7732631f",
+      "output": "2d2cfb0268cec5c2c4a9e46fef79b490c222ece0fd3f57564b12d6ccf86be605",
+      "material": "MBFC Tower 1 bay-facing curtain wall",
+      "before": [
+        0.1188,
+        0.1892,
+        0.2288,
+        1
+      ],
+      "after": [
+        0.33264,
+        0.52976,
+        0.64064,
+        1
+      ],
+      "sizeChange": 4
+    }
+  ]
+}

@@ -44,6 +44,27 @@ export {
   type Plot,
   type Footprint,
 } from './core/scope.js';
+export {
+  checkBundle,
+  checkBundleText,
+  BundleError,
+  type CheckedBundle,
+  type BundleCheckOptions,
+} from './core/bundle.js';
+export { DEFAULT_UPLOAD_LIMITS, parseUploadLimits, type UploadLimits } from './core/limits.js';
+export {
+  checkAsset,
+  fits,
+  modelFitsBounds,
+  modelFitsEntity,
+  rotatedModelBounds,
+  fileSource,
+  bytesSource,
+  CheckError,
+  type AssetCheck,
+  type AssetRole,
+  type ByteSource,
+} from './core/check/index.js';
 export { canonicalJson, contentHash } from './core/canonical.js';
 export { chunkHash, compressChunk, decompressChunk, type Layer } from './core/chunk.js';
 export type {
@@ -61,6 +82,16 @@ export type {
   InstanceShape,
 } from './core/shape.js';
 export { ApiClient, ApiError, type TransportConfig } from './transport/client.js';
-export { MetaverseApi, type UploadFormat, type UploadPurpose } from './transport/api.js';
+export {
+  MetaverseApi,
+  type UploadFormat,
+  type UploadPurpose,
+  type SpaceChild,
+  type SpaceLink,
+  type SpaceComposition,
+  type CompositionView,
+  type CompositionUpdate,
+  type ChildChange,
+} from './transport/api.js';
 export { resolveNyxToken } from './transport/token.js';
 export { upload, waitForJob, type UploadOptions } from './transport/upload.js';

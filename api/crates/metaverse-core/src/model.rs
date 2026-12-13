@@ -11,7 +11,7 @@
 use std::collections::BTreeMap;
 
 use serde::{Deserialize, Serialize};
-use serde_json::Value;
+use serde_json::{Map, Value};
 
 use crate::grid::GridBox;
 use crate::ids::{is_object_id, is_subject_id};
@@ -104,7 +104,7 @@ pub enum OrgRole {
 // 空间（设计 4.1）
 // ---------------------------------------------------------------------------
 
-/// 空间和组合的可见性。第一步只用 `unlisted`（凭分享令牌）。
+/// 空间和组合的可见性。新建时默认凭分享令牌查看，显式选择 `public` 可允许匿名查看。
 #[derive(Debug, Clone, Copy, PartialEq, Eq, Default, Serialize, Deserialize)]
 #[serde(rename_all = "lowercase")]
 pub enum Visibility {
@@ -208,6 +208,226 @@ pub fn validate_layout(regions: &[Region], plots: &[Plot]) -> Result<(), String>
     Ok(())
 }
 
+/// 空间样式的材质外观配方。样式只描述渲染偏好，不改变空间几何数据。
+#[derive(Debug, Clone, PartialEq, Serialize, Deserialize)]
+#[cfg_attr(feature = "schema", derive(utoipa::ToSchema))]
+#[serde(rename_all = "camelCase")]
+pub struct SpaceStyleLook {
+    #[serde(default, skip_serializing_if = "Option::is_none")]
+    pub strip_textures: Option<bool>,
+    #[serde(default, skip_serializing_if = "Option::is_none")]
+    pub structure_color: Option<[u8; 3]>,
+    #[serde(default, skip_serializing_if = "Option::is_none")]
+    pub object_color: Option<[u8; 3]>,
+    #[serde(default, skip_serializing_if = "Option::is_none")]
+    pub tint: Option<[u8; 3]>,
+    #[serde(default, skip_serializing_if = "Option::is_none")]
+    pub roughness: Option<f32>,
+    #[serde(default, skip_serializing_if = "Option::is_none")]
+    pub metalness: Option<f32>,
+    #[serde(default, skip_serializing_if = "Option::is_none")]
+    pub wireframe: Option<bool>,
+    #[serde(default, skip_serializing_if = "Option::is_none")]
+    pub unlit: Option<bool>,
+    #[serde(default, skip_serializing_if = "Option::is_none")]
+    pub opacity: Option<f32>,
+    #[serde(default, skip_serializing_if = "Option::is_none")]
+    pub edge_color: Option<String>,
+}
+
+/// 命名样式可独立选择的内容图层。
+#[derive(Debug, Clone, PartialEq, Eq, Serialize, Deserialize)]
+#[cfg_attr(feature = "schema", derive(utoipa::ToSchema))]
+#[serde(rename_all = "camelCase")]
+pub enum StyleLayer {
+    Scan,
+    Rebuilt,
+    Ext,
+}
+
+/// 命名样式可显示的物件类别，不影响体素区块。
+#[derive(Debug, Clone, PartialEq, Eq, Serialize, Deserialize)]
+#[cfg_attr(feature = "schema", derive(utoipa::ToSchema))]
+#[serde(rename_all = "camelCase")]
+pub enum StyleEntityKind {
+    Structure,
+    Object,
+}
+
+/// 一个空间可命名的样式定义。
+#[derive(Debug, Clone, PartialEq, Serialize, Deserialize)]
+#[cfg_attr(feature = "schema", derive(utoipa::ToSchema))]
+#[serde(rename_all = "camelCase")]
+pub struct SpaceStyleSpec {
+    pub id: String,
+    pub name: String,
+    #[serde(default, skip_serializing_if = "Option::is_none")]
+    pub description: Option<String>,
+    #[serde(default, skip_serializing_if = "Option::is_none")]
+    pub swatch: Option<String>,
+    #[serde(default, skip_serializing_if = "Option::is_none")]
+    pub mode: Option<String>,
+    #[serde(default, skip_serializing_if = "Option::is_none")]
+    pub rebuilt_style: Option<String>,
+    /// 显式选择图层时显示完整图层；省略时保持旧模式的区域投影。
+    #[serde(default, skip_serializing_if = "Option::is_none")]
+    pub visible_layers: Option<Vec<StyleLayer>>,
+    #[serde(default, skip_serializing_if = "Option::is_none")]
+    pub filter_kinds: Option<Vec<StyleEntityKind>>,
+    #[serde(default, skip_serializing_if = "Option::is_none")]
+    pub lighting: Option<String>,
+    #[serde(default, skip_serializing_if = "Option::is_none")]
+    pub background_color: Option<String>,
+    #[serde(default, skip_serializing_if = "Option::is_none")]
+    pub look: Option<SpaceStyleLook>,
+    /// 公开的结构化扩展元数据，支持对象、数组、字符串、布尔、有限数值和空值；空对象省略。
+    /// 每个样式最多 16384 字节紧凑 `JSON`、256 个对象成员与数组元素，根对象为第零层，最大深度为 8。
+    /// 键名为 1–128 字节，禁止点、美元符号、控制字符及原型保留名；整数绝对值不超过 9007199254740991。
+    #[serde(default, skip_serializing_if = "BTreeMap::is_empty")]
+    pub extensions: BTreeMap<String, Value>,
+}
+
+/// 单个样式扩展的容量边界；根对象深度为零，条目计入所有对象成员与数组元素。
+pub const MAX_STYLE_EXTENSION_DEPTH: usize = 8;
+pub const MAX_STYLE_EXTENSION_ENTRIES: usize = 256;
+pub const MAX_STYLE_EXTENSION_BYTES: usize = 16 * 1024;
+pub const MAX_STYLE_EXTENSION_KEY_BYTES: usize = 128;
+
+fn validate_style_extension_key(key: &str) -> Result<(), String> {
+    if key.is_empty()
+        || key.len() > MAX_STYLE_EXTENSION_KEY_BYTES
+        || key.contains(['.', '$'])
+        || key.chars().any(char::is_control)
+        || matches!(key, "__proto__" | "prototype" | "constructor")
+    {
+        return Err("扩展键名必须为 1–128 字节，不能含点、美元符号、控制字符或原型保留名".into());
+    }
+    Ok(())
+}
+
+fn validate_style_extension_value(
+    value: &Value,
+    depth: usize,
+    entries: &mut usize,
+) -> Result<(), String> {
+    *entries += 1;
+    if depth > MAX_STYLE_EXTENSION_DEPTH || *entries > MAX_STYLE_EXTENSION_ENTRIES {
+        return Err("扩展最多嵌套 8 层，所有对象成员与数组元素合计不能超过 256 条".into());
+    }
+    match value {
+        Value::Object(object) => {
+            for (key, value) in object {
+                validate_style_extension_key(key)?;
+                validate_style_extension_value(value, depth + 1, entries)?;
+            }
+        }
+        Value::Array(values) => {
+            for value in values {
+                validate_style_extension_value(value, depth + 1, entries)?;
+            }
+        }
+        Value::Number(number) => {
+            let finite = number.as_f64().filter(|value| value.is_finite());
+            if finite
+                .is_none_or(|value| value.fract() == 0.0 && value.abs() > 9_007_199_254_740_991.0)
+            {
+                return Err("扩展数值必须有限，整数必须在正负 9007199254740991 以内".into());
+            }
+        }
+        _ => {}
+    }
+    Ok(())
+}
+
+fn validate_style_extensions(extensions: &BTreeMap<String, Value>) -> Result<(), String> {
+    let mut entries = 0;
+    for (key, value) in extensions {
+        validate_style_extension_key(key)?;
+        validate_style_extension_value(value, 1, &mut entries)?;
+    }
+    if serde_json::to_vec(extensions)
+        .map_err(|_| "扩展无法序列化为合法的 `JSON`".to_owned())?
+        .len()
+        > MAX_STYLE_EXTENSION_BYTES
+    {
+        return Err("每个样式扩展的紧凑 `JSON` 不能超过 16384 字节".into());
+    }
+    Ok(())
+}
+
+/// 校验空间样式目录，确保样式编号唯一且能作为对象编号使用。
+pub fn validate_space_styles(
+    styles: &[SpaceStyleSpec],
+    default_style_id: Option<&str>,
+) -> Result<(), String> {
+    let mut ids = BTreeMap::new();
+    for style in styles {
+        validate_style_extensions(&style.extensions).map_err(|message| {
+            format!("空间样式 `{}` 的 `extensions` 不合法：{message}", style.id)
+        })?;
+        if !is_object_id(&style.id) {
+            return Err(format!("空间样式 `{}` 的编号不合法", style.id));
+        }
+        if style.name.trim().is_empty() {
+            return Err(format!("空间样式 `{}` 的名称不能为空", style.id));
+        }
+        if style.visible_layers.as_ref().is_some_and(|layers| {
+            layers
+                .iter()
+                .enumerate()
+                .any(|(i, layer)| layers[..i].contains(layer))
+        }) || style.filter_kinds.as_ref().is_some_and(|kinds| {
+            kinds
+                .iter()
+                .enumerate()
+                .any(|(i, kind)| kinds[..i].contains(kind))
+        }) {
+            return Err(format!("空间样式 `{}` 的图层或物件类别不能重复", style.id));
+        }
+        for (field, value, allowed) in [
+            (
+                "mode",
+                style.mode.as_deref(),
+                &["raw", "optimized", "extended"][..],
+            ),
+            (
+                "rebuiltStyle",
+                style.rebuilt_style.as_deref(),
+                &["shapes", "blocks"][..],
+            ),
+            (
+                "lighting",
+                style.lighting.as_deref(),
+                &["daylight", "warm", "night", "studio", "blueprint"][..],
+            ),
+        ] {
+            if value.is_some_and(|value| !allowed.contains(&value)) {
+                return Err(format!("空间样式 `{}` 的 `{field}` 不合法", style.id));
+            }
+        }
+        if style
+            .look
+            .as_ref()
+            .and_then(|look| look.opacity)
+            .is_some_and(|opacity| !(0.0..=1.0).contains(&opacity))
+        {
+            return Err(format!(
+                "空间样式 `{}` 的 `opacity` 必须在 0 到 1 之间",
+                style.id
+            ));
+        }
+        if ids.insert(style.id.as_str(), ()).is_some() {
+            return Err(format!("空间样式编号重复：`{}`", style.id));
+        }
+    }
+    if let Some(default_id) = default_style_id {
+        if !is_object_id(default_id) {
+            return Err(format!("默认空间样式编号不合法：`{default_id}`"));
+        }
+    }
+    Ok(())
+}
+
 /// 空间文档（`spaces` 集合）。`regions`、`plots` 只是 head 的读缓存，历史在提交里。
 #[derive(Debug, Clone, PartialEq, Serialize, Deserialize)]
 #[serde(rename_all = "camelCase")]
@@ -230,6 +450,21 @@ pub struct Space {
     pub regions: Vec<Region>,
     #[serde(default)]
     pub plots: Vec<Plot>,
+    #[serde(default, skip_serializing_if = "Vec::is_empty")]
+    pub styles: Vec<SpaceStyleSpec>,
+    #[serde(default, skip_serializing_if = "Option::is_none")]
+    pub default_style_id: Option<String>,
+    #[serde(default)]
+    pub composition_enabled: bool,
+    /// 子空间引用与连接；与自身模型共用空间历史。
+    #[serde(default)]
+    pub members: Vec<UniverseMember>,
+    #[serde(default)]
+    pub links: Vec<UniverseLink>,
+    #[serde(default, skip_serializing_if = "Option::is_none")]
+    pub theme_id: Option<String>,
+    #[serde(default)]
+    pub invitations: Vec<String>,
     pub storage_limit_bytes: u64,
     #[serde(default)]
     pub storage_used_bytes: u64,
@@ -313,8 +548,10 @@ pub enum ActorKind {
     Plot,
     /// 数据源路径。
     Source,
-    /// 处理服务的任务。
+    /// 处理服务的任务（旧提交）和接口服务的后台任务。
     Job,
+    /// 重建路径（重建包展开出的重建草稿，含部署种子），docs/design/server-slim.md 2.7。
+    Rebuild,
 }
 
 /// 发布者（设计 5.2、9.5）。NyxID 在令牌里补上 agent key 编号后增加 `agentKeyId`。
@@ -342,6 +579,69 @@ pub struct ScanRef {
     pub web_model_hashes: Vec<String>,
     /// 4×4 列主序变换矩阵（扫描坐标 → 空间坐标）。
     pub transform: [f64; 16],
+    /// 本地工具记下的对齐信息（任意 JSON 对象，规范化后 ≤ 4 KiB）：服务端原样保存、不解释，
+    /// 只在 `/api/v1` 的快照里返回。
+    #[serde(default, skip_serializing_if = "Option::is_none")]
+    pub alignment: Option<Map<String, Value>>,
+}
+
+/// `scan.alignment` 规范化后的字节数上限。
+pub const MAX_ALIGNMENT_BYTES: usize = 4 * 1024;
+
+/// 对齐变换线性部分（左上 3×3）行列式的下限（不含）：不大于它就是退化或镜像。
+/// 与本地工具 `processing/align.py` 的 `matrix_from_params`（`det > 1e-6`）相同。
+pub const MIN_TRANSFORM_DET: f64 = 1e-6;
+/// 对齐变换平移分量的绝对值上限（米，含），等于形状坐标的上限 [`crate::shape::MAX_COORD`]。
+pub const MAX_TRANSFORM_TRANSLATION: f64 = crate::shape::MAX_COORD;
+/// 线性部分各元素的绝对值上限（防止溢出）。
+pub const MAX_TRANSFORM_ELEMENT: f64 = 1e7;
+
+/// 扫描变换不合规。
+#[derive(Debug, Clone, PartialEq, Eq, thiserror::Error)]
+#[error("transform 必须是 16 个有限数（列主序 4×4），最后一行 [0,0,0,1]，线性部分可逆且不镜像（行列式 > 1e-6），平移的绝对值不超过 100000 米")]
+pub struct TransformError;
+
+/// 4×4 列主序仿射变换：16 个有限数（绝对值 ≤ [`MAX_TRANSFORM_ELEMENT`]），最后一行 [0,0,0,1]，
+/// 线性部分可逆且不镜像（行列式 > [`MIN_TRANSFORM_DET`]），平移的绝对值 ≤ [`MAX_TRANSFORM_TRANSLATION`]。
+pub fn check_transform(values: &[f64]) -> Result<[f64; 16], TransformError> {
+    let matrix: [f64; 16] = values.try_into().map_err(|_| TransformError)?;
+    if !matrix
+        .iter()
+        .all(|v| v.is_finite() && v.abs() <= MAX_TRANSFORM_ELEMENT)
+    {
+        return Err(TransformError);
+    }
+    if matrix[3] != 0.0 || matrix[7] != 0.0 || matrix[11] != 0.0 || matrix[15] != 1.0 {
+        return Err(TransformError);
+    }
+    if matrix[12..15]
+        .iter()
+        .any(|t| t.abs() > MAX_TRANSFORM_TRANSLATION)
+    {
+        return Err(TransformError);
+    }
+    let m = |row: usize, col: usize| matrix[col * 4 + row];
+    let det = m(0, 0) * (m(1, 1) * m(2, 2) - m(1, 2) * m(2, 1))
+        - m(0, 1) * (m(1, 0) * m(2, 2) - m(1, 2) * m(2, 0))
+        + m(0, 2) * (m(1, 0) * m(2, 1) - m(1, 1) * m(2, 0));
+    // 不能镜像，也不能退化。
+    if det <= MIN_TRANSFORM_DET {
+        return Err(TransformError);
+    }
+    Ok(matrix)
+}
+
+/// `scan.alignment`：任意 JSON 对象，规范化后不超过 [`MAX_ALIGNMENT_BYTES`]。
+pub fn check_alignment(alignment: &Map<String, Value>) -> Result<(), String> {
+    let bytes = crate::canonical::canonical_json_of(alignment)
+        .map_err(|error| format!("alignment 无法规范化：{error}"))?
+        .len();
+    if bytes > MAX_ALIGNMENT_BYTES {
+        return Err(format!(
+            "alignment 规范化后 {bytes} 字节，超过 {MAX_ALIGNMENT_BYTES}"
+        ));
+    }
+    Ok(())
 }
 
 /// 提交（设计 5.2）。`at` 由服务端赋值 = max(当前时间, head.at)，随 seq 单调不减。
@@ -381,12 +681,18 @@ pub struct Commit {
     /// 每 50 次提交存一份完整状态清单的哈希。
     #[serde(default, skip_serializing_if = "Option::is_none")]
     pub keyframe: Option<String>,
+    /// 本次变更后的子空间完整状态；省略表示沿用。
+    #[serde(default, skip_serializing_if = "Option::is_none")]
+    pub composition: Option<UniverseState>,
     #[serde(default, skip_serializing_if = "Option::is_none")]
     pub job_id: Option<String>,
     #[serde(default, skip_serializing_if = "Option::is_none")]
     pub draft_id: Option<String>,
     #[serde(default, skip_serializing_if = "Option::is_none")]
     pub script_ref: Option<String>,
+    /// 重建草稿发布的提交：重建包清单的资源哈希（提交的出处，不公开）。
+    #[serde(default, skip_serializing_if = "Option::is_none")]
+    pub bundle_ref: Option<String>,
 }
 
 /// 每隔多少次提交存一个关键帧。
@@ -595,6 +901,12 @@ pub struct Touched {
     pub plots: bool,
     #[serde(default)]
     pub palette: bool,
+    /// 草稿有 `setScan`（只在重建草稿里）。旧文档没有这一项，为 false 时也不写。
+    #[serde(default, skip_serializing_if = "std::ops::Not::not")]
+    pub scan: bool,
+    /// 草稿有 `clearRebuilt`，或者重建草稿改过重建层（只在重建草稿里）。为 false 时不写。
+    #[serde(default, skip_serializing_if = "std::ops::Not::not")]
+    pub rebuilt_layer: bool,
 }
 
 #[derive(Debug, Clone, PartialEq, Eq, Serialize, Deserialize)]
@@ -689,6 +1001,8 @@ pub struct UniverseMember {
     pub space_id: String,
     pub offset: [i64; 3],
     pub rotation: Rotation,
+    #[serde(default, skip_serializing_if = "Option::is_none")]
+    pub style_id: Option<String>,
 }
 
 #[derive(Debug, Clone, PartialEq, Eq, Serialize, Deserialize)]
@@ -714,11 +1028,14 @@ pub struct UniverseLink {
 }
 
 #[derive(Debug, Clone, PartialEq, Eq, Default, Serialize, Deserialize)]
+#[serde(rename_all = "camelCase")]
 pub struct UniverseState {
     #[serde(default)]
     pub members: Vec<UniverseMember>,
     #[serde(default)]
     pub links: Vec<UniverseLink>,
+    #[serde(default, skip_serializing_if = "Option::is_none")]
+    pub theme_id: Option<String>,
 }
 
 #[derive(Debug, Clone, PartialEq, Eq, Serialize, Deserialize)]
@@ -743,6 +1060,8 @@ pub struct Universe {
     pub members: Vec<UniverseMember>,
     #[serde(default)]
     pub links: Vec<UniverseLink>,
+    #[serde(default, skip_serializing_if = "Option::is_none")]
+    pub theme_id: Option<String>,
     pub created_at: Timestamp,
     /// 组织主人的归属证据（规则与空间相同，设计 9.2）。
     #[serde(default, skip_serializing_if = "Option::is_none")]
@@ -782,6 +1101,8 @@ pub enum JobStatus {
     Failed,
 }
 
+/// 任务种类。`scan_import`、`align`、`rebuild`、`voxelize`、`web_model`、`model_import` 是处理服务
+/// 下线前的种类，不再新建，只留着读旧记录（docs/design/server-slim.md 2.1）。
 #[derive(Debug, Clone, Copy, PartialEq, Eq, Serialize, Deserialize)]
 #[serde(rename_all = "snake_case")]
 pub enum JobKind {
@@ -793,6 +1114,23 @@ pub enum JobKind {
     WebModel,
     ModelImport,
     OpsFromUpload,
+    /// 部署种子导入重建包（docs/design/server-slim.md 第 7 节）。
+    BundleImport,
+}
+
+impl JobKind {
+    /// 已下线的种类：不再新建，清理时把还在排队或运行的标记失败。
+    pub fn is_retired(self) -> bool {
+        matches!(
+            self,
+            JobKind::ScanImport
+                | JobKind::Align
+                | JobKind::Rebuild
+                | JobKind::Voxelize
+                | JobKind::WebModel
+                | JobKind::ModelImport
+        )
+    }
 }
 
 #[derive(Debug, Clone, PartialEq, Serialize, Deserialize)]
@@ -812,8 +1150,15 @@ pub struct Job {
     pub lease_until: Option<Timestamp>,
     pub attempt: u32,
     pub max_attempts: u32,
+    /// 上一次的错误：处理服务写的是一段文字，接口服务的后台执行器写 `{class, message, at}`。
     #[serde(default, skip_serializing_if = "Option::is_none")]
-    pub last_error: Option<String>,
+    pub last_error: Option<JobError>,
+    /// 退回队列后最早什么时候再领取（按退避计算，docs/design/server-slim.md 4.2）。
+    #[serde(default, skip_serializing_if = "Option::is_none")]
+    pub not_before: Option<Timestamp>,
+    /// 以前的错误（重新排队时把上一次的错误追加进来，最多留 [`JOB_HISTORY_MAX`] 条）。
+    #[serde(default, skip_serializing_if = "Vec::is_empty")]
+    pub history: Vec<JobError>,
     #[serde(default, skip_serializing_if = "Option::is_none")]
     pub result_commit_id: Option<String>,
     pub created_at: Timestamp,
@@ -838,6 +1183,60 @@ pub struct Job {
     pub finished_at: Option<Timestamp>,
 }
 
+/// 任务失败的类别（docs/design/server-slim.md 4.2）。
+#[derive(Debug, Clone, Copy, PartialEq, Eq, Serialize, Deserialize)]
+#[serde(rename_all = "lowercase")]
+pub enum ErrorClass {
+    /// 内容不合规、哈希或大小不符、参数不对、主机不在列表：不重试，直接失败。
+    Content,
+    /// 下载失败（403、404、408、429、5xx、网络错误、超时）：按退避重试。
+    Fetch,
+    /// 数据库抖动、草稿在处理期间被别人改了：按退避重试。
+    Transient,
+}
+
+impl ErrorClass {
+    pub fn name(self) -> &'static str {
+        match self {
+            ErrorClass::Content => "content",
+            ErrorClass::Fetch => "fetch",
+            ErrorClass::Transient => "transient",
+        }
+    }
+}
+
+/// 任务的一次错误。处理服务下线前写的是一段文字；接口服务的后台执行器写带类别和时间的对象。
+#[derive(Debug, Clone, PartialEq, Eq, Serialize, Deserialize)]
+#[serde(untagged)]
+pub enum JobError {
+    Detail {
+        class: ErrorClass,
+        message: String,
+        at: Timestamp,
+    },
+    Text(String),
+}
+
+impl JobError {
+    pub fn message(&self) -> &str {
+        match self {
+            JobError::Detail { message, .. } => message,
+            JobError::Text(text) => text,
+        }
+    }
+
+    /// 类别；旧记录（一段文字）没有类别。
+    pub fn class(&self) -> Option<ErrorClass> {
+        match self {
+            JobError::Detail { class, .. } => Some(*class),
+            JobError::Text(_) => None,
+        }
+    }
+}
+
+/// `history` 最多留几条。
+pub const JOB_HISTORY_MAX: usize = 10;
+
 /// 发起请求的调用者（任务、上传会话记录这一项）。
 #[derive(Debug, Clone, PartialEq, Eq, Serialize, Deserialize)]
 #[serde(rename_all = "camelCase")]
@@ -848,6 +1247,44 @@ pub struct RequestActor {
 
 /// 默认重试次数。
 pub const JOB_MAX_ATTEMPTS: u32 = 3;
+
+impl JobKind {
+    /// 这一种任务最多试几次（docs/design/server-slim.md 4.2）：`upload_verify` 3 次；
+    /// `ops_from_upload` 2 次（重任务反复失败多半是资源问题，少试）；`bundle_import` 5 次
+    /// （下载类失败要多给机会）；已下线的种类沿用默认的 3 次。
+    pub fn max_attempts(self) -> u32 {
+        match self {
+            JobKind::OpsFromUpload => 2,
+            JobKind::BundleImport => 5,
+            _ => JOB_MAX_ATTEMPTS,
+        }
+    }
+
+    /// 存储里的名称。
+    pub fn name(self) -> &'static str {
+        match self {
+            JobKind::UploadVerify => "upload_verify",
+            JobKind::ScanImport => "scan_import",
+            JobKind::Align => "align",
+            JobKind::Rebuild => "rebuild",
+            JobKind::Voxelize => "voxelize",
+            JobKind::WebModel => "web_model",
+            JobKind::ModelImport => "model_import",
+            JobKind::OpsFromUpload => "ops_from_upload",
+            JobKind::BundleImport => "bundle_import",
+        }
+    }
+
+    /// 已下线的种类（清理第 0 步把还在排队或运行的标记失败）。
+    pub const RETIRED: [JobKind; 6] = [
+        JobKind::ScanImport,
+        JobKind::Align,
+        JobKind::Rebuild,
+        JobKind::Voxelize,
+        JobKind::WebModel,
+        JobKind::ModelImport,
+    ];
+}
 /// 任务租约时长。
 pub const JOB_LEASE_SECONDS: i64 = 180;
 
@@ -1056,6 +1493,13 @@ mod tests {
             },
             regions: vec![],
             plots: vec![],
+            styles: vec![],
+            default_style_id: None,
+            composition_enabled: false,
+            members: Vec::new(),
+            links: Vec::new(),
+            theme_id: None,
+            invitations: Vec::new(),
             storage_limit_bytes: 1 << 30,
             storage_used_bytes: 0,
             created_at: ts(0),
@@ -1191,5 +1635,355 @@ mod tests {
     fn commit_at_is_monotonic() {
         assert_eq!(next_commit_at(ts(5), ts(10)), ts(10));
         assert_eq!(next_commit_at(ts(15), ts(10)), ts(15));
+    }
+
+    #[test]
+    fn transforms_must_be_affine_and_invertible() {
+        let identity = [
+            1.0, 0.0, 0.0, 0.0, 0.0, 1.0, 0.0, 0.0, 0.0, 0.0, 1.0, 0.0, 2.0, 0.0, 3.0, 1.0,
+        ];
+        assert_eq!(check_transform(&identity), Ok(identity));
+        assert!(check_transform(&identity[..15]).is_err());
+        let mut projective = identity;
+        projective[3] = 0.5;
+        assert!(check_transform(&projective).is_err());
+        let mut flat = identity;
+        flat[0] = 0.0;
+        assert!(check_transform(&flat).is_err());
+        let mut mirrored = identity;
+        mirrored[0] = -1.0;
+        assert!(check_transform(&mirrored).is_err());
+        let mut nan = identity;
+        nan[12] = f64::NAN;
+        assert!(check_transform(&nan).is_err());
+        let mut huge = identity;
+        huge[0] = 2e7;
+        assert!(check_transform(&huge).is_err());
+    }
+
+    /// 边界值与本地工具 `matrix_from_params` 相同：行列式必须 > 1e-6，平移绝对值 ≤ 1e5。
+    #[test]
+    fn transform_limits_match_the_local_tool() {
+        let scaled = |s: f64| {
+            [
+                s, 0.0, 0.0, 0.0, 0.0, s, 0.0, 0.0, 0.0, 0.0, s, 0.0, 0.0, 0.0, 0.0, 1.0,
+            ]
+        };
+        // 毫米 → 米（0.001 倍，行列式 1e-9）：拒绝。
+        assert!(check_transform(&scaled(0.001)).is_err());
+        // 0.0099³ ≈ 9.7e-7：不大于下限，拒绝；0.011³ ≈ 1.33e-6：通过。
+        assert!(check_transform(&scaled(0.0099)).is_err());
+        assert!(check_transform(&scaled(0.011)).is_ok());
+        let translated = |x: f64, y: f64, z: f64| {
+            let mut m = scaled(1.0);
+            m[12] = x;
+            m[13] = y;
+            m[14] = z;
+            m
+        };
+        assert!(check_transform(&translated(1e5, -1e5, 0.0)).is_ok());
+        assert!(check_transform(&translated(1e5 + 1.0, 0.0, 0.0)).is_err());
+        assert!(check_transform(&translated(0.0, -100_000.5, 0.0)).is_err());
+        assert!(check_transform(&translated(0.0, 0.0, 2e6)).is_err());
+        assert_eq!(MAX_TRANSFORM_TRANSLATION, 1e5);
+        assert_eq!(MIN_TRANSFORM_DET, 1e-6);
+    }
+
+    #[test]
+    fn alignment_is_a_small_object() {
+        let small = json!({"method": "auto", "rotationDeg": -61.42, "errorCm": 0.8});
+        assert!(check_alignment(small.as_object().unwrap()).is_ok());
+        // 规范化后正好 4096 字节可以，多一个字节不行。
+        let exact = |n: usize| json!({"n": "x".repeat(n)});
+        let overhead = r#"{"n":""}"#.len();
+        assert!(
+            check_alignment(exact(MAX_ALIGNMENT_BYTES - overhead).as_object().unwrap()).is_ok()
+        );
+        assert!(check_alignment(
+            exact(MAX_ALIGNMENT_BYTES - overhead + 1)
+                .as_object()
+                .unwrap()
+        )
+        .is_err());
+    }
+
+    #[test]
+    fn new_enum_values_and_retired_job_kinds() {
+        assert_eq!(serde_json::to_value(ActorKind::Rebuild).unwrap(), "rebuild");
+        assert_eq!(
+            serde_json::to_value(JobKind::BundleImport).unwrap(),
+            "bundle_import"
+        );
+        for kind in [
+            JobKind::ScanImport,
+            JobKind::Align,
+            JobKind::Rebuild,
+            JobKind::Voxelize,
+            JobKind::WebModel,
+            JobKind::ModelImport,
+        ] {
+            assert!(kind.is_retired(), "{kind:?}");
+        }
+        for kind in [
+            JobKind::UploadVerify,
+            JobKind::OpsFromUpload,
+            JobKind::BundleImport,
+        ] {
+            assert!(!kind.is_retired(), "{kind:?}");
+        }
+        // 草稿碰过的键：新的两项为 false 时不写，旧文档原样往返。
+        let old = json!({"chunks": [], "entities": ["a"], "anchors": [], "regions": false,
+            "plots": false, "palette": false});
+        let touched: Touched = serde_json::from_value(old.clone()).unwrap();
+        assert_eq!(serde_json::to_value(&touched).unwrap(), old);
+        let rebuilt = Touched {
+            scan: true,
+            rebuilt_layer: true,
+            ..touched
+        };
+        let value = serde_json::to_value(&rebuilt).unwrap();
+        assert_eq!(value["scan"], true);
+        assert_eq!(value["rebuiltLayer"], true);
+    }
+
+    #[test]
+    fn 空间样式拒绝不支持的渲染选项() {
+        let valid = json!({"id": "custom-room", "name": "自定义房间", "mode": "raw",
+            "rebuiltStyle": "blocks", "lighting": "studio", "look": {"opacity": 0.5, "edgeColor": "#fff"}});
+        let style = |value| serde_json::from_value::<SpaceStyleSpec>(value).unwrap();
+        assert!(validate_space_styles(&[style(valid.clone())], None).is_ok());
+        for (field, value) in [
+            ("mode", "invalid"),
+            ("rebuiltStyle", "invalid"),
+            ("lighting", "invalid"),
+        ] {
+            let mut invalid = valid.clone();
+            invalid[field] = json!(value);
+            assert!(
+                validate_space_styles(&[style(invalid)], None).is_err(),
+                "{field}"
+            );
+        }
+        for opacity in [-0.1, 1.1] {
+            let mut invalid = valid.clone();
+            invalid["look"]["opacity"] = json!(opacity);
+            assert!(validate_space_styles(&[style(invalid)], None).is_err());
+        }
+        for opacity in [0.0, 1.0] {
+            let mut boundary = valid.clone();
+            boundary["look"]["opacity"] = json!(opacity);
+            assert!(validate_space_styles(&[style(boundary)], None).is_ok());
+        }
+    }
+
+    #[test]
+    fn 命名样式图层和类别往返并拒绝非法或重复标识() {
+        let old = json!({"id": "custom-room", "name": "自定义房间"});
+        let decoded: SpaceStyleSpec = serde_json::from_value(old.clone()).unwrap();
+        assert_eq!(serde_json::to_value(decoded).unwrap(), old);
+        for layers in [
+            json!([]),
+            json!(["ext"]),
+            json!(["rebuilt"]),
+            json!(["scan", "rebuilt", "ext"]),
+        ] {
+            let mut value = old.clone();
+            value["visibleLayers"] = layers;
+            value["filterKinds"] = json!(["structure", "object"]);
+            let style: SpaceStyleSpec = serde_json::from_value(value.clone()).unwrap();
+            assert!(validate_space_styles(std::slice::from_ref(&style), None).is_ok());
+            assert_eq!(serde_json::to_value(style).unwrap(), value);
+        }
+        for (field, invalid) in [
+            ("visibleLayers", json!([""])),
+            ("visibleLayers", json!(["unknown"])),
+            ("visibleLayers", json!(["ext", "ext"])),
+            ("filterKinds", json!([""])),
+            ("filterKinds", json!(["template"])),
+            ("filterKinds", json!(["object", "object"])),
+        ] {
+            let mut value = old.clone();
+            value[field] = invalid;
+            if let Ok(style) = serde_json::from_value::<SpaceStyleSpec>(value) {
+                assert!(validate_space_styles(&[style], None).is_err());
+            }
+        }
+    }
+
+    #[test]
+    fn 样式扩展无损往返且缺省与空对象不增加字段() {
+        let old = json!({"id": "custom-room", "name": "自定义房间"});
+        for value in [
+            old.clone(),
+            json!({"id": "custom-room", "name": "自定义房间", "extensions": {}}),
+        ] {
+            let style: SpaceStyleSpec = serde_json::from_value(value).unwrap();
+            assert!(validate_space_styles(std::slice::from_ref(&style), None).is_ok());
+            assert_eq!(serde_json::to_value(style).unwrap(), old);
+        }
+        let mut value = old;
+        value["extensions"] =
+            json!({"策展": {"标题": "共创展", "配置": [true, null, -0.25, {"版本": 2}]}});
+        let style: SpaceStyleSpec = serde_json::from_value(value.clone()).unwrap();
+        assert!(validate_space_styles(std::slice::from_ref(&style), None).is_ok());
+        assert_eq!(serde_json::to_value(style).unwrap(), value);
+    }
+
+    #[test]
+    fn 样式扩展递归拒绝不安全键名与越界整数() {
+        let valid = |extensions: Value| {
+            let style: SpaceStyleSpec = serde_json::from_value(json!({
+                "id": "custom-room", "name": "自定义房间", "extensions": extensions
+            }))
+            .unwrap();
+            validate_space_styles(&[style], None).is_ok()
+        };
+        for key in [
+            "",
+            "$date",
+            "a$b",
+            "a.b",
+            "a\0b",
+            "a\nb",
+            "__proto__",
+            "constructor",
+            "prototype",
+            &"键".repeat(43),
+        ] {
+            for extensions in [json!({key: 1}), json!({"配置": [{key: 1}]})] {
+                assert!(!valid(extensions), "键名应被拒绝：{key:?}");
+            }
+        }
+        for number in [
+            json!(u64::MAX),
+            json!(i64::MIN),
+            json!(9_007_199_254_740_992_i64),
+            json!(1e100),
+        ] {
+            assert!(!valid(json!({"数值": number})));
+        }
+        assert!(valid(
+            json!({"安全边界": [9_007_199_254_740_991_i64, -9_007_199_254_740_991_i64], "小数": 0.125, "键".repeat(42): true})
+        ));
+    }
+
+    #[test]
+    fn 样式扩展按整体条目深度和编码字节数校验边界() {
+        let valid = |extensions: Value| {
+            let style: SpaceStyleSpec = serde_json::from_value(json!({
+                "id": "custom-room", "name": "自定义房间", "extensions": extensions
+            }))
+            .unwrap();
+            validate_space_styles(&[style], None).is_ok()
+        };
+        for (count, expected) in [(256, true), (257, false)] {
+            let object: Map<String, Value> = (0..count)
+                .map(|i| (format!("键{i}"), json!(true)))
+                .collect();
+            assert_eq!(valid(Value::Object(object)), expected);
+            assert_eq!(
+                valid(json!({"数组": vec![Value::Null; count - 1]})),
+                expected
+            );
+        }
+        for (depth, expected) in [(8, true), (9, false)] {
+            let nested = (0..depth - 1).fold(Value::Null, |value, _| json!([value]));
+            assert_eq!(valid(json!({"层": nested})), expected);
+        }
+        let overhead = serde_json::to_vec(&json!({"内容": ""})).unwrap().len();
+        assert!(valid(
+            json!({"内容": "x".repeat(MAX_STYLE_EXTENSION_BYTES - overhead)})
+        ));
+        assert!(!valid(
+            json!({"内容": "x".repeat(MAX_STYLE_EXTENSION_BYTES - overhead + 1)})
+        ));
+        assert!(!valid(
+            json!({"内容": "中".repeat(MAX_STYLE_EXTENSION_BYTES / 3)})
+        ));
+    }
+
+    #[test]
+    fn 空间与组合样式往返保持向后兼容() {
+        let mut document = serde_json::to_value(space(Owner::person("alice"), None)).unwrap();
+        assert!(document.get("styles").is_none());
+        let old: Space = serde_json::from_value(document.clone()).unwrap();
+        assert!(old.styles.is_empty());
+        assert!(old.default_style_id.is_none());
+
+        let style = SpaceStyleSpec {
+            id: "0123456789abcdef01234567".into(),
+            name: "白模沙盘".into(),
+            description: Some("审视空间体量".into()),
+            swatch: Some("#f3efe6".into()),
+            mode: Some("optimized".into()),
+            rebuilt_style: Some("shapes".into()),
+            visible_layers: Some(vec![StyleLayer::Scan, StyleLayer::Rebuilt]),
+            filter_kinds: Some(vec![StyleEntityKind::Structure]),
+            lighting: Some("studio".into()),
+            background_color: Some("#f3efe6".into()),
+            look: Some(SpaceStyleLook {
+                strip_textures: Some(true),
+                structure_color: Some([242, 238, 230]),
+                object_color: None,
+                tint: None,
+                roughness: Some(0.92),
+                metalness: Some(0.02),
+                wireframe: None,
+                unlit: None,
+                opacity: Some(0.8),
+                edge_color: Some("#80cfff".into()),
+            }),
+            extensions: BTreeMap::new(),
+        };
+        document["styles"] = json!([style]);
+        document["defaultStyleId"] = json!("0123456789abcdef01234567");
+        let decoded: Space = serde_json::from_value(document).unwrap();
+        assert_eq!(decoded.styles.len(), 1);
+        assert_eq!(
+            decoded.styles[0].visible_layers,
+            Some(vec![StyleLayer::Scan, StyleLayer::Rebuilt])
+        );
+        assert_eq!(
+            decoded.styles[0].filter_kinds,
+            Some(vec![StyleEntityKind::Structure])
+        );
+        let look = decoded.styles[0].look.as_ref().unwrap();
+        assert_eq!(look.opacity, Some(0.8));
+        assert_eq!(look.edge_color.as_deref(), Some("#80cfff"));
+        let encoded = serde_json::to_value(look).unwrap();
+        assert_eq!(encoded["edgeColor"], "#80cfff");
+        assert_eq!(
+            serde_json::from_value::<SpaceStyleLook>(encoded).unwrap(),
+            *look
+        );
+        assert_eq!(
+            decoded.default_style_id.as_deref(),
+            Some("0123456789abcdef01234567")
+        );
+        assert!(
+            validate_space_styles(&decoded.styles, decoded.default_style_id.as_deref()).is_ok()
+        );
+
+        let member = UniverseMember {
+            space_id: "front-hall".into(),
+            offset: [0, 0, 0],
+            rotation: Rotation::R0,
+            style_id: Some("0123456789abcdef01234567".into()),
+        };
+        let state = UniverseState {
+            members: vec![member.clone()],
+            links: vec![],
+            theme_id: Some("night-district".into()),
+        };
+        let value = serde_json::to_value(&state).unwrap();
+        let restored: UniverseState = serde_json::from_value(value).unwrap();
+        assert_eq!(restored, state);
+        let legacy: UniverseState = serde_json::from_value(json!({
+            "members": [{"spaceId": "front-hall", "offset": [0, 0, 0], "rotation": 0}],
+            "links": []
+        }))
+        .unwrap();
+        assert_eq!(legacy.members[0].style_id, None);
+        assert_eq!(legacy.theme_id, None);
     }
 }

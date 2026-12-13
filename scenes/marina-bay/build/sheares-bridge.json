@@ -1,0 +1,28 @@
+{
+  "entityId": "bay.benjamin-sheares-bridge",
+  "kind": "structure",
+  "layer": "ext",
+  "regionId": "marina-bay-exterior",
+  "label": "滨海湾 · 薛尔思桥",
+  "assetHash": "74312303cefaaa26fcd232a2920a369266c32241a04e14a4285708072aa151f7",
+  "bounds": {
+    "min": [
+      -1211.0991939014034,
+      -60.88617127154704,
+      529.7281384700021
+    ],
+    "max": [
+      -366.1417760123277,
+      -31.344903850829258,
+      2157.9094090763456
+    ]
+  },
+  "material": {
+    "shading": "albedo"
+  },
+  "props": {
+    "background": true,
+    "attribution": "© OpenStreetMap contributors (ODbL), road alignments, lane counts and six pier footprints. Bridge finishes from the existing Bayfront Bridge model.",
+    "survey": "The published maximum height and registered photographs guide the longitudinal profile. The two approach levels meet the current map. Road widths, southern elevation, unmapped pier positions and forms are visual estimates."
+  }
+}

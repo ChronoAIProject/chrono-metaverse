@@ -1,0 +1,28 @@
+{
+  "entityId": "bay.conservatory-planted-shore",
+  "kind": "structure",
+  "layer": "ext",
+  "regionId": "marina-bay-exterior",
+  "label": "滨海湾花园 · 温室滨水岸坡",
+  "bounds": {
+    "min": [
+      -999.9779947221211,
+      -60.47921639696648,
+      870.0073371559756
+    ],
+    "max": [
+      -671.6060112925273,
+      -59.374407421420415,
+      888.557881519814
+    ]
+  },
+  "assetHash": "8b5fc3b8feabe3ec0083ca14891f4a2fae9a64193a8bdc004ec35babd5ff980b",
+  "material": {
+    "shading": "albedo"
+  },
+  "props": {
+    "background": true,
+    "surfaceRole": "landscape",
+    "attribution": "© OpenStreetMap contributors · Singapore Land Authority, OneMap · Poly Haven Leafy Grass and Mossy Rock (CC0)"
+  }
+}

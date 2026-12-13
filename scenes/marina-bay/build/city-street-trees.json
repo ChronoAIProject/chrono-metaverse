@@ -1,0 +1,824 @@
+[
+  {
+    "entityId": "landscape.canopy--1--1",
+    "kind": "object",
+    "layer": "ext",
+    "regionId": "marina-bay-exterior",
+    "label": "滨海湾 · 街道与滨水树冠",
+    "assetHash": "29b141f35f7db73b37afdc1fb682f8cffdcf5e1f2ffff4e4aa0c5f1b2e3b8019",
+    "bounds": {
+      "min": [
+        -552.9628710954948,
+        -60.282,
+        -259.82805629950394
+      ],
+      "max": [
+        0.05673914269277258,
+        -47.96291170486998,
+        3.6556868127165623
+      ]
+    },
+    "material": {
+      "shading": "albedo"
+    },
+    "props": {
+      "background": true,
+      "surfaceRole": "landscape",
+      "位置来源": "https://github.com/cheeaun/sgtreesdata/tree/c97d9454adfddfc984f6fa0693c57739b002e79e",
+      "树位数": 115,
+      "棕榈数": 0,
+      "已单独建模树位数": 2,
+      "树形素材": "Poly Haven: Tree Small 02, Island Tree 01 and Jacaranda Tree (CC0), adapted to layered crown meshes.",
+      "树冠": "树位按 NParks 名录。按树形选用扫描阔叶树或游戏棕榈近似，冠幅和高度为估值。"
+    }
+  },
+  {
+    "entityId": "bay.padang-park-canopy",
+    "kind": "object",
+    "layer": "ext",
+    "regionId": "marina-bay-exterior",
+    "label": "滨海湾 · 纪念公园与滨海路行道树",
+    "assetHash": "59b63b409c66907e4c14f740a148a5326afe5e6d0b6859a665008d597b6d4759",
+    "bounds": {
+      "min": [
+        287.19569774489656,
+        -60.40546830956017,
+        1155.8177204784045
+      ],
+      "max": [
+        413.4814668479736,
+        -43.17864357237428,
+        1280.1806294111047
+      ]
+    },
+    "material": {
+      "shading": "albedo"
+    },
+    "props": {
+      "background": true,
+      "surfaceRole": "landscape",
+      "位置来源": "https://github.com/cheeaun/sgtreesdata/tree/c97d9454adfddfc984f6fa0693c57739b002e79e",
+      "树位数": 7,
+      "棕榈数": 0,
+      "已单独建模树位数": 0,
+      "树形素材": "Poly Haven: Island Tree 01 and Jacaranda Tree (CC0), adapted to layered crown meshes.",
+      "树冠": "7 株按 NParks 树位和高度档复位，冠幅按 OneMap 正射影像估读。树形与档内高度为估值。"
+    }
+  },
+  {
+    "entityId": "landscape.canopy--1-0",
+    "kind": "object",
+    "layer": "ext",
+    "regionId": "marina-bay-exterior",
+    "label": "滨海湾 · 街道与滨水树冠",
+    "assetHash": "5dfdc1963f26377a9993a9e8e13265cec455d4adf721267590a83a85e14b8b9f",
+    "bounds": {
+      "min": [
+        -556.8071910523012,
+        -60.29557154233136,
+        -2.37820711447055
+      ],
+      "max": [
+        -208.60900978175533,
+        -45.47488163549544,
+        403.49335699869073
+      ]
+    },
+    "material": {
+      "shading": "albedo"
+    },
+    "props": {
+      "background": true,
+      "surfaceRole": "landscape",
+      "位置来源": "https://github.com/cheeaun/sgtreesdata/tree/c97d9454adfddfc984f6fa0693c57739b002e79e",
+      "树位数": 135,
+      "棕榈数": 34,
+      "已单独建模树位数": 17,
+      "树形素材": "Poly Haven: Tree Small 02, Island Tree 01 and Jacaranda Tree (CC0), adapted to layered crown meshes. Royal palm mesh and textures adapted from 0 A.D., Wildfire Games, https://wildfiregames.com/, CC BY-SA 3.0, https://creativecommons.org/licenses/by-sa/3.0/. Scaled, rotated and batched for the street-tree census.",
+      "树冠": "树位按 NParks 名录。按树形选用扫描阔叶树或游戏棕榈近似，冠幅和高度为估值。"
+    }
+  },
+  {
+    "entityId": "landscape.canopy--1-2",
+    "kind": "object",
+    "layer": "ext",
+    "regionId": "marina-bay-exterior",
+    "label": "滨海湾 · 街道与滨水树冠",
+    "assetHash": "50def8f51aad1b104200065dcb3da940ed68a3ae833d11c8b6b60e756ee920a7",
+    "bounds": {
+      "min": [
+        -554.738545772497,
+        -60.476208766672734,
+        1103.6033471554144
+      ],
+      "max": [
+        -76.87668331103356,
+        -37.93500758003886,
+        1530.3203552248663
+      ]
+    },
+    "material": {
+      "shading": "albedo"
+    },
+    "props": {
+      "background": true,
+      "surfaceRole": "landscape",
+      "位置来源": "https://github.com/cheeaun/sgtreesdata/tree/c97d9454adfddfc984f6fa0693c57739b002e79e",
+      "树位数": 69,
+      "棕榈数": 0,
+      "已单独建模树位数": 0,
+      "树形素材": "Poly Haven: Tree Small 02, Island Tree 01 and Jacaranda Tree (CC0), adapted to layered crown meshes.",
+      "树冠": "树位按 NParks 名录。按树形选用扫描阔叶树或游戏棕榈近似，冠幅和高度为估值。"
+    }
+  },
+  {
+    "entityId": "landscape.canopy--2--1",
+    "kind": "object",
+    "layer": "ext",
+    "regionId": "marina-bay-exterior",
+    "label": "滨海湾 · 街道与滨水树冠",
+    "assetHash": "c274f40abfd6897ac24c3973c8b0a551856f57d7489b49bb1e2bf5619de6eb3f",
+    "bounds": {
+      "min": [
+        -556.8813986044541,
+        -60.282,
+        -14.310834017321808
+      ],
+      "max": [
+        -545.2467221302154,
+        -52.30937131156789,
+        -2.3023762086533237
+      ]
+    },
+    "material": {
+      "shading": "albedo"
+    },
+    "props": {
+      "background": true,
+      "surfaceRole": "landscape",
+      "位置来源": "https://github.com/cheeaun/sgtreesdata/tree/c97d9454adfddfc984f6fa0693c57739b002e79e",
+      "树位数": 1,
+      "棕榈数": 0,
+      "已单独建模树位数": 0,
+      "树形素材": "Poly Haven: Tree Small 02, Island Tree 01 and Jacaranda Tree (CC0), adapted to layered crown meshes.",
+      "树冠": "树位按 NParks 名录。按树形选用扫描阔叶树或游戏棕榈近似，冠幅和高度为估值。"
+    }
+  },
+  {
+    "entityId": "landscape.canopy--2-0",
+    "kind": "object",
+    "layer": "ext",
+    "regionId": "marina-bay-exterior",
+    "label": "滨海湾 · 街道与滨水树冠",
+    "assetHash": "3e46231319494ce1066d1df19a7daea22f9f30b23e56dd1665d08569d59fac36",
+    "bounds": {
+      "min": [
+        -1105.6141918307167,
+        -60.36341756185827,
+        -5.615079034965814
+      ],
+      "max": [
+        -547.2981903580537,
+        -37.41696996717147,
+        551.2042205658227
+      ]
+    },
+    "material": {
+      "shading": "albedo"
+    },
+    "props": {
+      "background": true,
+      "surfaceRole": "landscape",
+      "位置来源": "https://github.com/cheeaun/sgtreesdata/tree/c97d9454adfddfc984f6fa0693c57739b002e79e",
+      "树位数": 101,
+      "棕榈数": 11,
+      "已单独建模树位数": 0,
+      "树形素材": "Poly Haven: Tree Small 02, Island Tree 01 and Jacaranda Tree (CC0), adapted to layered crown meshes. Royal palm mesh and textures adapted from 0 A.D., Wildfire Games, https://wildfiregames.com/, CC BY-SA 3.0, https://creativecommons.org/licenses/by-sa/3.0/. Scaled, rotated and batched for the street-tree census.",
+      "树冠": "树位按 NParks 名录。按树形选用扫描阔叶树或游戏棕榈近似，冠幅和高度为估值。"
+    }
+  },
+  {
+    "entityId": "landscape.canopy--2-1",
+    "kind": "object",
+    "layer": "ext",
+    "regionId": "marina-bay-exterior",
+    "label": "滨海湾 · 街道与滨水树冠",
+    "assetHash": "64698c9943f4b4b4bdfc7115c3a7a65bf437ee2f15ed9164f61d0f66c0638a9f",
+    "bounds": {
+      "min": [
+        -659.3709317483385,
+        -60.335,
+        546.0665405548275
+      ],
+      "max": [
+        -575.2226215770454,
+        -45.56983599582816,
+        771.4008030318698
+      ]
+    },
+    "material": {
+      "shading": "albedo"
+    },
+    "props": {
+      "background": true,
+      "surfaceRole": "landscape",
+      "位置来源": "https://github.com/cheeaun/sgtreesdata/tree/c97d9454adfddfc984f6fa0693c57739b002e79e",
+      "树位数": 33,
+      "棕榈数": 0,
+      "已单独建模树位数": 0,
+      "树形素材": "Poly Haven: Tree Small 02, Island Tree 01 and Jacaranda Tree (CC0), adapted to layered crown meshes.",
+      "树冠": "树位按 NParks 名录。按树形选用扫描阔叶树或游戏棕榈近似，冠幅和高度为估值。"
+    }
+  },
+  {
+    "entityId": "landscape.canopy--2-2",
+    "kind": "object",
+    "layer": "ext",
+    "regionId": "marina-bay-exterior",
+    "label": "滨海湾 · 街道与滨水树冠",
+    "assetHash": "fcf2f7b511d307966767a05d9ad9e54ade93c95de646bc42c17dc5f19603d530",
+    "bounds": {
+      "min": [
+        -613.5861725450931,
+        -60.478910508202546,
+        1337.1602479264047
+      ],
+      "max": [
+        -541.1207642150044,
+        -39.82217652818907,
+        1554.2795300493003
+      ]
+    },
+    "material": {
+      "shading": "albedo"
+    },
+    "props": {
+      "background": true,
+      "surfaceRole": "landscape",
+      "位置来源": "https://github.com/cheeaun/sgtreesdata/tree/c97d9454adfddfc984f6fa0693c57739b002e79e",
+      "树位数": 12,
+      "棕榈数": 0,
+      "已单独建模树位数": 0,
+      "树形素材": "Poly Haven: Tree Small 02, Island Tree 01 and Jacaranda Tree (CC0), adapted to layered crown meshes.",
+      "树冠": "树位按 NParks 名录。按树形选用扫描阔叶树或游戏棕榈近似，冠幅和高度为估值。"
+    }
+  },
+  {
+    "entityId": "landscape.canopy--3-0",
+    "kind": "object",
+    "layer": "ext",
+    "regionId": "marina-bay-exterior",
+    "label": "滨海湾 · 街道与滨水树冠",
+    "assetHash": "bf143c53f27c1025de908de9cf48f50e596f5a9679ee6a3ffdf0715298e8843a",
+    "bounds": {
+      "min": [
+        -1170.653622910662,
+        -60.38245210732644,
+        216.74211976904294
+      ],
+      "max": [
+        -1099.0367003869374,
+        -37.09794085038706,
+        308.2648152642522
+      ]
+    },
+    "material": {
+      "shading": "albedo"
+    },
+    "props": {
+      "background": true,
+      "surfaceRole": "landscape",
+      "位置来源": "https://github.com/cheeaun/sgtreesdata/tree/c97d9454adfddfc984f6fa0693c57739b002e79e",
+      "树位数": 14,
+      "棕榈数": 0,
+      "已单独建模树位数": 0,
+      "树形素材": "Poly Haven: Tree Small 02, Island Tree 01 and Jacaranda Tree (CC0), adapted to layered crown meshes.",
+      "树冠": "树位按 NParks 名录。按树形选用扫描阔叶树或游戏棕榈近似，冠幅和高度为估值。"
+    }
+  },
+  {
+    "entityId": "landscape.canopy-0--1",
+    "kind": "object",
+    "layer": "ext",
+    "regionId": "marina-bay-exterior",
+    "label": "滨海湾 · 街道与滨水树冠",
+    "assetHash": "3530ef63201a2500fe0c1d4bb1496795962f89b63bb31353e22b2fe96e703139",
+    "bounds": {
+      "min": [
+        -1.725346582742541,
+        -60.27392438079311,
+        -305.4141943266296
+      ],
+      "max": [
+        237.80082574751913,
+        -48.39092438079311,
+        -1.3250711015323802
+      ]
+    },
+    "material": {
+      "shading": "albedo"
+    },
+    "props": {
+      "background": true,
+      "surfaceRole": "landscape",
+      "位置来源": "https://github.com/cheeaun/sgtreesdata/tree/c97d9454adfddfc984f6fa0693c57739b002e79e",
+      "树位数": 44,
+      "棕榈数": 0,
+      "已单独建模树位数": 0,
+      "树形素材": "Poly Haven: Tree Small 02, Island Tree 01 and Jacaranda Tree (CC0), adapted to layered crown meshes.",
+      "树冠": "树位按 NParks 名录。按树形选用扫描阔叶树或游戏棕榈近似，冠幅和高度为估值。",
+      "街区天光": "按周边建筑及地表遮挡估计叶片能收到的天空漫射光，包括一次反弹。保留已有树冠间的遮蔽，并按叶片两侧的入射照度加权。"
+    }
+  },
+  {
+    "entityId": "landscape.canopy-0-0",
+    "kind": "object",
+    "layer": "ext",
+    "regionId": "marina-bay-exterior",
+    "label": "滨海湾 · 街道与滨水树冠",
+    "assetHash": "31dbbf7d8c7bdb3512af90027517aff0a0c10ac012015c9e4dc233e01f3122c3",
+    "bounds": {
+      "min": [
+        33.830532604743034,
+        -60.2930054380402,
+        -1.325457748266853
+      ],
+      "max": [
+        544.6089087971849,
+        -39.71037851695276,
+        536.6471765676813
+      ]
+    },
+    "material": {
+      "shading": "albedo"
+    },
+    "props": {
+      "background": true,
+      "surfaceRole": "landscape",
+      "位置来源": "https://github.com/cheeaun/sgtreesdata/tree/c97d9454adfddfc984f6fa0693c57739b002e79e",
+      "树位数": 83,
+      "棕榈数": 12,
+      "已单独建模树位数": 22,
+      "树形素材": "Poly Haven: Tree Small 02, Island Tree 01 and Jacaranda Tree (CC0), adapted to layered crown meshes. Royal palm mesh and textures adapted from 0 A.D., Wildfire Games, https://wildfiregames.com/, CC BY-SA 3.0, https://creativecommons.org/licenses/by-sa/3.0/. Scaled, rotated and batched for the street-tree census.",
+      "树冠": "树位按 NParks 名录。按树形选用扫描阔叶树或游戏棕榈近似，冠幅和高度为估值。",
+      "街区天光": "按周边建筑及地表遮挡估计叶片能收到的天空漫射光，包括一次反弹。保留已有树冠间的遮蔽，并按叶片两侧的入射照度加权。"
+    }
+  },
+  {
+    "entityId": "landscape.canopy-0-1",
+    "kind": "object",
+    "layer": "ext",
+    "regionId": "marina-bay-exterior",
+    "label": "滨海湾 · 街道与滨水树冠",
+    "assetHash": "79c941722dcea00ed14ca94be7b38beff09493c2727287cd6cb9784d78d2c006",
+    "bounds": {
+      "min": [
+        286.0409405901775,
+        -60.36,
+        547.0951205826084
+      ],
+      "max": [
+        553.3863298242322,
+        -39.00726037531308,
+        1081.5120641345748
+      ]
+    },
+    "material": {
+      "shading": "albedo"
+    },
+    "props": {
+      "background": true,
+      "surfaceRole": "landscape",
+      "位置来源": "https://github.com/cheeaun/sgtreesdata/tree/c97d9454adfddfc984f6fa0693c57739b002e79e",
+      "树位数": 122,
+      "棕榈数": 0,
+      "已单独建模树位数": 115,
+      "树形素材": "Poly Haven: Tree Small 02, Island Tree 01 and Jacaranda Tree (CC0), adapted to layered crown meshes.",
+      "树冠": "树位按 NParks 名录。按树形选用扫描阔叶树或游戏棕榈近似，冠幅和高度为估值。",
+      "街区天光": "按周边建筑及地表遮挡估计叶片能收到的天空漫射光，包括一次反弹。保留已有树冠间的遮蔽，并按叶片两侧的入射照度加权。"
+    }
+  },
+  {
+    "entityId": "landscape.canopy-0-2",
+    "kind": "object",
+    "layer": "ext",
+    "regionId": "marina-bay-exterior",
+    "label": "滨海湾 · 街道与滨水树冠",
+    "assetHash": "d72029f19e0007a754c29d63f4a44365111f68f0a535038dd600b70207ea255e",
+    "bounds": {
+      "min": [
+        77.16905239032563,
+        -60.39,
+        1092.1529597946874
+      ],
+      "max": [
+        397.9720093310008,
+        -39.03711351557358,
+        1244.378727204056
+      ]
+    },
+    "material": {
+      "shading": "albedo"
+    },
+    "props": {
+      "background": true,
+      "surfaceRole": "landscape",
+      "位置来源": "https://github.com/cheeaun/sgtreesdata/tree/c97d9454adfddfc984f6fa0693c57739b002e79e",
+      "树位数": 21,
+      "棕榈数": 0,
+      "已单独建模树位数": 29,
+      "树形素材": "Poly Haven: Tree Small 02, Island Tree 01 and Jacaranda Tree (CC0), adapted to layered crown meshes.",
+      "树冠": "树位按 NParks 名录。按树形选用扫描阔叶树或游戏棕榈近似，冠幅和高度为估值。"
+    }
+  },
+  {
+    "entityId": "landscape.canopy-1-0",
+    "kind": "object",
+    "layer": "ext",
+    "regionId": "marina-bay-exterior",
+    "label": "滨海湾 · 街道与滨水树冠",
+    "assetHash": "d7f1785010e1ad44ed2c644e1b81888bd92e8f03a95b3861598ed959ce04e434",
+    "bounds": {
+      "min": [
+        640.1753808984984,
+        -60.32797119310132,
+        429.7340522998503
+      ],
+      "max": [
+        757.1689649417783,
+        -47.94502534366126,
+        545.9596079001972
+      ]
+    },
+    "material": {
+      "shading": "albedo"
+    },
+    "props": {
+      "background": true,
+      "surfaceRole": "landscape",
+      "位置来源": "https://github.com/cheeaun/sgtreesdata/tree/c97d9454adfddfc984f6fa0693c57739b002e79e",
+      "树位数": 19,
+      "棕榈数": 0,
+      "已单独建模树位数": 0,
+      "树形素材": "Poly Haven: Tree Small 02, Island Tree 01 and Jacaranda Tree (CC0), adapted to layered crown meshes.",
+      "树冠": "树位按 NParks 名录。按树形选用扫描阔叶树或游戏棕榈近似，冠幅和高度为估值。"
+    }
+  },
+  {
+    "entityId": "landscape.canopy-1-1",
+    "kind": "object",
+    "layer": "ext",
+    "regionId": "marina-bay-exterior",
+    "label": "滨海湾 · 街道与滨水树冠",
+    "assetHash": "9c3016a8e87ea6a0f52b5959cf15b004024c8f3999a22548c9a91f6cfd92f3d5",
+    "bounds": {
+      "min": [
+        566.1294091187913,
+        -60.40265576500108,
+        606.0581665920557
+      ],
+      "max": [
+        887.6729347338625,
+        -43.01058348012929,
+        1100.3290027625826
+      ]
+    },
+    "material": {
+      "shading": "albedo"
+    },
+    "props": {
+      "background": true,
+      "surfaceRole": "landscape",
+      "位置来源": "https://github.com/cheeaun/sgtreesdata/tree/c97d9454adfddfc984f6fa0693c57739b002e79e",
+      "树位数": 42,
+      "棕榈数": 0,
+      "已单独建模树位数": 0,
+      "树形素材": "Poly Haven: Tree Small 02, Island Tree 01 and Jacaranda Tree (CC0), adapted to layered crown meshes.",
+      "树冠": "树位按 NParks 名录。按树形选用扫描阔叶树或游戏棕榈近似，冠幅和高度为估值。"
+    }
+  },
+  {
+    "entityId": "bay.civic-canopy-1",
+    "kind": "object",
+    "layer": "ext",
+    "regionId": "marina-bay-exterior",
+    "label": "滨海湾 · 街道与滨水树冠",
+    "assetHash": "befaf263d0ecf6ed68b7aebfad139e86cc64d146bb92733ffc06ef90014bbe23",
+    "bounds": {
+      "min": [
+        283.8584064445226,
+        -60.428767432322644,
+        1237.7511008498982
+      ],
+      "max": [
+        528.5134075632626,
+        -42.93485072602785,
+        1420.6829787687816
+      ]
+    },
+    "material": {
+      "shading": "albedo"
+    },
+    "props": {
+      "background": true,
+      "surfaceRole": "landscape",
+      "位置来源": "https://github.com/cheeaun/sgtreesdata/tree/c97d9454adfddfc984f6fa0693c57739b002e79e",
+      "树位数": 90,
+      "棕榈数": 0,
+      "已单独建模树位数": 0,
+      "树形素材": "Poly Haven: Tree Small 02, Island Tree 01 and Jacaranda Tree (CC0), adapted to layered crown meshes.",
+      "树冠": "树位按 NParks 名录。按树形选用扫描阔叶树或游戏棕榈近似，冠幅和高度为估值。"
+    }
+  },
+  {
+    "entityId": "bay.civic-canopy-2",
+    "kind": "object",
+    "layer": "ext",
+    "regionId": "marina-bay-exterior",
+    "label": "滨海湾 · 街道与滨水树冠",
+    "assetHash": "139a0ee29b193d441c29a36311d5094d08806752dccfeda4df89e1bfc7d31fc0",
+    "bounds": {
+      "min": [
+        376.93252982218416,
+        -60.43792487874767,
+        1267.2149332042343
+      ],
+      "max": [
+        657.7599391516552,
+        -43.512792204701384,
+        1434.3695779097388
+      ]
+    },
+    "material": {
+      "shading": "albedo"
+    },
+    "props": {
+      "background": true,
+      "surfaceRole": "landscape",
+      "位置来源": "https://github.com/cheeaun/sgtreesdata/tree/c97d9454adfddfc984f6fa0693c57739b002e79e",
+      "树位数": 90,
+      "棕榈数": 0,
+      "已单独建模树位数": 0,
+      "树形素材": "Poly Haven: Tree Small 02, Island Tree 01 and Jacaranda Tree (CC0), adapted to layered crown meshes.",
+      "树冠": "树位按 NParks 名录。按树形选用扫描阔叶树或游戏棕榈近似，冠幅和高度为估值。"
+    }
+  },
+  {
+    "entityId": "bay.civic-canopy-3",
+    "kind": "object",
+    "layer": "ext",
+    "regionId": "marina-bay-exterior",
+    "label": "滨海湾 · 街道与滨水树冠",
+    "assetHash": "49fc2a72dfb168ef1f4b018be6cb4f1e6030b7a88dc1a1c0d87bf7a0ed5d027e",
+    "bounds": {
+      "min": [
+        637.2404818504125,
+        -60.466,
+        1076.0520090151945
+      ],
+      "max": [
+        955.4552608546142,
+        -43.741074291828454,
+        1383.571586369093
+      ]
+    },
+    "material": {
+      "shading": "albedo"
+    },
+    "props": {
+      "background": true,
+      "surfaceRole": "landscape",
+      "位置来源": "https://github.com/cheeaun/sgtreesdata/tree/c97d9454adfddfc984f6fa0693c57739b002e79e",
+      "树位数": 20,
+      "棕榈数": 0,
+      "已单独建模树位数": 0,
+      "树形素材": "Poly Haven: Tree Small 02, Island Tree 01 and Jacaranda Tree (CC0), adapted to layered crown meshes.",
+      "树冠": "树位按 NParks 名录。按树形选用扫描阔叶树或游戏棕榈近似，冠幅和高度为估值。"
+    }
+  },
+  {
+    "entityId": "bay.marina-centre-canopy-1",
+    "kind": "object",
+    "layer": "ext",
+    "regionId": "marina-bay-exterior",
+    "label": "滨海湾 · 街道与滨水树冠",
+    "assetHash": "fbe1898f116d410e7602998d7c84e3b330f94e3700e126be1412df502b70183c",
+    "bounds": {
+      "min": [
+        -598.3594586537828,
+        -60.463,
+        1136.1486355221903
+      ],
+      "max": [
+        -255.65078155958534,
+        -39.53940145985426,
+        1535.8474468438792
+      ]
+    },
+    "material": {
+      "shading": "albedo"
+    },
+    "props": {
+      "background": true,
+      "surfaceRole": "landscape",
+      "位置来源": "https://github.com/cheeaun/sgtreesdata/tree/c97d9454adfddfc984f6fa0693c57739b002e79e",
+      "树位数": 48,
+      "棕榈数": 0,
+      "已单独建模树位数": 0,
+      "树形素材": "Poly Haven: Tree Small 02, Island Tree 01 and Jacaranda Tree (CC0), adapted to layered crown meshes.",
+      "树冠": "树位按 NParks 名录。按树形选用扫描阔叶树或游戏棕榈近似，冠幅和高度为估值。"
+    }
+  },
+  {
+    "entityId": "bay.tanjong-rhu-greenbelt",
+    "kind": "object",
+    "layer": "ext",
+    "regionId": "marina-bay-exterior",
+    "label": "丹戎禺 · 住宅与水道树带",
+    "assetHash": "6d237bc844af82566f6ba5a46f0c144c40453567ada8aafc40dcf780c80b2bbe",
+    "bounds": {
+      "min": [
+        -1824.5870255215184,
+        -61.07477506838916,
+        2028.8920603481351
+      ],
+      "max": [
+        -638.5239170384913,
+        -40.082744129272584,
+        2680.321429280837
+      ]
+    },
+    "material": {
+      "shading": "albedo"
+    },
+    "props": {
+      "background": true,
+      "surfaceRole": "landscape",
+      "位置来源": "https://github.com/cheeaun/sgtreesdata/tree/c97d9454adfddfc984f6fa0693c57739b002e79e",
+      "树位数": 878,
+      "棕榈数": 4,
+      "已单独建模树位数": 0,
+      "树形素材": "Poly Haven: Tree Small 02, Island Tree 01 and Jacaranda Tree (CC0), adapted to layered crown meshes. Royal palm mesh and textures adapted from 0 A.D., Wildfire Games, https://wildfiregames.com/, CC BY-SA 3.0, https://creativecommons.org/licenses/by-sa/3.0/. Scaled, rotated and batched for the street-tree census.",
+      "树冠": "树位按 NParks 名录。按树形选用扫描阔叶树或游戏棕榈近似，冠幅和高度为估值。"
+    }
+  },
+  {
+    "entityId": "bay.marina-promenade-park-trees",
+    "kind": "object",
+    "layer": "ext",
+    "regionId": "marina-bay-exterior",
+    "label": "滨海步道 · 河岸公园树带",
+    "assetHash": "5b7354dec439be3befc9954fd3b922445578db78bd03a9c8848e4e93853b0291",
+    "bounds": {
+      "min": [
+        -548.347695379949,
+        -60.78623430504474,
+        2259.887724208411
+      ],
+      "max": [
+        -332.12973068757253,
+        -40.87224325784085,
+        2608.716713091566
+      ]
+    },
+    "material": {
+      "shading": "albedo"
+    },
+    "props": {
+      "background": true,
+      "surfaceRole": "landscape",
+      "位置来源": "https://github.com/cheeaun/sgtreesdata/tree/c97d9454adfddfc984f6fa0693c57739b002e79e",
+      "树位数": 37,
+      "棕榈数": 0,
+      "已单独建模树位数": 0,
+      "树形素材": "Poly Haven: Tree Small 02, Island Tree 01 and Jacaranda Tree (CC0), adapted to layered crown meshes.",
+      "树冠": "树位按 NParks 名录。按树形选用扫描阔叶树或游戏棕榈近似，冠幅和高度为估值。"
+    }
+  },
+  {
+    "entityId": "bay.temasek-north-street-trees",
+    "kind": "object",
+    "layer": "ext",
+    "regionId": "marina-bay-exterior",
+    "label": "淡马锡道 · 北段路旁树带",
+    "assetHash": "c3ca4876f36f8d898342d49a6be32ba446977147891820cfac136a27973ef595",
+    "bounds": {
+      "min": [
+        -294.6908820271341,
+        -60.441,
+        1526.1547670007917
+      ],
+      "max": [
+        -174.89002118306698,
+        -46.37906738075924,
+        1748.0857895029635
+      ]
+    },
+    "material": {
+      "shading": "albedo"
+    },
+    "props": {
+      "background": true,
+      "surfaceRole": "landscape",
+      "位置来源": "https://github.com/cheeaun/sgtreesdata/tree/c97d9454adfddfc984f6fa0693c57739b002e79e",
+      "树位数": 47,
+      "棕榈数": 0,
+      "已单独建模树位数": 0,
+      "树形素材": "Poly Haven: Tree Small 02, Island Tree 01 and Jacaranda Tree (CC0), adapted to layered crown meshes.",
+      "树冠": "树位按 NParks 名录。按树形选用扫描阔叶树或游戏棕榈近似，冠幅和高度为估值。"
+    }
+  },
+  {
+    "entityId": "bay.north-bank-crown-cover",
+    "label": "滨海步道 · 临水树带",
+    "layer": "ext",
+    "kind": "object",
+    "regionId": "marina-bay-exterior",
+    "assetHash": "7f8477165e94cf83c79106432694f3f34838ca304149b1baa34b15d9e5b1bc92",
+    "bounds": {
+      "min": [
+        -524.7560594195721,
+        -60.707,
+        2130.1261609069143
+      ],
+      "max": [
+        -356.385543359364,
+        -40.31370122623089,
+        2516.325045559383
+      ]
+    },
+    "material": {
+      "shading": "albedo"
+    },
+    "props": {
+      "background": true,
+      "surfaceRole": "landscape",
+      "版权": "Poly Haven: Tree Small 02, Island Tree 01 and Jacaranda Tree (CC0), adapted to layered crown meshes. Royal palm mesh and textures adapted from 0 A.D., Wildfire Games, https://wildfiregames.com/, CC BY-SA 3.0, https://creativecommons.org/licenses/by-sa/3.0/. Scaled, rotated and batched for the street-tree census. Crown footprints from OneMap, Singapore Land Authority.",
+      "依据": "Crown centres, diameters and pigments interpreted from OneMap OrthoJPG zoom 19, Singapore Land Authority. Heights, species-like forms and crown depth are visual estimates. Excludes existing mapped canopies, the compacted gravel and the concrete path.",
+      "树冠数": 48,
+      "棕榈冠数": 26
+    }
+  },
+  {
+    "entityId": "bay.beach-road-street-canopy",
+    "label": "美芝路 · 西段行道树",
+    "layer": "ext",
+    "kind": "object",
+    "regionId": "marina-bay-exterior",
+    "assetHash": "5f8431b4e821dd4ae3f066802504f4d8792b3309138c67d568e1f8fb3048585d",
+    "bounds": {
+      "min": [
+        -8.199400145091833,
+        -60.692,
+        2321.245380142993
+      ],
+      "max": [
+        109.43303307731405,
+        -40.05755365963682,
+        2446.2836949258995
+      ]
+    },
+    "material": {
+      "shading": "albedo"
+    },
+    "props": {
+      "background": true,
+      "surfaceRole": "landscape",
+      "版权": "Poly Haven: Tree Small 02, Island Tree 01 and Jacaranda Tree (CC0), adapted to layered crown meshes. Royal palm mesh and textures adapted from 0 A.D., Wildfire Games, https://wildfiregames.com/, CC BY-SA 3.0, https://creativecommons.org/licenses/by-sa/3.0/. Scaled, rotated and batched for the street-tree census. Crown footprints from OneMap, Singapore Land Authority.",
+      "依据": "NParks tree inventory via cheeaun/sgtreesdata at c97d9454adfddfc984f6fa0693c57739b002e79e. Crown widths and leaf tones estimated from OneMap OrthoJPG z19, © Singapore Land Authority. Height taken near the centre of the recorded band. Tree forms approximate the recorded species.",
+      "树冠数": 19,
+      "棕榈冠数": 1
+    }
+  },
+  {
+    "entityId": "bay.beach-road-street-canopy-east",
+    "label": "美芝路 · 东段行道树",
+    "layer": "ext",
+    "kind": "object",
+    "regionId": "marina-bay-exterior",
+    "assetHash": "1e80fe086a13119cb17ee15998e936734da9e3d0a2a843473fb57f69ed28e876",
+    "bounds": {
+      "min": [
+        -125.70629543005322,
+        -60.739,
+        2408.842560420201
+      ],
+      "max": [
+        -5.619547079626838,
+        -40.13555365963682,
+        2563.7089818817244
+      ]
+    },
+    "material": {
+      "shading": "albedo"
+    },
+    "props": {
+      "background": true,
+      "surfaceRole": "landscape",
+      "版权": "Poly Haven: Tree Small 02, Island Tree 01 and Jacaranda Tree (CC0), adapted to layered crown meshes. Royal palm mesh and textures adapted from 0 A.D., Wildfire Games, https://wildfiregames.com/, CC BY-SA 3.0, https://creativecommons.org/licenses/by-sa/3.0/. Scaled, rotated and batched for the street-tree census. Crown footprints from OneMap, Singapore Land Authority.",
+      "依据": "NParks tree inventory via cheeaun/sgtreesdata at c97d9454adfddfc984f6fa0693c57739b002e79e. Crown widths and leaf tones estimated from OneMap OrthoJPG z19, © Singapore Land Authority. Height taken near the centre of the recorded band. Tree forms approximate the recorded species.",
+      "树冠数": 19,
+      "棕榈冠数": 0
+    }
+  }
+]

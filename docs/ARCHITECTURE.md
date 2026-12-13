@@ -1,9 +1,11 @@
 # chrono-metaverse 整体设计（第四版）
 
+当前网页聊天建设流程、功能划分和场景隔离边界见 [无需修改仓库的空间建设](SPACE_AUTHORING.md)。下文保留早期设计背景；网页聊天、选区操作和草稿确认见 [工作台 NyxBot](NYXAGENT.md)。
+
 > 状态：方案稿。标"待定"的地方需要确认后再实现。
 > 平台相关结论来自对 NyxID、chrono-cd、chrono-bucket 源码的核查（第 15 节）；扫描处理的可行性已用公司前厅扫描实测（第 16 节、`spikes/voxelize/`）。
 
-**第四版的变化**：服务端瘦身。重建全部挪到本地（本地工具 `metaverse-recon` 产出重建包，命令行上传、发布），服务端只做 NyxID 鉴权、存储（分片上传、哈希核对、按文件内容的轻量格式和上限检查）、时间线和写入校验，代码里不再有针对某类场景的重建知识。处理服务（`metaverse-worker`）下线，上传核对和过期清理并进接口服务的后台执行器；重建层有单独的路径 `/rebuild/`，只收重建包，写入一律要求新权限 `metaverse:rebuild:write`（6、8.3、9.2、9.3）。迁移步骤见 `docs/design/server-slim.md`。
+**第四版的变化**：服务端瘦身。重建全部挪到本地（本地工具 `metaverse-recon` 产出重建包，命令行上传、发布），服务端只做 NyxID 鉴权、存储（分片上传、哈希核对、按文件内容的轻量格式和上限检查）、时间线和写入校验，代码里不再有针对某类场景的重建知识。处理服务（`metaverse-worker`）下线，上传核对和过期清理并进接口服务的后台执行器；重建层有单独的路径 `/rebuild/`，只收重建包，写入按空间管理权授权，无需额外平台角色（6、8.3、9.2、9.3）。迁移步骤见 `docs/design/server-slim.md`。
 
 **第三版的变化**：鉴权与权限完全改用 NyxID。本服务不再自建空间钥匙：每个 agent 用一把 NyxID agent key（凭证保存在 agent 本机），能做什么由人在 NyxID 里配置操作范围，服务端只做校验（第 9 节）。接口路径按"能被 NyxID 限制"来设计（8.3）。
 
@@ -12,7 +14,7 @@
 - **加入新决定**：
   - 本地建造（第 10 节）；
   - 先组织内部使用，稳定后对外（1.4）；
-  - 网站凭分享链接查看（7、8.2）；
+  - 网站通过空间地址或带令牌的分享链接查看（7、8.2）；
   - 全局统一格子尺寸，建议 5 厘米（2、16）。
 - **按审查意见修正 26 处**：
   - 组合宇宙的历史与权限；
@@ -62,7 +64,7 @@
 |---|---|---|
 | NyxID 注册 | 先在 ChronoAI 组织下自助注册自定义服务跑通；要用 agent key 的参数限制时，由平台管理员注册成目录服务（9.3） | 目录服务，所有用户自动可用 |
 | 谁能写 | ChronoAI 组织成员及其 agent key（9.2、9.3） | 任何 NyxID 用户及其 agent key（自助建空间） |
-| 谁能看 | 知道分享链接的人 | 同左；另外可以设为公开，进入空间目录 |
+| 谁能看 | 公开空间允许匿名访问，受限空间可凭分享令牌查看 | 同左，公开空间可进入空间目录 |
 | 配额、举报、计费 | 只做基本上限 | 完整配额、举报下架、可接 NyxID 计费 |
 | 命令行与技能文件 | 组织内部使用 | 发布到 npm，技能说明公开 |
 
@@ -75,7 +77,7 @@
 | 术语 | 含义 |
 |---|---|
 | **网格** | 全系统统一的定位网格，单位 `GRID_UNIT` 按真实物体尺度定为 5 厘米（约为一把椅子宽度的 1/9），所有空间共用，上线后不可改。网格只用于定位、区域和地块边界、锚点吸附和占用索引；模型几何用连续坐标，不吸附到网格 |
-| **一条时间线** | 全局唯一的时间轴。所有空间提交、组合修订和事件都按服务端时间 `at` 排在上面；各空间、各组合的序号 `seq` 只用于存储分区和并发控制，不是独立的时间线 |
+| **一条时间线** | 全局唯一的时间轴。所有空间提交、组合修订和事件都按服务端时间 `at` 排在上面；各空间的序号 `seq` 只用于存储分区和并发控制，不是独立的时间线 |
 | 空间 | 一个独立的方块世界，有自己的坐标系和方块表 |
 | 实体区 / 虚拟区 | 空间里与现实对应、由扫描生成的部分 / 现实中不存在的扩展部分 |
 | 地块 | 虚拟区内划出的一块范围，可以单独授权 |
@@ -90,7 +92,7 @@
 | agent key | NyxID 签发给某个 agent 的凭证（`nyxid_ag_` 开头），只保存在 agent 本机；能做什么由人在 NyxID 里配置的操作范围决定 |
 | 操作范围 | NyxID 对 agent key 的限制：允许哪些接口、路径参数和请求体字段取什么值 |
 | 分享令牌 | 打开"凭链接查看"的空间时用的随机令牌 |
-| 组合宇宙 | 引用多个空间并规定它们的摆放方式 |
+| 空间组合 | 普通空间引用子空间并规定其摆放方式 |
 
 ---
 
@@ -106,7 +108,7 @@
 NyxID（身份认证、身份令牌、agent key 的操作范围）
         │
         ▼
-接口服务（Rust + axum）  ◄── 浏览器（只读查看器，凭分享链接打开，不经过 NyxID）
+接口服务（Rust + axum）  ◄── 浏览器（只读查看器，按空间可见性访问，不经过 NyxID）
   /api/v1/*        写接口 + 给 AI 的读接口（注册到 NyxID）
   /api/v1/admin/*  管理接口（不进 AI 工具）
   /api/public/*    公开读接口（无需登录，按分享令牌或公开）
@@ -138,10 +140,12 @@ spaces {
   owner: { kind: person | org, id }   // 主人：NyxID 个人或组织（9.2）
   ownerEvidence?: { issuer, orgId, verifiedBy, verifiedAt, basis, roleAtVerification? }   // 组织空间创建时的核验记录，之后只读
                                    // basis：org_subject | org_admin | operator_seed（部署配置种子，9.2）
-  visibility: unlisted | public    // 第一步只用 unlisted（凭分享令牌）
-  shareTokens: [ { id, hash, createdAt, revokedAt } ]   // 至少 128 位随机数，只存哈希，可轮换、可吊销
+  visibility: unlisted | public    // 新建默认 unlisted（凭分享令牌查看），public 允许匿名查看
+  shareTokens: [ { id, hash, createdAt, revokedAt } ]   // 至少 128 位随机数，按哈希核验，可轮换、可吊销
+  workspaceShare?: string  // 工作台分享令牌密文，轮换令牌时删除
   frame: { fixedAt, referenceScan } // 坐标系：首次导入扫描时固定，之后不变
   head: { seq, at, commitId }      // 时间线最新位置
+  compositionEnabled, members, links, themeId?, invitations  // 子空间组合当前状态（4.5）
   regions, plots                   // 当前状态（只作读缓存；历史在提交里，见 5.2）
   storageLimitBytes, storageUsedBytes
   createdAt
@@ -155,7 +159,7 @@ spaces {
 
 - **三个图层**：
   - **扫描层**：原始模型资源 + 对齐变换。
-  - **重建层**：AI 按扫描轮廓重建的结构元素（地面、墙、玻璃，带转移来的贴图）和物体（参数化定义或模型 + 贴图），只在实体区；以物件记录（4.4）存储，随提交版本化。重建在本地完成，由有重建权限的调用者经重建草稿写入（6.3、9.3）。
+  - **重建层**：AI 按扫描轮廓重建的结构元素（地面、墙、玻璃，带转移来的贴图）和物体（参数化定义或模型 + 贴图），只在实体区；以物件记录（4.4）存储，随提交版本化。重建在本地完成，由有目标空间管理权的调用者经重建草稿写入（6.3、9.3）。
   - **扩展层**：人和 AI 的修改，可以是参数化物件，也可以是方块风格的格子（区块）。
 - **几何用连续坐标**：顶点、物体的位置和旋转都是连续值（米），不吸附到网格。网格只用于定位参考、区域和地块边界、锚点吸附，以及占用索引（寻路、找空位）。
 - **方块是可选风格**：虚拟区可以用方块建造，方块按网格存成区块，编码如下。
@@ -192,7 +196,7 @@ palettes { _id: 内容哈希, spaceId, blocks: [ { id, name, kind: solid|glass|e
 records { _id: 内容哈希, kind: entity | anchor, spaceId, body }
 // 物件 body：{ entityId, layer: rebuilt | ext, kind: structure | object,
 //             shape?（参数化定义：基本形体、轮廓放样、板、凸包、模板实例）, assetHash?（生成的模型）,
-//             material?（模型整体的调色、半透明、不受光照）, textures?,
+//             material?（模型整体的调色、半透明、不受光照、着色方式）, textures?,
 //             position, rotation, scale（连续值）, regionId, anchorId?, props }
 // 锚点 body：{ anchorId, kind: table|seat|zone|door|camera|counter|space,
 //             box | position, label, visibility: public|internal }
@@ -204,26 +208,20 @@ entities / anchors（当前状态，只作 head 的读缓存）
 - **空间级锚点**：保留锚点 `_space`，用于营业状态这类针对整个空间的事件。
 - **物件模型**：`assetHash` 只能引用核对结果符合物件模型上限的 glb（6.1：没有外部引用、只用白名单里的扩展、三角形数和贴图尺寸在上限内；包围盒按顶点数据实测，原点在底面中心，物件的 `bounds` 与它一致）；以前处理服务重新导出的模型补上核对结果后继续可用。从公开模型库（Poly Haven、Objaverse 里 CC0 / CC-BY 的对象，可选 Sketchfab）找来的现成模型，由本地工具把摆放烘进网格、重新导出后上传，署名写在 `props.source`（SHAPES 3）。
 - **锚点类型**：`table`、`seat`、`zone`、`door`、`camera`、`counter`、`space` 是固定的通用词表（现实接入用），不是某个场景专用；加一种类型算协议变更，按"先能读、再去写"分两次发布。
-- **自定义属性**：物件的 `props` 是不透明的键值。网站只在点选物件时，在信息面板里按纯文本列出（保留键 `label` 作为悬浮标签），不做其他解释。例外是 `props.source` 为对象时：它是外部模型的署名（库、编号、来源页、作者、许可、标题），服务端按结构校验、只收可商用不传染的许可（署名内容是写入方的声明，服务端只校验格式），网站在画面底边的署名行（有 CC-BY 模型时常驻）、模型来源面板和信息面板里显示。
+- **自定义属性**：物件的 `props` 是不透明的键值。点选物件时，网站在信息面板里按纯文本列出属性（保留键 `label` 用作悬浮标签）。合规的 `props.source` 记录外部模型的库、编号、来源页、作者、许可和标题，随地图与外部流式内容的署名一起显示在查看器的「引用版权」面板。署名由写入方声明，服务端校验结构和许可类型。
 
-### 4.5 组合宇宙
+### 4.5 空间原生组合
 
-```
-universes { _id, name, owner: { kind: person | org, id }, visibility: unlisted | public, shareTokens,
-            head: { seq, at },
-            members: [ { spaceId, offset: [x,y,z], rotation: 0|90|180|270 } ],
-            links:   [ { from: {spaceId, anchorId}, to: {spaceId, anchorId}, kind: door|portal|street } ] }
-universeRevisions { universeId, seq, at, actor, message, state: { members, links } }
-```
+普通 `spaces` 同时拥有自身内容与 `members` 子空间引用、`links` 公开锚点连接、`themeId` 和 `invitations`。不再单独存储 Universe，也不再有另一条修订序列。兼容接口内部仍沿用 Universe 类型名。
 
-- **摆放**：`offset` 以格为单位；`rotation` 绕 y 轴、以成员空间原点为轴心，先旋转再平移。所有空间共用同一个格子尺寸，所以网格天然对齐。
-- **修订**：每次修订都存完整的新状态（体积很小），查 T 时刻的组合只需取 `at ≤ T` 的最后一条修订。
-- **写入规则**：与空间提交相同（5.2、5.7）。
-  - 修订的 `at` 由服务端赋值 = max(当前时间, head.at)，随 seq 单调不减，调用方不能指定。
-  - 在一个事务里插入修订（`(universeId, seq)` 唯一），并按 `head.seq == 旧值` 条件推进 `universes.head`。
-  - 调用方用 `baseSeq` 或 `If-Match` 说明自己基于哪个修订，组合已变就返回 409。
-- **连接**：`kind` 只决定外观。网站在两端锚点画连接标识，点击后镜头飞到另一端；画跨空间路线时，连接两端作为途经点。不涉及化身或移动。
-- **权限与可见性**：见第 12 节。
+- **摆放**：子空间 `offset` 以格为单位，`rotation` 为绕 y 轴的 0/90/180/270 度；局部坐标先旋转再平移，逐层累计。根空间自身的内容也参加渲染。
+- **历史**：组合变化存入普通 `commits.composition = {members, links, themeId?}`，省略表示沿用原状态；关键帧和快照保留组合状态。模型编辑与组合编辑共用 `head.seq`，时间为 `max(现在, head.at)`。
+- **并发**：写入在同一个事务中新增提交、按旧 `head.seq` 推进空间、核对全图版本栅栏，防止并发反向加入形成环。`baseSeq` 或 `If-Match` 不匹配返回 409。
+- **嵌套**：允许共享后代，禁止直接或间接自引用；最多嵌套 8 层、展开 256 个实例。查看结果以实例路径区分同源空间的多次摆放。
+- **连接与权限**：连接两端可为本空间或直接子空间的公开锚点。加入须获子空间管理者同意；分享授权沿路径逐层核验，成员期取交集，退出后只开放授权期间的历史。
+- **迁移与兼容**：启动时事务迁移旧 `universes` / `universeRevisions` 至 `spaces` / `commits`，保留旧集合并标记，支持重复执行。编号冲突时阻止启动并说明冲突；旧 API 继续操作同一份原生空间状态。查看链接统一为 `/s/`，旧 `/u/` 自动进入同一查看器并保留查询和分享片段。
+
+详细接口、菜单和验收约定见 [空间原生组合与查看菜单](design/space-composition.md)。
 
 ---
 
@@ -254,6 +252,7 @@ commits {
   changedEntities: [ { id, hash|null } ],
   changedAnchors:  [ { id, hash|null } ],
   regionsHash?, paletteHash?, scan?: { assetHash, webModelHashes, transform, alignment? },   // alignment 是本地工具写的对齐信息，原样保存，只在 /api/v1 返回
+  composition?: { members, links, themeId? }, // 本次变化后的子空间完整状态，省略则沿用
   keyframe?: 状态清单的哈希,             // 每 50 次提交存一份完整状态（区块、物件、锚点、区域、方块表、扫描）
   jobId?,                               // 由后台任务产生的提交（部署种子导入；历史上的处理服务任务）；(jobId) 部分唯一索引，防止重复写回
   draftId?, scriptRef?,                 // 草稿发布时附带的脚本（资源哈希，只为追溯）
@@ -344,7 +343,7 @@ draftChunks（草稿生成的区块，随草稿过期删除，不写进 chunks�
   - 默认有效 24 小时，最长 7 天；草稿发布或丢弃时，令牌立即失效。
   - 链接形如 `/preview#t=<令牌>`，令牌放在 `#` 后面，不会进入服务器和网络层的日志。
   - 预览和公开接口一样，只显示公开锚点和公开事件；响应不缓存。
-  - 预览用到的全部区块和资源都走预览专用接口（8.2），凭预览令牌读取。服务端只返回属于这次预览的内容：草稿生成的区块、草稿引用的可预览资源（`assets`；`heldAssets` 里的原始扫描、清单、建模记录一律 404），以及草稿基础版本及更早（seq ≤ `baseSeq`）的提交引用过、已发布的区块和本空间已登记（`assetRefs`）的资源；其他哈希一律 404。草稿区块和草稿新上传的资源在发布前只能这样读到。
+  - 预览用到的全部区块和资源都走预览专用接口（8.2），凭预览令牌读取。服务端只返回属于这次预览的内容：草稿生成的区块、草稿引用的可预览资源（`assets`；`heldAssets` 里的原始扫描、清单、建模记录一律 404），以及草稿基础版本及更早（seq ≤ `baseSeq`）的提交引用过、已发布的区块和登记进 `assetRefs` 的资源（`assetRefs.seq` 记最早引用它的版本号）；其他哈希一律 404。草稿区块和草稿新上传的资源在发布前只能这样读到。
 - **草稿范围**：草稿属于创建时的路径范围（实体区、某个地块，或重建 `rebuild`）。追加操作、生成预览、发布都必须走同一范围的路径，谁能调这些路径由 NyxID 操作范围决定。实体区和地块草稿只写扩展层和锚点；重建草稿只收一个重建包，只写重建层、扫描层和新锚点（6.3）。
 - **发布**：
   - 如果时间线已经前进，就拿 (baseSeq, head] 之间各提交的变化和草稿的 `touched` 求交集：没有交集就直接叠加到最新版本上发布；有交集才返回 409，并列出冲突的键。
@@ -418,7 +417,7 @@ draftChunks（草稿生成的区块，随草稿过期删除，不写进 chunks�
 
 ### 6.3 重建包与重建草稿
 
-- **重建包** = `manifest.json` + 文件。清单写：格式和版本号、生成工具和版本、说明、可选的基础版本 `base: {spaceId, seq}`、扫描元数据（扫描资源、网页用模型、对齐变换、对齐信息）、重建层记录（结构、物体、模板；整体替换或逐件合并）、锚点、建模记录、文件清单（相对路径、用途、sha256、大小）。清单与托管位置无关，不写任何下载地址；包里不能有本地路径；记录里的模型和贴图都写资源哈希，并且每个哈希都在文件清单里。格式见 `docs/design/server-slim.md` 第 6 节（实现时写进 SHAPES）。
+- **重建包** = `manifest.json` + 文件。清单写：格式和版本号、生成工具和版本、说明、可选的基础版本 `base: {spaceId, seq}`、扫描元数据（扫描资源、网页用模型、对齐变换、对齐信息）、重建层记录（结构、物体、模板；整体替换或逐件合并）、锚点、建模记录、文件清单（相对路径、用途、sha256、大小）。清单与托管位置无关，不写任何下载地址；包里不能有本地路径；记录里的模型和贴图都写资源哈希，并且每个哈希都在文件清单里。格式和校验规则见 SHAPES 第 7 节，资源核对记录和各用途上限见 SHAPES 第 8 节。
 - **写入路径**：重建层有自己的路径范围 `rebuild`：上传（`/api/v1/spaces/{space_id}/rebuild/uploads/{purpose}`）、草稿（`.../rebuild/drafts...`）和任务查询（`.../rebuild/jobs...`）都在这个前缀下，NyxID 可以单独授权（9.3）。命令行上传包里的文件（按哈希复用已有资源）和清单，建重建草稿，把清单交进去（**重建草稿只收一个重建包**，没有内联操作）；服务端按固定规则把清单展开成操作：
   - `setScan`：这次提交的扫描层（扫描资源、网页用模型、变换，可选的对齐信息和拍摄时间）；
   - `clearRebuilt`：清掉重建层的全部物件（整体替换时）；
@@ -493,10 +492,11 @@ jobs { _id, spaceId, owner, kind, params, status: queued|running|done|failed, no
   - 支持播放、暂停、调速、跳转，有"现在"按钮。
 - **事件可视化**：只实现 5.4 列出的显示方式。事件文本、锚点标签、提交说明一律当纯文本显示。
 - **打开方式**：
-  - 空间链接形如 `/s/<空间编号>#share=<分享令牌>`；组合链接形如 `/u/<组合编号>#share=<分享令牌>`。
+  - 公开空间及组合直接打开 `/s/<空间编号>`。凭链接查看的空间使用 `/s/<空间编号>#share=<分享令牌>`。旧 `/u/` 地址仍然可用。
   - 页面脚本把令牌放在请求头 `Authorization: Share <令牌>` 里调用公开读接口。
   - 页面设置 `Referrer-Policy: no-referrer`。
 - **加载**：区块和资源按内容哈希命名，可以永久缓存；网格在浏览器的后台线程里生成。
+- **画法**：形状和物件模型按 SHAPES 2、3 的着色方式画——`baked`（默认，扫描烘焙的贴图：一部分受光、一部分原样显示，亮度接近原始扫描）、`albedo`（固有色、完整受光，可带法线和粗糙度贴图），贴图可以按米平铺；只有模型的物件按模型实际的包围盒兜进记录的 `bounds`（服务端已经实测，网站只是兜底）。
 
 ---
 
@@ -522,10 +522,11 @@ jobs { _id, spaceId, owner, kind, params, status: queued|running|done|failed, no
 | `GET /api/public/spaces/{id}/events?from=&to=&since=&types=&after=` | 公开事件（每次 ≤ 24 小时，每页 ≤ 5000） | 短 |
 | `GET /api/public/spaces/{id}/events/density?from=&to=&bucket=` | 事件数量聚合（最长 90 天） | 短 |
 | `GET /api/public/spaces/{id}/state?at=` | T 时刻各公开锚点的状态 | 短 |
+| `GET /api/public/spaces/{id}/scene?at=` | 递归展开自身与子空间，返回实例路径、累计摆放及同一时刻的各空间 seq | 不缓存 |
 | `GET /api/public/chunks/{hash}.bin` | 区块，只返回已发布（有 `publishedAt`）的区块 | 永久 |
 | `GET /api/public/assets/{hash}.bin` | 资源，只返回登记在 `assetRefs` 里的资源，支持分段下载 | 永久 |
-| `GET /api/public/universes/{id}?at=` | T 时刻生效的组合修订（成员、摆放、连接）和各成员在 T 时刻的 seq；查看器再按这些 seq 调用 `snapshot?seq=` | 不缓存 |
-| `GET /api/public/universes/{id}/revisions/{seq}` | 某一次组合修订的内容 | 长 |
+| `GET /api/public/universes/{id}?at=` | 兼容旧客户端的直接子空间组合投影，新客户端使用空间的 `scene` | 不缓存 |
+| `GET /api/public/universes/{id}/revisions/{seq}` | 兼容入口，读取空间提交中的组合状态 | 长 |
 | `GET /api/public/previews` | 草稿预览（令牌放在请求头里） | 不缓存 |
 | `GET /api/public/previews/chunks/{hash}`、`.../assets/{hash}` | 预览用到的区块和资源：草稿生成的区块、草稿引用的可预览资源（网页用模型、物件模型、贴图；原始扫描、清单、建模记录不给），以及草稿基础版本（seq ≤ baseSeq）的提交引用过、已发布的区块和本空间已登记的资源；不属于这些的一律 404；资源支持分段下载 | 不缓存 |
 
@@ -561,10 +562,10 @@ jobs { _id, spaceId, owner, kind, params, status: queued|running|done|failed, no
 | 查看 | `GET /api/v1/spaces/{space_id}`：空间信息，含最新 seq（也作为 ETag）、区域、地块、锚点（含内部级）、各用途的上传上限 `uploadLimits`<br>`GET .../regions/{region_id}/content`：区域内容（分层文字）<br>`GET .../timeline`、`GET .../events`（含内部级）、`GET .../jobs/{job_id}` |
 | 实体区修改 | `POST /api/v1/spaces/{space_id}/drafts`：建草稿<br>→ `POST .../drafts/{draft_id}/ops`：批量操作<br>→ `POST .../drafts/{draft_id}/ops-from-upload`：大批量，异步<br>→ `POST .../drafts/{draft_id}/preview`<br>→ `POST .../drafts/{draft_id}/publish` |
 | 地块修改 | 同上，路径换成 `/api/v1/spaces/{space_id}/plots/{plot_id}/drafts...`；服务端保证每个操作都落在该地块内 |
-| 重建层 | 前缀 `/api/v1/spaces/{space_id}/rebuild/`：上传（`uploads/{purpose}`，用途 `scan`、`webmodel`、`model`、`texture`、`script`、`bundle`）→ 建草稿（`drafts`）→ 交包（`drafts/{draft_id}/bundle`，异步展开）→ 预览 → 发布；任务查询 `jobs`、`jobs/{job_id}`。重建草稿只收一个重建包，没有内联操作；只写重建层、扫描层和新锚点（6.3）。写操作一律要求 `metaverse:rebuild:write`（9.2） |
+| 重建层 | 前缀 `/api/v1/spaces/{space_id}/rebuild/`：上传（`uploads/{purpose}`，用途 `scan`、`webmodel`、`model`、`texture`、`script`、`bundle`）→ 建草稿（`drafts`）→ 交包（`drafts/{draft_id}/bundle`，异步展开）→ 预览 → 发布；任务查询 `jobs`、`jobs/{job_id}`。重建草稿只收一个重建包，没有内联操作；只写重建层、扫描层和新锚点（6.3）。写操作要求本空间管理权（9.2） |
 | 上传 | `POST /api/v1/spaces/{space_id}/uploads/{purpose}` → `PUT .../uploads/{purpose}/{upload_id}/parts/{n}` → `POST .../complete`（返回核对任务，6.1）<br>实体区和地块路径的用途：`model`、`texture`、`ops`、`script`；扫描、网页用模型和重建包清单只经重建路径上传 |
 | 事件 | `POST /api/v1/spaces/{space_id}/sources/{source}/events`：批量写，每批 ≤ 1000 条<br>`POST .../sources/{source}/corrections`：更正和撤回 |
-| 组合 | `POST /api/v1/universes`<br>`PATCH /api/v1/universes/{universe_id}`：摆放、连接、可见性、分享令牌<br>`POST /api/v1/universes/{universe_id}/members/{space_id}`：加入；`DELETE` 同一路径：退出 |
+| 子空间组合 | `GET/PATCH /api/v1/spaces/{space_id}/composition`：摆放、连接、邀请、主题<br>`POST/DELETE /api/v1/spaces/{space_id}/children/{child_id}`：加入、退出；与自身模型共用空间提交 |
 
 批量操作只用高层操作（填充、空心盒、替换、复制区域、新增方块、放物件、删物件（可带"不存在就跳过"）、新建/移动/修改锚点），每次 ≤ 200 条，请求体 ≤ 1MB；超出返回 413，并提示改走上传。设置扫描、清空重建层只由重建包展开产生，调用方不能直接给。
 
@@ -575,6 +576,8 @@ jobs { _id, spaceId, owner, kind, params, status: queued|running|done|failed, no
 包括：创建空间、修改名称和可见性、轮换分享令牌、定义区域和地块、登记事件类型、抹除事件。这组接口不写进注册给 NyxID 的 OpenAPI，所以不会成为 AI 工具，由命令行调用。
 
 - **创建空间**：个人空间由本人创建；组织空间要求调用者是该组织的 admin，创建时现场核验并写入 `ownerEvidence`（9.2）。第一步默认建在 ChronoAI 组织下。
+- **默认访问权限**：管理接口、部署种子和兼容的组合创建接口在省略 `visibility` 时统一采用 `unlisted`，匿名访客直接打开空间地址会收到 404。带有效分享令牌可以读取公开内容。管理员显式传入 `public` 可开放匿名读取。两种值都写入 `spaces.visibility`。公开读取以库中保存的值授权，再按 8.2 投影公开内容。已有空间和迁移的组合沿用已保存的值，无须回填。
+- **修改访问权限**：管理员通过 `PATCH /api/v1/admin/spaces/{space_id}` 更新可见性。省略该字段会保留原设置，由 `unlisted` 转为 `public` 要求显式确认历史公开（`confirmPublicHistory: true`）。
 - **不写进 OpenAPI 不等于安全**：这只是为了减少 AI 误用，不是安全边界——NyxID 代理会转发本服务下的任意路径。服务端对每个管理接口都按 9.2 要求"管理"级别。agent key 的操作范围不应包含 `/api/v1/admin` 路径。
 
 ### 8.5 经过 NyxID 代理的约束
@@ -617,48 +620,46 @@ jobs { _id, spaceId, owner, kind, params, status: queued|running|done|failed, no
 
 ### 9.2 谁能写：资源归属与租户隔离
 
-**按 CMA 的实现做**（`cma/src/auth/organizations`、`layer2-core/src/resource_access`）：没有单独的"租户"实体，租户边界就是"每个空间归哪个 NyxID 主体"。身份、权限、组织成员关系和角色、agent 能做什么，都由 NyxID 给出；本服务只存"资源归哪个 NyxID 主体"这一个事实，不存人、组织、成员、钥匙或角色。
+**按 CMA 的实现做**（`cma/src/auth/organizations`、`layer2-core/src/resource_access`）：没有单独的"租户"实体，租户边界就是"每个空间归哪个 NyxID 主体"。身份、权限、组织成员关系和角色、agent 能做什么，都由 NyxID 给出；资源主人、成员及角色的事实仍由 NyxID 管理，本服务保存资源归属及核验依据；为 Agent 查询组织角色，另按用户主体加密托管 OAuth 凭据，不保存 Agent Key 或组织角色副本。
 
 - **显式记录主人类型**：空间和组合都记 `owner: { kind: person | org, id }`。不能从一个编号去猜它是不是组织。
 - **组织空间要先查证再创建**：创建组织空间时，现场调用 NyxID 的组织授权接口确认调用者是该组织的 admin，再写入 `ownerEvidence`（签发方、组织编号、核验人、核验时间，与 CMA 的组织归属证据相同）。查不到就拒绝。没有证据的空间一律按个人所有处理。
-- **部署配置种子是运维行为**：演示空间可以由部署配置建（接口服务的 `METAVERSE_DEMO_SEED`，见 `infra/chrono-cd/README.md` 第 8 步），不经过任何网络接口、没有调用者。它的依据是"部署这套服务的组织 admin 把它写进了部署配置"——在 chrono-cd 里改应用规格、设密钥都要求组织 admin，所以与 admin 现场核验同级。归属证据写成单独的依据 `basis = operator_seed`、`verifiedBy = system:demo-seed`（带冒号，不可能是 NyxID 主体编号），一致性检查只在"组织主人 + 这种依据 + 证据里的组织就是配置里的主人"时接受它。种子用授权层签发的显式系统范围写入并记审计日志，只碰自己建的空间（证据是 `operator_seed`、主人一致），已有的别人的空间一律不动；建空间、第一次提交与管理接口走同一条代码路径，导入的是一个重建包：配置按哈希固定两份小文件——清单和来源表（每个文件从哪里下载），由后台执行器下载、核对、登记资源，再与命令行一样建重建草稿、展开、发布（提交的 `actor.sub = system:demo-seed`、`kind = rebuild`），服务端不跑任何重建。系统范围不是令牌，不经过下面的重建权限检查，这是唯一的例外，写审计日志。NyxID 服务注册之前，线上只能靠种子写入。
+- **部署配置种子是运维行为**：演示空间可以由部署配置建（接口服务的 `METAVERSE_DEMO_SEED`，见 `infra/chrono-cd/README.md` 第 8 步），不经过任何网络接口、没有调用者。它的依据是"部署这套服务的组织 admin 把它写进了部署配置"——在 chrono-cd 里改应用规格、设密钥都要求组织 admin，所以与 admin 现场核验同级。归属证据写成单独的依据 `basis = operator_seed`、`verifiedBy = system:demo-seed`（带冒号，不可能是 NyxID 主体编号），一致性检查只在"组织主人 + 这种依据 + 证据里的组织就是配置里的主人"时接受它。种子用授权层签发的显式系统范围写入并记审计日志，只碰自己建的空间（证据是 `operator_seed`、主人一致），已有的别人的空间一律不动；建空间、第一次提交与管理接口走同一条代码路径，导入的是一个重建包：配置按哈希固定两份小文件——清单和来源表（每个文件从哪里下载），由后台执行器下载、核对、登记资源，再与命令行一样建重建草稿、展开、发布（提交的 `actor.sub = system:demo-seed`、`kind = rebuild`），服务端不跑任何重建。系统范围不是令牌，由后台显式签发并写审计日志，不扩展任何网络调用者的权限。NyxID 服务注册之前，线上只能靠种子写入。
 - **子资源继承主人**：提交、草稿、事件、物件、锚点都带 `spaceId` 和主人副本，写入时校验副本与空间的主人一致，不一致判为数据损坏（CMA 的 lineage 规则）。
 - **访问级别**：
 
 | 调用者 | 个人空间 | 组织空间 |
 |---|---|---|
 | 主人本人 | 管理 | — |
-| 组织本身（组织的 agent key，令牌里的 sub 就是组织） | — | 管理 |
+| 组织本身（签名身份的 sub 就是组织 ID） | — | 管理 |
 | 组织 admin | — | 管理（等同主人） |
 | 组织 member | — | 只读（含内部级数据） |
 | 组织 viewer | — | 只读（含内部级数据） |
 | 其他人 | 无 | 无 |
 
-  - **与 CMA 一致**：组织 admin 等同主人；member 和 viewer 只能读。日常写入由组织的 agent key（sub 就是组织）和 admin 完成。以后需要成员也能写，只改这张表对应的常量。
+  - **与 CMA 一致**：组织 admin 等同主人；member 和 viewer 只能读。日常写入由组织 admin 及其受限 Agent Key 完成；若签名身份本来就是组织主体，也可直接管理。以后需要成员也能写，只改这张表对应的常量。
   - "管理"包括写入、`/api/v1/admin` 下的接口、删除空间、轮换分享令牌。
   - 这张表写成代码常量，并配测试矩阵（参照 CMA `resource_access/tests.rs`）。
 - **怎么查组织角色**（CMA 的写法，chrono-cd 照抄了它）：
   - 用调用者自己的凭据调用 `GET /api/v1/orgs/{orgId}/authorization`。要求返回的编号等于 `orgId`（不认 slug），角色只能是 admin、member、viewer 三种之一。
   - 401、403、404 判为"不是成员"；其他错误判为"查不到"。整次查询有截止时间（CMA 为 15 秒）。
-  - 结果不跨请求缓存，证据最多用 60 秒。写操作要求证据是在本次操作开始之后取得的。
-  - 没有转发令牌时判为"查不到"。如果转发的是 JWT，要先验签，并要求它的 sub 等于身份令牌的 sub。
+  - 已登录工作台的场景读取可复用按用户、授权版本和组织隔离的成功查询结果，复用期限从查询开始起最多 5 秒。其他业务操作实时查询。证据最多用 60 秒，写操作要求证据是在本次操作开始之后取得的。
+  - 有转发令牌时优先使用，JWT 先验签并要求 sub 等于身份令牌的 sub；没有时按签名 sub 获取同一用户保存的 OAuth 授权。未连接或授权不可用判为"查不到"，显式凭据失败不能回退。
 - **查不到怎么办**：写操作返回 503 `org_membership_unavailable`；读操作按"不是成员"处理，公开空间和凭分享令牌的访问不受影响。
-- **调用者凭据从哪来（和 CMA 唯一的不同）**：
-  - CMA 有网页登录，会在服务端保存用户的 NyxID 令牌，查角色时用这份令牌。本服务网站只读、不登录，没有这份令牌。
-  - 所以本服务改为：在 NyxID 注册上开启"转发调用者令牌"（`forward_access_token`），让 NyxID 把调用者的令牌随请求带过来。Ornn 就是这样做的。
-  - 这是一个有记录的例外：本服务会在请求期间拿到调用者的访问令牌，命令行的 agent key 配置下拿到的是 agent key 原文。
-  - 约束：只在内存里用，只调这一个 NyxID 接口，不记日志、不落库、用完即弃。
-  - NyxID 补上"令牌里带组织角色"（9.6）之后，就取消这个例外。
-- **第一步尽量不需要转发**：
-  - 所有空间归 ChronoAI 组织；
-  - agent（数据源、合作方、AI 装修）一律用组织的 agent key，令牌里的 sub 就是组织，直接判为"管理"，不用查角色；
-  - 只有成员用个人身份写入时，才需要转发令牌查角色。
+- **调用者凭据从哪来**：
+  - 与 CMA 一样，用户通过 NyxID OAuth 授权，服务端加密保存 access/refresh token；`/connect` 提供连接与断开入口。只请求 `openid roles offline_access`，只用于主体核对、刷新及组织角色查询。
+  - Agent 继续用现有 Key，经 NyxID 检查服务权限和操作范围后转发。metaverse 仍须验签、防重放和资源 ACL；浏览器连接 Cookie 不授予业务 API 身份。
+  - 保留 `forward_access_token` 的原有兼容路径；显式转发令牌只在内存使用，不写日志或数据库。没有转发凭据时使用同一 `sub` 的保存授权，不跨用户借用。
+  - 刷新使用数据库租约，断开使用版本条件更新；角色查询结束再核对授权仍有效。部署、生命周期及性能见 [NyxID OAuth 接入](NYXID_OAUTH.md)。
+- **组织归属和 Key 服务绑定分别判断**：
+  - 空间可以归 ChronoAI 组织；Agent Key 仍按原有方式绑定服务及操作范围，不引入新的“组织 Key”存储层。
+  - Key 的主体从 NyxID 签名身份获取；个人主体访问组织空间时，查该主体的当前组织角色。连接属于组织不代表调用主体就是组织。
 - **不再用"组织连接的服务编号"推断成员身份**：这个推断 Ornn 和 CMA 都没有用过，只作为第 0 阶段的实测项，实测成立之前不作为授权依据。
 - **功能级开关（可选）**：
   - 需要平台级限制时（例如谁能建空间），请平台管理员在 NyxID 建 `metaverse-user`、`metaverse-admin` 角色。
   - 服务端按 CMA 的做法，把令牌里的 `permissions` 按字符串精确映射成一组固定的能力；不认角色名和用户组，未知字符串和前缀通配一律不授予，不在本地维护管理员名单。
   - 现有的权限：`metaverse:space:create`、`metaverse:content:write`、`metaverse:event:write`、`metaverse:universe:write`。总开关 `METAVERSE_REQUIRE_PERMISSIONS` 打开时才检查；第一步可以不用。
-- **重建权限（始终生效）**：重建路径上的写操作（上传、建草稿、交包、预览、发布、丢弃）一律要求令牌带 `metaverse:rebuild:write`，精确匹配，不看总开关，也没有关掉它的配置；缺了返回 403。权限来自 NyxID 角色：请平台管理员建 `metaverse-rebuilder`（只含这个权限），分给要写重建层的人。建好之前，通过接口谁都写不了重建层，只有部署种子能写。同一个人名下的所有 key 都带这个权限，按 key 再细分靠操作范围（9.3）。组织主体能不能挂角色、agent key 的令牌带不带主人的权限，第 0 阶段实测（16.2）。
+- **重建层属于空间内容**：个人主人、组织主体和当前组织 admin 可管理本空间重建层，无需额外平台重建角色。普通 member/viewer 只读；平台权限不能替代空间管理权。写入前重新核验资源访问，角色查询不可用时拒绝写入。
 - **更细的限制交给 NyxID**：能改哪个地块、能写哪个数据源、能不能发布，由 agent key 的操作范围在转发前检查（9.3）。人的登录态不受操作范围约束，这正是上面的主人和角色检查必须存在的原因。
 
 ### 9.3 agent 的权限：NyxID agent key
@@ -703,7 +704,7 @@ jobs { _id, spaceId, owner, kind, params, status: queued|running|done|failed, no
 **三层中间件，顺序固定**：
 
 1. **身份**（全部 `/api/v1/*`）：按 9.1 验签。身份令牌头只能出现一次；完全不读 `X-NyxID-User-*` 明文头（Ornn 的回退是漏洞，本服务直接暴露在公网）。失败返回 401；拿不到 NyxID 公钥返回 503。
-2. **功能级权限**（9.2）：精确匹配 `metaverse:*` 权限字符串，不认前缀通配；重建路径的写操作始终要 `metaverse:rebuild:write`，其余按总开关。
+2. **功能级权限**（9.2）：精确匹配 `metaverse:*` 权限字符串，不认前缀通配；重建路径按空间管理权，其他功能按总开关。
 3. **资源级**（`/spaces/{space_id}/...`、`/universes/{universe_id}/...`）：读出主人，按 9.2 算出访问级别（无 / 只读 / 管理），交给后面的处理逻辑。
 
 **请求内容与路径一致**：
@@ -741,15 +742,14 @@ jobs { _id, spaceId, owner, kind, params, status: queued|running|done|failed, no
 
 ### 9.6 需要 NyxID 补的能力
 
-本服务不另做替代方案；补上之前，按上文的过渡方式运行。
+组织访问使用现有 OAuth 能力即可完成，不需要新增组织鉴权特性。以下是独立的运维配置或后续能力，不作为 OAuth 接入前置条件。
 
 | 需求 | 用途 | 优先级 |
 |---|---|---|
 | 身份令牌加上 agent key 编号（以及子凭证编号、认证方式）。注入点在 NyxID 代理里已经能拿到这些信息，改动很小 | 留痕；区分同一主人名下的多个 agent | 高 |
 | 为配置者打开"操作范围"开关（`assistant:operation-scopes`） | 第一步就要用操作范围限制 agent | 高 |
-| 平台管理员建自定义角色 `metaverse-rebuilder`（只含 `metaverse:rebuild:write`），并确认 agent key 的令牌带主人的权限 | 写重建层（9.2）；建好之前只有部署种子能写重建层 | 高 |
+| 核验空间管理权和 Agent Key 的空间/操作范围 | 写重建层及预览（9.2）；预览 Key 不允许发布 | 高 |
 | 本服务注册成目录服务并同步接口 | 操作范围里的路径参数取值限制只能挂在目录服务的接口上 | 高 |
-| 身份令牌加上调用者在相关组织的角色（或者给已注册的服务提供查询"某人在某组织的角色"的接口；目前服务账号调用组织接口会被拒绝） | 判断组织成员及角色，取消 9.2 的"转发调用者令牌"例外 | 高 |
 | 提供 Claude Code / Codex 用 agent key 接入 MCP 的配置命令（目前只生成登录配置） | 让 AI 默认用受限的 agent key，而不是人的登录态 | 中 |
 | 操作范围支持前缀通配（例如 `/spaces/abc/**`） | 不必逐个列接口 | 低 |
 | 命令行补齐：子凭证列出和吊销 | 运维 | 低 |
@@ -771,21 +771,22 @@ jobs { _id, spaceId, owner, kind, params, status: queued|running|done|failed, no
   chunks/         拉取下来的区块
   build/          建造脚本（可用 git 管理）
   assets/         网页用模型、贴图缓存
+  scan/  work/    原始扫描（不公开）、重建的工作目录；.gitignore 连同 assets/、chunks/、out/ 一起忽略
 ```
 
 | 命令 | 作用 |
 |---|---|
 | `metaverse init` | 创建工作区，并写入技能说明 `.claude/skills/metaverse-builder/`（建造）和 `metaverse-reconstruct/`（用 AI 重建实体空间） |
 | `metaverse admin …` | 管理命令：建空间、轮换分享令牌、定义区域和地块、登记事件类型、抹除事件（调用 8.4） |
-| `metaverse pull [--scan]` | 下载空间的当前状态和各用途的上传上限（`limits.json`）；`--scan` 另外分段下载当前的原始扫描（能断点续传），写 `scan/scan.zip` 和 `scan/transform.json`（本地重建、重扫配准要用） |
-| `metaverse pull --share <分享链接> [--seq N] [--assets]` | 只读公开快照，不需要 NyxID：变换、物件、公开锚点，`--assets` 另外下载网页用模型和物件模型；工作区标记为只读，分享令牌不写进工作区 |
+| `metaverse pull [--scan] [--assets]` | 下载空间的当前状态和各用途的上传上限（`limits.json`）；`--scan` 另外分段下载当前的原始扫描（能断点续传），写 `scan/scan.zip` 和 `scan/transform.json`（本地重建、重扫配准要用）；`--assets` 另外下载这个版本引用的网页用模型、物件模型和贴图（按快照重新打包要用） |
+| `metaverse pull --share <分享链接> [--seq N] [--assets]` | 只读公开快照，不需要 NyxID：变换、物件、公开锚点，`--assets` 另外下载网页用模型、物件模型和贴图；工作区标记为只读，分享令牌不写进工作区 |
 | `metaverse build` | 运行建造脚本。脚本每次都从拉取的基础状态重新生成，可以反复运行 |
 | `metaverse dev` | 本地查看器，和网站同一套代码；脚本改了自动刷新 |
 | `metaverse shot` | 本地截图（无头浏览器软件渲染，不需要显卡），AI 直接看图自查 |
 | `metaverse diff` / `check` | 和拉取时的版本对比；在本地检查改动是否都落在目标地块或实体区内 |
 | `metaverse push [--plot <地块>]` | 操作写成文件 → 分片上传 → "从上传应用操作"生成草稿 → 打印草稿编号、统计和预览链接 |
 | `metaverse bundle check [目录] [--seed]` | 在本地按服务端同一套规则校验重建包（清单结构、文件的哈希和格式检查、记录；6.3）；`--seed` 时对内部锚点和建模记录给出警告（种子包会公开） |
-| `metaverse bundle push [目录] [--publish]` | 默认读 `out/bundle/`：以清单的 `base` 为基础版本，上传文件（按哈希复用已有资源）和清单 → 建重建草稿 → 交包展开 → 列出跳过和漂移的锚点 → 预览链接；`--publish` 直接发布 |
+| `metaverse bundle push [目录] [--publish]` | 默认读 `out/bundle/`：以清单的 `base` 为基础版本，上传文件（按哈希复用已有资源）和清单 → 建重建草稿 → 交包展开 → 列出跳过和漂移的锚点 → 预览链接；`--publish` 直接发布（包的扫描和线上相同、变换却不同时停下，有意重新对齐要加 `--realign`） |
 | `metaverse publish <草稿编号>` | 发布草稿，包括重建草稿（所用 agent key 的操作范围要包含发布接口） |
 
 本地重建工具 `metaverse-recon`（Python，`recon/` 目录；Mac、Linux 都能跑，不需要显卡，渲染要 node 和 Playwright 的 Chromium）只读写本地文件，不连接本服务、不需要凭证；和本服务打交道一律由命令行 `metaverse` 做。仓库外用 `uv tool install "git+https://github.com/ChronoAIProject/chrono-metaverse@<标签>#subdirectory=recon"` 安装，`doctor --install` 把渲染要的工具装进缓存目录。它在命令行工作区里运行，往上找 `space.json` 来定默认的扫描（`scan/scan.zip`）、变换（`scan/transform.json`）、上限（`limits.json`）和输出目录（`out/recon/`、`out/bundle/`）：
@@ -793,7 +794,7 @@ jobs { _id, spaceId, owner, kind, params, status: queued|running|done|failed, no
 | 命令 | 作用 |
 |---|---|
 | `prepare` | 扫描 → 基线目录：对齐、算法结构和物体、逐件候选清单；`--transform` 用线上的变换 |
-| `align` | 只算对齐：首次自动对齐，或重扫配准到参考扫描，输出变换和误差 |
+| `align` | 只算对齐：首次自动对齐，或重扫配准到参考扫描，输出变换和误差；不覆盖 `pull` 写的线上变换，误差超限时不写输出文件 |
 | `webmodel` | 生成网页用模型 |
 | `views`、`measure`、`compare` | 看（只渲染范围内的扫描）、量（截面、平面、高度图）、比（物件与扫描并排，算偏差） |
 | `search`、`index`、`fetch`、`place` | 模型库检索（只要 CC0、CC-BY）、下载、摆进扫描 |
@@ -823,11 +824,12 @@ jobs { _id, spaceId, owner, kind, params, status: queued|running|done|failed, no
 ### 10.3 接入说明
 
 - **能看到工具**：用户在 Claude Code 里连上 NyxID 的 MCP，就能看到本服务的工具。工具可能要先用 `nyx__search_tools` 搜索，再用 `nyx__call_tool` 调用。
-- **能写入**：调用者必须是空间主人本人、主人组织本身（组织的 agent key）或组织 admin（9.2；组织 member、viewer 只读），并且所用 agent key 的操作范围允许这个接口（9.3）；写重建层还要有重建权限。
+- **能写入**：调用者必须是空间主人本人、主人组织本身（签名身份 sub 为组织 ID）或组织 admin（9.2；组织 member、viewer 只读），并且所用 agent key 的操作范围允许这个接口（9.3）；重建层编辑同样按这一空间管理权判断，无需额外平台角色。
 - **技能文件**：技能说明（中文）随命令行工具分发，由 `metaverse init` 写进工作区，写明坐标约定、方块表、区域和地块规则、建造规范、两种建造方式和示例。平台仓库里的 `skills/metaverse-builder/` 只是源文件。
 - **教程**：
   - `docs/tutorials/cloud-claude-code-nyxid.md` 是平台开发教程；
   - 给建造者的教程另写（`docs/tutorials/build-space.md`），内容是在本地或云端用 Claude Code / Codex 建造空间，以及怎么给 AI 配置 agent key。
+  - 用 AI 重建实体空间：命令一步步的用法见 `docs/tutorials/reconstruct-with-ai.md`；从采集、逐件建模、多人评审、贴图到写回上线的完整做法见方法论 `docs/methodology/`。
 
 ---
 
@@ -846,17 +848,17 @@ jobs { _id, spaceId, owner, kind, params, status: queued|running|done|failed, no
 
 ## 12. 多空间组合与跨空间事件
 
-- **创建与修改**：第一步，组织成员都能创建组合，创建者是组合的主人。修改名称、可见性、摆放和连接，需要 NyxID 身份是组合主人。
+- **创建与修改**：直接创建普通空间，在其 `composition` 接口设置子空间、摆放、主题与连接。名称、可见性和组合设置均沿用空间管理权限：个人主人、主人组织本身或组织管理员。
 - **加入与退出**：
-  - 把空间加入组合，必须由该空间的主人（或主人组织成员）调用加入接口，所以别人不能把你的空间拉进他的组合。
+  - 父空间管理者发出邀请后，由子空间管理者调用加入接口；同时管理双方时可直接加入。
   - 空间主人随时可以让本空间退出。
-  - 加入和退出都记为组合的修订。
+  - 加入和退出都写入父空间的普通提交，与自身内容共用序号及回放时间线。子空间可继续引用其他空间，但禁止循环，最多嵌套 8 层、展开 256 个实例。
 - **可见性**：组合不能比任何成员更公开——有凭链接查看的成员时，组合也只能凭链接查看。凭组合的分享令牌可以读取各成员空间的公开数据（8.2）。
 - **连接**：连接两端只能引用公开锚点。
 - **送花示例**：
   - **两条事件**：花店在自己的空间写一条 `delivery.sent`（显示为路线起点），餐厅收到后写一条 `delivery.arrived`（显示为路线终点）。两条用同一个 `correlationId = "<花店空间编号>:<编号>"`。
   - **防伪造**：起点事件只能写在前缀对应的空间里，其他空间无法伪造。
-  - **配对规则**：路线只在当前组合的成员之间配对。同一 `correlationId` 下，取起点事件和终点事件（更正已应用；同一侧有多条时取最新一条），在组合坐标系里从起点锚点画到终点锚点，动画时长取两条事件的时间差。
+  - **配对规则**：路线只在当前展开的空间实例之间配对。同一 `correlationId` 下，取起点事件和终点事件（更正已应用；同一侧有多条时取最新一条）；重复引用的每个起点实例各自选择共同祖先最近的终点实例，在组合坐标系中绘制路线，动画时长取两条事件的时间差。
   - **路线画法**：成员之间有连接时，路线沿连接走最短路径，经过每条连接两端的锚点；没有连接就画弧线。
   - **不完整时**：只有起点、还没有终点时，只在起点显示图标；单空间视图只显示本空间这一侧的图标。
   - **由花店代写终点**：如果终点事件要由花店来写，餐厅可以在 NyxID 里创建一把组织 agent key 交给花店，操作范围只允许往餐厅的 `florist` 数据源写 `delivery.arrived`，锚点只能是收货台（9.3）。
@@ -893,7 +895,7 @@ jobs { _id, spaceId, owner, kind, params, status: queued|running|done|failed, no
 | `eventTypes` | 事件类型版本 | `(spaceId, type, version)` 唯一 |
 | `drafts` / `previews` | 草稿（可预览的 `assets` 与只为防清理而持有的 `heldAssets` 分开）、预览令牌（只存哈希） | `spaceId`；按过期时间清理 |
 | `uploads` / `jobs` | 上传会话、后台任务（上传核对、大批量操作、种子导入；旧的处理服务任务只留记录） | 见 6.1、6.4 |
-| `universes` / `universeRevisions` | 组合当前状态、修订 | `(universeId, seq)` 唯一、`(universeId, at)` |
+| `universes` / `universeRevisions` | 仅保留旧数据备查，已迁入 `spaces` / `commits` | 不再写入 |
 | `replay` | 令牌防重放 | `_id` = jti，按过期时间删除 |
 | `migrations` | 迁移记录与锁（含定期清理的租约锁） | `_id` = 迁移名或锁名 |
 | GridFS `assets` | 原始扫描、网页用模型、物件模型、贴图、大块操作、脚本、重建包清单；`metadata` 记第一次登记的种类、所属空间、`touchedAt` 和核对结果 `check`（只取决于内容；能不能按某个用途引用看它，不看种类） | `files.filename` 唯一（= 内容哈希） |
@@ -910,7 +912,7 @@ jobs { _id, spaceId, owner, kind, params, status: queued|running|done|failed, no
 
 ## 14. 部署（chrono-cd）
 
-部署在 ChronoAI 组织下：项目 `metaverse`，应用 `chrono-metaverse`。在组织下部署、写密钥、重启都要求操作者是组织的 admin。新应用的主机名在 `apps.nyxid.ai` 下，以创建后返回的 `url` 为准。只有一个应用密钥：演示空间的分享令牌 `METAVERSE_DEMO_SHARE_TOKEN`（规格的 `secret_keys` 声明名字，值用 `set_app_secrets` 设置，接口服务只存哈希，9.2）；数据库连接由插件注入，身份令牌只用公钥校验。
+部署在 ChronoAI 组织下：项目 `metaverse`，应用 `chrono-metaverse`。在组织下部署、写密钥、重启都要求操作者是组织的 admin。新应用的主机名在 `apps.nyxid.ai` 下，以创建后返回的 `url` 为准。默认应用密钥是演示空间的分享令牌 `METAVERSE_DEMO_SHARE_TOKEN`（规格的 `secret_keys` 声明名字，值用 `set_app_secrets` 设置，接口服务只存哈希，9.2）；启用 OAuth 时还需配置客户端秘密和凭据加密密钥（[部署说明](NYXID_OAUTH.md)）；数据库连接由插件注入，身份令牌只用公钥校验。
 
 | 服务 | 镜像 | 路由 | 暴露 | 说明 |
 |---|---|---|---|---|
@@ -926,7 +928,7 @@ jobs { _id, spaceId, owner, kind, params, status: queued|running|done|failed, no
   - 组织配额由组织下所有应用共用，默认 8 核 / 16Gi / 40 个容器 / 80Gi。
   - 计算方式：Σ(副本数 × 资源申请)，另外为滚动更新预留本应用资源申请最大的那个服务一份，再加 1 个容器。
   - 部署前先查用量，不够就提配额申请。
-- **持续集成**：GitHub Actions 构建并推送两个镜像（`api`、`web`，`.github/workflows/images.yml`），本地重建工具只跑测试、不出镜像；目前由组织 admin 用 chrono-cd 的 `PATCH` 更新镜像版本（`infra/chrono-cd/README.md`），以后可以在工作流里用组织的 NyxID API key 自动调用。
+- **持续集成**：GitHub Actions 构建并推送两个镜像（`api`、`web`，`.github/workflows/publish.yml`），本地重建工具只跑测试、不出镜像；目前由组织 admin 用 chrono-cd 的 `PATCH` 更新镜像版本（`infra/chrono-cd/README.md`），以后可以在工作流里用组织的 NyxID API key 自动调用。
 - **注册到 NyxID**：
   - 第一步：组织管理员自助注册自定义服务，地址填应用根地址，OpenAPI 地址填 `https://<应用域名>/api/openapi.json`（只包含 `/api/v1/*`，不含管理接口，`paths` 带 `/api` 前缀），开启身份令牌并设置 `identity_jwt_audience`（9.1）。具体命令见开发教程第 9 节。
   - 要用 agent key 的路径参数限制时（第 3 阶段之前就需要，9.3）：请平台管理员注册成目录服务，并同步接口列表；同时为配置操作范围的人打开 `assistant:operation-scopes` 开关。
@@ -946,7 +948,7 @@ jobs { _id, spaceId, owner, kind, params, status: queued|running|done|failed, no
 | NyxID agent key | 没有单独的 agent 实体，agent key 就是一把受限的 API key（`nyxid_ag_` 开头），是不记名凭证，只在 agent 本机保存；创建、配置、轮换、吊销都只能由人登录后操作；agent 通过 `nyxid login --agent-key` 经人审批拿到子凭证，子凭证随父 key 一起失效 | 每个 agent 一把 key（9.3） |
 | NyxID 下游识别 agent | 代理转发时令牌里没有 key 编号，自定义请求头被丢弃；只有"下游拿到原始 key 再去 NyxID 查询"这一种办法，本服务不采用（会让服务端持有用户凭证） | 留痕按路径范围，等 NyxID 补字段（9.5、9.6） |
 | NyxID 签名能力 | 不给 agent 发密钥对，也不代 agent 签名 | 不做签名方案，完全依赖 NyxID 的凭证和操作范围 |
-| NyxID 组织接口 | `GET /api/v1/orgs/{id}/authorization` 用调用者自己的凭据查询角色；服务账号调用组织接口会被拒绝；身份令牌里没有组织角色 | 查角色要转发调用者令牌（9.2 的例外），并向 NyxID 提需求（9.6） |
+| NyxID 组织接口 | `GET /api/v1/orgs/{id}/authorization` 用调用者自己的凭据查询角色；服务账号调用组织接口会被拒绝；身份令牌里没有组织角色 | 用同一主体的 OAuth 授权实时查角色，保留转发调用者令牌的兼容路径，无需 NyxID 新特性（9.2） |
 | Ornn / CMA 的租户隔离 | 都没有"租户"实体，靠资源主人字段加实时查询组织角色。CMA 显式记录主人类型、严格验签、不跨请求缓存；Ornn 只解码不验签、有明文头回退、按编号读取不带过滤，出过越权漏洞 | 照 CMA 的模型做，数据访问层强制带授权（9.2、9.4） |
 | NyxID 角色 | 全局；自定义角色只能由平台管理员创建 | 空间级权限在本服务内实现 |
 | NyxID 操作范围 | 可以限定 agent key 能调的接口、路径参数取值和请求体字段，在转发前拦截；配置开关默认关闭，只能由人配置；参数限制需要目录服务；不支持通配 | agent 细粒度权限的唯一手段（9.3）；接口路径为此设计（8.3） |
@@ -995,14 +997,14 @@ jobs { _id, spaceId, owner, kind, params, status: queued|running|done|failed, no
   - 一把操作范围钉死 `space_id`、`plot_id` 的 agent key 经命令行调用：范围内的请求成功，越权请求被 NyxID 拦下；
   - Claude Code 用 agent key 接 MCP（`x-api-key` 请求头）后，能调用的工具只限于操作范围；
   - 组织成员用个人身份经组织连接调用时，令牌里的服务编号是否可以作为成员判断依据（实测成立前不作为授权依据）；
-  - 开启"转发调用者令牌"后：网页登录、命令行登录、命令行 agent key 三种调用各自转发过来的是什么；带操作范围的 agent key 能否调用组织授权接口；经 NyxID 机器网关进来的调用是否会被拒绝（NyxID 源码显示会被拒绝，要确认本服务的调用方都不走这条路）。
+  - 完成用户 OAuth 连接后，以同一用户的 Agent Key 经 MCP（`x-api-key`）访问组织空间；验证组织角色变更、断开后不可见，以及原有服务/操作范围限制仍在转发前生效。转发 Bearer 的兼容路径另行验证。
 - **大批量操作**：用 NyxID 命令行经代理上传一个大批量操作文件，再"从上传应用操作"。
 - **数据库**：
   - 事务；
   - 300MB 文件分片上传进 GridFS；
   - 向平台确认备份和容量。
 - **重建权限**：
-  - 平台管理员建 `metaverse-rebuilder` 角色后：个人身份和这个人的 agent key 调用时，身份令牌的 `permissions` 里是否都带 `metaverse:rebuild:write`；
+  - 个人主人、组织主体和组织 admin 无额外平台权限时是否可编辑自己的重建层；普通成员、跨空间和 Key 超范围是否被拒绝；
   - 组织主体能不能挂角色（不能的话，重建由组织 admin 本人或他的 agent key 做）。
 - **上传核对与本地重建**：
   - 接口服务后台核对 1GB 扫描时的耗时和内存峰值（流式，应只多几 MB）；
@@ -1059,5 +1061,22 @@ jobs { _id, spaceId, owner, kind, params, status: queued|running|done|failed, no
 | 外部模型的署名不实 | 署名是写入方的声明，服务端只校验格式；网站的改动说明不依赖具体工具 |
 | 别人抢先用掉重建包要用的锚点编号 | 重建包只建"从没出现过"的锚点，跳过的会列出来给人看；物件编号分区（`rb.`），抢不走 |
 | 本地工具版本不同，重建结果不同 | 结果以重建包为准：文件按哈希固定，清单记生成工具和版本；已有空间重建时沿用线上的变换 |
-| 重建层被不该写的人或 agent 改掉 | 重建路径的写操作始终要求 `metaverse:rebuild:write`（没配好之前只有部署种子能写）；重建是单独的路径范围，NyxID 可以只给指定的 key；重建草稿只收重建包；时间线只追加，改坏了再发布一个包改回来 |
+| 重建层被不该写的人或 agent 改掉 | 重建路径的写操作要求目标空间管理权，并独立执行 Key 的操作范围；重建是单独的路径范围，NyxID 可以只给指定的 key；重建草稿只收重建包；时间线只追加，改坏了再发布一个包改回来 |
 | 种子包里的内容被公开 | 种子包进公开仓库和发布页，一切都会公开；生成时去掉内部锚点和建模记录，检查时给出警告 |
+# 多样式空间与组合宇宙（产品层扩展）
+
+空间的几何基底与样式目录分离。`Space`/`Snapshot` 可以声明多个 `SpaceStyle`，样式包含内容层 `mode`、独立图层列表 `visibleLayers`（`scan`、`rebuilt`、`ext`）、可选物件类别 `filterKinds`（`structure`、`object`）、重建画法 `rebuiltStyle`、`StyleLook` 材质配方、照明预设和背景配置；`raw | optimized | extended` 仍保留为底层内容投影模式。查看器按样式派生材质并隔离缓存，几何和网格缓存无需因样式切换失效。
+
+样式定义还可携带公开的 `extensions` 对象，成员为普通 `JSON` 值，支持嵌套对象与数组。`SpaceStyleSpec` 统一承载管理读写、`MongoDB` 持久化、公开空间及时间线和预览快照的扩展，`OpenAPI` 公布可省略的对象及其校验边界；前端 `SpaceStyleSpec`、`SpaceStyle`、`ViewContent` 均保留同名字段。每套扩展的根对象深度为零，值路径深度最多 8，全部对象成员和数组元素合计最多 256 条，紧凑 `JSON` 最多 16384 个 `UTF-8` 字节；键名长度为 1–128 字节，禁止点、美元符号、控制字符及 `__proto__`、`prototype`、`constructor`。数值须有限，整数绝对值不超过 9007199254740991，避免 `BSON` 写入失败或前端整数失真。管理写接口在持久化前拒绝非法或超限扩展、非对象容器（含 `null`）及未知的核心样式和 `look` 字段，统一返回 `422` / `invalid_request`，合法 `JSON` 的数值溢出也按该规则处理。存储读取继续容忍未来新增字段；缺省扩展与空对象在读写序列化中均省略，旧数据与旧调用不增加空字段。
+
+样式目录属于空间设置，快照组装时投影当前目录，扩展沿用该语义，不新增几何提交。前端按编号整体替换样式，快照优先于空间信息，扩展随所属样式一起替换，避免混合不同来源的键。扩展仅为数据，已约定的消费者按需读取，不自动执行或参与材质与几何缓存；前厅夹具的“品牌开放日”通过 `extensions.badge` 展示“开放日策展”，并把 `extensions.exhibition` 策展结构传至场景视图。
+
+空间通过 `themeId` 和子空间级 `styleId` 组合多个空间，旧协议的 `Universe` 类型名继续保留。解析优先级为：运行时单成员覆盖（查询参数 `memberStyles`、侧栏或带 `spaceId` 的 `look` 动作） > 运行时全局选择（查询参数 `themeId`、显示设置中的主题按钮或不带 `spaceId` 的主题及命名样式 `look` 动作） > 成员保存的 `UniverseMember.styleId` > 组合保存的 `UniverseView.themeId` > 空间默认样式（`scene.defaultStyleId`、`info.defaultStyleId`，最终回退到内置默认样式 `arch-realistic`）。运行时非 `independent` 主题统一覆盖未设运行时成员覆盖的成员；显式选择 `independent`（各自独立）时不施加映射且跳过组合保存主题，恢复成员保存样式或空间默认样式。持久化主题仅映射未保存成员样式的成员。顶部主题激活态优先显示运行时选择，否则显示保存主题，均未指定时显示 `independent`。
+
+公开投影携带成员样式绑定和组合主题，修订在这些字段变化时生成，以便时间线回放保持一致。体素几何按图层、分块坐标及内容哈希、区域过滤和调色板缓存，正在生成的任务与几何缓冲可跨样式和组合成员复用；派生材质按 `styleLookKey` 隔离。缓存驱逐或关闭查看器时统一释放受管体素几何。样式编号与后端对象编号规则一致，允许 1–128 个 `ASCII` 字母、数字、`_`、`-`、`.` 且不以 `.` 开头；空间与组合编号保持原有规则。
+
+网站的 `Home`、`SpacePage`、`UniversePage`、`PreviewPage` 和 `WorkspacePage` 共用样式画廊、锚点导览、主题与排布预设。`viewerActions` 支持样式、组合和成员级镜头动作，同时保留旧的视图模式、重建画法查询参数和人工智能协议。
+
+`visibleLayers` 省略时保持旧模式的区域投影，显式配置时显示完整所选图层，空列表隐藏几何；`rebuiltStyle` 仍决定重建层的形状或体素表达，扩展层物件与区块独立保留。`filterKinds` 只过滤物件及锚点包围盒。扫描资源加载、虚拟边界和取景范围随实际可见图层同步。图层与类别均拒绝未知、空字符串及重复标识，管理端、公开空间、快照和 `OpenAPI` 共享同一模型。显式 `mode` 使用旧投影覆盖图层列表；选择命名样式、主题、成员样式或执行 `look` 时释放历史模式与画法覆盖，后续动作可按顺序重新覆盖。无成员全局 `look` 在主题级联层切换，不写入成员覆盖，因此后续主题或各自独立选择能立即生效。
+
+场景背景由 `EnvironmentView` 单独协调：样式显式背景色优先于环境天空，无样式色时恢复当前天空，地图与天空资源可跨样式复用。组合优先选择首个包含可见环境的成员，否则选择首个声明灯光或背景的成员，灯光、背景与环境天空统一取自该成员。网格完成且通过场景代次检查后才提交灯光与环境；天空回调必须同时通过环境代次和场景代次检查。

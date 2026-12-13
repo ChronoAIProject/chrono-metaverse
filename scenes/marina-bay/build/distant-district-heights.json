@@ -1,0 +1,76 @@
+{
+  "bounds": {
+    "max": [
+      8.09,
+      -60.98,
+      8.09
+    ],
+    "min": [
+      8.07,
+      -61,
+      8.07
+    ]
+  },
+  "entityId": "bay.distant-district-heights",
+  "kind": "object",
+  "label": "滨海湾远城区 · 城市天际线",
+  "layer": "ext",
+  "props": {
+    "background": true,
+    "externalContent": {
+      "version": 1,
+      "format": "mvt",
+      "tilesFrom": "bay.city-surroundings",
+      "sources": [
+        {
+          "url": "https://raw.githubusercontent.com/ChronoAIProject/chrono-metaverse/dev/scenes/marina-bay/references/distant-districts/tiles/5f9fe1ef8d9731b812cc/f1d8bc458d9536a4d09c017caad7f2bdb7c9e46cadb4391154d820481e78fff4.json",
+          "attribution": "© OpenStreetMap contributors · OpenMapTiles · OpenFreeMap",
+          "page": "https://openfreemap.org/",
+          "license": {
+            "label": "ODbL 1.0",
+            "url": "https://opendatacommons.org/licenses/odbl/1-0/"
+          }
+        }
+      ],
+      "reference": {
+        "heading": 18.454586711764804,
+        "latitude": 1.280170677425135,
+        "longitude": 103.85419949862056,
+        "origin": [
+          12.698957563907662,
+          -60.257,
+          -12.785997359593134
+        ]
+      },
+      "extrusion": {
+        "color": "#87979c",
+        "defaultHeight": 8,
+        "facade": "urban",
+        "heightProperty": "render_height",
+        "hiddenProperty": "hide_3d",
+        "layer": "building",
+        "maxDistance": 20000,
+        "maxHeight": 1000,
+        "minHeightProperty": "render_min_height"
+      },
+      "roads": false
+    }
+  },
+  "regionId": "marina-bay-exterior",
+  "shape": {
+    "size": [
+      0.02,
+      0.02,
+      0.02
+    ],
+    "transform": {
+      "position": [
+        8.08,
+        -61,
+        8.08
+      ]
+    },
+    "type": "box"
+  },
+  "textures": []
+}

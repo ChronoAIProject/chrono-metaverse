@@ -1,0 +1,28 @@
+{
+  "entityId": "bay.dragonfly-lake-understorey",
+  "kind": "structure",
+  "layer": "ext",
+  "regionId": "marina-bay-exterior",
+  "label": "蜻蜓湖 · 滨水植被",
+  "assetHash": "1eb9abc4937fe8866a6aa8a85613621b110289fbb13a5f012579854dca32bcea",
+  "bounds": {
+    "min": [
+      -916.1800982335268,
+      -60.26,
+      -109.38798510890015
+    ],
+    "max": [
+      -639.4704125158373,
+      -55.26,
+      869.4783789800375
+    ]
+  },
+  "material": {
+    "shading": "albedo"
+  },
+  "props": {
+    "background": true,
+    "surfaceRole": "landscape",
+    "attribution": "Shrub 04, Poly Haven, CC0. OneMap, Singapore Land Authority. Meta and WRI High Resolution Canopy Height Maps. © OpenStreetMap contributors, ODbL 1.0."
+  }
+}

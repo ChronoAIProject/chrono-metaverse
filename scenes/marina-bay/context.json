@@ -1,0 +1,77 @@
+{
+  "entityPrefix": "bay.",
+  "overview": {
+    "entityId": "bay.1ce79c44-305a-4e67-80bf-9aa31f2f39a4",
+    "landmark": {
+      "label": "滨海湾金沙",
+      "position": [-538, 143, 565],
+      "focusBounds": { "min": [-608, -193, 260], "max": [-335, 83, 845] },
+      "azimuth": 72,
+      "elevation": 4,
+      "maxDistance": 330,
+      "overview": true
+    }
+  },
+  "quay": {
+    "id": "bay.fullerton-quay",
+    "label": "浮尔顿滨水步道 · 石岸与栏杆",
+    "source": "https://www.openstreetmap.org/way/687912605",
+    "granite": {
+      "color": "a9eed290adc4315dae58b3e727158a2aee4ec239ca0f911f47484b0d966ac0f8",
+      "normal": "2b6c98c430486c2e433e647e5ac7dc8ef0f47e407890d74153958a72538397fd",
+      "roughness": "684d6cef3eafb58f0d3414495b47ae3fdbfa209d9170676840c63c9de8b0bed2"
+    },
+    "pavingStations": [7.05, 12.2, 17.3, 22.45, 27.8, 32.95, 38.1, 43.45, 48.6, 54.0, 59.05, 64.5, 69.6, 74.75, 80.05],
+    "start": [256.29647, -60.02220, 452.82150],
+    "end": [271.55711, -60.03710, 617.26994]
+  },
+  "message": "办公室近景保留楼体剖面，拉远显示完整 Tower 1 和十四层办公室标记，滨海湾作为背景",
+  "oneMap": {
+    "bboxDegrees": [103.8500, 1.2780, 103.8647, 1.2918],
+    "reference": { "lat": 1.2801706774251347, "lon": 103.85419949862057 },
+    "officeFloor": 14,
+    "officeHeightMeters": 60.0,
+    "headingDegrees": 25.0,
+    "hostSourceId": "SLA_BLDG2_481e89dc-0dd1-4b88-8f8b-80303d6842a2",
+    "initialPlacement": { "centerX": 5.3, "frontZ": 15.65 },
+    "fallbackBuildingLabel": "滨海湾建筑",
+    "tilesBaseUrl": "https://www.onemap.gov.sg/omapi/tilesets/sg_noterrain_tiles/",
+    "pageUrl": "https://www.onemap.gov.sg/3d",
+    "attribution": "Map Data © 2026 SLA",
+    "manifestAttribution": "Map Data © 2026 Singapore Land Authority (SLA)",
+    "tilesetFile": "marina-bay.tileset.json",
+    "imagery": {
+      "urlTemplate": "https://www.onemap.gov.sg/maps/tiles/OrthoJPG/{z}/{x}/{y}.png",
+      "zoom": 17,
+      "atlasFile": "marina-bay-orthophoto.jpg",
+      "label": "滨海湾岸线与地面（OneMap 正射影像）"
+    }
+  },
+  "host": {
+    "modelFile": "build/own-tower.json",
+    "entityPrefix": "bay.tower1",
+    "label": "MBFC Tower 1",
+    "levelLabel": "十四层",
+    "focusRegionId": "office",
+    "floorEntityId": "rb.floor",
+    "facadeEntityId": "rb.glazing-z15.38-1",
+    "sectionHeightMeters": 1.4,
+    "facadeDirection": [0, 1],
+    "facadeNormalMinDot": 0.98,
+    "facadeEdgeMinLengthMeters": 3,
+    "facadeInsetMeters": 0.12,
+    "minimumClearanceMeters": 0.05,
+    "boundaryMarginMeters": 0.02,
+    "sliceOverlapMeters": 0.01,
+    "overviewDistanceMeters": 80,
+    "landmark": {
+      "label": "ChronoAI · 14层办公室",
+      "offset": [0, 0, 0.08]
+    },
+    "slab": {
+      "thicknessMeters": 0.25,
+      "color": [145, 147, 150, 255]
+    },
+    "note": "按临滨海湾外墙及现有玻璃朝向配准，办公室位于楼体内。单元沿外墙的位置和楼层绝对标高仍待现场核准。"
+  }
+}

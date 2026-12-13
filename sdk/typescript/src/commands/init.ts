@@ -1,4 +1,4 @@
-import { existsSync, mkdirSync, readFileSync, symlinkSync, writeFileSync } from 'node:fs';
+import { cpSync, existsSync, mkdirSync, readFileSync, symlinkSync, writeFileSync } from 'node:fs';
 import { dirname, join, relative, resolve } from 'node:path';
 import { isObjectId, isSpaceId } from '../core/ids.js';
 import {
@@ -23,8 +23,7 @@ import {
 export const INIT_HELP = `metaverse init <空间编号> [目录]
 
 创建本地工作区（默认目录 ./<空间编号>）：写入 metaverse.json、示例建造脚本 build/main.ts、
-技能说明 .claude/skills/metaverse-builder/SKILL.md（建造）和 .claude/skills/metaverse-reconstruct/SKILL.md
-（用 AI 重建实体空间），以及让编辑器认识工具包类型的 tsconfig.json。
+在 .claude/skills/ 安装建造、实体空间重建、实时场景写实优化和场景备份技能，并写入编辑器所需的 tsconfig.json。
 
 选项：
   --mode nyxid|direct     调用方式（默认 nyxid：经 NyxID 代理调用线上服务）
@@ -78,15 +77,64 @@ const WORKSPACE_TSCONFIG = {
   include: ['build/**/*.ts'],
 };
 
+/**
+ * 工作区里不进版本库的目录：拉取的数据、本地输出，以及**不公开**的原始扫描（`scan/`，`pull --scan`
+ * 写的最大 1 GiB）和重建工作目录（`work/`：参考图、下载的贴图、逐件草稿）、网页用模型（`web/`）。
+ */
+export const WORKSPACE_IGNORED = [
+  'out/',
+  'chunks/',
+  'assets/',
+  'scan/',
+  'work/',
+  'web/',
+  'node_modules/',
+] as const;
+
 const WORKSPACE_GITIGNORE = `# metaverse 工作区：拉取的数据和本地输出不进版本库，建造脚本（build/）进。
-out/
-chunks/
-assets/
-node_modules/
+# scan/ 是原始扫描（不公开，不进任何仓库）；work/ 是重建的工作目录；web/ 是本地生成的网页用模型。
+${WORKSPACE_IGNORED.join('\n')}
 `;
 
-/** 随 SDK 分发、写进工作区的技能说明：建造（metaverse-builder）和用 AI 重建实体空间（metaverse-reconstruct）。 */
-export const SKILLS = ['metaverse-builder', 'metaverse-reconstruct'] as const;
+/**
+ * 保证工作区的 `.gitignore` 忽略 `WORKSPACE_IGNORED`：没有就写一份；有就把缺的行补在末尾（旧版本 init 写的
+ * 没有 `scan/`、`work/`、`web/`）。返回补上的行（写了新文件时返回全部），没改时返回空数组。
+ */
+export function ensureGitignore(root: string): string[] {
+  const file = join(root, '.gitignore');
+  if (!existsSync(file)) {
+    writeFileSync(file, WORKSPACE_GITIGNORE);
+    return [...WORKSPACE_IGNORED];
+  }
+  const text = readFileSync(file, 'utf8');
+  const lines = new Set(text.split(/\r?\n/).map((line) => line.trim()));
+  // 场景可以默认忽略下载的资产，再按文件名纳入可发布的模型和贴图。
+  const ignoresAssetContents = ['assets/*', '/assets/*', 'assets/**', '/assets/**'].some(
+    (pattern) => lines.has(pattern),
+  );
+  const missing = WORKSPACE_IGNORED.filter(
+    (entry) =>
+      !(entry === 'assets/' && ignoresAssetContents) &&
+      !lines.has(entry) &&
+      !lines.has(`/${entry}`) &&
+      !lines.has(entry.slice(0, -1)),
+  );
+  if (missing.length === 0) return [];
+  const prefix = text.length === 0 || text.endsWith('\n') ? '' : '\n';
+  writeFileSync(
+    file,
+    `${text}${prefix}# metaverse 补上的：原始扫描（scan/）不公开，重建工作目录和本地输出不进版本库\n${missing.join('\n')}\n`,
+  );
+  return missing;
+}
+
+/** 随 SDK 分发并安装到工作区的技能。 */
+export const SKILLS = [
+  'metaverse-builder',
+  'metaverse-reconstruct',
+  'web-scene-realism',
+  'metaverse-scene-backup',
+] as const;
 
 /** 技能说明的源文件（随 SDK 分发）。 */
 export function skillSource(sdkRoot: string, name: string = SKILLS[0]): string {
@@ -108,6 +156,11 @@ export function installSkill(sdkRoot: string, root: string, force: boolean): str
     if (!existsSync(source)) throw new CliError(`找不到技能说明源文件 ${source}`);
     mkdirSync(dirname(target), { recursive: true });
     writeFileSync(target, readFileSync(source));
+    for (const directory of ['references', 'scripts']) {
+      const resources = join(dirname(source), directory);
+      if (existsSync(resources))
+        cpSync(resources, join(dirname(target), directory), { recursive: true });
+    }
     written.push(target);
   }
   return written;
@@ -196,10 +249,7 @@ export function runInit(ctx: CliContext, args: readonly string[]): number {
     created.push(tsconfig);
   }
   const gitignore = join(root, '.gitignore');
-  if (!existsSync(gitignore)) {
-    writeFileSync(gitignore, WORKSPACE_GITIGNORE);
-    created.push(gitignore);
-  }
+  if (ensureGitignore(root).length > 0) created.push(gitignore);
   const link = linkSdk(ctx.sdkRoot, root);
   if (link !== null) created.push(link);
   ctx.out(`已创建工作区 ${root}（空间 ${spaceId}，${mode} 模式）`);
