@@ -1,5 +1,24 @@
 # 后台布光和线上验收
 
+## 从 staging 批量拍摄
+
+在仓库根目录运行。依赖 web 的开发依赖、Chrome、Blender 4.5 和装有 Pillow 的 Python 3。为每次拍摄指定独立的工作目录和输出目录，避免覆盖之前的成片。
+
+```bash
+BLENDER="$HOME/Library/Application Support/ai.chrono.metaverse.studio/runtime/Blender-4.5.17.app/Contents/MacOS/Blender"
+MODELS=desktop/target/cinema/scenes
+OUT=desktop/dist/cinema/widescreen
+node tools/cinema/export.mjs "$MODELS"
+"$BLENDER" --background --factory-startup --disable-autoexec --offline-mode --python-exit-code 1 --python tools/cinema/batch.py -- --models "$MODELS" --output "$OUT/frames" --metal
+python3 tools/cinema/album.py "$OUT"
+```
+
+导出器仅匿名读取 Studio 目录列出的公开场景，按组合成员版本获取快照，优先复用已校验的本地备份。保留 GLB 和同名 JSON 可离线复拍，重新执行导出会读取当时的线上版本。场景变更后请先以 `--width 672 --samples 5` 在另一目录试拍。省略 `--metal` 使用 CPU。命令末尾可追加空间编号或单张编号，例如 `flower-town-03`。每个空间的五个机位见 shots.py。
+
+相册脚本校验三十张 3360 × 1440 的 PNG，生成精选、总览、含版本和摘要的清单及 ZIP。滨海湾使用项目内的水域轮廓、桥梁和步道模型，地表、雾、海面与晚霞均为本地布景。底图没有下载外部实时瓦片。来源为 Map Data © 2026 SLA、[© OpenStreetMap contributors](https://www.openstreetmap.org/copyright)、OpenFreeMap、OpenMapTiles。本流程不会改写线上场景或上传成片。
+
+## 从已有工程拍摄
+
 在仓库根目录使用 Blender 4.5.17。下例以工作室生成的办公室工程为输入，脚本只操作内存中的场景，输出按空间编号命名。一次可传多份 `空间编号=工程路径`。重跑时请指定空输出目录，以便保留之前的结果。
 
 ```bash

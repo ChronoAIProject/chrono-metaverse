@@ -61,6 +61,20 @@ beforeEach(() => {
   get.mockResolvedValueOnce(Response.json(scene));
 });
 
+it('后台批量导出复用组合逻辑，使用传入的读取器访问固定修订', async () => {
+  const reader = vi
+    .fn<typeof fetch>()
+    .mockResolvedValueOnce(Response.json(scene))
+    .mockResolvedValueOnce(Response.json(snapshot));
+  const result = await composeSpace('hall', vi.fn(), new AbortController().signal, reader);
+  expect(result.seq).toBe(scene.seq);
+  expect(reader.mock.calls.map(([path]) => path)).toEqual([
+    '/api/public/spaces/hall/scene',
+    '/api/public/spaces/table/snapshot?seq=2&universe=hall',
+  ]);
+  expect(get).not.toHaveBeenCalled();
+});
+
 it('固定组合授权路径和版本，保留实例摆放，并让同一模板共用网格', async () => {
   get.mockResolvedValueOnce(Response.json(snapshot));
   const result = await composeSpace('hall', vi.fn(), new AbortController().signal);

@@ -307,12 +307,13 @@ export async function composeSpace(
   id: string,
   report: (message: string) => void,
   signal: AbortSignal,
+  reader?: typeof fetch,
 ): Promise<{ glb: ArrayBuffer; name: string; seq: number }> {
   signal.throwIfAborted();
   const cancel = new AbortController();
   const stop = () => cancel.abort();
   signal.addEventListener('abort', stop, { once: true });
-  const client = createPublicClient({ fetch: createStagingFetch(cancel.signal) });
+  const client = createPublicClient({ fetch: reader ?? createStagingFetch(cancel.signal) });
   const resources = assets(client, report, cancel.signal);
   try {
     report('读取线上场景');

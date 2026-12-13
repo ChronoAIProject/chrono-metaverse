@@ -53,10 +53,19 @@ def florist(offset):
     for ob in bpy.context.scene.objects:
         if ob.type != "MESH" or not ob.active_material or not ob.active_material.use_nodes:
             continue
-        if ob.active_material.name not in {"Material_60", "Material_71"}:
+        owner = ob.parent
+        while owner and not owner.name.startswith(("Hanging Industrial Lamp", "Lantern Chandelier")):
+            owner = owner.parent
+        if not owner:
             continue
         shader = ob.active_material.node_tree.nodes.get("Principled BSDF")
-        if shader:
+        if not shader:
+            continue
+        if owner.name.startswith("Hanging Industrial Lamp"):
+            bulb = abs(shader.inputs["Roughness"].default_value - .34) < .001
+        else:
+            bulb = shader.inputs["Alpha"].is_linked
+        if bulb:
             shader.inputs["Emission Color"].default_value=(1,.48,.1,1)
             shader.inputs["Emission Strength"].default_value=5
 
@@ -104,11 +113,8 @@ def bay(scene):
     light((720,730,215),(0,0,0),4.8,2.1,(1,.52,.22),"SUN")
 
 
-def style(scene, key):
-    for obj in scene.objects:
-        if obj.type == "LIGHT":
-            obj.hide_render = True
-    eye, target, lens, aperture = SHOTS[key]
+def frame(scene, shot, distant=False):
+    eye, target, lens, aperture = shot
     camera = scene.camera
     camera.location = eye
     aim(camera, target)
@@ -116,12 +122,19 @@ def style(scene, key):
     data.sensor_fit = "HORIZONTAL"
     data.sensor_width = 36
     data.lens = lens
-    data.clip_start = .025 if key != "marina-bay" else 2
+    data.clip_start = 2 if distant else .025
     data.clip_end = 60000
     data.dof.use_dof = True
     data.dof.focus_distance = (camera.location - Vector(target)).length
     data.dof.aperture_fstop = aperture
     data.dof.aperture_blades = 9
+
+
+def style(scene, key):
+    for obj in scene.objects:
+        if obj.type == "LIGHT":
+            obj.hide_render = True
+    frame(scene, SHOTS[key], key == "marina-bay")
     scene.world = bpy.data.worlds.new("冷色天光")
     scene.world.use_nodes = True
     background = scene.world.node_tree.nodes.get("Background")
