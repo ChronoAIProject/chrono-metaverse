@@ -1,5 +1,24 @@
 # 后台布光和线上验收
 
+## 实时光影发布
+
+2026-12-13 仅更新 staging 场景数据。前厅从 347 升到 348，办公室从 4 升到 5，花店从 12 升到 13，滨海湾从 4 升到 5。街角 7 和滨海湾办公室 2 继承成员版本，保留原有通道。浏览器实时渲染，静态地面乘上 Cycles 的彩色照度。移动家具或改变坐标、材质、平铺比例都需要重新烘焙。
+
+复现本轮使用发布前的六份 GLB 和首次备份。下文的重新导出会读取新版，另选目录以免覆盖旧输入。
+
+```bash
+BLENDER="$HOME/Library/Application Support/ai.chrono.metaverse.studio/runtime/Blender-4.5.17.app/Contents/MacOS/Blender"
+DEST=desktop/target/cinema/replay
+"$BLENDER" --background --factory-startup --disable-autoexec --offline-mode --python-exit-code 1 --python tools/cinema/surface.py -- desktop/target/cinema/scenes desktop/dist/cinema/backup "$DEST" --metal
+"$BLENDER" --background --factory-startup --disable-autoexec --offline-mode --python-exit-code 1 --python tools/cinema/sky.py -- --sunset "$DEST/sunset.jpg"
+```
+
+用 realtime.mjs 的 realtime 函数传入固定修订的公开快照、以不含扩展名的文件名为键的 SHA-256 表和前厅 347 的公开快照。交付前核对 changes 里的实体和 styles 里的原样式。前厅、办公室使用 merge 包，花店与滨海湾分别使用 shop、marina-bay-exterior 地块。公开预览核对后按草稿修订发布，保留历史和默认样式编号。CDN append 校验了新增的六张贴图并保留原有 1464 项。
+
+回退时用此次保存的管理快照和 changes 定位本次修改的字段，三方比对后恢复对应的灯光、天空、地材、办公室受光方式、城市水域和远景颜色，以及 cinema 样式色调。遇到后续改动须保留新编辑。重新预览和发布增量，不删除资源。不要直接用下方首轮发布的回退记录。
+
+证据在 desktop/dist/cinema/web/live-cycles。Chrome 1440 × 900，M3 Ultra，横移三秒。前厅首次 52 FPS，最长间隔 223 毫秒，独立复测 59.7 FPS。其他五处 59.7 至 60 FPS。capture.mjs 的阶段名以 -mobile 结尾可模拟 390 × 844 触控。花店、前厅和滨海湾都通过了模拟横移。滨海湾仍可看到远处地图接缝。
+
 ## 从 staging 批量拍摄
 
 在仓库根目录运行。依赖 web 的开发依赖、Chrome、Blender 4.5 和装有 Pillow 的 Python 3。为每次拍摄指定独立的工作目录和输出目录，避免覆盖之前的成片。
