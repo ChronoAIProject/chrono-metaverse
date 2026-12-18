@@ -23,6 +23,7 @@ pub use routes::router;
 
 pub(crate) struct StoreAuthority(());
 const STORE: StoreAuthority = StoreAuthority(());
+const PROVIDER_TIMEOUT: Duration = Duration::from_secs(12);
 
 #[derive(Debug, Clone, thiserror::Error)]
 pub enum OAuthError {
@@ -68,6 +69,7 @@ pub struct OAuthService {
     repo: Repo,
     vault: Vault,
     http: reqwest::Client,
+    refreshes: ReadChecks<(String, String), Result<(), OAuthError>>,
     browser_subject_checks: ReadChecks<(String, String), Result<(), OAuthError>>,
 }
 
@@ -91,7 +93,7 @@ impl OAuthService {
         let vault = Vault::new(&config.encryption_key.0).map_err(|_| "OAuth 加密配置不可用")?;
         let http = reqwest::Client::builder()
             .redirect(reqwest::redirect::Policy::none())
-            .timeout(Duration::from_secs(12))
+            .timeout(PROVIDER_TIMEOUT)
             .connect_timeout(Duration::from_secs(2))
             .build()
             .map_err(|_| "OAuth HTTP 客户端配置不可用")?;
@@ -102,6 +104,7 @@ impl OAuthService {
             repo,
             vault,
             http,
+            refreshes: ReadChecks::new(|_| false),
             browser_subject_checks: ReadChecks::new(Result::is_ok),
         }))
     }
@@ -151,45 +154,87 @@ impl OAuthService {
         subject: &str,
     ) -> Result<Option<HeldCredential>, OAuthError> {
         let id = self.grant_id(subject);
-        for _ in 0..30 {
-            let Some(record) = self.repo.oauth_grant_get(&STORE, &id).await? else {
-                return Ok(None);
-            };
-            if record.subject != subject {
+        let Some(mut record) = self.repo.oauth_grant_get(&STORE, &id).await? else {
+            return Ok(None);
+        };
+        if record.subject != subject {
+            return Err(OAuthError::Unavailable);
+        }
+        let mut tokens = self.tokens(&record)?;
+        if !tokens.subject_verified || tokens.expires_at <= seconds()? + 30 {
+            let incarnation = record.incarnation.clone();
+            // 只共享当前版本的刷新结果，绝不在共享任务中返回或缓存凭据。
+            self.refreshes
+                .check((id.clone(), record.version.clone()), false, || {
+                    let service = self.clone();
+                    async move {
+                        // 所有调用者断开后也要完成轮换、落库并释放租约。
+                        tokio::spawn(async move { service.refresh_once(record, tokens).await })
+                            .await
+                            .map_err(|_| OAuthError::Unavailable)?
+                    }
+                })
+                .await?;
+            record = self
+                .repo
+                .oauth_grant_get(&STORE, &id)
+                .await?
+                .ok_or(OAuthError::Reconnect)?;
+            if record.subject != subject || record.incarnation != incarnation {
+                return Err(OAuthError::Reconnect);
+            }
+            tokens = self.tokens(&record)?;
+            if !tokens.subject_verified || tokens.expires_at <= seconds()? + 30 {
                 return Err(OAuthError::Unavailable);
             }
-            let tokens = self.tokens(&record)?;
-            if tokens.expires_at > seconds()? + 30 && tokens.subject_verified {
-                return Ok(Some(HeldCredential {
-                    credential: ForwardedCredential::retained(tokens.access_token.clone()),
-                    record,
-                }));
-            }
-            let lease = crypto::random()?;
-            if !self
-                .repo
-                .oauth_refresh_claim(&STORE, &record, &lease, seconds()?)
-                .await?
-            {
-                tokio::time::sleep(Duration::from_millis(100)).await;
-                continue;
-            }
-            // 调用者超时/断开连接时任务继续完成，避免 provider 已轮换、数据库却丢失新令牌。
-            let service = self.clone();
-            tokio::spawn(async move {
-                let result = service.renew(&record, tokens, &lease).await;
-                if result.is_err() {
-                    let _ = service
-                        .repo
-                        .oauth_refresh_release(&STORE, &record, &lease)
-                        .await;
-                }
-                result
-            })
-            .await
-            .map_err(|_| OAuthError::Unavailable)??;
         }
-        Err(OAuthError::Unavailable)
+        Ok(Some(HeldCredential {
+            credential: ForwardedCredential::retained(tokens.access_token.clone()),
+            record,
+        }))
+    }
+
+    async fn refresh_once(
+        &self,
+        record: OAuthGrantRecord,
+        tokens: Tokens,
+    ) -> Result<(), OAuthError> {
+        let lease = crypto::random()?;
+        if !self
+            .repo
+            .oauth_refresh_claim(&STORE, &record, &lease, seconds()?)
+            .await?
+        {
+            // 另一副本最多依次调用 token、userinfo。等待有界，超时不抢占其租约。
+            let budget = 2 * PROVIDER_TIMEOUT + Duration::from_secs(2);
+            let expired =
+                match tokio::time::timeout(budget, self.repo.oauth_refresh_wait(&STORE, &record))
+                    .await
+                {
+                    Ok(Ok(expired)) => expired,
+                    _ => {
+                        tracing::warn!("等待其他副本刷新 NyxID 授权超时或失败，复核当前授权");
+                        false
+                    }
+                };
+            // 到期不会产生数据库事件。仅同一版本仍有效且租约已过期时才能接管。
+            if !expired
+                || !self
+                    .repo
+                    .oauth_refresh_claim(&STORE, &record, &lease, seconds()?)
+                    .await?
+            {
+                return Ok(());
+            }
+        }
+        let result = self.renew(&record, tokens, &lease).await;
+        if result.is_err() {
+            let _ = self
+                .repo
+                .oauth_refresh_release(&STORE, &record, &lease)
+                .await;
+        }
+        result
     }
 
     async fn renew(

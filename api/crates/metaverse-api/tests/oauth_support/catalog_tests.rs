@@ -1,4 +1,113 @@
 use super::*;
+
+#[tokio::test]
+async fn browser_catalog_takes_over_expired_lease_without_change_event() {
+    let Some(app) = TestApp::start_with_options(true, true).await else {
+        return;
+    };
+    let cookie = connect(&app, "browser-owner", 1).await;
+    let client = mongodb::Client::with_uri_str(&app.uri).await.unwrap();
+    let grants = client
+        .database(&app.database)
+        .collection::<mongodb::bson::Document>("oauthGrants");
+    let until = mongodb::bson::DateTime::from_millis((unix_now() + 2) * 1000);
+    let result = grants
+        .update_one(
+            doc! {"active":true},
+            doc! {"$set":{"lease":"abandoned","leaseUntil":until}},
+        )
+        .await
+        .unwrap();
+    assert_eq!(result.matched_count, 1);
+    let reply = tokio::time::timeout(
+        std::time::Duration::from_secs(8),
+        browser(&app, &cookie, "spaces", Some(json!({}))),
+    )
+    .await
+    .unwrap();
+    assert_eq!(reply.status, StatusCode::OK);
+    assert_eq!(app.nyx.oauth.0.lock().unwrap().refreshes, 1);
+}
+
+#[tokio::test]
+async fn browser_catalog_recovers_after_provider_failures_without_reconnecting() {
+    let Some(app) = TestApp::start_with_options(true, true).await else {
+        return;
+    };
+    create_org(&app).await;
+    let cookie = connect(&app, "browser-owner", 1).await;
+    for stage in ["refresh", "userinfo", "organizations"] {
+        {
+            let mut provider = app.nyx.oauth.0.lock().unwrap();
+            provider.refresh_down = stage == "refresh";
+            provider.userinfo_down = stage == "userinfo";
+            provider.orgs_down = stage == "organizations";
+        }
+        let failed = browser(&app, &cookie, "spaces", Some(json!({}))).await;
+        assert_eq!(failed.status, StatusCode::SERVICE_UNAVAILABLE, "{stage}");
+        assert_eq!(failed.body["code"], "nyxid_oauth_unavailable");
+        assert!(failed.body.get("items").is_none());
+        assert_eq!(session(&app, &cookie).await.body["connected"], true);
+    }
+    app.nyx.oauth.0.lock().unwrap().orgs_down = false;
+    let recovered = browser(&app, &cookie, "spaces", Some(json!({}))).await;
+    assert_eq!(recovered.status, StatusCode::OK);
+    assert_eq!(recovered.body["items"][0]["id"], "oauth-hall");
+    // 第一次上游拒绝服务，第二次轮换成功，后续使用已持久化的令牌。
+    assert_eq!(app.nyx.oauth.0.lock().unwrap().refreshes, 2);
+}
+
+#[tokio::test]
+async fn browser_catalog_waits_for_slow_viewer_refresh() {
+    use std::time::{Duration, Instant};
+
+    let Some(app) = TestApp::start_with_options(true, true).await else {
+        return;
+    };
+    create_org(&app).await;
+    let cookie = connect(&app, "browser-owner", 1).await;
+    let entered = Arc::new(tokio::sync::Notify::new());
+    let release = Arc::new(tokio::sync::Notify::new());
+    {
+        let mut provider = app.nyx.oauth.0.lock().unwrap();
+        provider.refresh_entered = Some(entered.clone());
+        provider.refresh_gate = Some(release.clone());
+    }
+    let viewer = browser(&app, &cookie, "view/spaces/oauth-hall", None);
+    let catalogs = async {
+        tokio::time::timeout(Duration::from_secs(5), entered.notified())
+            .await
+            .unwrap();
+        // 超过旧的 30 × 100 ms 租约等待上限，仍在上游 12 秒超时以内。
+        let start = Instant::now();
+        let list = futures_util::future::join_all((0..12).map(|_| async {
+            let reply = browser(&app, &cookie, "spaces", Some(json!({}))).await;
+            (reply, start.elapsed())
+        }));
+        let (results, ()) = tokio::join!(list, async {
+            tokio::time::sleep(Duration::from_secs(4)).await;
+            release.notify_one();
+        });
+        results
+    };
+    let (viewer, results) = tokio::join!(viewer, catalogs);
+    let refreshes = app.nyx.oauth.0.lock().unwrap().refreshes;
+    eprintln!(
+        "查看器 {}，刷新 {refreshes} 次，目录状态及延迟 {:?}",
+        viewer.status,
+        results
+            .iter()
+            .map(|(r, t)| (r.status, t.as_millis()))
+            .collect::<Vec<_>>()
+    );
+    assert_eq!(viewer.status, StatusCode::OK);
+    assert_eq!(refreshes, 1);
+    for (reply, _) in results {
+        assert_eq!(reply.status, StatusCode::OK);
+        assert_eq!(reply.body["items"][0]["id"], "oauth-hall");
+    }
+}
+
 async fn browser(app: &TestApp, cookie: &str, path: &str, body: Option<Value>) -> Reply {
     let s = session(app, cookie).await;
     app.send(

@@ -39,8 +39,10 @@ struct ProviderState {
     role: Option<String>,
     role_failure: Option<StatusCode>,
     userinfo_down: bool,
+    orgs_down: bool,
     userinfo_calls: usize,
     refresh_rejected: bool,
+    refresh_down: bool,
     refresh_subject: Option<String>,
     jwt_access: bool,
     refresh_gate: Option<Arc<tokio::sync::Notify>>,
@@ -109,6 +111,9 @@ impl MockProvider {
                     (code.subject, code.ttl, code.scope)
                 } else {
                     state.refreshes += 1;
+                    if state.refresh_down {
+                        return StatusCode::SERVICE_UNAVAILABLE.into_response();
+                    }
                     if state.refresh_rejected {
                         return (StatusCode::BAD_REQUEST, Json(json!({"error":"invalid_grant"}))).into_response();
                     }
@@ -132,6 +137,7 @@ impl MockProvider {
             let provider = orgs.clone();
             async move {
                 let state = provider.0.lock().unwrap();
+                if state.orgs_down { return StatusCode::SERVICE_UNAVAILABLE.into_response(); }
                 let token = headers.get(header::AUTHORIZATION).unwrap().to_str().unwrap().strip_prefix("Bearer ").unwrap();
                 if !state.access.contains_key(token) { return StatusCode::UNAUTHORIZED.into_response(); }
                 let orgs = state.role.as_ref().map(|role| vec![json!({"id":ORG,"slug":"chronoai","display_name":"ChronoAI","your_role":role,"contact_email":"not-forwarded@example.com"})]).unwrap_or_default();
@@ -413,8 +419,22 @@ async fn oauth_refresh_uses_database_lease_across_instances() {
     .unwrap();
     let second = AppState::from_config(&config).await.unwrap();
     second.prepare().await.unwrap();
-    let (a, b) = tokio::join!(
+    let entered = Arc::new(tokio::sync::Notify::new());
+    let release = Arc::new(tokio::sync::Notify::new());
+    {
+        let mut provider = app.nyx.oauth.0.lock().unwrap();
+        provider.refresh_entered = Some(entered.clone());
+        provider.refresh_gate = Some(release.clone());
+    }
+    let (a, (), b) = tokio::join!(
         async { app.read("oauth-hall", &identity("alice"), None).await },
+        async {
+            tokio::time::timeout(std::time::Duration::from_secs(5), entered.notified())
+                .await
+                .unwrap();
+            tokio::time::sleep(std::time::Duration::from_secs(4)).await;
+            release.notify_one();
+        },
         async {
             let request = Request::builder()
                 .uri("/api/v1/spaces/oauth-hall")
