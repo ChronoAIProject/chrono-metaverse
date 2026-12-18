@@ -97,6 +97,19 @@ nyxid proxy request chrono-cd "$APP/services/metaverse-api/secrets?org_id=$ORG" 
 
 性能上，保存授权路径相对直接转发凭据多两次数据库读取（取密文、查询后核对版本），正常仍只有一次 NyxID 组织角色请求；刷新或恢复待核对凭据时增加 token/userinfo 请求。组织查询整体 15 秒截止，失败时读取按不可见返回 404，写入返回 503 `org_membership_unavailable`。未连接、已断开时不会放宽资源权限。
 
+## 空间目录的并发和故障处理
+
+打开工作台时，目录和查看器可能同时遇到即将过期的令牌。同一进程按授权编号和版本合并正在进行的刷新。共享任务只返回刷新结果，完成后每个请求重新读取当前授权并检查主体、授权实例、令牌有效期及主体核验标记。目录仍实时核对身份和组织列表。即使退出或更换账号发生在刷新期间，旧会话也不能读取新目录。
+
+跨副本仍靠 MongoDB 租约互斥。竞争失败的一方先订阅该授权文档的变更，再检查同版本租约是否仍在，避免错过完成通知。需要副本集以及对 `oauthGrants` 的 `find`、`changeStream` 权限（普通数据库 `readWrite` 角色包含两者）。刷新令牌和核验主体各有 12 秒上限，其他副本的等待上限为 26 秒，包含 2 秒数据库余量。通知仅用于唤醒，不能代替重新校验。没有竞争时不打开变更流。
+
+排障时先查 `POST /api/auth/nyxid/spaces`。健康检查不访问 NyxID。
+
+- `503 nyxid_oauth_unavailable` 表示暂时无法核验。保留会话，在工作台重试。按请求时间对照 API 日志中的 `stage`、`elapsed_ms`、`timeout` 或 `status`。其中 `refresh` 是令牌轮换，`userinfo` 是身份核验，`organizations` 是组织列表。请求已返回响应头后发生的解码错误也可能返回 503。排障不要复制浏览器 Cookie、令牌或回调参数。
+- `401 nyxid_reconnect_required` 需要重新连接。只有成功响应的空列表才表示当前没有可见空间。
+- 发布前运行 `cargo test -p metaverse-api --locked --test api oauth_tests -- --nocapture`（在 `api/` 下）。慢刷新测试使用 4 秒延迟、一个查看器和 12 个目录请求，期望全部成功且只刷新一次。另有双实例租约和上游故障恢复测试。不要在线注入延迟。
+- 本次变更未修改密文、数据库结构或接口字段。需要回退时按[部署说明](../infra/chrono-cd/README.md)恢复上一修订的镜像摘要，保留数据库和密钥。
+
 ## 验证
 
 本地集成测试使用真实 MongoDB 副本集和模拟 NyxID provider，覆盖浏览器绑定/重放、PKCE、密文存储、同主体访问、实时角色降级/移除、显式凭据优先、跨副本刷新、主体不符、刷新拒绝和暂时故障、请求取消、断开与刷新/查询竞争、旧会话不能撤销新授权。命令见 [API README](../api/README.md)。
