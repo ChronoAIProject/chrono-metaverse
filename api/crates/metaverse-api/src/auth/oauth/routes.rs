@@ -31,9 +31,11 @@ pub fn router(state: AppState, viewer: Router<AppState>) -> Router<AppState> {
         .route("/api/auth/nyxid/organizations", post(organizations))
         .route("/api/auth/nyxid/disconnect", post(disconnect))
         .route("/api/auth/nyxid/spaces", post(super::catalog::list))
+        .route(
+            "/api/auth/nyxid/spaces/{space_id}/share",
+            post(super::catalog::share),
+        )
         .merge(viewer)
-        .merge(super::worker::router())
-        .merge(super::agent_key::router())
         .route_layer(axum::middleware::from_fn_with_state(
             state,
             crate::public::guard,
@@ -105,9 +107,20 @@ fn set_cookie(response: &mut Response, name: &str, value: &str, ttl: i64, secure
 }
 
 fn private(mut response: Response) -> Response {
-    response
-        .headers_mut()
-        .insert(header::CACHE_CONTROL, HeaderValue::from_static("no-store"));
+    let cache_control = if response
+        .headers()
+        .get(header::CONTENT_TYPE)
+        .and_then(|v| v.to_str().ok())
+        .is_some_and(|v| v.split(';').next() == Some("text/event-stream"))
+    {
+        "no-store, no-transform"
+    } else {
+        "no-store"
+    };
+    response.headers_mut().insert(
+        header::CACHE_CONTROL,
+        HeaderValue::from_static(cache_control),
+    );
     response.headers_mut().insert(
         header::REFERRER_POLICY,
         HeaderValue::from_static("no-referrer"),
@@ -159,22 +172,11 @@ async fn login(
         ("response_type", "code"),
         ("client_id", oauth.config.client_id.as_str()),
         ("redirect_uri", oauth.config.redirect_uri.as_str()),
-        (
-            "scope",
-            if oauth.config.cma_base_url.is_some() {
-                "openid roles offline_access proxy"
-            } else {
-                "openid roles offline_access"
-            },
-        ),
+        ("scope", "openid roles offline_access"),
         ("state", state.as_str()),
         ("code_challenge", crypto::digest(&verifier).as_str()),
         ("code_challenge_method", "S256"),
     ]);
-    if oauth.config.cma_base_url.is_some() {
-        url.query_pairs_mut()
-            .append_pair("resource", oauth.endpoint("/api/v1/proxy/s/cma").as_str());
-    }
     let mut response = Redirect::to(url.as_str()).into_response();
     set_cookie(
         &mut response,
@@ -302,22 +304,6 @@ async fn finish_callback(
             seconds()? + SESSION_TTL,
         )
         .await?;
-    if flow.workspace && oauth.config.cma_base_url.is_some() {
-        let browser = oauth
-            .repo
-            .oauth_session_get(&STORE, &crypto::digest(&session), seconds()?)
-            .await?
-            .ok_or(OAuthError::Reconnect)?;
-        // The CMA authorization click also enables this browser. Actual service
-        // access still requires a successful direct CMA probe; CMA enforces resource access.
-        if !oauth
-            .repo
-            .oauth_worker_consent(&STORE, &browser, true, seconds()?)
-            .await?
-        {
-            return Err(OAuthError::Reconnect.into());
-        }
-    }
     let mut response = Redirect::to(if flow.workspace {
         "/workspace"
     } else {
@@ -375,8 +361,8 @@ async fn session(State(state): State<AppState>, headers: HeaderMap) -> Result<Re
         None => None,
     };
     Ok(private(Json(match session {
-        Some(session)=>json!({"enabled":true,"connected":true,"subject":session.subject,"csrfToken":crypto::digest(&format!("csrf/{}",raw.as_ref().unwrap().as_str())),"workerAvailable":oauth.config.cma_base_url.is_some(),"workerUrl":oauth.config.cma_base_url,"workerEnabled":session.worker_enabled}),
-        None=>json!({"enabled":true,"connected":false,"workerAvailable":oauth.config.cma_base_url.is_some()}),
+        Some(session)=>json!({"enabled":true,"connected":true,"subject":session.subject,"csrfToken":crypto::digest(&format!("csrf/{}",raw.as_ref().unwrap().as_str()))}),
+        None=>json!({"enabled":true,"connected":false}),
     }).into_response()))
 }
 
@@ -413,6 +399,21 @@ pub(super) async fn verified_browser(
     oauth: &Arc<OAuthService>,
     headers: &HeaderMap,
 ) -> Result<(OAuthSessionRecord, super::HeldCredential), ApiError> {
+    verify_browser(oauth, headers, false).await
+}
+
+pub(super) async fn verified_viewer(
+    oauth: &Arc<OAuthService>,
+    headers: &HeaderMap,
+) -> Result<(OAuthSessionRecord, super::HeldCredential), ApiError> {
+    verify_browser(oauth, headers, true).await
+}
+
+async fn verify_browser(
+    oauth: &Arc<OAuthService>,
+    headers: &HeaderMap,
+    reuse_cached: bool,
+) -> Result<(OAuthSessionRecord, super::HeldCredential), ApiError> {
     let session = browser_action(oauth, headers).await?;
     let held = oauth
         .credential(&session.subject)
@@ -421,14 +422,34 @@ pub(super) async fn verified_browser(
     if held.record.incarnation != session.incarnation {
         return Err(OAuthError::Reconnect.into());
     }
-    let tokens = oauth.tokens(&held.record)?;
-    match oauth.subject(&tokens.access_token).await {
-        Ok(subject) if subject == session.subject => {}
-        Ok(_) | Err(OAuthError::Reconnect) => {
+    let verified = oauth
+        .browser_subject_checks
+        .check(
+            (held.record.id.clone(), held.record.version.clone()),
+            reuse_cached,
+            || {
+                let oauth = oauth.clone();
+                let credential = held.credential.clone();
+                let subject = session.subject.clone();
+                async move {
+                    if oauth.subject(credential.value()).await? != subject {
+                        return Err(OAuthError::Reconnect);
+                    }
+                    Ok(())
+                }
+            },
+        )
+        .await;
+    match verified {
+        Ok(()) => {}
+        Err(OAuthError::Reconnect) => {
             oauth.repo.oauth_grant_disable(&STORE, &held.record).await?;
             return Err(OAuthError::Reconnect.into());
         }
-        Err(error) => return Err(error.into()),
+        Err(error) => {
+            tracing::warn!(%error, "工作台的 NyxID 主体核验暂时失败");
+            return Err(error.into());
+        }
     }
     Ok((session, held))
 }

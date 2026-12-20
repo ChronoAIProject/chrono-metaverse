@@ -1,0 +1,28 @@
+{
+  "entityId": "bay.reservoir-outlet-walk",
+  "kind": "structure",
+  "layer": "ext",
+  "regionId": "marina-bay-exterior",
+  "label": "滨海堤坝 · 跨水步道",
+  "assetHash": "ea4135c9b8866514d1b1cf89078618b90b42172b09dd85f1129aa7adc45b5172",
+  "bounds": {
+    "min": [
+      -1975.9076441385198,
+      -60.65,
+      632.6701928936328
+    ],
+    "max": [
+      -1790.6612604476404,
+      -55.35,
+      892.4204834371412
+    ]
+  },
+  "material": {
+    "shading": "albedo"
+  },
+  "props": {
+    "background": true,
+    "attribution": "© OpenStreetMap contributors, ODbL 1.0.",
+    "survey": "The shared path follows its mapped alignment and estimated width. Heights, side colours and landing transitions approximate the distant silhouette in public photographs. Mapped pier buildings remain visible."
+  }
+}

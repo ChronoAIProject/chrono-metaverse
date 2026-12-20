@@ -1,3 +1,5 @@
+import { readCameraPose, type CameraPose } from './cameraPose';
+import type { ExternalAccess } from './externalSource';
 import type {
   Anchor,
   EntityBody,
@@ -7,8 +9,10 @@ import type {
   Region,
   ScanRef,
   Snapshot,
+  SpaceStyleSpec,
   UniverseLink,
 } from './api/types';
+import type { SpaceStyle, StyleLook, LightingPreset } from './styles';
 import type { PublicClient } from './api/client';
 import { GRID_UNIT } from './chunk';
 import type { TemplateTable, Vec3 } from './shapes/types';
@@ -19,6 +23,8 @@ import type { LayerChunk, VoxelSource } from './voxels';
  * 结构元素和物体都是物件（形状词表），方块风格内容是区块。
  */
 export interface SceneDocument {
+  readonly entryCamera?: CameraPose;
+  readonly external?: ExternalAccess;
   readonly spaceId: string;
   readonly name?: string;
   readonly seq: number;
@@ -30,17 +36,21 @@ export interface SceneDocument {
   readonly palette: Palette;
   readonly chunks: readonly LayerChunk[];
   readonly scan?: ScanRef | null;
+  /** 空间可用的命名样式目录。 */
+  readonly styles?: readonly SpaceStyleSpec[];
+  readonly defaultStyleId?: string;
 }
 
 /** 同时下载的区块数上限。 */
 const CHUNK_CONCURRENCY = 6;
+let resourceSerial = 0;
 
 /** 加载进度：已完成的区块数和总数。 */
 export type ChunkProgress = (done: number, total: number) => void;
 
 /** 快照 → 场景文档：并发下载区块（每个都核对哈希）。 */
 export async function loadScene(
-  client: Pick<PublicClient, 'chunk'>,
+  client: Pick<PublicClient, 'chunk' | 'external'>,
   snapshot: Snapshot,
   name?: string,
   onProgress?: ChunkProgress,
@@ -68,6 +78,16 @@ export async function loadScene(
   };
   await Promise.all(Array.from({ length: Math.min(CHUNK_CONCURRENCY, refs.length) }, worker));
   return {
+    external: client.external
+      ? {
+          key: `${snapshot.spaceId}:${snapshot.seq}:${++resourceSerial}`,
+          load: (resource, signal) =>
+            client.external!(snapshot.spaceId, snapshot.seq, resource, signal),
+        }
+      : undefined,
+    entryCamera: snapshot.entities
+      .map(({ body }) => readCameraPose(body.props?.entryCamera))
+      .find((pose) => pose !== null),
     spaceId: snapshot.spaceId,
     name,
     seq: snapshot.seq,
@@ -79,6 +99,8 @@ export async function loadScene(
     palette: snapshot.palette ?? { blocks: [] },
     chunks,
     scan: snapshot.scan ?? null,
+    styles: snapshot.styles,
+    defaultStyleId: snapshot.defaultStyleId,
   };
 }
 
@@ -233,6 +255,14 @@ export interface ViewContent {
    * 没有定义实体区时为空，取景就用全部内容。
    */
   readonly frameBoxes: readonly GridBox[];
+  /** 当前命名样式及其派生外观；旧调用不提供时保持空值。 */
+  readonly styleId?: string;
+  readonly styleLook?: StyleLook;
+  /** 当前样式的公开扩展元数据，不参与几何选择或材质缓存。 */
+  readonly extensions?: SpaceStyle['extensions'];
+  readonly lighting?: LightingPreset;
+  readonly backgroundColor?: string;
+  readonly visibleLayers?: SpaceStyle['visibleLayers'];
 }
 
 /** 视图里有没有可画的内容（物件或方块）。 */
@@ -262,14 +292,61 @@ export function selectView(
   scene: SceneDocument,
   mode: ViewMode,
   style: RebuiltStyle = 'shapes',
+  visibleLayers?: SpaceStyle['visibleLayers'],
+  filterKinds?: SpaceStyle['filterKinds'],
 ): ViewContent {
   const templates = templatesOf(scene.entities);
   const anchors = scene.anchors.filter((a) => a.visibility !== 'internal');
   const palette = scene.palette;
+  const drawableEntities = scene.entities.filter(
+    (entity) =>
+      isDrawable(entity) &&
+      (!filterKinds || (entity.kind !== 'template' && filterKinds.includes(entity.kind))),
+  );
   const physical = scene.regions.filter((r) => r.kind === 'physical');
   const physicalBoxes = physical.flatMap((r) => r.boxes);
   const anchoredOf = (entities: readonly EntityBody[]) =>
     entities.filter((e) => e.anchorId !== undefined && e.bounds !== undefined);
+  if (visibleLayers !== undefined) {
+    const scanSelected = visibleLayers.includes('scan');
+    const hasScan = (scene.scan?.webModelHashes.length ?? 0) > 0;
+    const choice = visibleLayers.includes('rebuilt') && hasStyleChoice(scene) ? style : null;
+    const drawable = drawableEntities.filter((entity) => visibleLayers.includes(entity.layer));
+    const chunks = scene.chunks.filter(
+      (chunk) =>
+        visibleLayers.includes(chunk.layer) && !(choice === 'shapes' && chunk.layer === 'rebuilt'),
+    );
+    const virtualRegions = visibleLayers.includes('ext')
+      ? foregroundRegions({ ...scene, entities: drawable, chunks }).filter(
+          (region) => region.kind === 'virtual',
+        )
+      : [];
+    const physicalVisible =
+      scanSelected ||
+      visibleLayers.includes('rebuilt') ||
+      drawable.some(
+        (entity) =>
+          !isBackgroundEntity(entity) && entityRegionKind(entity, scene.regions) === 'physical',
+      ) ||
+      chunks.some((chunk) => physicalBoxes.some((box) => chunkTouchesBox(chunk, box)));
+    return {
+      mode,
+      showScan: scanSelected && hasScan,
+      visibleLayers,
+      scanMissing: scanSelected && !hasScan,
+      entities: drawable.filter((entity) => !(choice === 'blocks' && entity.layer === 'rebuilt')),
+      templates,
+      voxels: { chunks, keepBoxes: null, palette },
+      virtualRegions,
+      anchors,
+      style: choice,
+      anchored: anchoredOf(drawable),
+      frameBoxes: [
+        ...(physicalVisible ? physicalBoxes : []),
+        ...virtualRegions.flatMap((region) => region.boxes),
+      ],
+    };
+  }
   if (mode === 'raw') {
     const hasScan = (scene.scan?.webModelHashes.length ?? 0) > 0;
     return {
@@ -282,7 +359,7 @@ export function selectView(
       virtualRegions: [],
       anchors,
       style: null,
-      anchored: anchoredOf(scene.entities.filter(isDrawable)),
+      anchored: anchoredOf(drawableEntities),
       frameBoxes: physicalBoxes,
     };
   }
@@ -290,7 +367,7 @@ export function selectView(
   const choice = hasStyleChoice(scene) ? style : null;
   const keepEntity = (e: EntityBody) => !(choice === 'blocks' && e.layer === 'rebuilt');
   const keepChunk = (c: LayerChunk) => !(choice === 'shapes' && c.layer === 'rebuilt');
-  const drawable = scene.entities.filter(isDrawable);
+  const drawable = drawableEntities;
   const styledChunks = scene.chunks.filter(keepChunk);
   if (mode === 'extended') {
     const virtualRegions = foregroundRegions(scene).filter((r) => r.kind === 'virtual');
@@ -318,6 +395,10 @@ export function selectView(
     keepBoxes === null
       ? styledChunks
       : styledChunks.filter((chunk) => keepBoxes.some((box) => chunkTouchesBox(chunk, box)));
+  const excludeBoxes =
+    physical.length === 0
+      ? scene.regions.flatMap((r) => (r.kind === 'virtual' ? r.boxes : []))
+      : undefined;
   const inPhysical = drawable.filter((e) => entityRegionKind(e, scene.regions) === 'physical');
   return {
     mode,
@@ -325,12 +406,41 @@ export function selectView(
     scanMissing: false,
     entities: inPhysical.filter(keepEntity),
     templates,
-    voxels: { chunks, keepBoxes, palette },
+    voxels: { chunks, keepBoxes, excludeBoxes, palette },
     virtualRegions: [],
     anchors,
     style: choice,
     anchored: anchoredOf(inPhysical),
     frameBoxes: physicalBoxes,
+  };
+}
+
+/** 按命名样式取视图；底层 `selectView` 仍保留原有 `mode`/`style` 调用契约。 */
+export function selectViewForStyle(
+  scene: SceneDocument,
+  spaceStyle: SpaceStyle,
+  modeOverride?: ViewMode,
+): ViewContent {
+  // 显式模式覆盖采用旧投影；命名样式自身的图层选择在释放覆盖后恢复。
+  const selected = selectView(
+    scene,
+    modeOverride ?? spaceStyle.mode,
+    spaceStyle.rebuiltStyle ?? 'shapes',
+    modeOverride === undefined ? spaceStyle.visibleLayers : undefined,
+    spaceStyle.filterKinds,
+  );
+  return {
+    ...selected,
+    styleId: spaceStyle.id,
+    styleLook:
+      spaceStyle.extensions?.surface === 'hologram'
+        ? { ...spaceStyle.look, hologram: 'detail' }
+        : spaceStyle.look,
+    ...(spaceStyle.extensions && Object.keys(spaceStyle.extensions).length > 0
+      ? { extensions: spaceStyle.extensions }
+      : {}),
+    lighting: spaceStyle.lighting,
+    backgroundColor: spaceStyle.backgroundColor,
   };
 }
 
@@ -382,6 +492,8 @@ export function anchorPosition(anchor: Anchor): [number, number, number] | null 
 
 /** 交给三维场景的一个成员：某个空间在某个视图下的内容和它的摆放。 */
 export interface MemberContent {
+  readonly entryCamera?: CameraPose;
+  readonly external?: ExternalAccess;
   readonly spaceId: string;
   /** 组合页给成员标名字（纯文本）。 */
   readonly name?: string;
@@ -390,6 +502,10 @@ export interface MemberContent {
   readonly scan?: ArrayBuffer | null;
   readonly scanTransform?: readonly number[];
   readonly placement: Placement;
+  readonly styleId?: string;
+  readonly styleLook?: StyleLook;
+  readonly lighting?: LightingPreset;
+  readonly backgroundColor?: string;
 }
 
 /** 三维场景的全部内容：单个空间就是一个零摆放的成员；组合页有多个成员和连接。 */
@@ -397,6 +513,18 @@ export interface SceneContent {
   readonly mode: ViewMode;
   readonly members: readonly MemberContent[];
   readonly links: readonly UniverseLink[];
+}
+
+/** 按已经显示的内容识别视图切换，组合的成员顺序也参与判断。 */
+export function sceneChange(previous: SceneContent | null, next: SceneContent) {
+  if (
+    !previous ||
+    previous.members.length !== next.members.length ||
+    previous.members.some((m, i) => m.spaceId !== next.members[i]?.spaceId)
+  )
+    return 'space';
+  if (previous.mode === next.mode) return 'content';
+  return previous.mode === 'raw' || next.mode === 'raw' ? 'scan' : 'extension';
 }
 
 /** 场景的高度范围（米），用于剖切滑块的上下限。 */
@@ -423,13 +551,26 @@ export const CEILING_CUT_MARGIN = 0.05;
  * {@link CEILING_CUT_MARGIN}，让原始视图里扫描的天花板切干净，优化视图里墙几乎完整。
  * 没有结构墙时（例如还没重建、只有扫描）返回 null，由调用方用 {@link FALLBACK_CUT_HEIGHT}。
  */
-export function ceilingCutHeight(scene: SceneDocument): number | null {
+export function ceilingCutHeight(scene: SceneDocument, mode?: ViewMode): number | null {
+  // A modelled ceiling can opt in to being visible at the default indoor viewing height.
+  // Raw scans retain the existing wall/scan cut and the slider can still cut below it.
+  let ceilingTop: number | null = null;
   const tops: number[] = [];
   for (const entity of scene.entities) {
     if (entity.kind !== 'structure' || !entity.bounds || isBackgroundEntity(entity)) continue;
     const { min, max } = entity.bounds;
+    if (
+      mode &&
+      mode !== 'raw' &&
+      (entity.layer === 'rebuilt' || entity.props?.ceilingInterior !== undefined) &&
+      entity.props?.structure === 'ceiling' &&
+      entity.props?.defaultCutaway === 'above'
+    ) {
+      ceilingTop = Math.max(ceilingTop ?? -Infinity, max[1]);
+    }
     if (max[1] - min[1] > 1.5) tops.push(max[1]);
   }
+  if (ceilingTop !== null) return ceilingTop + 0.002;
   if (tops.length === 0) return null;
   tops.sort((a, b) => a - b);
   const mid = tops.length >> 1;

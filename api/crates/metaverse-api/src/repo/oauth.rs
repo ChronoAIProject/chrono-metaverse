@@ -1,6 +1,7 @@
 //! OAuth 凭据仅以密文持久化。授权层持有 StoreAuthority；不开放资源接口读写这些集合。
 use std::time::Duration;
 
+use futures_util::TryStreamExt;
 use mongodb::{
     bson::{doc, DateTime, Document},
     options::IndexOptions,
@@ -24,12 +25,9 @@ pub(crate) struct OAuthGrantRecord {
 }
 
 pub(crate) struct OAuthSessionRecord {
-    pub id: String,
     pub grant_id: String,
     pub subject: String,
     pub incarnation: String,
-    pub worker_enabled: bool,
-    pub worker_consent_version: Option<String>,
 }
 
 fn grant(doc: Document) -> Result<OAuthGrantRecord, RepoError> {
@@ -125,6 +123,39 @@ impl Repo {
             doc!{"$set":{"lease":lease,"leaseUntil":DateTime::from_millis((now+60)*1000)}}).await?.matched_count==1)
     }
 
+    /// 先订阅再检查，覆盖申请租约失败到订阅生效之间已完成的刷新。
+    /// 仅在租约到期且未收到通知时返回 true，允许原子竞争一次。
+    pub(crate) async fn oauth_refresh_wait(
+        &self,
+        _: &StoreAuthority,
+        record: &OAuthGrantRecord,
+    ) -> Result<bool, RepoError> {
+        let grants = self.collection(GRANTS);
+        let mut changes = grants
+            .watch()
+            .pipeline([doc! {"$match":{"documentKey._id":&record.id}}])
+            .await?;
+        let pending = doc! {"_id":&record.id, "active":true, "version":&record.version, "lease":{"$exists":true}};
+        let Some(current) = grants
+            .find_one(pending)
+            .projection(doc! {"leaseUntil":1})
+            .await?
+        else {
+            return Ok(false);
+        };
+        let until = current
+            .get_datetime("leaseUntil")
+            .map_err(|_| RepoError::Corrupt("OAuth leaseUntil".into()))?;
+        let remaining = until
+            .to_system_time()
+            .duration_since(std::time::SystemTime::now())
+            .unwrap_or_default();
+        match tokio::time::timeout(remaining, changes.try_next()).await {
+            Err(_) => Ok(true),
+            Ok(event) => event.map(|_| false).map_err(Into::into),
+        }
+    }
+
     pub(crate) async fn oauth_refresh_finish(
         &self,
         _: &StoreAuthority,
@@ -196,37 +227,12 @@ impl Repo {
                         .map_err(|_| RepoError::Corrupt("OAuth session".into()))
                 };
                 Ok(OAuthSessionRecord {
-                    id: field("_id")?,
                     grant_id: field("grantId")?,
                     subject: field("subject")?,
                     incarnation: field("incarnation")?,
-                    worker_consent_version: doc
-                        .get_str("workerConsentVersion")
-                        .ok()
-                        .map(str::to_owned),
-                    worker_enabled: match doc.get("workerEnabled") {
-                        None => false,
-                        Some(mongodb::bson::Bson::Boolean(value)) => *value,
-                        _ => return Err(RepoError::Corrupt("OAuth worker consent".into())),
-                    },
                 })
             })
             .transpose()
-    }
-
-    /// 同意仅绑定当前浏览器和这次授权；重新登录的默认值仍为 false。
-    pub(crate) async fn oauth_worker_consent(
-        &self,
-        _: &StoreAuthority,
-        session: &OAuthSessionRecord,
-        enabled: bool,
-        now: i64,
-    ) -> Result<bool, RepoError> {
-        Ok(self.collection(SESSIONS).update_one(
-            doc!{"_id":&session.id,"grantId":&session.grant_id,"incarnation":&session.incarnation,
-                "expiresAt":{"$gt":DateTime::from_millis(now*1000)}},
-            doc!{"$set":{"workerEnabled":enabled,"workerConsentVersion":uuid::Uuid::new_v4().to_string()}},
-        ).await?.matched_count == 1)
     }
 
     pub(crate) async fn oauth_disconnect(

@@ -4,10 +4,7 @@ use axum::{extract::Form, routing::post};
 use sha2::{Digest, Sha256};
 use std::collections::HashMap;
 
-mod agent_key_tests;
 mod catalog_tests;
-mod connection_tests;
-mod worker_tests;
 
 const ROOT: &str = "/api/auth/nyxid";
 const ORIGIN: &str = "http://localhost:8080";
@@ -39,22 +36,13 @@ struct ProviderState {
     scopes: HashMap<String, String>,
     serial: u64,
     refreshes: usize,
-    worker_calls: Vec<(String, String, Value)>,
-    browser_keys: HashMap<String, Value>,
-    key_delivery: Option<Value>,
-    key_revocations: Vec<String>,
-    worker_bearers: Vec<String>,
-    message_refusal: Option<StatusCode>,
-    cma_auth_reply: Option<(StatusCode, Value)>,
-    cma_auth_calls: usize,
-    cma_auth_gate: Option<Arc<tokio::sync::Notify>>,
-    cma_auth_entered: Option<Arc<tokio::sync::Notify>>,
-    worker_setup_required: bool,
-    worker_gate: Option<Arc<tokio::sync::Notify>>,
-    worker_entered: Option<Arc<tokio::sync::Notify>>,
     role: Option<String>,
+    role_failure: Option<StatusCode>,
     userinfo_down: bool,
+    orgs_down: bool,
+    userinfo_calls: usize,
     refresh_rejected: bool,
+    refresh_down: bool,
     refresh_subject: Option<String>,
     jwt_access: bool,
     refresh_gate: Option<Arc<tokio::sync::Notify>>,
@@ -76,9 +64,12 @@ impl Default for MockProvider {
 }
 
 impl MockProvider {
-    pub(super) async fn role(&self, token: &str) -> Option<String> {
+    pub(super) async fn role(&self, token: &str) -> Result<Option<String>, StatusCode> {
         let (role, gate, entered) = {
             let state = self.0.lock().unwrap();
+            if let Some(status) = state.role_failure {
+                return Err(status);
+            }
             (
                 state.access.get(token).and(state.role.clone()),
                 state.role_gate.clone(),
@@ -91,14 +82,14 @@ impl MockProvider {
         if let Some(gate) = gate {
             gate.notified().await;
         }
-        role
+        Ok(role)
     }
 
     pub(super) fn routes(&self, app: Router) -> Router {
         let token = self.clone();
         let user = self.clone();
         let orgs = self.clone();
-        let app = app.route("/oauth/token", post(move |Form(fields): Form<HashMap<String,String>>| {
+        app.route("/oauth/token", post(move |Form(fields): Form<HashMap<String,String>>| {
             let provider = token.clone();
             async move {
                     if fields["grant_type"] == "refresh_token" {
@@ -120,6 +111,9 @@ impl MockProvider {
                     (code.subject, code.ttl, code.scope)
                 } else {
                     state.refreshes += 1;
+                    if state.refresh_down {
+                        return StatusCode::SERVICE_UNAVAILABLE.into_response();
+                    }
                     if state.refresh_rejected {
                         return (StatusCode::BAD_REQUEST, Json(json!({"error":"invalid_grant"}))).into_response();
                     }
@@ -134,7 +128,6 @@ impl MockProvider {
                 } else { format!("oauth-access-{}", state.serial) };
                 let refresh = format!("oauth-refresh-{}", state.serial);
                 state.access.insert(access.clone(), subject.clone());
-                agent_key_tests::register_state(&mut state, &subject);
                 state.scopes.insert(refresh.clone(), scope.clone());
                 state.refresh.insert(refresh.clone(), subject);
                 Json(json!({"access_token":access,"refresh_token":refresh,"token_type":"Bearer","expires_in":ttl,"scope":scope})).into_response()
@@ -144,6 +137,7 @@ impl MockProvider {
             let provider = orgs.clone();
             async move {
                 let state = provider.0.lock().unwrap();
+                if state.orgs_down { return StatusCode::SERVICE_UNAVAILABLE.into_response(); }
                 let token = headers.get(header::AUTHORIZATION).unwrap().to_str().unwrap().strip_prefix("Bearer ").unwrap();
                 if !state.access.contains_key(token) { return StatusCode::UNAUTHORIZED.into_response(); }
                 let orgs = state.role.as_ref().map(|role| vec![json!({"id":ORG,"slug":"chronoai","display_name":"ChronoAI","your_role":role,"contact_email":"not-forwarded@example.com"})]).unwrap_or_default();
@@ -153,7 +147,8 @@ impl MockProvider {
         .route("/oauth/userinfo", get(move |headers: HeaderMap| {
             let provider = user.clone();
             async move {
-                let state = provider.0.lock().unwrap();
+                let mut state = provider.0.lock().unwrap();
+                state.userinfo_calls += 1;
                 if state.userinfo_down { return StatusCode::SERVICE_UNAVAILABLE.into_response(); }
                 let token = headers.get(header::AUTHORIZATION).unwrap().to_str().unwrap().strip_prefix("Bearer ").unwrap();
                 match state.access.get(token) {
@@ -161,9 +156,7 @@ impl MockProvider {
                     None => StatusCode::UNAUTHORIZED.into_response(),
                 }
             }
-        }));
-        app.merge(worker_tests::routes(self.clone(), Router::new()))
-            .merge(agent_key_tests::routes(self.clone(), Router::new()))
+        }))
     }
 }
 
@@ -207,15 +200,8 @@ async fn begin_at(app: &TestApp, subject: &str, ttl: i64, workspace: bool) -> (S
         .query_pairs()
         .map(|(k, v)| (k.into_owned(), v.into_owned()))
         .collect();
-    assert!(matches!(
-        params["scope"].as_str(),
-        "openid roles offline_access" | "openid roles offline_access proxy"
-    ));
-    if params["scope"].split_whitespace().any(|s| s == "proxy") {
-        assert!(params["resource"].ends_with("/api/v1/proxy/s/cma"));
-    } else {
-        assert!(!params.contains_key("resource"));
-    }
+    assert_eq!(params["scope"], "openid roles offline_access");
+    assert!(!params.contains_key("resource"));
     assert_eq!(params["code_challenge_method"], "S256");
     let code = uuid::Uuid::new_v4().to_string();
     app.nyx.oauth.0.lock().unwrap().codes.insert(
@@ -270,13 +256,12 @@ async fn disconnect(app: &TestApp, cookie: &str) -> Reply {
     .await
 }
 
-async fn create_org(app: &TestApp) {
-    assert_eq!(
-        app.create(&identity(ORG), None, space_body("oauth-hall", "org", ORG))
-            .await
-            .status,
-        StatusCode::CREATED
-    );
+async fn create_org(app: &TestApp) -> Reply {
+    let mut body = space_body("oauth-hall", "org", ORG);
+    body["visibility"] = json!("unlisted");
+    let reply = app.create(&identity(ORG), None, body).await;
+    assert_eq!(reply.status, StatusCode::CREATED, "{}", reply.body);
+    reply
 }
 
 #[tokio::test]
@@ -434,8 +419,22 @@ async fn oauth_refresh_uses_database_lease_across_instances() {
     .unwrap();
     let second = AppState::from_config(&config).await.unwrap();
     second.prepare().await.unwrap();
-    let (a, b) = tokio::join!(
+    let entered = Arc::new(tokio::sync::Notify::new());
+    let release = Arc::new(tokio::sync::Notify::new());
+    {
+        let mut provider = app.nyx.oauth.0.lock().unwrap();
+        provider.refresh_entered = Some(entered.clone());
+        provider.refresh_gate = Some(release.clone());
+    }
+    let (a, (), b) = tokio::join!(
         async { app.read("oauth-hall", &identity("alice"), None).await },
+        async {
+            tokio::time::timeout(std::time::Duration::from_secs(5), entered.notified())
+                .await
+                .unwrap();
+            tokio::time::sleep(std::time::Duration::from_secs(4)).await;
+            release.notify_one();
+        },
         async {
             let request = Request::builder()
                 .uri("/api/v1/spaces/oauth-hall")

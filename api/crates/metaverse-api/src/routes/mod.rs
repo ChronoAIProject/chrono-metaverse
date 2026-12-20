@@ -6,7 +6,7 @@
 //!
 //! 索引建好之前，除健康检查和 OpenAPI 外一律返回 503。
 
-use std::time::Duration;
+use std::{collections::BTreeMap, time::Duration};
 
 use axum::{
     extract::{DefaultBodyLimit, FromRequest, Request, State},
@@ -30,12 +30,14 @@ pub mod views;
 pub mod admin_space_settings;
 pub mod blob_response;
 pub mod drafts;
+pub mod external;
 pub mod previews;
 pub mod public_timeline;
 pub mod timeline;
 
 // 上传、任务、事件、组合（各自的文件里有说明）。
 pub mod admin_events;
+pub mod composition;
 pub mod event_query;
 pub mod events;
 pub mod ingest_common;
@@ -65,6 +67,48 @@ const X_REQUEST_ID: HeaderName = HeaderName::from_static("x-request-id");
 #[from_request(via(axum::Json), rejection(ApiError))]
 pub struct ApiJson<T>(pub T);
 
+type StyleInputFields = BTreeMap<String, Box<serde_json::value::RawValue>>;
+
+/// 只校验新增样式字段，既有字段仍交给原请求类型处理。
+pub trait StyleRequest {
+    fn validate_style_fields(fields: &StyleInputFields) -> Result<(), ApiError>;
+}
+
+/// 在请求类型反序列化前校验样式片段，避免上游英文错误进入中文说明。
+pub struct StyleJson<T>(pub T);
+
+impl<S, T> FromRequest<S> for StyleJson<T>
+where
+    S: Send + Sync,
+    T: serde::de::DeserializeOwned + StyleRequest,
+{
+    type Rejection = ApiError;
+
+    async fn from_request(request: Request, state: &S) -> Result<Self, Self::Rejection> {
+        let axum::Json(raw) =
+            axum::Json::<Box<serde_json::value::RawValue>>::from_request(request, state).await?;
+        if let Ok(fields) = serde_json::from_str::<StyleInputFields>(raw.get()) {
+            T::validate_style_fields(&fields)?;
+        }
+        let axum::Json(value) = axum::Json::<T>::from_bytes(raw.get().as_bytes())?;
+        Ok(Self(value))
+    }
+}
+
+fn validate_style_id(
+    raw: Option<&serde_json::value::RawValue>,
+    field: &str,
+) -> Result<(), ApiError> {
+    if let Some(raw) = raw {
+        let id: Option<String> = serde_json::from_str(raw.get())
+            .map_err(|_| ApiError::invalid(format!("`{field}` 必须是字符串或空值")))?;
+        if id.is_some_and(|id| !id.is_empty() && !metaverse_core::ids::is_object_id(&id)) {
+            return Err(ApiError::invalid(format!("`{field}` 的编号不合法")));
+        }
+    }
+    Ok(())
+}
+
 async fn require_ready(State(state): State<AppState>, request: Request, next: Next) -> Response {
     if state.is_ready() {
         next.run(request).await
@@ -85,6 +129,10 @@ pub fn router(state: AppState) -> Router {
         .route(
             "/api/v1/spaces/{space_id}/snapshot",
             get(timeline::get_snapshot),
+        )
+        .route(
+            "/api/v1/spaces/{space_id}/entities/{entity_id}",
+            get(timeline::get_snapshot_entity),
         )
         .route(
             "/api/v1/spaces/{space_id}/chunks/{hash}",
@@ -119,11 +167,20 @@ pub fn router(state: AppState) -> Router {
         .merge(events::routes())
         .merge(admin_events::routes())
         .merge(universes::routes())
+        .merge(composition::write_routes())
         .route_layer(middleware::from_fn_with_state(
             state.clone(),
             crate::auth::require_identity,
         ));
     let browser_view = Router::new()
+        .route(
+            "/api/auth/nyxid/view/spaces/{space_id}/scene",
+            post(composition::get_scene),
+        )
+        .route(
+            "/api/auth/nyxid/view/spaces/{space_id}/external",
+            post(external::get_public_external),
+        )
         .route(
             "/api/auth/nyxid/view/spaces/{space_id}",
             post(public_spaces::get_public_space),
@@ -158,6 +215,14 @@ pub fn router(state: AppState) -> Router {
         ));
     let public = Router::new()
         .route(
+            "/api/public/spaces/{space_id}/external",
+            get(external::get_public_external),
+        )
+        .route(
+            "/api/public/previews/external",
+            get(external::get_preview_external),
+        )
+        .route(
             "/api/public/spaces/{space_id}",
             get(public_spaces::get_public_space),
         )
@@ -190,6 +255,7 @@ pub fn router(state: AppState) -> Router {
         // 事件、状态、组合的公开读。
         .merge(public_events::routes())
         .merge(public_universes::routes())
+        .merge(composition::public_routes())
         // 全部公开接口：按来源地址限流、每空间并发上限（设计 8.2）。
         .route_layer(middleware::from_fn_with_state(
             state.clone(),
@@ -202,6 +268,11 @@ pub fn router(state: AppState) -> Router {
     Router::new()
         .route("/api/healthz", get(crate::health::healthz))
         .route("/api/openapi.json", get(crate::openapi::serve))
+        .route(
+            "/api/agent-guide",
+            get(crate::openapi::agent_guide),
+        )
+        .route("/api/v1/agent-guide", get(crate::openapi::agent_guide))
         .merge(gated)
         .fallback(error::not_found)
         .with_state(state)
@@ -217,4 +288,15 @@ pub fn router(state: AppState) -> Router {
         }))
         .layer(PropagateRequestIdLayer::new(X_REQUEST_ID))
         .layer(SetRequestIdLayer::new(X_REQUEST_ID, MakeRequestUuid))
+}
+
+/// `PATCH` 字段省略时保留原值；`null` 和空字符串清除该值。
+pub(crate) fn deserialize_optional_nullable_string<'de, D>(
+    deserializer: D,
+) -> Result<Option<Option<String>>, D::Error>
+where
+    D: serde::Deserializer<'de>,
+{
+    let value = <Option<String> as serde::Deserialize>::deserialize(deserializer)?;
+    Ok(Some(value.filter(|value| !value.is_empty())))
 }

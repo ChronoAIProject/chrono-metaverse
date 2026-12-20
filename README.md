@@ -3,7 +3,7 @@
 实体空间的数字孪生 + 虚拟扩展，按一条时间线记录和回放。
 
 - 导入 Scaniverse 扫描模型，AI 按扫描轮廓重建出干净的优化模型；虚拟区可以用方块建造
-- 网站只读，凭分享链接查看：原始 / 优化 / 优化 + 虚拟扩展三种视图，时间轴回放
+- 新建空间默认凭分享链接查看，管理员也可以设为公开。访客可查看三种视图并回放时间线
 - 所有更新走接口，鉴权和权限完全使用 NyxID：每个 agent 一把 NyxID agent key，能做什么由人在 NyxID 里配置
 - 多个空间可组合展示，跨空间事件同步回放
 - 部署在 chrono-cd，数据存 MongoDB
@@ -14,7 +14,8 @@
 api/          接口服务：Rust 工作区（axum + mongodb + utoipa）
   crates/metaverse-core   区块编码、内容哈希、回放、操作、形状词表（纯计算）
   crates/metaverse-api    公开读、写、管理接口；NyxID 身份令牌校验与组织角色查询
-web/          查看器与 CMA 在线工作台：React + Vite + three.js（沿用 CMA 前端工程），nginx 托管
+web/          查看器与 Nyx 助手工作台：React + Vite + three.js，nginx 托管
+desktop/      Chrono Studio 本地工作室，离线打开 GLB，用本机 Blender 渲染并保存工程
 recon/        本地重建工具：Python（扫描对齐、网页用模型、结构和物体、AI 物件集、重建工作台 metaverse-recon）
 sdk/typescript  metaverse 命令行与建造脚本工具包
 infra/
@@ -26,6 +27,19 @@ spikes/       第 0 阶段验证代码与结果
 .github/      持续集成（ci.yml）与镜像构建（publish.yml）
 ```
 
+## 本地 Blender 渲染
+
+用 Chrono Studio 打开自带的「松影会客厅」、导入 GLB，或从 staging 下载公开空间。取景后点「渲染当前镜头」，本机 Blender Cycles 会输出 PNG 和可继续编辑的 `scene.blend`。普通预览和桌面渲染都能在没有独立显卡的 Apple 芯片 Mac 上完成。
+
+![松影会客厅，使用本机 Blender Cycles 渲染的 4K 成片缩略图](desktop/studio-render.jpg)
+
+| 想做什么 | 从哪里开始 | 输出 |
+| --- | --- | --- |
+| 自己选机位，继续在 Blender 中编辑 | [安装和使用 Chrono Studio](desktop/README.md) | 16:9，最高 3840 × 2160，PNG 和 Blender 工程 |
+| 不打开应用，批量拍摄在线空间 | [命令行试拍、离线复拍和批量出图](tools/cinema/README.md) | 21:9，默认 3360 × 1440，PNG 和机位记录，可选 Metal |
+
+导入时记录空间版本。保存到本机后可以断网渲染，灯光和材质调整留在本地。两种流程都无需部署渲染服务器，也不会自动改写网页。
+
 ## 快速开始（本地全套）
 
 需要 Node 22、Rust（`rustup`，版本由 `api/rust-toolchain.toml` 固定）、Python 3.13（推荐 [uv](https://docs.astral.sh/uv/)）和一个 MongoDB 副本集（没有的话脚本会提示怎么装）。
@@ -36,7 +50,7 @@ infra/dev/up.sh       # MongoDB（复用或新起）+ 模拟 NyxID + 接口服�
 # 接口服务  http://127.0.0.1:8080/api/healthz
 # 模拟 NyxID http://127.0.0.1:8090（组织角色见 infra/dev/org-roles.json）
 
-# 以 chronoai 组织的 admin（alice）身份建一个空间，返回里有分享令牌
+# 以 chronoai 组织的 admin（alice）身份建一个空间，复制创建响应中的 shareToken.token
 node infra/dev/call.mjs --as alice POST /api/v1/admin/spaces \
   '{"id":"front-hall","name":"公司前厅","owner":{"kind":"org","id":"chronoai"}}'
 # 然后打开 http://127.0.0.1:5173/s/front-hall#share=<分享令牌>
@@ -68,7 +82,7 @@ infra/dev/down.sh     # 停止
 ## 文档
 
 - [整体设计](docs/ARCHITECTURE.md)、[建设计划](docs/BUILD_PLAN.md)、[进度报告](docs/PROGRESS.md)、[形状词表](docs/SHAPES.md)、[重建开源方案调研](docs/research/scan-to-model.md)
-- [在线工作台规划](docs/WEB_CONSOLE_PLAN.md)：在网页委托 CMA worker 建造、跟进任务与预览结果
+- [NyxAgent 接入](docs/NYXAGENT.md)：使用独立 Agent Key 流式聊天、预览空间及恢复中断请求
 - [建造教程](docs/tutorials/build-space.md)：用 Claude Code / Codex 建造空间、给 AI 配 agent key、写事件、组合空间
 - [开发教程](docs/tutorials/cloud-claude-code-nyxid.md)：在云端用 Claude Code 连接 NyxID 开发、部署、注册 NyxID 服务
 - [重建教程](docs/tutorials/reconstruct-with-ai.md) 和[方法论](docs/methodology/README.md)：从扫描到逼真的数字孪生——采集、本地重建、逐件建模、多人评审、贴图、写回上线

@@ -1,0 +1,32 @@
+{
+  "roofPhoto": [
+    122.0,
+    131.0,
+    97.0
+  ],
+  "groundPhoto": [
+    108.0,
+    116.0,
+    97.0
+  ],
+  "roofRender": [
+    168.0,
+    178.0,
+    160.0
+  ],
+  "groundRender": [
+    102.0,
+    113.0,
+    103.0
+  ],
+  "grassLinearGain": [
+    0.24,
+    0.29,
+    0.14
+  ],
+  "sampleCounts": [
+    3717,
+    8842
+  ],
+  "method": "Match the ratio between planted roof and ground grass in the orthophoto, using the same camera and the local daylight render. Use a vegetation mask to preserve neutral roof fixtures."
+}

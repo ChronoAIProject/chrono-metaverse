@@ -6,6 +6,8 @@
 //! [`Grant`]、[`CreateGrant`]、[`AuthorizerKey`] 的字段都是私有的，只有本模块能构造，
 //! 所以数据访问层（`repo/`）的每一次读写都必然经过这里的检查。
 
+use std::sync::Arc;
+
 use metaverse_core::ids::is_space_id;
 use metaverse_core::model::{EvidenceBasis, OrgRole, Owner, OwnerEvidence, OwnerKind, Visibility};
 use metaverse_core::{sha256_hex, Timestamp};
@@ -14,6 +16,7 @@ use subtle::ConstantTimeEq;
 use super::access::{direct_access, level_for_role, AccessLevel};
 use super::organizations::{MembershipLookup, OrganizationClient};
 use super::permissions::Capability;
+use super::read_checks::ReadChecks;
 use super::Caller;
 use crate::error::ApiError;
 use crate::repo::Repo;
@@ -142,6 +145,7 @@ pub enum Purpose {
 pub struct Authorizer {
     repo: Repo,
     organizations: OrganizationClient,
+    browser_memberships: ReadChecks<(String, String, String), MembershipLookup>,
     issuer: String,
     require_permissions: bool,
 }
@@ -173,6 +177,9 @@ impl Authorizer {
         Self {
             repo,
             organizations,
+            browser_memberships: ReadChecks::new(
+                |result| matches!(result, MembershipLookup::Member(member) if member.is_current()),
+            ),
             issuer,
             require_permissions,
         }
@@ -194,27 +201,10 @@ impl Authorizer {
         Ok(())
     }
 
-    /// 重建权限（docs/design/server-slim.md 3.1 第 3 层）：重建路径上的写操作（建上传、传片、完成上传、
-    /// 建草稿、交包、预览、发布、丢弃）要求令牌的 `permissions` 里有 `metaverse:rebuild:write`，
-    /// 精确匹配。**不看** `METAVERSE_REQUIRE_PERMISSIONS`，也没有关掉它的配置：NyxID 里配好这个权限
-    /// 之前，通过接口谁都写不了重建层，只有部署种子（系统范围，不是令牌）能写。没有就 403
-    /// `rebuild_permission_required`。
-    pub fn require_rebuild_write(&self, caller: &Caller) -> Result<(), ApiError> {
-        if caller.capabilities.allows(Capability::WriteRebuild) {
-            return Ok(());
-        }
-        tracing::info!(subject = %caller.subject, "没有重建权限，拒绝重建路径上的写操作");
-        Err(ApiError::new(
-            axum::http::StatusCode::FORBIDDEN,
-            "rebuild_permission_required",
-            "写重建层要求身份令牌带 metaverse:rebuild:write 权限（NyxID 的 metaverse-rebuilder 角色）",
-        ))
-    }
-
-    /// 重建路径的写操作：先要重建权限，再要资源级"管理"（docs/design/server-slim.md 2.3、3.1）。
-    /// 重建路径不要求 `metaverse:content:write`（功能级开关只管实体区、地块）。
+    /// 重建层属于空间内容：个人主人、组织主体及现场核验的组织管理员可管理。
+    /// 不要求额外平台角色；平台权限不能替代资源级管理权。
+    /// NyxID 在代理前独立执行 Agent Key 的服务及操作范围限制。
     pub async fn rebuild_space(&self, caller: &Caller, space_id: &str) -> Result<Grant, ApiError> {
-        self.require_rebuild_write(caller)?;
         self.space(caller, space_id, Purpose::Manage).await
     }
 
@@ -228,6 +218,31 @@ impl Authorizer {
         space_id: &str,
         purpose: Purpose,
     ) -> Result<Grant, ApiError> {
+        self.authenticated_space(&caller.subject, caller.credential(), space_id, purpose)
+            .await
+    }
+
+    pub(crate) async fn browser_share_space(
+        &self,
+        identity: &super::oauth::catalog::BrowserIdentity,
+        space_id: &str,
+    ) -> Result<Grant, ApiError> {
+        self.authenticated_space(
+            identity.subject(),
+            Some(identity.credential()),
+            space_id,
+            Purpose::Manage,
+        )
+        .await
+    }
+
+    async fn authenticated_space(
+        &self,
+        subject: &str,
+        credential: Option<&super::ForwardedCredential>,
+        space_id: &str,
+        purpose: Purpose,
+    ) -> Result<Grant, ApiError> {
         if !is_space_id(space_id) {
             return Err(ApiError::not_found());
         }
@@ -236,7 +251,7 @@ impl Authorizer {
             .space_policy(&Self::key(), space_id)
             .await?
             .ok_or_else(ApiError::not_found)?;
-        self.space_from_policy(caller, space_id, policy, purpose)
+        self.space_from_policy(subject, credential, space_id, policy, purpose)
             .await
     }
 
@@ -255,23 +270,30 @@ impl Authorizer {
             .space_policy_for_deletion(&Self::key(), space_id)
             .await?
             .ok_or_else(ApiError::not_found)?;
-        self.space_from_policy(caller, space_id, policy, Purpose::Manage)
-            .await
+        self.space_from_policy(
+            &caller.subject,
+            caller.credential(),
+            space_id,
+            policy,
+            Purpose::Manage,
+        )
+        .await
     }
 
     async fn space_from_policy(
         &self,
-        caller: &Caller,
+        subject: &str,
+        credential: Option<&super::ForwardedCredential>,
         space_id: &str,
         policy: crate::repo::SpacePolicy,
         purpose: Purpose,
     ) -> Result<Grant, ApiError> {
         let owner = policy.effective_owner();
-        let level = match direct_access(&owner, &caller.subject) {
+        let level = match direct_access(&owner, subject) {
             Some(level) => level,
             None => match self
                 .organizations
-                .membership(&caller.subject, caller.credential(), &owner.id)
+                .membership(subject, credential, &owner.id)
                 .await
             {
                 MembershipLookup::Member(evidence) => level_for_role(evidence.role),
@@ -312,7 +334,7 @@ impl Authorizer {
     /// Browser viewers get the public scene projection, after the same resource ACL.
     /// This grant cannot manage content and is never accepted as a business identity.
     pub(crate) async fn browser_space(
-        &self,
+        self: &Arc<Self>,
         identity: &super::oauth::catalog::BrowserIdentity,
         space_id: &str,
     ) -> Result<Grant, ApiError> {
@@ -328,13 +350,36 @@ impl Authorizer {
         let level = match direct_access(&owner, identity.subject()) {
             Some(level) => level,
             None => match self
-                .organizations
-                .membership(identity.subject(), Some(identity.credential()), &owner.id)
+                .browser_memberships
+                .check(
+                    (
+                        identity.subject().to_owned(),
+                        identity.grant_version().to_owned(),
+                        owner.id.clone(),
+                    ),
+                    true,
+                    || {
+                        let authorizer = self.clone();
+                        let subject = identity.subject().to_owned();
+                        let credential = identity.credential().clone();
+                        let org_id = owner.id.clone();
+                        async move {
+                            authorizer
+                                .organizations
+                                .membership(&subject, Some(&credential), &org_id)
+                                .await
+                        }
+                    },
+                )
                 .await
             {
-                MembershipLookup::Member(member) => level_for_role(member.role),
+                MembershipLookup::Member(member) if member.is_current() => {
+                    level_for_role(member.role)
+                }
                 MembershipLookup::NotMember => AccessLevel::None,
-                MembershipLookup::Unavailable => return Err(ApiError::org_membership_unavailable()),
+                MembershipLookup::Member(_) | MembershipLookup::Unavailable => {
+                    return Err(ApiError::org_membership_unavailable())
+                }
             },
         };
         if level == AccessLevel::None {

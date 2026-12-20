@@ -49,6 +49,68 @@ fn ids(list: &Value, key: &str) -> Vec<String> {
 }
 
 #[tokio::test]
+async fn agent_guide_example_creates_a_real_preview_without_layout_or_publication() {
+    let Some(app) = TestApp::start().await else {
+        return;
+    };
+    app.create_space(SPACE).await;
+    let guide = app.public("/api/agent-guide", None).await;
+    assert_eq!(guide.status, StatusCode::OK);
+    let tool_guide = app.public("/api/v1/agent-guide", None).await;
+    assert_eq!(tool_guide.status, StatusCode::OK);
+    assert_eq!(guide.bytes, tool_guide.bytes);
+    let spec = app.public("/api/openapi.json", None).await;
+    assert_eq!(
+        spec.body["paths"]["/api/v1/agent-guide"]["get"]["operationId"],
+        "get_agent_guide"
+    );
+    let text = std::str::from_utf8(&guide.bytes).unwrap();
+    let example = text
+        .split_once("```json\n")
+        .unwrap()
+        .1
+        .split_once("```")
+        .unwrap()
+        .0;
+    let body: Value = serde_json::from_str(example).unwrap();
+    let id = new_draft(&app, &format!("/api/v1/spaces/{SPACE}/drafts")).await;
+    let path = draft_path(SPACE, &id);
+    let updated = app
+        .org(Method::POST, &format!("{path}/ops"), Some(body))
+        .await;
+    assert_eq!(updated.status, StatusCode::OK, "{:?}", updated.body);
+    assert_eq!(updated.body["rev"], 1);
+    let preview = app
+        .org(
+            Method::POST,
+            &format!("{path}/preview"),
+            Some(json!({"ttlSeconds":3600})),
+        )
+        .await;
+    assert_eq!(preview.status, StatusCode::CREATED, "{:?}", preview.body);
+    let auth = format!("Preview {}", preview.body["token"].as_str().unwrap());
+    let view = app.public("/api/public/previews", Some(&auth)).await;
+    assert_eq!(view.status, StatusCode::OK);
+    assert_eq!(
+        view.body["entities"][0]["body"]["shape"]["size"],
+        json!([1.0, 1.0, 1.0])
+    );
+    assert_eq!(
+        view.body["entities"][0]["body"]["shape"]["material"]["color"],
+        json!([255, 0, 0])
+    );
+    let published = app
+        .org(
+            Method::GET,
+            &format!("/api/v1/spaces/{SPACE}/snapshot"),
+            None,
+        )
+        .await;
+    assert_eq!(published.body["seq"], 1);
+    assert!(published.body["entities"].as_array().unwrap().is_empty());
+}
+
+#[tokio::test]
 async fn genesis_layout_drafts_preview_publish_and_reads() {
     let Some(app) = TestApp::start().await else {
         return;
@@ -157,6 +219,18 @@ async fn genesis_layout_drafts_preview_publish_and_reads() {
         assert_eq!(reply.status, StatusCode::NOT_FOUND, "{bad}");
         assert_eq!(reply.header(header::CACHE_CONTROL), "no-store");
     }
+
+    // 不允许发布已经过期的预览修订，时间线与草稿保持不变。
+    let stale = app
+        .org(
+            Method::POST,
+            &format!("{path}/publish"),
+            Some(json!({"message": "过期预览", "rev": 0})),
+        )
+        .await;
+    assert_eq!(stale.status, StatusCode::CONFLICT);
+    assert_eq!(stale.body["code"], "draft_rev_changed");
+    assert_eq!(app.org(Method::GET, &path, None).await.body["rev"], 1);
 
     // 发布：seq 3；预览令牌立即失效。
     let published = app
@@ -2759,4 +2833,105 @@ async fn ops_from_upload_is_limited_per_space_and_per_draft() {
         reply.body
     );
     assert_eq!(reply.body["code"], "too_many_ops_files");
+}
+
+#[tokio::test]
+async fn external_resources_require_visible_version_and_current_preview_even_on_cache_hits() {
+    use sha2::{Digest, Sha256};
+    let directory = std::env::temp_dir().join(format!("external-route-{}", uuid::Uuid::new_v4()));
+    let Some(app) =
+        TestApp::start_with_env(&[("EXTERNAL_CACHE_DIR", directory.to_str().unwrap())]).await
+    else {
+        return;
+    };
+    let share = format!("Share {}", app.create_space(SPACE).await);
+    let id = new_draft(&app, &format!("/api/v1/spaces/{SPACE}/drafts")).await;
+    let path = draft_path(SPACE, &id);
+    let placed = append(&app, &path, json!([{"op":"placeEntity","entity":{
+        "entityId":"context","kind":"object","layer":"ext","shape":{"type":"box","size":[1,1,1]},"bounds":{"min":[-0.5,0,-0.5],"max":[0.5,1,0.5]},
+        "props":{"background":true,"externalContent":{"version":1,"format":"3d-tiles","sources":[{
+            "delivery":"server","url":"https://tiles.example/data/tileset.json","page":"https://tiles.example/","attribution":"测试数据"
+        }]}}
+    }}])).await;
+    assert_eq!(placed.status, StatusCode::OK, "{:?}", placed.body);
+    // 预先放入磁盘夹具，验证命中缓存也不能绕过版本或令牌校验。
+    let url = "https://tiles.example/data/tileset.json";
+    let saved = std::time::SystemTime::now()
+        .duration_since(std::time::UNIX_EPOCH)
+        .unwrap()
+        .as_millis() as u64;
+    let meta = serde_json::to_vec(
+        &json!({"saved":saved,"expires":saved+600000,"content_type":"application/json"}),
+    )
+    .unwrap();
+    let mut file = (meta.len() as u32).to_be_bytes().to_vec();
+    file.extend(meta);
+    file.extend(b"{\"asset\":{\"version\":\"1.0\"}}");
+    tokio::fs::create_dir_all(&directory).await.unwrap();
+    tokio::fs::write(directory.join(format!("{:x}", Sha256::digest(url))), file)
+        .await
+        .unwrap();
+    let query = url::form_urlencoded::Serializer::new(String::new())
+        .append_pair("entity", "context")
+        .append_pair("kind", "content")
+        .append_pair("source", "0")
+        .append_pair("url", url)
+        .finish();
+    let preview = app
+        .org(Method::POST, &format!("{path}/preview"), None)
+        .await;
+    assert_eq!(preview.status, StatusCode::CREATED);
+    let token = format!("Preview {}", preview.body["token"].as_str().unwrap());
+    let endpoint = format!("/api/public/previews/external?{query}");
+    assert_eq!(
+        app.public(&endpoint, None).await.status,
+        StatusCode::NOT_FOUND
+    );
+    let loaded = app.public(&endpoint, Some(&token)).await;
+    assert_eq!(loaded.status, StatusCode::OK, "{:?}", loaded.body);
+    assert_eq!(loaded.header("x-resource-cache"), "hit");
+    assert_eq!(loaded.header(header::CACHE_CONTROL), "no-store");
+    assert_eq!(loaded.body["asset"]["version"], "1.0");
+    let wrong = endpoint.replace("entity=context", "entity=other");
+    assert_eq!(
+        app.public(&wrong, Some(&token)).await.status,
+        StatusCode::NOT_FOUND
+    );
+    let published = app
+        .org(
+            Method::POST,
+            &format!("{path}/publish"),
+            Some(json!({"message":"发布外部来源","rev":1})),
+        )
+        .await;
+    assert_eq!(published.status, StatusCode::OK, "{:?}", published.body);
+    assert_eq!(
+        app.public(&endpoint, Some(&token)).await.status,
+        StatusCode::NOT_FOUND
+    );
+    let seq = published.body["seq"].as_u64().unwrap();
+    let endpoint = format!("/api/public/spaces/{SPACE}/external?seq={seq}&{query}");
+    assert_eq!(
+        app.public(&endpoint, None).await.status,
+        StatusCode::NOT_FOUND
+    );
+    assert_eq!(
+        app.public(&endpoint, Some(&share)).await.status,
+        StatusCode::OK
+    );
+    let earlier = endpoint.replace(&format!("seq={seq}&"), "seq=1&");
+    assert_eq!(
+        app.public(&earlier, Some(&share)).await.status,
+        StatusCode::NOT_FOUND
+    );
+    let escaped = endpoint.replace(
+        "tiles.example%2Fdata%2Ftileset.json",
+        "tiles.example%2Fsecret",
+    );
+    assert_eq!(
+        app.public(&escaped, Some(&share)).await.status,
+        StatusCode::FORBIDDEN
+    );
+    app.state.repo.drop_database().await.unwrap();
+    tokio::fs::remove_dir_all(directory).await.unwrap();
 }

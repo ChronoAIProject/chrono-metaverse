@@ -173,8 +173,9 @@ impl NyxMock {
                         let token = credential.strip_prefix("Bearer ").unwrap_or_default();
                         let role = if token.starts_with("oauth-") {
                             match oauth.role(token).await {
-                                Some(role) => role,
-                                None => return StatusCode::NOT_FOUND.into_response(),
+                                Ok(Some(role)) => role,
+                                Ok(None) => return StatusCode::NOT_FOUND.into_response(),
+                                Err(status) => return status.into_response(),
                             }
                         } else { match token {
                             "admin-token" => "admin",
@@ -267,7 +268,6 @@ impl TestApp {
         ];
         if oauth {
             values.extend(oauth_tests::config_values());
-            values.push(("CMA_BASE_URL", nyx.base_url.clone()));
         }
         let config = Config::from_lookup(|name| {
             values
@@ -616,6 +616,7 @@ async fn org_itself_and_person_owners() {
         json!({"id": "ok-id", "name": "x", "owner": {"kind": "org", "id": ORG}, "ownerEvidence": {}}),
         json!({"id": "ok-id", "name": "  ", "owner": {"kind": "org", "id": ORG}}),
         json!({"id": "ok-id", "name": "x", "owner": {"kind": "team", "id": ORG}}),
+        json!({"id": "ok-id", "name": "x", "owner": {"kind": "org", "id": ORG}, "visibility": "unknown"}),
     ] {
         let reply = app.create(&identity(ORG), None, bad.clone()).await;
         assert_eq!(
@@ -625,6 +626,13 @@ async fn org_itself_and_person_owners() {
             reply.body
         );
     }
+    // 只有省略字段才采用默认值，显式空值无法解析为可见性枚举。
+    let mut body = space_body("ok-id", "org", ORG);
+    body["visibility"] = Value::Null;
+    assert_eq!(
+        app.create(&identity(ORG), None, body).await.status,
+        StatusCode::BAD_REQUEST
+    );
 }
 
 #[tokio::test]

@@ -23,8 +23,10 @@ const SHOTS = join(import.meta.dirname, 'screenshots');
 const LINK = '/s/demo-lobby#share=fixture-share-token-0123456789abcdef';
 const UNIVERSE = '/u/demo-street#share=fixture-universe-token-00112233445566778899';
 const PREVIEW = '/preview#t=fixture-preview-token-aabbccddeeff00112233445566778899';
-const FLORIST = '/s/demo-florist#share=fixture-florist-token-fedcba9876543210';
-const MATERIALS = '/s/demo-materials#share=fixture-materials-token-13579bdf2468ace0';
+// 材质断言检查原始颜色和贴图，因此显式选择不覆盖材质的样式。
+const FLORIST = '/s/demo-florist?look=arch-realistic#share=fixture-florist-token-fedcba9876543210';
+const MATERIALS =
+  '/s/demo-materials?look=arch-realistic#share=fixture-materials-token-13579bdf2468ace0';
 
 function watchErrors(page: Page): string[] {
   const errors: string[] = [];
@@ -43,6 +45,11 @@ async function waitForScene(page: Page, mode: string) {
   await expect(page.locator('.page-loading')).toHaveCount(0);
   // 给渲染循环和贴图几帧时间。
   await page.waitForTimeout(900);
+}
+
+async function openDisplaySettings(page: Page) {
+  const trigger = page.getByRole('button', { name: '显示设置', exact: true });
+  if ((await trigger.getAttribute('aria-expanded')) !== 'true') await trigger.click();
 }
 
 async function numberAttr(page: Page, name: string): Promise<number> {
@@ -160,7 +167,7 @@ function visibleLabels(page: Page) {
 
 /** 看得见的锚点标签两两不重叠（允许 1 像素误差）。 */
 async function expectNoOverlap(page: Page) {
-  const rects = await visibleLabels(page).evaluateAll((elements) =>
+  const rects = await page.locator('.viewer__labels > :visible').evaluateAll((elements) =>
     elements.map((element) => {
       const r = element.getBoundingClientRect();
       return [r.left, r.top, r.right, r.bottom] as const;
@@ -180,7 +187,8 @@ test.beforeAll(() => {
 });
 
 test.beforeEach(async ({ request }) => {
-  await request.post('/__fixtures/reset');
+  // 重置是幂等操作。复用的本地连接被关闭时，允许重建一次连接。
+  await request.post('/__fixtures/reset', { maxRetries: 1 });
 });
 
 test('三种视图：形状带圆角和贴图，同款物件共用几何体，网格在后台线程生成', async ({ page }) => {
@@ -254,12 +262,18 @@ test('取景：房间占画面的大部分，"回到全景"用同样的取景', 
   await page.waitForTimeout(900);
   expect(await roomCoverage(page)).toBeLessThan(framed * 0.6);
   await page.getByRole('button', { name: '回到全景' }).click();
-  await page.waitForTimeout(500);
-  expect(await roomCoverage(page)).toBeGreaterThan(0.3);
+  await expect.poll(() => roomCoverage(page)).toBeGreaterThan(0.3);
 
-  // 优化 + 扩展：虚拟区一起纳入取景（镜头没动过时换视图自动重新取景）。
+  // 扩展区显隐保留镜头，主动回到全景时才把虚拟区纳入取景。
   await page.getByRole('button', { name: '优化 + 扩展' }).click();
   await waitForScene(page, 'extended');
+  expect(await frameRange(page)).toEqual(frame);
+  await page.getByRole('button', { name: '优化', exact: true }).click();
+  await waitForScene(page, 'optimized');
+  expect(await frameRange(page)).toEqual(frame);
+  await page.getByRole('button', { name: '优化 + 扩展' }).click();
+  await waitForScene(page, 'extended');
+  await page.getByRole('button', { name: '回到全景' }).click();
   await expect
     .poll(async () => {
       const box = (await page.locator('.viewer').getAttribute('data-frame'))!.split(',');
@@ -386,7 +400,7 @@ for (const example of [
     await expect(marker).toBeHidden();
     const frame = await frameRange(page);
     expect(frame[3]! - frame[0]!).toBeLessThan(6.5);
-    expect(await roomCoverage(page)).toBeGreaterThan(0.3);
+    await expect.poll(() => roomCoverage(page)).toBeGreaterThan(0.3);
     expect(errors).toEqual([]);
   });
 }
@@ -457,7 +471,7 @@ test('灯光：优化视图里白色的纯色部件是亮的，背光面也不�
   await page.screenshot({ path: join(SHOTS, 'lighting-backlit.png') });
 });
 
-test('锚点标签：默认只显示有意义的，避让、有上限，悬停时显示，可以显示全部', async ({ page }) => {
+test('锚点标签：默认只显示有意义的，避让、有上限，悬停时显示，可显示更多', async ({ page }) => {
   await page.goto(LINK);
   await waitForScene(page, 'optimized');
   const anchors = page.locator('.viewer__anchor');
@@ -465,8 +479,8 @@ test('锚点标签：默认只显示有意义的，避让、有上限，悬停�
   expect(total).toBeGreaterThanOrEqual(20);
   await expect.poll(() => numberAttr(page, 'data-labels')).toBeGreaterThan(3);
   const shown = await visibleLabels(page).count();
-  // 1440 × 900 的画面最多 10 个。
-  expect(shown).toBeLessThanOrEqual(10);
+  // 宽屏的精简模式最多显示 5 个。
+  expect(shown).toBeLessThanOrEqual(5);
   expect(shown).toBeLessThan(total);
   expect(await numberAttr(page, 'data-labels')).toBe(shown);
   await expectNoOverlap(page);
@@ -483,15 +497,23 @@ test('锚点标签：默认只显示有意义的，避让、有上限，悬停�
   );
   await page.screenshot({ path: join(SHOTS, 'labels-default.png') });
 
-  // 显示全部标签。
-  const all = page.getByRole('checkbox', { name: '显示全部标签' });
+  // 更多标签。
+  const all = page.getByRole('checkbox', { name: '更多标签' });
   await all.check();
   const seat = anchors.filter({ hasText: '座位 1' });
-  await expect(seat).toBeVisible();
   await expect.poll(() => visibleLabels(page).count()).toBeGreaterThan(shown);
+  await expectNoOverlap(page);
   await page.screenshot({ path: join(SHOTS, 'labels-all.png') });
   // 标签中心就是锚点在屏幕上的位置：记下来，关掉"显示全部"后把鼠标移过去。
-  const seatBox = (await seat.boundingBox())!;
+  const seatBox = await seat.evaluate(
+    (el) =>
+      el.getBoundingClientRect().toJSON() as {
+        x: number;
+        y: number;
+        width: number;
+        height: number;
+      },
+  );
   await all.uncheck();
   await expect(seat).toBeHidden();
   await expect.poll(() => visibleLabels(page).count()).toBe(shown);
@@ -508,8 +530,10 @@ test('锚点标签：默认只显示有意义的，避让、有上限，悬停�
 
   // 拉远：屏幕上变小的锚点不放标签，标签变少；有事件的锚点优先，仍然有标签。
   await page.mouse.move(canvas.x + canvas.width / 2, canvas.y + canvas.height / 2);
-  for (let i = 0; i < 6; i += 1) await page.mouse.wheel(0, 400);
-  await expect.poll(() => numberAttr(page, 'data-labels')).toBeLessThan(shown);
+  await expect(async () => {
+    await page.mouse.wheel(0, 400);
+    expect(await numberAttr(page, 'data-labels')).toBeLessThan(shown);
+  }).toPass({ intervals: [120], timeout: 10_000 });
   const withEvents = /1 号桌|座位 2|前台|入口|休息区/;
   expect(await visibleLabels(page).filter({ hasText: withEvents }).count()).toBeGreaterThan(0);
   await expectNoOverlap(page);
@@ -519,6 +543,7 @@ test('锚点标签：默认只显示有意义的，避让、有上限，悬停�
 test('形状 / 方块：重建层两种内容都有时可以切换，地址里记住选择', async ({ page }) => {
   await page.goto(LINK);
   await waitForScene(page, 'optimized');
+  await openDisplaySettings(page);
   const styles = page.getByRole('group', { name: '重建层画法' });
   const shapes = styles.getByRole('button', { name: '形状' });
   const blocks = styles.getByRole('button', { name: '方块' });
@@ -541,6 +566,7 @@ test('形状 / 方块：重建层两种内容都有时可以切换，地址里�
   // 刷新：仍然是方块，# 后面的分享令牌照样有效。
   await page.reload();
   await waitForScene(page, 'optimized');
+  await openDisplaySettings(page);
   await expect(blocks).toHaveAttribute('aria-pressed', 'true');
   expect(await numberAttr(page, 'data-voxel-faces')).toBeGreaterThan(shapeFaces * 5);
 
@@ -553,10 +579,12 @@ test('形状 / 方块：重建层两种内容都有时可以切换，地址里�
   // 原始视图只画扫描，切换禁用。
   await page.getByRole('button', { name: '原始', exact: true }).click();
   await waitForScene(page, 'raw');
+  await openDisplaySettings(page);
   await expect(blocks).toBeDisabled();
 
   // 换回形状：地址里去掉 style，物件回来、重建层区块不画。
   await page.getByRole('button', { name: '优化', exact: true }).click();
+  await openDisplaySettings(page);
   await shapes.click();
   await expect(page).toHaveURL(/\/s\/demo-lobby#share=/);
   await expect.poll(() => numberAttr(page, 'data-entities')).toBe(shapeEntities);
@@ -574,6 +602,7 @@ test('形状 / 方块：重建层两种内容都有时可以切换，地址里�
 test('剖切：所有视图都能切掉某个高度以上的内容（含扫描模型）', async ({ page }) => {
   await page.goto(LINK);
   await waitForScene(page, 'optimized');
+  await openDisplaySettings(page);
   const cut = page.getByRole('checkbox', { name: '剖切' });
   await cut.uncheck();
   await page.waitForTimeout(600);
@@ -598,6 +627,100 @@ test('剖切：所有视图都能切掉某个高度以上的内容（含扫描�
   await page.screenshot({ path: join(SHOTS, 'cutaway-raw-1m.png') });
   await expectRendered(page);
 });
+
+for (const background of [false, true]) {
+  test(
+    background ? '背景屏幕直播沿用面板的显示规则' : '室内屏幕直播随面板剖切',
+    async ({ page }) => {
+      const videoId = 'test_screen';
+      await page.route(`https://www.youtube-nocookie.com/embed/${videoId}?*`, (route) =>
+        route.fulfill({
+          contentType: 'text/html',
+          body: '<body style="background: rgb(255, 0, 255)">',
+        }),
+      );
+      await page.route('**/api/public/spaces/demo-lobby/snapshot?*', async (route) => {
+        const response = await route.fetch();
+        const snapshot = await response.json();
+        await route.fulfill({
+          response,
+          json: {
+            ...snapshot,
+            anchors: [],
+            chunks: [],
+            regions: [],
+            entities: [
+              {
+                id: 'floor',
+                body: {
+                  entityId: 'floor',
+                  layer: 'rebuilt',
+                  kind: 'structure',
+                  shape: { type: 'box', size: [4, 0.05, 1] },
+                },
+              },
+              {
+                id: 'screen',
+                body: {
+                  entityId: 'screen',
+                  layer: 'rebuilt',
+                  kind: 'object',
+                  shape: {
+                    type: 'plate',
+                    points: [
+                      [-2, 0.8, 0],
+                      [2, 0.8, 0],
+                      [2, 3, 0],
+                      [-2, 3, 0],
+                    ],
+                    thickness: 0.02,
+                    material: { color: [0, 0, 255], unlit: true },
+                  },
+                  props: {
+                    ...(background
+                      ? { background: true, backgroundView: { focus: [0, 0, 0], maxDistance: 25 } }
+                      : {}),
+                    liveScreen: { kind: 'youtube', url: `https://youtu.be/${videoId}`, plate: [] },
+                  },
+                  bounds: { min: [-2, 0.8, -0.02], max: [2, 3, 0] },
+                },
+              },
+            ],
+          },
+        });
+      });
+      const purplePixels = async () => {
+        const { channels, pixels } = decodePng(await page.locator('.viewer__canvas').screenshot());
+        let count = 0;
+        for (let i = 0; i < pixels.length; i += channels) {
+          if (pixels[i]! > 240 && pixels[i + 1]! < 15 && pixels[i + 2]! > 240) count += 1;
+        }
+        return count;
+      };
+
+      const mode = background ? 'extended' : 'optimized';
+      await page.goto(LINK.replace('#', `?view=${mode}#`));
+      await waitForScene(page, mode);
+      await openDisplaySettings(page);
+      const cut = page.getByRole('checkbox', { name: '剖切' });
+      await expect(cut).toBeChecked();
+      if (!background) {
+        await cut.uncheck();
+        await expect.poll(purplePixels).toBeGreaterThan(5000);
+        await cut.check();
+      }
+      await page.getByRole('slider', { name: '剖切高度' }).fill('0.6');
+      if (background) {
+        await expect.poll(purplePixels).toBeGreaterThan(5000);
+      } else {
+        await expect.poll(purplePixels).toBe(0);
+      }
+
+      await page.getByRole('button', { name: '原始', exact: true }).click();
+      await expect(page.locator('.viewer iframe')).toHaveCount(0);
+    },
+  );
+}
 
 test('时间轴：拖到最早、按提交前后跳、回到现在', async ({ page }) => {
   await page.goto(LINK);
@@ -687,9 +810,7 @@ test('现在模式：带 ETag 轮询 /head，增量拉到新事件，seq 变了�
   await page.screenshot({ path: join(SHOTS, 'live-new-commit.png') });
 });
 
-test('板、凸包、玻璃、灯箱和外部模型：画得出来，底部常驻 CC BY 署名，可展开完整来源', async ({
-  page,
-}) => {
+test('板、凸包、玻璃、灯箱和外部模型可绘制，引用版权入口可查看完整署名', async ({ page }) => {
   const errors = watchErrors(page);
   await page.goto(FLORIST);
   await waitForScene(page, 'optimized');
@@ -714,87 +835,40 @@ test('板、凸包、玻璃、灯箱和外部模型：画得出来，底部常�
   expect(wedgeColor[0] - wedgeColor[2]).toBeGreaterThan(8);
   await page.screenshot({ path: join(SHOTS, 'florist-solids.png') });
 
-  // 署名默认可见：画面底边一行（不用点开），标题链到来源页、许可链到许可正文；
-  // 在右下角工具按钮的下面，不挡按钮，也不压左下角的版本信息。
-  const line = page.getByRole('note', { name: '模型署名' });
-  await expect(line).toBeVisible();
-  await expect(line).toHaveText(
-    /^模型来源：玻璃瓶花束（示例） \/ 夹具作者乙 \/ CC-BY-4\.0 …，共 2 项/,
-  );
-  const title = line.getByRole('link', { name: '玻璃瓶花束（示例）' });
-  await expect(title).toHaveAttribute('href', 'https://example.com/models/bouquet');
-  await expect(title).toHaveAttribute('rel', 'noopener noreferrer');
-  await expect(line.getByRole('link', { name: 'CC-BY-4.0' })).toHaveAttribute(
-    'href',
-    'https://creativecommons.org/licenses/by/4.0/',
-  );
-  const lineBox = (await line.boundingBox())!;
-  const toolsBox = (await page.locator('.viewer__tools').boundingBox())!;
-  const infoBox = (await page.locator('.space__info').boundingBox())!;
-  const viewerBox = (await page.locator('.viewer').boundingBox())!;
-  expect(lineBox.y).toBeGreaterThanOrEqual(toolsBox.y + toolsBox.height);
-  expect(lineBox.x).toBeGreaterThan(infoBox.x + infoBox.width);
-  expect(viewerBox.y + viewerBox.height - (lineBox.y + lineBox.height)).toBeLessThan(24);
-  await expect(page.getByRole('button', { name: /模型来源 ·/ })).toHaveCount(0);
-  await page.screenshot({ path: join(SHOTS, 'florist-credit-line.png') });
-  // 模型库的标题常有四五十个字符（前厅的显示器就是），一行放不下时只截短标题，
-  // 许可链接和"共 N 项"照样整个在行里看得见（夹具的标题短，这里临时换成长标题量一下）。
-  await line.evaluate((node) => {
-    const title = node.querySelector<HTMLElement>('.viewer__credit-title')!;
-    title.dataset.original = title.textContent ?? '';
-    title.textContent = 'Computer Monitor 16:9 (Low Poly, Game Ready) '.repeat(3).trim();
-  });
-  const longTitle = await line.evaluate((node) => {
-    const title = node.querySelector<HTMLElement>('.viewer__credit-title')!;
-    const rest = node.querySelector<HTMLElement>('.viewer__credit-rest')!;
-    const text = node.querySelector<HTMLElement>('.viewer__credit-text')!.getBoundingClientRect();
-    const restBox = rest.getBoundingClientRect();
-    return {
-      titleTruncated: title.scrollWidth > title.clientWidth,
-      restWhole: rest.scrollWidth <= rest.clientWidth,
-      restInside: restBox.left >= text.left && restBox.right <= text.right + 0.5,
-    };
-  });
-  expect(longTitle).toEqual({ titleTruncated: true, restWhole: true, restInside: true });
-  await expect(line.getByRole('link', { name: 'CC-BY-4.0' })).toBeVisible();
-  await page.screenshot({ path: join(SHOTS, 'florist-credit-line-long-title.png') });
-  await line.evaluate((node) => {
-    const title = node.querySelector<HTMLElement>('.viewer__credit-title')!;
-    title.textContent = title.dataset.original ?? '';
-  });
-  await expect(line).toHaveText(
-    /^模型来源：玻璃瓶花束（示例） \/ 夹具作者乙 \/ CC-BY-4\.0 …，共 2 项/,
-  );
-  // 展开：列出两个外部模型的署名，链接新开窗口且不带来源信息。
-  const toggle = line.getByRole('button');
-  await expect(toggle).toHaveText('全部来源');
+  const toggle = page.getByRole('button', { name: '引用版权' });
+  const panel = page.getByRole('region', { name: '引用版权' });
+  await expect(toggle).toBeVisible();
+  await expect(toggle).toHaveAttribute('aria-expanded', 'false');
+  await expect(page.getByRole('link', { name: '玻璃瓶花束（示例）' })).toHaveCount(0);
   await toggle.click();
   await expect(toggle).toHaveAttribute('aria-expanded', 'true');
-  await expect(toggle).toHaveText('收起');
-  const panel = page.getByRole('region', { name: '模型来源' });
   await expect(panel).toBeVisible();
   const cc = panel.getByRole('link', { name: '玻璃瓶花束（示例）' });
   await expect(cc).toHaveAttribute('href', 'https://example.com/models/bouquet');
   await expect(cc).toHaveAttribute('rel', 'noopener noreferrer');
-  await expect(panel.getByText('CC BY 4.0（须署名）')).toBeVisible();
+  await expect(panel.getByRole('link', { name: 'CC BY 4.0（须署名）' })).toHaveAttribute(
+    'href',
+    'https://creativecommons.org/licenses/by/4.0/',
+  );
   await expect(panel.getByText('作者 夹具作者乙')).toBeVisible();
   await expect(panel.getByRole('link', { name: '木质花架（示例）' })).toBeVisible();
-  // 注明改动（CC BY 的要求）：说明不依赖具体工具
-  await expect(panel.getByText(/可能经过调整.*后重新导出，与原文件不同/)).toBeVisible();
+  await expect(panel.getByText(/经过调整.*与原文件不同/)).toBeVisible();
   await page.screenshot({ path: join(SHOTS, 'florist-sources.png') });
-  await toggle.click();
+  await page.keyboard.press('Escape');
   await expect(panel).toHaveCount(0);
-  await expect(line).toBeVisible();
+  await expect(toggle).toBeFocused();
 
-  // 手机宽度：署名照样在底边，在工具按钮下面，不重叠
-  await page.setViewportSize({ width: 390, height: 780 });
-  await expect(line).toBeVisible();
-  const narrowLine = (await line.boundingBox())!;
-  const narrowTools = (await page.locator('.viewer__tools').boundingBox())!;
-  expect(narrowLine.y).toBeGreaterThanOrEqual(narrowTools.y + narrowTools.height);
-  expect(narrowLine.x).toBeGreaterThanOrEqual(0);
-  expect(narrowLine.x + narrowLine.width).toBeLessThanOrEqual(390);
-  await page.screenshot({ path: join(SHOTS, 'florist-credit-line-narrow.png') });
+  await page.setViewportSize({ width: 320, height: 780 });
+  await toggle.click();
+  await expect(panel).toBeVisible();
+  const buttonBox = (await toggle.boundingBox())!;
+  const panelBox = (await panel.boundingBox())!;
+  expect(panelBox.y + panelBox.height).toBeLessThan(buttonBox.y);
+  expect(panelBox.x).toBeGreaterThanOrEqual(0);
+  expect(panelBox.x + panelBox.width).toBeLessThanOrEqual(320);
+  await page.screenshot({ path: join(SHOTS, 'florist-sources-narrow.png') });
+  await panel.getByRole('button', { name: '关闭' }).click();
+  await expect(panel).toHaveCount(0);
   expect(errors).toEqual([]);
 });
 
@@ -851,6 +925,7 @@ test('组合页：两个空间按摆放拼在一起，连接可飞过去，送�
   await page.getByRole('button', { name: '回到全景' }).click();
   await page.waitForTimeout(500);
   await expectRendered(page);
+  await expectNoOverlap(page);
   await page.screenshot({ path: join(SHOTS, 'universe.png') });
 
   // 花刚送到：完整路线（沿街道连接）。
@@ -902,6 +977,9 @@ test('预览页：标明草稿预览，草稿区块和新贴图经预览接口�
   expect(await numberAttr(page, 'data-textured')).toBeGreaterThan(0);
   await expectRendered(page);
   await page.screenshot({ path: join(SHOTS, 'preview.png') });
+  await page.setViewportSize({ width: 360, height: 780 });
+  await expect(page.locator('.viewer__canvas')).toHaveCSS('width', '360px');
+  await expect(page.getByRole('button', { name: '显示设置' })).toBeInViewport({ ratio: 1 });
   expect(previewRequests.length).toBeGreaterThan(2);
   for (const request of previewRequests) {
     expect(request.url.startsWith('/api/public/previews')).toBe(true);
@@ -922,7 +1000,7 @@ test('错误页：链接无效和空间不存在给出同样的提示', async ({
   await page.goto('/s/demo-lobby');
   await expect(page.getByRole('alert')).toContainText('分享令牌');
   await page.goto('/u/demo-street#share=wrong');
-  await expect(page.getByRole('alert')).toContainText('链接无效，或者组合不存在');
+  await expect(page.getByRole('alert')).toContainText('链接无效，或者空间不存在');
   await page.goto('/preview#t=wrong');
   await expect(page.getByRole('alert')).toContainText('预览链接无效或已过期');
 });
@@ -931,6 +1009,7 @@ test('浅色主题', async ({ page }) => {
   await page.goto(LINK);
   await waitForScene(page, 'optimized');
   // 跟随系统 → 浅色 → 深色：默认深色，点一次到"跟随系统"，再点到浅色。
+  await openDisplaySettings(page);
   const toggle = page.locator('.theme-toggle');
   for (
     let i = 0;
@@ -942,6 +1021,72 @@ test('浅色主题', async ({ page }) => {
   await expect(page.locator('body')).not.toHaveAttribute('data-ds-dark-theme', '');
   await page.waitForTimeout(500);
   await page.screenshot({ path: join(SHOTS, 'light-theme.png') });
+});
+
+test('键盘移动相机，触控板缩放空间，页面和操作面板保持原比例', async ({ page }) => {
+  await page.goto(UNIVERSE);
+  await waitForScene(page, 'optimized');
+  const canvas = page.locator('.viewer__canvas');
+  const marker = page.locator('.viewer__member-tag', { hasText: '街角花店' });
+  const x = () => marker.evaluate((element) => element.getBoundingClientRect().x);
+  const start = await x();
+  await canvas.click({ position: { x: 40, y: 160 } });
+  await expect(canvas).toBeFocused();
+  await page.keyboard.down('d');
+  try {
+    await expect.poll(x).toBeLessThan(start - 12);
+  } finally {
+    await page.keyboard.up('d');
+  }
+  await page.getByRole('button', { name: '回到全景' }).click();
+  await expect.poll(x).toBeCloseTo(start, 1);
+
+  // 带 Control 的滚轮是 Chromium 触控板捏合传给页面的事件。
+  const pageSize = () => page.evaluate(() => [innerWidth, devicePixelRatio, visualViewport?.scale]);
+  const size = await pageSize();
+  const wheel = { deltaY: -20, ctrlKey: true, bubbles: true, cancelable: true };
+  await canvas.dispatchEvent('wheel', wheel);
+  await expect.poll(async () => Math.abs((await x()) - start)).toBeGreaterThan(2);
+  expect(await pageSize()).toEqual(size);
+
+  const panel = page.getByRole('button', { name: '回到全景' });
+  const afterZoom = await x();
+  const canceled = await panel.evaluate(
+    (element, init) => [
+      !element.dispatchEvent(new WheelEvent('wheel', init)),
+      !element.dispatchEvent(new WheelEvent('wheel', { ...init, ctrlKey: false })),
+      !element.dispatchEvent(new KeyboardEvent('keydown', { ...init, key: '+', metaKey: true })),
+    ],
+    wheel,
+  );
+  expect(canceled).toEqual([true, false, true]);
+  await panel.press('ArrowLeft');
+  expect(await x()).toBeCloseTo(afterZoom, 1);
+});
+
+test('可见的相机控制器可以点按移动并切换第一、第三视角', async ({ page }) => {
+  await page.goto(UNIVERSE);
+  await waitForScene(page, 'optimized');
+  const pad = page.getByRole('group', { name: '相机控制器' });
+  const button = (name: string) => pad.getByRole('button', { name, exact: true });
+  const marker = page.locator('.viewer__member-tag', { hasText: '街角花店' });
+  const x = () => marker.evaluate((node) => node.getBoundingClientRect().x);
+  const start = await x();
+  await button('向右平移').click();
+  await expect.poll(x).toBeLessThan(start - 5);
+  const moved = await x();
+  await button('第一视角').click();
+  await expect(button('第一视角')).toHaveAttribute('aria-pressed', 'true');
+  await button('向左转').click();
+  await button('前进').click();
+  await button('拉近').click();
+  expect(await page.evaluate(() => visualViewport?.scale)).toBe(1);
+  await button('第三视角').click();
+  await expect.poll(x).toBeCloseTo(moved, 1);
+  await button('第一视角').click();
+  await page.getByRole('button', { name: '回到全景' }).click();
+  await expect(button('第三视角')).toHaveAttribute('aria-pressed', 'true');
+  await expect.poll(x).toBeCloseTo(start, 1);
 });
 
 test.describe('移动端', () => {
@@ -957,9 +1102,10 @@ test.describe('移动端', () => {
       () => document.documentElement.scrollWidth - window.innerWidth,
     );
     expect(overflow).toBeLessThanOrEqual(0);
-    // 手机上标签更少（最多 4 个），房间同样占画面的大部分。
+    // 手机上标签更少（最多 2 个），房间同样占画面的大部分。
     await expect.poll(() => numberAttr(page, 'data-labels')).toBeGreaterThan(0);
-    expect(await visibleLabels(page).count()).toBeLessThanOrEqual(4);
+    expect(await visibleLabels(page).count()).toBeLessThanOrEqual(2);
+    await expectNoOverlap(page);
     expect(await roomCoverage(page)).toBeGreaterThan(0.3);
     await page.screenshot({ path: join(SHOTS, 'mobile.png') });
 
@@ -978,6 +1124,8 @@ test.describe('移动端', () => {
         touchPoints: points.map((p, id) => ({ ...p, id })),
       });
     };
+    const pageScale = () => page.evaluate(() => window.visualViewport!.scale);
+    const initialScale = await pageScale();
     const before = await canvas.screenshot();
     await touch('touchStart', [{ x: cx, y: cy }]);
     for (let i = 1; i <= 8; i += 1) await touch('touchMove', [{ x: cx + i * 12, y: cy }]);
@@ -999,6 +1147,15 @@ test.describe('移动端', () => {
     await page.waitForTimeout(600);
     const zoomed = await canvas.screenshot();
     expect(Buffer.compare(rotated, zoomed)).not.toBe(0);
+    expect(await pageScale()).toBe(initialScale);
     await page.screenshot({ path: join(SHOTS, 'mobile-touch.png') });
+    const pad = page.getByRole('group', { name: '相机控制器' });
+    await pad.getByRole('button', { name: '第一视角' }).tap();
+    await pad.getByRole('button', { name: '前进' }).tap();
+    await expect(pad.getByRole('button', { name: '第一视角' })).toHaveAttribute(
+      'aria-pressed',
+      'true',
+    );
+    await pad.getByRole('button', { name: '第三视角' }).tap();
   });
 });

@@ -5,7 +5,7 @@
     "kind": "object",
     "label": "THE SHOPPES AT MARINA BAY SANDS",
     "regionId": "marina-bay-exterior",
-    "assetHash": "54795e699927d46b1d354d4f17e59fb7142cd073937b84bed3d4cf5e689586be",
+    "assetHash": "cfba0d7c9b0b727e08573a23998468f4b99f4ebaf285aa578eb0780c70ea6679",
     "bounds": {
       "min": [
         -396.044722,
@@ -26,7 +26,20 @@
       "原始分片": "4/9/1_0.b3dm",
       "数据创建日期": "2025-06-08",
       "官方测量高度（米）": 44.869,
-      "三角形数": 13644
+      "三角形数": 22688,
+      "原建筑资源": "54795e699927d46b1d354d4f17e59fb7142cd073937b84bed3d4cf5e689586be",
+      "玻璃影像署名": "Marina Bay Sands view from Merlion Park, Singapore (Ank Kumar) 01. Ank Kumar, CC BY-SA 4.0 (https://creativecommons.org/licenses/by-sa/4.0/). Cropped, masked and projected into the bay-facing glazing. https://commons.wikimedia.org/wiki/File:Marina_Bay_Sands_view_from_Merlion_Park,_Singapore_(Ank_Kumar)_01.jpg",
+      "立面处理": "购物中心临湾中央玻璃依鱼尾狮公园实拍配准。树冠和行人遮挡处的立柱与底层玻璃按邻窗估补。",
+      "北端弧形幕墙": "沿原测绘弧面重建窗格与底层框料，采用三个高度的滨水环境反射。窗格间距、色泽与粗糙度依据实拍估计。",
+      "北端玻璃纹理署名": "北端玻璃细纹取自玄史生《ArtScience Museum Birdview from Singapore Flyer 20130209.JPG》，经裁切、校正及亮度处理，CC BY-SA 3.0。https://commons.wikimedia.org/wiki/File:ArtScience_Museum_Birdview_from_Singapore_Flyer_20130209.JPG https://creativecommons.org/licenses/by-sa/3.0/",
+      "北端遮阳棚": "两段临水挑檐依测绘的内外轮廓恢复金属百叶和檩条。叶片间距和倾角依据俯视照片估计。弧形挑檐的细叶片使用可随采样尺度过滤的开口纹理，横梁与边框保留实体厚度。",
+      "原测绘三角形数": 13644,
+      "thinGlassMaterials": [
+        "North waterfront curved glazing"
+      ]
+    },
+    "material": {
+      "shading": "baked"
     }
   },
   {
@@ -35,7 +48,7 @@
     "kind": "object",
     "label": "CAPITASPRING",
     "regionId": "marina-bay-exterior",
-    "assetHash": "9b3e64ead20c1b49a0fbcac872e01e61077752a42e52c9e7ac324b256099a655",
+    "assetHash": "f5f1335fa5582cb1ebe247f68187510210b3f106e91bdeff84ed2a69c689d2d2",
     "bounds": {
       "min": [
         561.493418,
@@ -86,7 +99,13 @@
       "原始分片": "5/18/3_0.b3dm",
       "数据创建日期": "2025-06-08",
       "官方测量高度（米）": 53.69,
-      "三角形数": 3252
+      "三角形数": 3252,
+      "modelRoofReflectance": {
+        "sourceAsset": "bad8d452a599a25eae9866e321b1f50b26e6ae38b9bf6a829b4e1c72eacb65eb",
+        "material": "dc2400314",
+        "scale": 0.81
+      },
+      "屋面反射率来源": "Copernicus Sentinel-2 L2A · 48NUG，2026-04-16 正射像元估计，2026-06-13 不同位置复核。"
     }
   },
   {
@@ -755,7 +774,7 @@
     "kind": "object",
     "label": "MARINA BAY SANDS SINGAPORE",
     "regionId": "marina-bay-exterior",
-    "assetHash": "95664d417851f133b6a370bda1e85cf1851107852768a377516e02ff5653e8ea",
+    "assetHash": "6f7ac95daf7283da92b7bfd83d69c5c8ea3f7fe9f9a39c5832c3a2a23235a569",
     "bounds": {
       "min": [
         -661.780779,
@@ -776,7 +795,19 @@
       "原始分片": "5/19/2_0.b3dm",
       "数据创建日期": "2025-06-08",
       "官方测量高度（米）": 211.149,
-      "三角形数": 28476
+      "三角形数": 14238,
+      "原建筑资源": "95664d417851f133b6a370bda1e85cf1851107852768a377516e02ff5653e8ea",
+      "玻璃参考": "https://commons.wikimedia.org/wiki/File:Marina_Bay_Sands_view_from_Merlion_Park,_Singapore_(Ank_Kumar)_01.jpg",
+      "thinGlassMaterials": [
+        "Sands tower waterfront glazing"
+      ],
+      "立面处理": "临湾窗带使用鱼尾狮公园实拍投影，按窗格明暗估计玻璃与框料的粗糙度。每座塔在对应窗面外的三个高度采样湾区环境，随高度与视角反射。底层被遮挡的部分沿同列可见窗带估补。",
+      "泳池溢流边": "沿 SLA 原模型临湾池唇折线，依无边泳池现场照片校正其高出水面的视觉高度，准确高度为估值。",
+      "泳池现场参考": "https://commons.wikimedia.org/wiki/File:Infinity_Pool_at_Marina_Bay_Sands_SkyPark_Singapore_Ank_Kumar_Infosys_Limited_04.jpg",
+      "玻璃影像署名": "Marina Bay Sands view from Merlion Park, Singapore (Ank Kumar) 01. Ank Kumar, CC BY-SA 4.0 (https://creativecommons.org/licenses/by-sa/4.0/). Cropped, masked and projected into the bay-facing glazing. https://commons.wikimedia.org/wiki/File:Marina_Bay_Sands_view_from_Merlion_Park,_Singapore_(Ank_Kumar)_01.jpg",
+      "空中花园底板": "按射线选取测绘模型的底板，沿弯曲甲板布置菱形拼缝。按七个断面的内外侧环境采样分别估算南段、中段和悬挑端的宽高光；板宽、缝深、表面色与粗糙度为实拍估值。",
+      "空中花园底板参考": "Hotel Marina Bay Sands, Marina Bay, Singapur, 2023-08-17, DD 30.jpg, Diego Delso, CC BY-SA 4.0. Panel spacing, roughness and colour estimated from the photograph. https://commons.wikimedia.org/wiki/File:Hotel_Marina_Bay_Sands,_Marina_Bay,_Singapur,_2023-08-17,_DD_30.jpg",
+      "塔端墙面": "按测绘端面与两处桥边实拍估计临湾和内侧墙板的反照率，按三座塔、窗带和空中花园的遮挡计算天光，分开表现涂层和板缝的粗糙度；按日景估计窗玻璃的反射强度。"
     }
   },
   {
@@ -785,7 +816,7 @@
     "kind": "object",
     "label": "MARINA SQUARE",
     "regionId": "marina-bay-exterior",
-    "assetHash": "0ffc18cc8281b5bdc621d7b4a9cd52230f02c6eeb871bea1c0b711599069a9c7",
+    "assetHash": "79401c051c7ddebe8cc8269e50308d8640da3e0a9395e3e8f67b9cc1564480c4",
     "bounds": {
       "min": [
         -31.819782,
@@ -806,8 +837,18 @@
       "原始分片": "5/19/3_0.b3dm",
       "数据创建日期": "2025-06-08",
       "官方测量高度（米）": 139.933,
-      "三角形数": 15616
-    }
+      "三角形数": 15616,
+      "modelOcclusion": {
+        "sourceAsset": "79401c051c7ddebe8cc8269e50308d8640da3e0a9395e3e8f67b9cc1564480c4",
+        "material": "dc2400779",
+        "texture": "cd00b2ed8c2cbbe8a0b274ca4d7f4b24ce34761c2bf9353c580334f4ea71324a"
+      },
+      "泛太平洋客房窗面": "两面长窗带按从百年大厦拍摄的日景配准，折面保持测绘开窗。按 38、76、114 米近似高度采样周围天空和建筑。",
+      "窗带影像署名": "Merlion444, Public Domain, https://commons.wikimedia.org/wiki/File:Pan_Pacific_Hotel_from_Centennial_Tower.JPG. Cropped, registered, relit. Map Data © Singapore Land Authority."
+    },
+    "textures": [
+      "cd00b2ed8c2cbbe8a0b274ca4d7f4b24ce34761c2bf9353c580334f4ea71324a"
+    ]
   },
   {
     "entityId": "bay.91d36a5c-8394-4750-863e-6337cd2b5811",
@@ -1115,17 +1156,17 @@
     "kind": "object",
     "label": "GARDENS BY THE BAY",
     "regionId": "marina-bay-exterior",
-    "assetHash": "a1c24fe5ed0ea5906548f4ceb9b7d25c5189c2f38c989abbd9cf6dfaae5ec81c",
+    "assetHash": "429a865e86667743e26d0468c7998d8f82cbc2824c8514d9a825e599914a48a4",
     "bounds": {
       "min": [
-        -904.185597,
+        -903.8531831693683,
         -60.088014,
-        528.969449
+        528.9663078398264
       ],
       "max": [
-        -880.346946,
-        -34.380671,
-        552.8106
+        -880.285173173527,
+        -34.113521382848546,
+        552.9190195909489
       ]
     },
     "props": {
@@ -1136,7 +1177,11 @@
       "原始分片": "5/20/0_0.b3dm",
       "数据创建日期": "2025-02-05",
       "官方测量高度（米）": 25.705,
-      "三角形数": 776
+      "三角形数": 4236,
+      "skyReflectionMaterials": [
+        "Radial steelwork"
+      ],
+      "冠架": "沿原测绘冠幅重建透空钢架，分枝、杆径和平台支撑按湖边实拍估算。"
     }
   },
   {
@@ -1205,17 +1250,17 @@
     "kind": "object",
     "label": "GARDENS BY THE BAY",
     "regionId": "marina-bay-exterior",
-    "assetHash": "d1b0253c644b379e59aacaff0f150792920b8a73ddedd2fa226372dfab8262c5",
+    "assetHash": "caa988f2df8d1c334853617ff684ddd914f1fbff49e460811ecda72d8bb32f8f",
     "bounds": {
       "min": [
-        -914.507821,
+        -914.8540027929826,
         -60.095702,
-        595.812369
+        595.6843754562842
       ],
       "max": [
-        -866.871855,
-        -8.916416,
-        643.509855
+        -866.8157575613994,
+        -8.510998617018103,
+        643.260690639102
       ]
     },
     "props": {
@@ -1226,7 +1271,11 @@
       "原始分片": "5/20/0_0.b3dm",
       "数据创建日期": "2025-02-05",
       "官方测量高度（米）": 51.176,
-      "三角形数": 1176
+      "三角形数": 6770,
+      "skyReflectionMaterials": [
+        "Radial steelwork"
+      ],
+      "冠架": "沿原测绘冠幅重建透空钢架，分枝、杆径和平台支撑按湖边实拍估算。"
     }
   },
   {
@@ -1235,17 +1284,17 @@
     "kind": "object",
     "label": "GARDENS BY THE BAY",
     "regionId": "marina-bay-exterior",
-    "assetHash": "942a9237182c94aa1e1714cd3e268e4676171a934efeaaef798b20ec758602d1",
+    "assetHash": "c21d41f62b012ae08e1d9e55b8110c89141c8295924359a7b0d7c51322bc3145",
     "bounds": {
       "min": [
-        -877.045864,
+        -877.1519170659391,
         -60.095825,
-        648.355624
+        648.4616633017824
       ],
       "max": [
-        -848.497496,
-        -29.997091,
-        677.164645
+        -848.4459784802713,
+        -29.683722561204537,
+        677.0461895579277
       ]
     },
     "props": {
@@ -1256,7 +1305,11 @@
       "原始分片": "5/20/0_0.b3dm",
       "数据创建日期": "2025-02-05",
       "官方测量高度（米）": 30.096,
-      "三角形数": 936
+      "三角形数": 4292,
+      "skyReflectionMaterials": [
+        "Radial steelwork"
+      ],
+      "冠架": "沿原测绘冠幅重建透空钢架，分枝、杆径和平台支撑按湖边实拍估算。"
     }
   },
   {
@@ -1265,17 +1318,17 @@
     "kind": "object",
     "label": "GARDENS BY THE BAY",
     "regionId": "marina-bay-exterior",
-    "assetHash": "ac40259d366a188ebe1a0e92fd080cb3c420147ff09713f466ff10b9d2410f89",
+    "assetHash": "df5b74228614e1d5a998063ada966ac8f8020bde92a7ba653d313ea6137fa1f6",
     "bounds": {
       "min": [
-        -862.650699,
+        -862.5535940310074,
         -60.08736,
-        584.292354
+        584.3790953458729
       ],
       "max": [
-        -834.102551,
-        -29.701369,
-        613.100957
+        -834.031486044995,
+        -29.38404682482993,
+        612.9603272293433
       ]
     },
     "props": {
@@ -1286,7 +1339,11 @@
       "原始分片": "5/20/0_0.b3dm",
       "数据创建日期": "2025-02-05",
       "官方测量高度（米）": 30.384,
-      "三角形数": 936
+      "三角形数": 4292,
+      "skyReflectionMaterials": [
+        "Radial steelwork"
+      ],
+      "冠架": "沿原测绘冠幅重建透空钢架，分枝、杆径和平台支撑按湖边实拍估算。"
     }
   },
   {
@@ -1295,17 +1352,17 @@
     "kind": "object",
     "label": "GARDENS BY THE BAY",
     "regionId": "marina-bay-exterior",
-    "assetHash": "2c910011fac0c88e39b810e0508fa84fa7e7d3bdc2c892808b89922b9d3bb360",
+    "assetHash": "034d972ef67256d746d83fb590da838d8050d356d1d69d87d2aa6d995f327705",
     "bounds": {
       "min": [
-        -863.098575,
+        -863.2025149501211,
         -60.090488,
-        615.145508
+        614.9065490448612
       ],
       "max": [
-        -827.567665,
-        -22.938393,
-        650.617673
+        -827.7237418375652,
+        -22.624752287354617,
+        650.3382720871656
       ]
     },
     "props": {
@@ -1316,7 +1373,11 @@
       "原始分片": "5/20/0_0.b3dm",
       "数据创建日期": "2025-02-05",
       "官方测量高度（米）": 37.15,
-      "三角形数": 976
+      "三角形数": 5196,
+      "skyReflectionMaterials": [
+        "Radial steelwork"
+      ],
+      "冠架": "沿原测绘冠幅重建透空钢架，分枝、杆径和平台支撑按湖边实拍估算。"
     }
   },
   {
@@ -1565,7 +1626,7 @@
     "kind": "object",
     "label": "GARDENS BY THE BAY",
     "regionId": "marina-bay-exterior",
-    "assetHash": "ee2a284ad0691bdfb819826671a7e840ce1f77647d57285fc76074c27e7282f7",
+    "assetHash": "c8db89ed34632208c77733ddf9f09c49ae5633a6192e96e41771fbf674eaf5fb",
     "bounds": {
       "min": [
         -799.586889,
@@ -1586,7 +1647,8 @@
       "原始分片": "5/20/0_0.b3dm",
       "数据创建日期": "2025-02-05",
       "官方测量高度（米）": 2.448,
-      "三角形数": 1248
+      "三角形数": 5556,
+      "栈道": "沿用 OneMap 桥面轮廓与三个入口的标高；临水段净高、边梁和桩距按蜻蜓湖实拍估算。"
     }
   },
   {
@@ -1595,17 +1657,17 @@
     "kind": "object",
     "label": "GARDENS BY THE BAY",
     "regionId": "marina-bay-exterior",
-    "assetHash": "0cd4d07759b56fb2991928c2fff8184e2dabd872c49dfa86ee2047394bbd8421",
+    "assetHash": "5143931ca969a24e798ea243ae0c7af0d69c9a487cdd981e3f030522dfdab554",
     "bounds": {
       "min": [
-        -917.576322,
+        -917.4576367184413,
         -60.101503,
-        554.016459
+        554.2471730668963
       ],
       "max": [
-        -850.025307,
-        -16.842363,
-        688.095287
+        -850.0253056193848,
+        -16.47650767613515,
+        687.9153934096756
       ]
     },
     "props": {
@@ -1616,7 +1678,11 @@
       "原始分片": "5/20/0_0.b3dm",
       "数据创建日期": "2025-02-05",
       "官方测量高度（米）": 43.26,
-      "三角形数": 3300
+      "三角形数": 13102,
+      "skyReflectionMaterials": [
+        "Radial steelwork"
+      ],
+      "冠架": "沿原测绘冠幅重建透空钢架，分枝、杆径和平台支撑按湖边实拍估算。"
     }
   },
   {
@@ -1625,17 +1691,17 @@
     "kind": "object",
     "label": "GARDENS BY THE BAY",
     "regionId": "marina-bay-exterior",
-    "assetHash": "027c8a1be75cefdda2b2d36ed9ba7070f00840019640b8a849b3d38b99051c83",
+    "assetHash": "666e521e9c4fdd19e27abcc3686541fb171706d72b42d7720d1dde27a5b8dfc0",
     "bounds": {
       "min": [
-        -755.298956,
+        -755.2705352258184,
         -60.102687,
-        832.255744
+        832.2407822842663
       ],
       "max": [
-        -731.499341,
-        -33.925106,
-        856.056092
+        -731.4074282126466,
+        -33.67998515277171,
+        855.9842614982955
       ]
     },
     "props": {
@@ -1646,7 +1712,11 @@
       "原始分片": "5/20/1_0.b3dm",
       "数据创建日期": "2025-02-05",
       "官方测量高度（米）": 26.175,
-      "三角形数": 740
+      "三角形数": 4198,
+      "skyReflectionMaterials": [
+        "Radial steelwork"
+      ],
+      "冠架": "沿原测绘冠幅重建透空钢架，分枝、杆径和平台支撑按湖边实拍估算。"
     }
   },
   {
@@ -1655,17 +1725,17 @@
     "kind": "object",
     "label": "GARDENS BY THE BAY",
     "regionId": "marina-bay-exterior",
-    "assetHash": "3a444fb4d83d32a50593696587e4f3ca94e9406a5609795ccba7ff3a6064d79f",
+    "assetHash": "73a869374703f80385de6a9223c3355752aaf20d66a89c9352e00a435f4877ff",
     "bounds": {
       "min": [
-        -773.697095,
+        -773.7443119057893,
         -60.101961,
-        810.030389
+        810.0913370505533
       ],
       "max": [
-        -745.573253,
-        -29.064454,
-        838.412179
+        -745.3118855209374,
+        -28.800671946889175,
+        838.3549753740718
       ]
     },
     "props": {
@@ -1676,7 +1746,11 @@
       "原始分片": "5/20/1_0.b3dm",
       "数据创建日期": "2025-02-05",
       "官方测量高度（米）": 31.035,
-      "三角形数": 712
+      "三角形数": 4312,
+      "skyReflectionMaterials": [
+        "Radial steelwork"
+      ],
+      "冠架": "沿原测绘冠幅重建透空钢架，分枝、杆径和平台支撑按湖边实拍估算。"
     }
   },
   {
@@ -1685,17 +1759,17 @@
     "kind": "object",
     "label": "GARDENS BY THE BAY",
     "regionId": "marina-bay-exterior",
-    "assetHash": "6eeede6d305623307d49a0588b0b19a7cd160c019ae6bf4e84e32d3a729fe97e",
+    "assetHash": "55f37e92a8a27762345ae2af9fd4b5d17e91dd2224cba4147792da43f23a4c4d",
     "bounds": {
       "min": [
-        -736.818132,
+        -736.8458590970486,
         -60.098517,
-        816.314348
+        816.6432075711106
       ],
       "max": [
-        -708.678916,
-        -28.401047,
-        844.712576
+        -708.6963170819689,
+        -28.109099731942713,
+        844.7497852718101
       ]
     },
     "props": {
@@ -1706,7 +1780,11 @@
       "原始分片": "5/20/1_0.b3dm",
       "数据创建日期": "2025-02-05",
       "官方测量高度（米）": 31.695,
-      "三角形数": 884
+      "三角形数": 4402,
+      "skyReflectionMaterials": [
+        "Radial steelwork"
+      ],
+      "冠架": "沿原测绘冠幅重建透空钢架，分枝、杆径和平台支撑按湖边实拍估算。"
     }
   },
   {
@@ -1865,7 +1943,7 @@
     "kind": "object",
     "label": "REPUBLIC PLAZA",
     "regionId": "marina-bay-exterior",
-    "assetHash": "33f987665d9ab65825fb16817d37418f229835930a62657e9a97a752a19be209",
+    "assetHash": "67735d11374fea59d0bf19159e8adabb165f17417cc1be5f5c2a551d6af452eb",
     "bounds": {
       "min": [
         438.667192,
@@ -1886,8 +1964,17 @@
       "原始分片": "6/38/4_0.b3dm",
       "数据创建日期": "2025-06-08",
       "官方测量高度（米）": 278.219,
-      "三角形数": 2564
-    }
+      "三角形数": 2564,
+      "modelOcclusion": {
+        "material": "dc2400812",
+        "texture": "6200aa383adf9930cccb8bc9b7d08ebaa8d9a893e995173a7ebf75afaa6bcb14",
+        "sourceAsset": "67735d11374fea59d0bf19159e8adabb165f17417cc1be5f5c2a551d6af452eb"
+      },
+      "跨湾立面亮度": "按两处临水实拍中立面相对天空的亮度估计曝光，在测绘外墙图集上校准。窗格与遮阳构件的局部明暗以相邻框材为参照。"
+    },
+    "textures": [
+      "6200aa383adf9930cccb8bc9b7d08ebaa8d9a893e995173a7ebf75afaa6bcb14"
+    ]
   },
   {
     "entityId": "bay.05610e23-c9f7-4edc-aa67-c1a4bf7eb29a",
@@ -2285,7 +2372,7 @@
     "kind": "object",
     "label": "ONE RAFFLES PLACE",
     "regionId": "marina-bay-exterior",
-    "assetHash": "68bf31023df1bdbea148bd4d42c9e5a5c918e64088c997639998dccf9346a43d",
+    "assetHash": "701051e3a2a4683e96da8beb67a0eb3c5f1891eefe1a38ec39c1f2ec313ff526",
     "bounds": {
       "min": [
         477.486499,
@@ -2306,8 +2393,17 @@
       "原始分片": "6/38/4_0.b3dm",
       "数据创建日期": "2025-06-08",
       "官方测量高度（米）": 279.586,
-      "三角形数": 1964
-    }
+      "三角形数": 1964,
+      "modelOcclusion": {
+        "material": "dc2400182",
+        "texture": "228ec5a76f258a4cbe4eca5d91656e81bdb3e9298d9a88ff1eb0bf92d6e99b55",
+        "sourceAsset": "701051e3a2a4683e96da8beb67a0eb3c5f1891eefe1a38ec39c1f2ec313ff526"
+      },
+      "跨湾立面亮度": "按两处临水实拍中立面相对天空的亮度估计曝光，在测绘外墙图集上校准。窗格与遮阳构件的局部明暗以相邻框材为参照。"
+    },
+    "textures": [
+      "228ec5a76f258a4cbe4eca5d91656e81bdb3e9298d9a88ff1eb0bf92d6e99b55"
+    ]
   },
   {
     "entityId": "bay.9274f3a4-2af5-445f-85d3-3844ff778650",
@@ -2315,7 +2411,7 @@
     "kind": "object",
     "label": "UOB PLAZA",
     "regionId": "marina-bay-exterior",
-    "assetHash": "75c2d8bf817229b247304f90f0331c7140de142054c33c9901894db09de78ef0",
+    "assetHash": "b86e14783c4753182a3f98ee52cfe5af1e04fb49e0a3786b48bbb020bf4b0e9e",
     "bounds": {
       "min": [
         527.969819,
@@ -2336,7 +2432,25 @@
       "原始分片": "6/38/5_0.b3dm",
       "数据创建日期": "2025-06-08",
       "官方测量高度（米）": 280.084,
-      "三角形数": 9320
+      "三角形数": 9320,
+      "modelOcclusion": {
+        "material": "dc2400707",
+        "texture": "9cdd8c4a2fbf80046ba8432c2f8bf35d30d8bb5e7a6254c19f930f7e26d839dc",
+        "sourceAsset": "04b275a4346bae50cb747f01e30d552d8fd494a2c62411a56134adfa533343ff"
+      },
+      "日间外观参考": "依据 2010 年 Singapore Skyline from Esplanade 和 2015 年 Singapore Marina-Bay-Panorama-02 的临湾立面亮度，以浮尔顿酒店向阳石墙作曝光参照。",
+      "跨湾立面亮度": "按两处临水实拍中立面相对天空的亮度估计曝光，在测绘外墙图集上校准。窗格与遮阳构件的局部明暗以相邻框材为参照。"
+    },
+    "textures": [
+      "9cdd8c4a2fbf80046ba8432c2f8bf35d30d8bb5e7a6254c19f930f7e26d839dc"
+    ],
+    "material": {
+      "shading": "albedo",
+      "tint": [
+        224,
+        224,
+        224
+      ]
     }
   },
   {
@@ -2885,7 +2999,7 @@
     "kind": "object",
     "label": "MARINA BAY SANDS (MICE)",
     "regionId": "marina-bay-exterior",
-    "assetHash": "1c06ade585328910e05a8b47febc9660b4b3a4adb9f4c5f333db984a513fd33e",
+    "assetHash": "498a536d036070f5eb92c81b9a57e1ad556ba82ed8e8ab1213c6a408003385fe",
     "bounds": {
       "min": [
         -391.398759,
@@ -2906,7 +3020,11 @@
       "原始分片": "6/39/4_0.b3dm",
       "数据创建日期": "2025-06-08",
       "官方测量高度（米）": 56.443,
-      "三角形数": 5080
+      "三角形数": 5080,
+      "临水屋顶涂层": "按跨湾日景的成对机位估算阶梯屋顶的冷色偏差。上层立面与坡面分开校准，低层商业立面沿用测绘纹理。 按原始坡度与标高校准浅色涂层的粗糙度，并依相邻屋片的遮挡预计算漫射天光。以邻近屋面标高估算折板低处的径流色差。"
+    },
+    "material": {
+      "shading": "baked"
     }
   },
   {
@@ -2979,12 +3097,12 @@
     "bounds": {
       "min": [
         179.866324,
-        -60.078959,
+        -57.449803,
         964.700361
       ],
       "max": [
         186.555371,
-        -56.948676,
+        -54.31952,
         971.196483
       ]
     },
@@ -3095,7 +3213,7 @@
     "kind": "object",
     "label": "ONE FULLERTON",
     "regionId": "marina-bay-exterior",
-    "assetHash": "928bba087910672b69996dcd0a9eb38621bbf73c412f1d5c4b14ed9cf0b90a30",
+    "assetHash": "f7ef7d9a5895f666fdeb6f15660cddace6041a9cb60abf24d5584158a2ca5810",
     "bounds": {
       "min": [
         265.702299,
@@ -3116,7 +3234,10 @@
       "原始分片": "6/39/5_0.b3dm",
       "数据创建日期": "2025-06-08",
       "官方测量高度（米）": 4.996,
-      "三角形数": 88
+      "三角形数": 24,
+      "原建筑资源": "928bba087910672b69996dcd0a9eb38621bbf73c412f1d5c4b14ed9cf0b90a30",
+      "露台重建": "保留陆侧服务墙，按 OneMap 屋脊与檐口控制点重建中段两座雨棚。",
+      "露台参考": "https://commons.wikimedia.org/wiki/File:One_Fullerton_12-05-2024(7).jpg"
     }
   },
   {
@@ -3125,7 +3246,7 @@
     "kind": "object",
     "label": "THE FULLERTON PAVILION",
     "regionId": "marina-bay-exterior",
-    "assetHash": "4c500895294277a5e1b01e113cea9ca5f4987df545598dead5e8eb390e6d4d9c",
+    "assetHash": "9b09c19261573813fd8db42f1af39177ba30e8643653c65560dd9cfc65a680e1",
     "bounds": {
       "min": [
         220.305883,
@@ -3146,7 +3267,14 @@
       "原始分片": "6/39/5_0.b3dm",
       "数据创建日期": "2025-06-08",
       "官方测量高度（米）": 6.472,
-      "三角形数": 1956
+      "三角形数": 1762,
+      "原建筑资源": "4c500895294277a5e1b01e113cea9ca5f4987df545598dead5e8eb390e6d4d9c",
+      "圆亭玻璃": "按测绘外壳朝向、高度和原影像颜色选取成对玻璃三角面。原窗框纹理保留，日间反光从圆亭中部采集的岸楼、天空和水面计算，玻璃粗糙度 0.28 为估值。",
+      "圆亭窗框": "按测绘影像圆柱展开图配准十二道竖框和两组双扇门。投影到原测绘外壳，55–65 毫米宽、38 毫米凸出量和金属表面参数为估值。",
+      "栈桥表面": "通行面按 SLA 原三角面配准 OneMap 20 级正射影像。沿实测走道方向叠加扫描木纹。板材、约 15.5 厘米板宽及粗糙度 0.82 为估值。"
+    },
+    "material": {
+      "shading": "albedo"
     }
   },
   {
@@ -3245,7 +3373,7 @@
     "kind": "object",
     "label": "OUTDOOR THEATRE",
     "regionId": "marina-bay-exterior",
-    "assetHash": "6fb06dbd71e5ef7193dc38730129f1386c44fcace8217a6dd2da8e8eb249fe7a",
+    "assetHash": "87430ab0b33f90fba94ee0e6241a34f6ec84b0d1cf16f241f6dac78ed594d013",
     "bounds": {
       "min": [
         208.132727,
@@ -3266,7 +3394,13 @@
       "原始分片": "6/39/5_0.b3dm",
       "数据创建日期": "2025-06-08",
       "官方测量高度（米）": 20.268,
-      "三角形数": 1100
+      "三角形数": 1100,
+      "篷布内衬": {
+        "原模型": "6fb06dbd71e5ef7193dc38730129f1386c44fcace8217a6dd2da8e8eb249fe7a",
+        "面数": 216,
+        "实拍": "https://commons.wikimedia.org/?curid=152986183",
+        "依据": "将对应外表面的原摄影纹理配准到内衬。日间透光强度按跨湾实拍估算。"
+      }
     }
   },
   {
@@ -3305,7 +3439,7 @@
     "kind": "object",
     "label": "TOWER 3 (MARINA BAY SANDS SINGAPORE)",
     "regionId": "marina-bay-exterior",
-    "assetHash": "798131dc0624167c639000bd26be350b6ba49c8902a7631387922d2a044b7e48",
+    "assetHash": "a55d5f675292e239b2a1e17923f117e482f1e0f9bcb4ab52cc64a8d3adb4288d",
     "bounds": {
       "min": [
         -499.465987,
@@ -3326,7 +3460,15 @@
       "原始分片": "6/39/5_0.b3dm",
       "数据创建日期": "2025-06-08",
       "官方测量高度（米）": 183.405,
-      "三角形数": 796
+      "三角形数": 398,
+      "原建筑资源": "798131dc0624167c639000bd26be350b6ba49c8902a7631387922d2a044b7e48",
+      "玻璃参考": "https://commons.wikimedia.org/wiki/File:Marina_Bay_Sands_view_from_Merlion_Park,_Singapore_(Ank_Kumar)_01.jpg",
+      "thinGlassMaterials": [
+        "Sands tower waterfront glazing"
+      ],
+      "立面处理": "临湾窗带使用鱼尾狮公园实拍投影，按窗格明暗估计玻璃与框料的粗糙度。每座塔在对应窗面外的三个高度采样湾区环境，随高度与视角反射。底层被遮挡的部分沿同列可见窗带估补。",
+      "玻璃影像署名": "Marina Bay Sands view from Merlion Park, Singapore (Ank Kumar) 01. Ank Kumar, CC BY-SA 4.0 (https://creativecommons.org/licenses/by-sa/4.0/). Cropped, masked and projected into the bay-facing glazing. https://commons.wikimedia.org/wiki/File:Marina_Bay_Sands_view_from_Merlion_Park,_Singapore_(Ank_Kumar)_01.jpg",
+      "塔端墙面": "按测绘端面与两处桥边实拍估计临湾和内侧墙板的反照率，按三座塔、窗带和空中花园的遮挡计算天光，分开表现涂层和板缝的粗糙度；按日景估计窗玻璃的反射强度。"
     }
   },
   {
@@ -3335,7 +3477,7 @@
     "kind": "object",
     "label": "MARINA BAY SANDS (ARTSCIENCE MUSEUM)",
     "regionId": "marina-bay-exterior",
-    "assetHash": "2a8445c4e641686a42128bc05b4a2d9bc2ab4483f2f6ce5784adb9e266b116a8",
+    "assetHash": "b0cf05eda9796771ba96d2fbac29a394e18275d1b3b4c66f30289e55b8266a27",
     "bounds": {
       "min": [
         -266.013858,
@@ -3356,7 +3498,13 @@
       "原始分片": "6/39/5_0.b3dm",
       "数据创建日期": "2025-06-08",
       "官方测量高度（米）": 60.357,
-      "三角形数": 4672
+      "三角形数": 12460,
+      "展馆基座与外窗": "依实拍配准中央斜撑窗、展馆入口窗带、金属侧墙、坡屋面及花瓣凸窗。玻璃与框料按影像区分粗糙度，沿高度插值檐下三个实景位置的反射。低处遮挡部分用同立面窗格估补。",
+      "展馆立面纹理署名": "Facade details cropped and rectified from Singapore Skyline and ArtScience Museum by Alexeyevitch, public domain: https://commons.wikimedia.org/wiki/File:Singapore_Skyline_and_ArtScience_Museum.jpg",
+      "花瓣曲面": "在测绘面法线连续的区域用三次曲面补足网格，使花瓣弯曲处的日影跟随表面。保留测绘顶点、窗框边界及硬折线，曲面内插为估计。",
+      "原测绘面数": 4672,
+      "花瓣下方的环境光": "按花瓣间的遮挡、开阔天空与下方水岸估算间接光；反弹光强为近似。",
+      "花瓣表面反射率": "对照两岸五个日间机位，将外壳贴图从航测时的明暗校准到估算的浅色覆层反射率，使用曲面原有的自遮挡。"
     }
   },
   {
@@ -3365,7 +3513,7 @@
     "kind": "object",
     "label": "MARINA BAY SANDS (THEATRE)",
     "regionId": "marina-bay-exterior",
-    "assetHash": "1967cab9cd7b956ad16ac9f7eec1008277d894a5dc6479946e384692c1a7f61b",
+    "assetHash": "b57c835721aa3a9c10c47b7451c51a4ee269d0c195bed400b10fad0cdccca583",
     "bounds": {
       "min": [
         -413.703888,
@@ -3386,7 +3534,11 @@
       "原始分片": "6/39/5_0.b3dm",
       "数据创建日期": "2025-06-08",
       "官方测量高度（米）": 41.292,
-      "三角形数": 4420
+      "三角形数": 4420,
+      "临水屋顶涂层": "按跨湾日景的成对机位估算阶梯屋顶的冷色偏差。上层立面与坡面分开校准，低层商业立面沿用测绘纹理。 按原始坡度与标高校准浅色涂层的粗糙度，并依相邻屋片的遮挡预计算漫射天光。以邻近屋面标高估算折板低处的径流色差。"
+    },
+    "material": {
+      "shading": "baked"
     }
   },
   {
@@ -3425,7 +3577,7 @@
     "kind": "object",
     "label": "CRYSTAL PAVILION NORTH",
     "regionId": "marina-bay-exterior",
-    "assetHash": "7df013f3deca8088c849fd5f64bb7b1845141fccac140902e4bbcc40a6c76a6c",
+    "assetHash": "6382a0061390cabc6d813c6ed02676d599b2a551580995e20122e130039609ec",
     "bounds": {
       "min": [
         -220.532765,
@@ -3455,7 +3607,7 @@
     "kind": "object",
     "label": "OUTDOOR THEATRE",
     "regionId": "marina-bay-exterior",
-    "assetHash": "911805989436ff90fe401e79669dae236a4c0b450dac235cbfd081990e6a3d83",
+    "assetHash": "3912ad961ee23efb0f503ed1c58e3964d5324fb817e56aaa549b695c49e98597",
     "bounds": {
       "min": [
         212.103363,
@@ -3476,7 +3628,13 @@
       "原始分片": "6/39/5_0.b3dm",
       "数据创建日期": "2025-06-08",
       "官方测量高度（米）": 8.691,
-      "三角形数": 1016
+      "三角形数": 1016,
+      "篷布内衬": {
+        "原模型": "911805989436ff90fe401e79669dae236a4c0b450dac235cbfd081990e6a3d83",
+        "面数": 132,
+        "实拍": "https://commons.wikimedia.org/?curid=152986183",
+        "依据": "将对应外表面的原摄影纹理配准到内衬。日间透光强度按跨湾实拍估算。"
+      }
     }
   },
   {
@@ -3485,7 +3643,7 @@
     "kind": "object",
     "label": "滨海湾建筑",
     "regionId": "marina-bay-exterior",
-    "assetHash": "786a17032f2b9a9e68e3ddbd6656e48733cd29e4b35385c1e9efd831760f4de7",
+    "assetHash": "99238eb09e7d30a7c0b7f4f2d43966574bf7e014d8a2a079f540679d97b26017",
     "bounds": {
       "min": [
         280.454967,
@@ -3506,7 +3664,13 @@
       "原始分片": "6/39/5_0.b3dm",
       "数据创建日期": "2025-06-08",
       "官方测量高度（米）": 11.043,
-      "三角形数": 1364
+      "三角形数": 696,
+      "原建筑资源": "786a17032f2b9a9e68e3ddbd6656e48733cd29e4b35385c1e9efd831760f4de7",
+      "基座参考": "https://commons.wikimedia.org/wiki/File:Merlion_Singapore_2018.tif",
+      "基座石材": "Granite Tile 04 · Poly Haven · CC0。沿 OneMap 实测基座周长展开石缝，分层、湿润程度和砂浆宽度为照片估值。",
+      "雕像摄影": "https://commons.wikimedia.org/wiki/File:Merlion_Singapore_2018.tif",
+      "雕像表面": "Adam Wilson · 2018 · CC0。按原模型口部、鬃毛和基座高度配准，可见侧取自照片，对侧按对称性估配。",
+      "浪座饰面": "Adam Wilson · 2018 · CC0。釉面马赛克按现场照片投影到 OneMap 原浪座；对侧、灯具遮挡处和粗糙度按可见瓷片估配。"
     }
   },
   {
@@ -3545,7 +3709,7 @@
     "kind": "object",
     "label": "ONE FULLERTON",
     "regionId": "marina-bay-exterior",
-    "assetHash": "97c6196a9b48ba761391e74d22ce10f5959fddca8f9f3d4e62a253f37a77a0d2",
+    "assetHash": "3a4c1bfb5b3d6c6905245967f272845f9fa7d740253283a09bea17f0d1be39e5",
     "bounds": {
       "min": [
         262.010899,
@@ -3566,8 +3730,23 @@
       "原始分片": "6/39/5_0.b3dm",
       "数据创建日期": "2025-06-08",
       "官方测量高度（米）": 15.605,
-      "三角形数": 4092
-    }
+      "三角形数": 4034,
+      "原建筑资源": "051c63d6c1d2f890a01ce6d2e2872e025d1af2747818067ba9b75ffed936f6ee",
+      "露台重建": "南段雨棚依 OneMap 檐口和屋脊重建。保留后方立面、屋顶和主体轮廓。",
+      "露台参考": "https://commons.wikimedia.org/wiki/File:One_Fullerton_12-05-2024(7).jpg",
+      "入口参考": "https://commons.wikimedia.org/wiki/File:Singapore_-_panoramio_(109).jpg",
+      "入口门廊": "按临水雨棚下的测绘立面恢复入口开口。",
+      "门廊纹理署名": "Андрей Бобровский · Singapore - panoramio (109) · 2014 · https://creativecommons.org/licenses/by/3.0/ · 裁切、透视纠正并调整阴影。石材纹理 Poly Haven Granite Tile 04 · CC0。",
+      "modelOcclusion": {
+        "sourceAsset": "3a4c1bfb5b3d6c6905245967f272845f9fa7d740253283a09bea17f0d1be39e5",
+        "material": "dc2400190",
+        "texture": "4f81dd13d48ae20810232681f9d8fb80303340def60eb9141646ae16181af423"
+      },
+      "岸线天光": "以周边建筑、地面和一次漫反射估计普通外墙的间接日光，按测绘纹理坐标烘焙立面遮蔽。"
+    },
+    "textures": [
+      "4f81dd13d48ae20810232681f9d8fb80303340def60eb9141646ae16181af423"
+    ]
   },
   {
     "entityId": "bay.5179509c-8324-4b2c-bd04-d81f2beca61e",
@@ -3965,17 +4144,17 @@
     "kind": "object",
     "label": "GARDENS BY THE BAY",
     "regionId": "marina-bay-exterior",
-    "assetHash": "2585e5d76389101b54f905d1e32ed4efb17e0eeac0f5ba82240afc0fdcab6731",
+    "assetHash": "c12bb8f44948dfa8400c3f1ad6b9d9fab7fcb1088fb88831afc6ad4b658acbe5",
     "bounds": {
       "min": [
-        -924.956319,
+        -925.0272039965503,
         -60.107054,
-        689.02415
+        689.2632605375387
       ],
       "max": [
-        -901.467701,
-        -31.680407,
-        712.512985
+        -901.3324564179934,
+        -31.387742558241584,
+        712.6290508743386
       ]
     },
     "props": {
@@ -3986,7 +4165,11 @@
       "原始分片": "6/41/1_0.b3dm",
       "数据创建日期": "2025-02-05",
       "官方测量高度（米）": 28.425,
-      "三角形数": 760
+      "三角形数": 4108,
+      "skyReflectionMaterials": [
+        "Radial steelwork"
+      ],
+      "冠架": "沿原测绘冠幅重建透空钢架，分枝、杆径和平台支撑按湖边实拍估算。"
     }
   },
   {
@@ -3995,17 +4178,17 @@
     "kind": "object",
     "label": "GARDENS BY THE BAY",
     "regionId": "marina-bay-exterior",
-    "assetHash": "3ed614788052bad21df8b331e3c5ff913c6ff4189cfe2e1ad4d2c9669b46d004",
+    "assetHash": "0192d39ea234641e18351f7e3999aa7785f117a4c6ecdc0939549f530431faf1",
     "bounds": {
       "min": [
-        -958.520562,
+        -958.4410770454558,
         -60.103664,
-        611.352581
+        611.335772182684
       ],
       "max": [
-        -934.677334,
-        -34.406128,
-        635.197483
+        -934.7553940016309,
+        -34.21436112808657,
+        635.2359261804361
       ]
     },
     "props": {
@@ -4016,7 +4199,11 @@
       "原始分片": "6/41/1_0.b3dm",
       "数据创建日期": "2025-02-05",
       "官方测量高度（米）": 25.695,
-      "三角形数": 776
+      "三角形数": 4224,
+      "skyReflectionMaterials": [
+        "Radial steelwork"
+      ],
+      "冠架": "沿原测绘冠幅重建透空钢架，分枝、杆径和平台支撑按湖边实拍估算。"
     }
   },
   {
@@ -4025,17 +4212,17 @@
     "kind": "object",
     "label": "GARDENS BY THE BAY",
     "regionId": "marina-bay-exterior",
-    "assetHash": "ee4cf61e98ae7cdb6567fd38854f6988e85f2270190293919dfee2c3828e0866",
+    "assetHash": "38ad19c012404e55d757827e9346a5dbe94e10f184fe74f8c51c1991798c0448",
     "bounds": {
       "min": [
-        -942.710941,
+        -942.5973985182957,
         -60.106172,
-        657.510728
+        657.5328502050905
       ],
       "max": [
-        -919.231022,
-        -31.690035,
-        680.989349
+        -919.2399929587233,
+        -31.389315488171345,
+        680.962533287663
       ]
     },
     "props": {
@@ -4046,7 +4233,11 @@
       "原始分片": "6/41/1_0.b3dm",
       "数据创建日期": "2025-02-05",
       "官方测量高度（米）": 28.415,
-      "三角形数": 912
+      "三角形数": 4090,
+      "skyReflectionMaterials": [
+        "Radial steelwork"
+      ],
+      "冠架": "沿原测绘冠幅重建透空钢架，分枝、杆径和平台支撑按湖边实拍估算。"
     }
   },
   {
@@ -4055,17 +4246,17 @@
     "kind": "object",
     "label": "GARDENS BY THE BAY",
     "regionId": "marina-bay-exterior",
-    "assetHash": "0919a09af29178766ba3833a8841e4e320d66bbedf142f2324e6abe511a20153",
+    "assetHash": "3ada2b0c34e8f3771fe37dbf924810301ed7e1186bd8498575e23772c2eb95ba",
     "bounds": {
       "min": [
-        -937.004649,
+        -936.9382883220544,
         -60.102508,
-        630.830954
+        630.7845162491974
       ],
       "max": [
-        -913.152921,
-        -33.610177,
-        654.68349
+        -913.560672732917,
+        -33.40965725076986,
+        654.561814019813
       ]
     },
     "props": {
@@ -4076,7 +4267,11 @@
       "原始分片": "6/41/1_0.b3dm",
       "数据创建日期": "2025-02-05",
       "官方测量高度（米）": 26.49,
-      "三角形数": 836
+      "三角形数": 4294,
+      "skyReflectionMaterials": [
+        "Radial steelwork"
+      ],
+      "冠架": "沿原测绘冠幅重建透空钢架，分枝、杆径和平台支撑按湖边实拍估算。"
     }
   },
   {
@@ -4085,17 +4280,17 @@
     "kind": "object",
     "label": "GARDENS BY THE BAY",
     "regionId": "marina-bay-exterior",
-    "assetHash": "103a6f2428a2043818d2880cb88588550c1ecd8d4b2793ff7dc83676e89a2e3c",
+    "assetHash": "05ef37edcab4d67f574f746c72e72b3d10213f07923e170c39ca1fa649031235",
     "bounds": {
       "min": [
-        -937.725844,
+        -937.7554381232286,
         -60.097876,
-        584.117237
+        584.2257383289108
       ],
       "max": [
-        -909.177322,
-        -30.091833,
-        612.925841
+        -909.249186201173,
+        -29.782298925690043,
+        612.7520552511149
       ]
     },
     "props": {
@@ -4106,7 +4301,11 @@
       "原始分片": "6/41/1_0.b3dm",
       "数据创建日期": "2025-02-05",
       "官方测量高度（米）": 30.004,
-      "三角形数": 936
+      "三角形数": 4292,
+      "skyReflectionMaterials": [
+        "Radial steelwork"
+      ],
+      "冠架": "沿原测绘冠幅重建透空钢架，分枝、杆径和平台支撑按湖边实拍估算。"
     }
   },
   {
@@ -4565,7 +4764,7 @@
     "kind": "object",
     "label": "CHARTERED BANK BUILDING",
     "regionId": "marina-bay-exterior",
-    "assetHash": "fc8aa586b491f101242b6a54ed0be4cafff9a03173ae573b9a49f521ac18d059",
+    "assetHash": "baae81e24f114cff1ae0636da8d57c7347f97beeb0173c32e323710294beeb12",
     "bounds": {
       "min": [
         450.057017,
@@ -4586,8 +4785,16 @@
       "原始分片": "7/76/10_0.b3dm",
       "数据创建日期": "2025-06-08",
       "官方测量高度（米）": 170.383,
-      "三角形数": 1528
-    }
+      "三角形数": 1528,
+      "modelOcclusion": {
+        "sourceAsset": "baae81e24f114cff1ae0636da8d57c7347f97beeb0173c32e323710294beeb12",
+        "material": "dc2400573",
+        "texture": "7fac642877aaba195e70a5b99c1085e3a831a2e61b7777af243c32084a36c432"
+      }
+    },
+    "textures": [
+      "7fac642877aaba195e70a5b99c1085e3a831a2e61b7777af243c32084a36c432"
+    ]
   },
   {
     "entityId": "bay.91ee3ede-5713-4014-872e-e30cf5c65859",
@@ -4946,8 +5153,16 @@
       "原始分片": "7/76/11_0.b3dm",
       "数据创建日期": "2025-06-08",
       "官方测量高度（米）": 21.939,
-      "三角形数": 1032
-    }
+      "三角形数": 1032,
+      "modelOcclusion": {
+        "sourceAsset": "2bdd869a8b56ac3e5654d9c745c1a1be171081b0f82fd94f689133b88ccf413e",
+        "material": "dc2400688",
+        "texture": "dcd3a20c4d881ee5f9a23a85714df8ac3e8ad8ccf94a7e37af10cc3c7f641953"
+      }
+    },
+    "textures": [
+      "dcd3a20c4d881ee5f9a23a85714df8ac3e8ad8ccf94a7e37af10cc3c7f641953"
+    ]
   },
   {
     "entityId": "bay.2d5c9141-07c9-49a7-9b40-57efba19435e",
@@ -4976,8 +5191,16 @@
       "原始分片": "7/76/11_0.b3dm",
       "数据创建日期": "2025-06-08",
       "官方测量高度（米）": 16.667,
-      "三角形数": 1748
-    }
+      "三角形数": 1748,
+      "modelOcclusion": {
+        "sourceAsset": "a5e702cd7f325a45a10bad92787b3aef1c63ac3a2542aaf2bbb65891957a0057",
+        "material": "dc2400688",
+        "texture": "5a7b86ca15b20ab00a75c7130fe959fc144cd769be92026297564151c58f8c79"
+      }
+    },
+    "textures": [
+      "5a7b86ca15b20ab00a75c7130fe959fc144cd769be92026297564151c58f8c79"
+    ]
   },
   {
     "entityId": "bay.f21025bc-7836-44eb-82b6-f78da166312a",
@@ -4985,7 +5208,7 @@
     "kind": "object",
     "label": "VICTORIA THEATRE AND CONCERT HALL (U/C)",
     "regionId": "marina-bay-exterior",
-    "assetHash": "be6cc4591ece5f1419779b7ec72c2200cc024a57f1062e9e6a3c328eab46f564",
+    "assetHash": "2feaa0aed475f9251049756212bbb4710ac182b58453e2efd4c398a28e943f4e",
     "bounds": {
       "min": [
         616.223561,
@@ -5006,8 +5229,26 @@
       "原始分片": "7/76/11_0.b3dm",
       "数据创建日期": "2025-06-08",
       "官方测量高度（米）": 53.341,
-      "三角形数": 2768
-    }
+      "三角形数": 4888,
+      "钟楼参考": "https://commons.wikimedia.org/wiki/File:Victoria_Theatre_and_Victoria_Concert_Hall,_with_54m_high_Clock_Tower.jpg",
+      "钟楼开口": "四侧共十六处柱间开口按 OneMap 原始立面图定位。柱带厚度与洞口进深依照片估值。",
+      "钟面参考": "https://commons.wikimedia.org/wiki/File:Front_of_the_clock_tower,_Victoria_Theatre_and_Concert_Hall,_Singapore_-_20141101-01.JPG",
+      "钟面重建": "四面位置和直径按测绘图分别配准。玻璃分格、罗马数字与指针按实景照片重绘，边框进深为估值。四面采用照片约 06:10 的静态读数。",
+      "modelRoofReflectance": {
+        "sourceAsset": "2feaa0aed475f9251049756212bbb4710ac182b58453e2efd4c398a28e943f4e",
+        "material": "dc2400688",
+        "scale": 0.715
+      },
+      "屋面反射率来源": "Copernicus Sentinel-2 L2A · 48NUG，2026-04-16 正射像元估计，2026-06-13 不同位置复核。",
+      "modelOcclusion": {
+        "sourceAsset": "2feaa0aed475f9251049756212bbb4710ac182b58453e2efd4c398a28e943f4e",
+        "material": "dc2400688",
+        "texture": "ec70e0e1fba91891a7b4daba09b3ed59cd425d5bb03b4ec91a3a986c6f4618b9"
+      }
+    },
+    "textures": [
+      "ec70e0e1fba91891a7b4daba09b3ed59cd425d5bb03b4ec91a3a986c6f4618b9"
+    ]
   },
   {
     "entityId": "bay.330831bd-c70b-4e25-86d9-6d252d737532",
@@ -5036,8 +5277,22 @@
       "原始分片": "7/76/11_0.b3dm",
       "数据创建日期": "2025-06-08",
       "官方测量高度（米）": 23.957,
-      "三角形数": 3396
-    }
+      "三角形数": 3396,
+      "modelRoofReflectance": {
+        "sourceAsset": "bc51eca6d3a75f60893a6f07e3abb80596edfdbc72b1e8db03b341cc856916ae",
+        "material": "dc2400670",
+        "scale": 0.713
+      },
+      "屋面反射率来源": "Copernicus Sentinel-2 L2A · 48NUG，2026-04-16 正射像元估计，2026-06-13 不同位置复核。",
+      "modelOcclusion": {
+        "sourceAsset": "bc51eca6d3a75f60893a6f07e3abb80596edfdbc72b1e8db03b341cc856916ae",
+        "material": "dc2400670",
+        "texture": "d98e21c7d73e6b9aa25de2951a1dbbb3f7e3a948e285e75cde820f569812ba65"
+      }
+    },
+    "textures": [
+      "d98e21c7d73e6b9aa25de2951a1dbbb3f7e3a948e285e75cde820f569812ba65"
+    ]
   },
   {
     "entityId": "bay.585b6472-4bf8-44c9-bf6b-980bc51367f1",
@@ -5126,7 +5381,13 @@
       "原始分片": "7/76/12_0.b3dm",
       "数据创建日期": "2025-06-08",
       "官方测量高度（米）": 18.534,
-      "三角形数": 2728
+      "三角形数": 2728,
+      "modelRoofReflectance": {
+        "sourceAsset": "33e051fa99544903e31ab77380042c850c6b65e34e4a240e50617bab86ac8517",
+        "material": "dc2400686",
+        "scale": 0.597
+      },
+      "屋面反射率来源": "Copernicus Sentinel-2 L2A · 48NUG，2026-04-16 正射像元估计，2026-06-13 不同位置复核。"
     }
   },
   {
@@ -5156,8 +5417,16 @@
       "原始分片": "7/76/12_0.b3dm",
       "数据创建日期": "2025-06-08",
       "官方测量高度（米）": 62.896,
-      "三角形数": 2092
-    }
+      "三角形数": 2092,
+      "modelOcclusion": {
+        "sourceAsset": "d8b2a7656d9d65269d6c1686f5bad1e55d4d7bf3e6783a091824a50201f1179c",
+        "material": "dc2400587",
+        "texture": "7b21acb55abb294a2d6db424412eb259c1bc930f1f38980b2e540c8e4afb148e"
+      }
+    },
+    "textures": [
+      "7b21acb55abb294a2d6db424412eb259c1bc930f1f38980b2e540c8e4afb148e"
+    ]
   },
   {
     "entityId": "bay.cffb7630-e2ef-41ce-999a-dda194d7e63d",
@@ -5216,7 +5485,13 @@
       "原始分片": "7/76/12_0.b3dm",
       "数据创建日期": "2025-06-08",
       "官方测量高度（米）": 43.704,
-      "三角形数": 1588
+      "三角形数": 1588,
+      "modelRoofReflectance": {
+        "sourceAsset": "de481b562e2b2b2cefa91887b976591d72e479d2c616e24a603202b9bf73ae14",
+        "material": "dc2400214",
+        "scale": 0.668
+      },
+      "屋面反射率来源": "Copernicus Sentinel-2 L2A · 48NUG，2026-04-16 正射像元估计，2026-06-13 不同位置复核。"
     }
   },
   {
@@ -5246,8 +5521,22 @@
       "原始分片": "7/76/12_0.b3dm",
       "数据创建日期": "2025-06-08",
       "官方测量高度（米）": 55.281,
-      "三角形数": 6576
-    }
+      "三角形数": 6576,
+      "modelRoofReflectance": {
+        "sourceAsset": "e8b3c53b009966eccf28e4a937d358f3dd3d9f60755838dbe9d9d14f3e3859d1",
+        "material": "dc2400253",
+        "scale": 0.966
+      },
+      "屋面反射率来源": "Copernicus Sentinel-2 L2A · 48NUG，2026-04-16 正射像元估计，2026-06-13 不同位置复核。",
+      "modelOcclusion": {
+        "sourceAsset": "e8b3c53b009966eccf28e4a937d358f3dd3d9f60755838dbe9d9d14f3e3859d1",
+        "material": "dc2400253",
+        "texture": "5c2a85b3db16f15840c517fb94185f3c43757d9a838ae32d7f59c34b0ad5d7c4"
+      }
+    },
+    "textures": [
+      "5c2a85b3db16f15840c517fb94185f3c43757d9a838ae32d7f59c34b0ad5d7c4"
+    ]
   },
   {
     "entityId": "bay.db0ea683-512b-436a-b02d-aae31b382a69",
@@ -5255,7 +5544,7 @@
     "kind": "object",
     "label": "ASIA SQUARE TOWER 1",
     "regionId": "marina-bay-exterior",
-    "assetHash": "0d9cc894b2b87e931dd7f32f9d9e35c3040f4be21712d71e3199990c0c2109f8",
+    "assetHash": "d839fc022b33c3a1e28333584cb7ae2ff75bb01c6c77402388c84d1c2d8e97b1",
     "bounds": {
       "min": [
         201.137418,
@@ -5675,7 +5964,7 @@
     "kind": "object",
     "label": "滨海湾建筑",
     "regionId": "marina-bay-exterior",
-    "assetHash": "9b5c108cc5158b40faf5a4224b940fbe0a2d718208e9b2946525162b3f201574",
+    "assetHash": "440ba49ffcff74b40f125856c90bbab619bf9078f70f769ebbfc1b3f588d8cff",
     "bounds": {
       "min": [
         348.555003,
@@ -5696,8 +5985,16 @@
       "原始分片": "7/76/8_0.b3dm",
       "数据创建日期": "2025-06-08",
       "官方测量高度（米）": 114.524,
-      "三角形数": 946
-    }
+      "三角形数": 946,
+      "modelOcclusion": {
+        "sourceAsset": "440ba49ffcff74b40f125856c90bbab619bf9078f70f769ebbfc1b3f588d8cff",
+        "material": "dc2400191",
+        "texture": "79588cc2cc503a6471a097a737d9405a8a0306e96010eda567e38d0c97d5d02a"
+      }
+    },
+    "textures": [
+      "79588cc2cc503a6471a097a737d9405a8a0306e96010eda567e38d0c97d5d02a"
+    ]
   },
   {
     "entityId": "bay.4f698c20-5e07-4b2b-ae5b-1ae597d96afb",
@@ -5765,7 +6062,7 @@
     "kind": "object",
     "label": "SINGAPORE LAND TOWER",
     "regionId": "marina-bay-exterior",
-    "assetHash": "be3b10daca5aabdc6fa19b90450d48486b0bd172fe50b5ec6c3103becaa64f7d",
+    "assetHash": "0f678bd50c2e1c48cf8323998dc9fe9826c94e74b38fff2d5f44c79ca3d2e92b",
     "bounds": {
       "min": [
         396.620759,
@@ -5786,7 +6083,12 @@
       "原始分片": "7/77/10_0.b3dm",
       "数据创建日期": "2025-06-08",
       "官方测量高度（米）": 210.011,
-      "三角形数": 1062
+      "三角形数": 1106,
+      "原建筑资源": "be3b10daca5aabdc6fa19b90450d48486b0bd172fe50b5ec6c3103becaa64f7d",
+      "临湾墙面色度": "以浮尔顿酒店临湾石墙为白平衡参照，用 2010、2015 年跨湾照片估算墙面红绿与蓝绿比例的偏差，并以 2023 年两张独立照片核对。在线性光下调整原材质的色度，按原亮度归一。",
+      "幕墙影像署名": "Window textures derived from Singapore Land Tower 20250903 by DvTor8303 (CC0), https://commons.wikimedia.org/wiki/File:Singapore_Land_Tower_20250903.jpg",
+      "临湾窗带": "按 2025 年 9 月街景校准测绘塔楼上的玻璃窗格和两条金属带，在三个高度采集周边建筑与天空的反射。遮挡面复用已观测的同楼窗格，粗糙度和涂层反射为估计值。",
+      "跨湾立面亮度": "按两处临水实拍中立面相对天空的亮度估计曝光，在测绘外墙图集上校准。窗格与遮阳构件的局部明暗以相邻框材为参照。"
     }
   },
   {
@@ -5795,7 +6097,7 @@
     "kind": "object",
     "label": "HSBC BUILDING",
     "regionId": "marina-bay-exterior",
-    "assetHash": "ef6027fa1252b09ac77c89c2d6e9939c75e6d6056d199fa029860cc992009872",
+    "assetHash": "626b080826d5aed2eb337ce33ac3d68489583ee45c3fb40d32560629bc54cb4f",
     "bounds": {
       "min": [
         352.466252,
@@ -5816,7 +6118,21 @@
       "原始分片": "7/77/10_0.b3dm",
       "数据创建日期": "2025-06-08",
       "官方测量高度（米）": 100.423,
-      "三角形数": 2601
+      "三角形数": 6157,
+      "日间外观参考": "依据 2010 年 Singapore Skyline from Esplanade 和 2015 年 Singapore Marina-Bay-Panorama-02 的临湾立面亮度，以浮尔顿酒店向阳石墙作曝光参照。",
+      "原建筑资源": "ef6027fa1252b09ac77c89c2d6e9939c75e6d6056d199fa029860cc992009872",
+      "临湾墙面色度": "以浮尔顿酒店临湾石墙为白平衡参照，用 2010、2015 年跨湾照片估算墙面红绿与蓝绿比例的偏差，并以 2023 年两张独立照片核对。在线性光下调整原材质的色度，按原亮度归一。",
+      "窗格明暗校准": "在测绘立面的纹理坐标内，以相邻窗框、墙面和玻璃的实拍亮度差估计窗格漫反射。按跨湾机位分别校准，遮挡区域沿用测绘影像。",
+      "窗带反射": "按四面原始测绘影像实测约 3.96 米的楼层节距，沿可辨认窗带切分原有立面。在临水窗外三个高度采集金融区与海湾的环境反射；窗带粗糙度为估计值。",
+      "周边天空光": "从当前实景的遮挡几何、漫射天空与一次间接反弹估计窗面的可见天空光，并按不同朝向的跨湾照片校准。"
+    },
+    "material": {
+      "shading": "albedo",
+      "tint": [
+        224,
+        224,
+        224
+      ]
     }
   },
   {
@@ -5825,7 +6141,7 @@
     "kind": "object",
     "label": "TUNG CENTRE",
     "regionId": "marina-bay-exterior",
-    "assetHash": "baaa85069e2d23e01583ee6f994cb20d0f2768cd9e06236162b77f245d764bb4",
+    "assetHash": "9f277a0fe2612e334ec21526e49f0d568728af91f1cdaf4f3df9e4fbc2db4df3",
     "bounds": {
       "min": [
         347.764871,
@@ -5846,7 +6162,8 @@
       "原始分片": "7/77/10_0.b3dm",
       "数据创建日期": "2025-06-08",
       "官方测量高度（米）": 100.332,
-      "三角形数": 3110
+      "三角形数": 3080,
+      "临湾窗面": "依原始测绘纹理划出迎湾直面及相连的弧形窗带。窗框与玻璃保留原图细部，窗外三个高度的环境辐射用于估算日间反射。"
     }
   },
   {
@@ -5855,7 +6172,7 @@
     "kind": "object",
     "label": "STRAITS TRADING BUILDING",
     "regionId": "marina-bay-exterior",
-    "assetHash": "9a28f67a3be208611c419d50750fcff41b67cc449ef651cc1094309b2a96e2d9",
+    "assetHash": "6c8854cbeb2b8961c7f8acf2925eb941f0b6d02eb6b0412d3b78fd3369a32e52",
     "bounds": {
       "min": [
         400.474851,
@@ -5876,8 +6193,17 @@
       "原始分片": "7/77/10_0.b3dm",
       "数据创建日期": "2025-06-08",
       "官方测量高度（米）": 157.07,
-      "三角形数": 3194
-    }
+      "三角形数": 3194,
+      "modelOcclusion": {
+        "sourceAsset": "6c8854cbeb2b8961c7f8acf2925eb941f0b6d02eb6b0412d3b78fd3369a32e52",
+        "material": "dc2400421",
+        "texture": "117bcafcd96d9cb2f16495651fcb5825bb8cd7376f52d7b82705c0be05c3411f"
+      },
+      "跨湾立面亮度": "按两处临水实拍中立面相对天空的亮度估计曝光，在测绘外墙图集上校准。窗格与遮阳构件的局部明暗以相邻框材为参照。"
+    },
+    "textures": [
+      "117bcafcd96d9cb2f16495651fcb5825bb8cd7376f52d7b82705c0be05c3411f"
+    ]
   },
   {
     "entityId": "bay.73240d23-a2b9-4580-a1b5-9ef9a8ddc2c9",
@@ -5915,7 +6241,7 @@
     "kind": "object",
     "label": "MAYBANK TOWER",
     "regionId": "marina-bay-exterior",
-    "assetHash": "038679445b5d8545f1933734e0f89e4231e34d073a583e9a969e3bced455d21e",
+    "assetHash": "ea5a5c875297cf7d7ab79ca5a49462c14f6bf62d1e910e007a8cc82c61aeb590",
     "bounds": {
       "min": [
         420.322041,
@@ -5936,7 +6262,18 @@
       "原始分片": "7/77/10_0.b3dm",
       "数据创建日期": "2025-06-08",
       "官方测量高度（米）": 176.854,
-      "三角形数": 1332
+      "三角形数": 1332,
+      "日间外观参考": "依据 2010 年 Singapore Skyline from Esplanade 和 2015 年 Singapore Marina-Bay-Panorama-02 的临湾立面亮度，以浮尔顿酒店向阳石墙作曝光参照。",
+      "原建筑资源": "038679445b5d8545f1933734e0f89e4231e34d073a583e9a969e3bced455d21e",
+      "临湾墙面色度": "以浮尔顿酒店临湾石墙为白平衡参照，用 2010、2015 年跨湾照片估算墙面红绿与蓝绿比例的偏差，并以 2023 年两张独立照片核对。在线性光下调整原材质的色度，按原亮度归一。"
+    },
+    "material": {
+      "shading": "albedo",
+      "tint": [
+        176,
+        176,
+        176
+      ]
     }
   },
   {
@@ -5966,26 +6303,34 @@
       "原始分片": "7/77/11_0.b3dm",
       "数据创建日期": "2025-06-08",
       "官方测量高度（米）": 14.778,
-      "三角形数": 1584
-    }
+      "三角形数": 1584,
+      "modelOcclusion": {
+        "sourceAsset": "1283d08eb340ba6b38d6cdb785cde1b596b81db0464bb33a727ce5277f9a0572",
+        "material": "dc2400294",
+        "texture": "7e8b9ef31cc2dfd338072d35c03582597d8ceafbc723208f5b33ad1149e1594f"
+      }
+    },
+    "textures": [
+      "7e8b9ef31cc2dfd338072d35c03582597d8ceafbc723208f5b33ad1149e1594f"
+    ]
   },
   {
     "entityId": "bay.7e5ef1c9-f724-4350-b289-142d7b03b701",
     "layer": "ext",
     "kind": "object",
-    "label": "滨海湾建筑",
+    "label": "达尔豪西纪念碑 · Dalhousie Obelisk",
     "regionId": "marina-bay-exterior",
-    "assetHash": "22805157c69c280625c8cb2ee4ace6bc8f5ce3c76920f1afa9a40d4099852d26",
+    "assetHash": "1354e04baaa421031de0de4d12139aa0fac5937f63eb7d36c9f43ba78dbae909",
     "bounds": {
       "min": [
-        541.422178,
+        541.2821656463597,
         -60.055826,
-        617.160803
+        616.8934121463598
       ],
       "max": [
-        551.802639,
-        -42.000062,
-        627.382507
+        552.2366513536402,
+        -42.000826,
+        627.8478978536403
       ]
     },
     "props": {
@@ -5996,7 +6341,13 @@
       "原始分片": "7/77/11_0.b3dm",
       "数据创建日期": "2025-06-08",
       "官方测量高度（米）": 18.055,
-      "三角形数": 424
+      "三角形数": 1498,
+      "原模型哈希": "22805157c69c280625c8cb2ee4ace6bc8f5ce3c76920f1afa9a40d4099852d26",
+      "影像署名": "Geometry reconstructed from OneMap, Map Data © Singapore Land Authority. Photographic textures cropped and rectified from At Singapore 2023 112 by Mike Peel (CC BY-SA 4.0, https://commons.wikimedia.org/wiki/File:At_Singapore_2023_112.jpg) and Daihousie Obelisk 2 by Terence Ong (CC BY 2.5, https://commons.wikimedia.org/wiki/File:Daihousie_Obelisk_2.JPG). Adapted texture atlas and model distributed under CC BY-SA 4.0, https://creativecommons.org/licenses/by-sa/4.0/.",
+      "造型依据": "碑顶与轴向按 OneMap 测量模型。九级石阶、四角石墩、灯柱和灰塑檐口按现场照片估读。两处拍到的墙面纹饰用于四面近似。"
+    },
+    "material": {
+      "shading": "albedo"
     }
   },
   {
@@ -6035,7 +6386,7 @@
     "kind": "object",
     "label": "THE FULLERTON HOTEL",
     "regionId": "marina-bay-exterior",
-    "assetHash": "b12cd8c11fa96bbc345894fa384e5aadca9a208d2e4cbe15fd2832a700c55980",
+    "assetHash": "f1ddb0546620858fb72ebbab5fe7363fe5dbb139e792ceb2874c00f408c4f986",
     "bounds": {
       "min": [
         358.72023,
@@ -6056,8 +6407,19 @@
       "原始分片": "7/77/11_0.b3dm",
       "数据创建日期": "2025-06-08",
       "官方测量高度（米）": 50.69,
-      "三角形数": 11964
-    }
+      "三角形数": 11964,
+      "modelOcclusion": {
+        "sourceAsset": "f1ddb0546620858fb72ebbab5fe7363fe5dbb139e792ceb2874c00f408c4f986",
+        "material": "dc2400281",
+        "texture": "5c29936c7b79d88696f21d9dd2d94e210efaad9dcc2508064692ec2bcb5491fb"
+      },
+      "原建筑资源": "b12cd8c11fa96bbc345894fa384e5aadca9a208d2e4cbe15fd2832a700c55980",
+      "日间墙面校准": "用 2010-01-24 和 2015-02-19 跨湾实拍核对墙面亮度分布。原测绘纹理在线性光下按墙面法线调整中间调，亮度枢轴 0.72，额外指数 1.3。照片用于测量。",
+      "跨湾立面亮度": "按两处临水实拍中立面相对天空的亮度估计曝光，在测绘外墙图集上校准。窗格与遮阳构件的局部明暗以相邻框材为参照。"
+    },
+    "textures": [
+      "5c29936c7b79d88696f21d9dd2d94e210efaad9dcc2508064692ec2bcb5491fb"
+    ]
   },
   {
     "entityId": "bay.bb96b66b-30c0-44d0-8d9e-17507565e182",
@@ -6125,7 +6487,7 @@
     "kind": "object",
     "label": "MARINA BAY FINANCIAL CENTRE",
     "regionId": "marina-bay-exterior",
-    "assetHash": "9f95b86ce2e1dbbf12b0d93ed0778b34e5ca777617f3dc4521d9ef55f4ad2488",
+    "assetHash": "074d2bb68cdc74a23004df0f529bf2501a17a55ab24fd72cacb740d775c3055a",
     "bounds": {
       "min": [
         -115.061183,
@@ -6146,7 +6508,12 @@
       "原始分片": "7/77/7_0.b3dm",
       "数据创建日期": "2025-06-08",
       "官方测量高度（米）": 240.368,
-      "三角形数": 1378
+      "三角形数": 1378,
+      "原建筑资源": "9f95b86ce2e1dbbf12b0d93ed0778b34e5ca777617f3dc4521d9ef55f4ad2488",
+      "玻璃参考": [
+        "https://www.openstreetmap.org/way/116905041/history/12"
+      ],
+      "临湾幕墙受光": "在两处跨湾照片可见的竖向立面上校准窗框相对暗窗的反照率；按各塔自己的三个楼层采集周围环境反射。"
     }
   },
   {
@@ -6305,7 +6672,7 @@
     "kind": "object",
     "label": "滨海湾建筑",
     "regionId": "marina-bay-exterior",
-    "assetHash": "001355853fdca2297779ffa1c2635c454bd0b7973d7ae3b7ae72a941ab5e5a42",
+    "assetHash": "68d7f254fcb807fba93c3ba986f4e98228d7f3e7e1e00521fb36b6d922291bfc",
     "bounds": {
       "min": [
         -102.173598,
@@ -6326,7 +6693,11 @@
       "原始分片": "7/77/7_0.b3dm",
       "数据创建日期": "2025-06-08",
       "官方测量高度（米）": 6.887,
-      "三角形数": 148
+      "三角形数": 143,
+      "原建筑资源": "001355853fdca2297779ffa1c2635c454bd0b7973d7ae3b7ae72a941ab5e5a42",
+      "立面处理": "滨海大道 03391 站旁朝湾立面的航测纹理含前景树影。遮挡区域的窗格依据同一立面露出的相邻窗格估补。",
+      "临窗材质": "依据原测绘立面可见的窗竖梃和横梁恢复朝湾窗格，保留中部标识位置。窗框宽度、胶条截面与玻璃粗糙度为估计值。三个高度的环境采样提供随视角变化的玻璃反射。",
+      "端面窗格": "街角短边依原始航测图的多条横截面定位窗间框；窗框材质和玻璃取值为估计。环境反射在短边外侧三个高度独立采样。"
     }
   },
   {
@@ -6365,7 +6736,7 @@
     "kind": "object",
     "label": "THE SAIL @ MARINA BAY",
     "regionId": "marina-bay-exterior",
-    "assetHash": "f4f3bb3dcd20c3f826295c978aa851b3ff3ab6d31908b8270c5e4d3d90e259d3",
+    "assetHash": "504d929680f7f1eb414fd786541d1ff4ba235a336d7f9425371bb378a8af19cc",
     "bounds": {
       "min": [
         157.142935,
@@ -6386,8 +6757,18 @@
       "原始分片": "7/77/8_0.b3dm",
       "数据创建日期": "2025-06-08",
       "官方测量高度（米）": 241.983,
-      "三角形数": 1728
-    }
+      "三角形数": 1728,
+      "modelOcclusion": {
+        "sourceAsset": "504d929680f7f1eb414fd786541d1ff4ba235a336d7f9425371bb378a8af19cc",
+        "material": "dc2400602",
+        "texture": "9607caad0ba4fcb78d893e3a45557de1896f738c74b44cadf511a6c5847d5e04"
+      },
+      "跨湾立面亮度": "按两处临水实拍中立面相对天空的亮度估计曝光，在测绘外墙图集上校准。窗格与遮阳构件的局部明暗以相邻框材为参照。",
+      "镀膜色度估计": "以天空与邻楼中性色校正两处实拍的色偏，从各立面的投影面积估计不同反射方向的镀膜色度。三层本地环境反射贴图记录估计结果，掠射方向逐渐趋近中性。"
+    },
+    "textures": [
+      "9607caad0ba4fcb78d893e3a45557de1896f738c74b44cadf511a6c5847d5e04"
+    ]
   },
   {
     "entityId": "bay.844e97dc-af67-4133-99ff-530c55714845",
@@ -6395,7 +6776,7 @@
     "kind": "object",
     "label": "MARINA BAY SUITES",
     "regionId": "marina-bay-exterior",
-    "assetHash": "b90c08c5af04a06bf8944064ff9ea4b318408c35b4920c79e6b1ec5803a03391",
+    "assetHash": "0e2807083a2c24df8973eeb47a703fc70995b4ca17e618cd80113beefc84a0c5",
     "bounds": {
       "min": [
         163.955908,
@@ -6485,7 +6866,7 @@
     "kind": "object",
     "label": "ONE MARINA BOULEVARD",
     "regionId": "marina-bay-exterior",
-    "assetHash": "8b4c928f79d858287b4c97221a018a4793bb52107ddbc838839e8675be727f6b",
+    "assetHash": "270f7973e1300d4dfa9b7fbb5eebd8c1197c1d7154897073a48383d17ecb2067",
     "bounds": {
       "min": [
         231.076513,
@@ -6506,7 +6887,9 @@
       "原始分片": "7/77/8_0.b3dm",
       "数据创建日期": "2025-06-08",
       "官方测量高度（米）": 164.295,
-      "三角形数": 3824
+      "三角形数": 3824,
+      "跨湾立面亮度": "按两处临水实拍中立面相对天空的亮度估计曝光，在测绘外墙图集上校准。窗格与遮阳构件的局部明暗以相邻框材为参照。",
+      "镀膜色度估计": "以天空与邻楼中性色校正两处实拍的色偏，从各立面的投影面积估计不同反射方向的镀膜色度。三层本地环境反射贴图记录估计结果，掠射方向逐渐趋近中性。"
     }
   },
   {
@@ -6515,7 +6898,7 @@
     "kind": "object",
     "label": "CUSTOMS HOUSE",
     "regionId": "marina-bay-exterior",
-    "assetHash": "1566e44d9f9c7f8723a9495a5bed9b24604a4910625f872f743bf3c3a9770eb9",
+    "assetHash": "b2cb50177170a9b2a6ebb349a96037b756aab2e9e36c9a8e1ccf182c6359be5f",
     "bounds": {
       "min": [
         147.446344,
@@ -6536,8 +6919,23 @@
       "原始分片": "7/77/8_0.b3dm",
       "数据创建日期": "2025-06-08",
       "官方测量高度（米）": 23.338,
-      "三角形数": 4776
-    }
+      "三角形数": 7552,
+      "临水立面影像署名": "Matti Blume, Marina Bay, Singapore (P1110053).jpg. Rectified and masked facade texture. CC BY-SA 4.0. https://commons.wikimedia.org/wiki/File:Marina_Bay,_Singapore_(P1110053).jpg https://creativecommons.org/licenses/by-sa/4.0/",
+      "临水立面处理": "以上层遮屏、窗带和外挑檐带配准现场照片。底层和被树冠遮住的窗格依可见邻窗估补，玻璃使用三处高度的滨水反射。",
+      "原测绘三角形数": 4776,
+      "临水桩基": "两段岸边沿测绘边线和现场照片重建护舷桩、桩梁、梁下开口与滨水栏杆。桩距、梁底形状、栏杆高度与凹入深度依照片估计。桩面与混凝土纹理沿用临水立面影像署名。",
+      "modelOcclusion": {
+        "sourceAsset": "b2cb50177170a9b2a6ebb349a96037b756aab2e9e36c9a8e1ccf182c6359be5f",
+        "material": "dc2400280",
+        "texture": "ca00605a204aa2915bfa4f7f2afbc2aa3435f8fa3aa4910e61e2838d964147e3"
+      },
+      "岸线天光": "以周边建筑、地面和一次漫反射估计普通外墙的间接日光，按测绘纹理坐标烘焙立面遮蔽。",
+      "临水餐亭": "在 28.45 米测绘屋盖内按现场照片恢复退进玻璃、滨水开廊与外张柱头。柱、窗和退距尺寸依照片估计。玻璃使用原楼三个高度的临湾环境反射。",
+      "临水餐亭影像署名": "LN9267, Customs House, Singapore 09-11-2023.jpg. Cropped and rectified shopfront under CC BY-SA 4.0. https://commons.wikimedia.org/wiki/File:Customs_House,_Singapore_09-11-2023.jpg https://creativecommons.org/licenses/by-sa/4.0/"
+    },
+    "textures": [
+      "ca00605a204aa2915bfa4f7f2afbc2aa3435f8fa3aa4910e61e2838d964147e3"
+    ]
   },
   {
     "entityId": "bay.44eb6d08-ff24-44fa-8af4-8069bc7b1a95",
@@ -6605,7 +7003,7 @@
     "kind": "object",
     "label": "OUE BAYFRONT",
     "regionId": "marina-bay-exterior",
-    "assetHash": "78388dd6872bfe2d8df7dd8711c1aacb2fba57154b5e115637b666ea83f535b5",
+    "assetHash": "566b1d2b142c2e2ec924f4b9351829b5b56793aafbd43ecef1eb4ae609f9d0ec",
     "bounds": {
       "min": [
         228.377465,
@@ -6626,8 +7024,17 @@
       "原始分片": "7/77/9_0.b3dm",
       "数据创建日期": "2025-06-08",
       "官方测量高度（米）": 101.935,
-      "三角形数": 3524
-    }
+      "三角形数": 3524,
+      "modelOcclusion": {
+        "sourceAsset": "566b1d2b142c2e2ec924f4b9351829b5b56793aafbd43ecef1eb4ae609f9d0ec",
+        "material": "dc2400418",
+        "texture": "c4970bfbde71a0fb3ab6426a757f8e189327bf5b76d2c3cbae7cce006947eea7"
+      },
+      "镀膜色度估计": "以天空与邻楼中性色校正两处实拍的色偏，从各立面的投影面积估计不同反射方向的镀膜色度。三层本地环境反射贴图记录估计结果，掠射方向逐渐趋近中性。"
+    },
+    "textures": [
+      "c4970bfbde71a0fb3ab6426a757f8e189327bf5b76d2c3cbae7cce006947eea7"
+    ]
   },
   {
     "entityId": "bay.2f3a8c3d-2a3b-44da-b3b5-0083572ffce5",
@@ -6665,7 +7072,7 @@
     "kind": "object",
     "label": "OCEAN FINANCIAL CENTRE",
     "regionId": "marina-bay-exterior",
-    "assetHash": "0dad0eb5e4156601ab724462a826b3a8832b1e6321c24e5e4ee08974d775092c",
+    "assetHash": "ad68aa9efedcf94b48449677f120dfa4341582673320545ce4ffb4667a6152cb",
     "bounds": {
       "min": [
         334.76153,
@@ -6686,8 +7093,23 @@
       "原始分片": "7/77/9_0.b3dm",
       "数据创建日期": "2025-06-08",
       "官方测量高度（米）": 242.216,
-      "三角形数": 2244
-    }
+      "三角形数": 2244,
+      "原建筑资源": "0dad0eb5e4156601ab724462a826b3a8832b1e6321c24e5e4ee08974d775092c",
+      "玻璃参考": [
+        "https://www.openstreetmap.org/way/46595387/history/17",
+        "https://www.openstreetmap.org/way/1566589608/history/1"
+      ],
+      "modelOcclusion": {
+        "sourceAsset": "ad68aa9efedcf94b48449677f120dfa4341582673320545ce4ffb4667a6152cb",
+        "material": "dc2400186",
+        "texture": "feb5c83f43e2191ad7fea4c0461bbae40d48165f2315de53f8700cefa9eb8bd5"
+      },
+      "窗格明暗校准": "在测绘立面的纹理坐标内，以相邻窗框、墙面和玻璃的实拍亮度差估计窗格漫反射。按跨湾机位分别校准，遮挡区域沿用测绘影像。",
+      "周边天空光": "从当前实景的遮挡几何、漫射天空与一次间接反弹估计窗面的可见天空光，并按不同朝向的跨湾照片校准。"
+    },
+    "textures": [
+      "feb5c83f43e2191ad7fea4c0461bbae40d48165f2315de53f8700cefa9eb8bd5"
+    ]
   },
   {
     "entityId": "bay.07ac6503-7c4d-4f9b-94e6-1bc3c1d1cff9",
@@ -6716,8 +7138,16 @@
       "原始分片": "7/77/9_0.b3dm",
       "数据创建日期": "2025-06-08",
       "官方测量高度（米）": 32.735,
-      "三角形数": 3819
-    }
+      "三角形数": 3819,
+      "modelOcclusion": {
+        "sourceAsset": "6664b40a21cb242f35c6aab475b4b6306692a02af5dce52c4781f2213098282b",
+        "material": "dc2400621",
+        "texture": "2b381a591c6df99c421702cffe4fa97effbf218ab57d3b748f9970b03508cfa4"
+      }
+    },
+    "textures": [
+      "2b381a591c6df99c421702cffe4fa97effbf218ab57d3b748f9970b03508cfa4"
+    ]
   },
   {
     "entityId": "bay.f12c4c1b-81c5-4af9-aedd-c2d0e30033e8",
@@ -6785,7 +7215,7 @@
     "kind": "object",
     "label": "ESPLANADE - THEATRES ON THE BAY",
     "regionId": "marina-bay-exterior",
-    "assetHash": "a854e29e024d0d70c6da691c40ab066183b990566291d0d2e8f44f3d279b50de",
+    "assetHash": "39565ae186b2741eeea34bb3fd8866063ad4d7e2da1fda32283ac1ed6e7fc37a",
     "bounds": {
       "min": [
         290.903001,
@@ -6806,7 +7236,22 @@
       "原始分片": "7/78/12_0.b3dm",
       "数据创建日期": "2025-06-08",
       "官方测量高度（米）": 41.346,
-      "三角形数": 5544
+      "三角形数": 11755,
+      "原建筑资源": "a854e29e024d0d70c6da691c40ab066183b990566291d0d2e8f44f3d279b50de",
+      "穹顶曲面": "按相邻测绘面的边与夹角分出两组穹顶。保留原顶点、轮廓连接边及遮阳片影像。内部边中点的切平面插值位移上限 0.15 米。玻璃壳保留原图的浅表法线，外层铝板单独受光。",
+      "穹顶遮阳片": {
+        "每顶片数": [
+          3334,
+          3195
+        ],
+        "设计资料": "https://www.dpa.com.sg/projects/esplanade-theatres-on-the-bay/",
+        "实拍参考": [
+          "https://commons.wikimedia.org/?curid=74794455",
+          "https://commons.wikimedia.org/?curid=83988992",
+          "https://commons.wikimedia.org/?curid=85563656"
+        ],
+        "说明": "沿两座测绘穹顶的截面布置三角铝板。板件间距与抬高量依照片估读。涂层反射按跨湾照片的亮部和暗部校正。"
+      }
     }
   },
   {
@@ -6866,7 +7311,13 @@
       "原始分片": "7/78/12_0.b3dm",
       "数据创建日期": "2025-06-08",
       "官方测量高度（米）": 21.791,
-      "三角形数": 6244
+      "三角形数": 6244,
+      "modelRoofReflectance": {
+        "sourceAsset": "0c3c210efd2f97bd6b5a8e2abe73efef95ae8f759a42c79e1f89dd82edda502d",
+        "material": "dc2400407",
+        "scale": 0.632
+      },
+      "屋面反射率来源": "Copernicus Sentinel-2 L2A · 48NUG，2026-04-16 正射像元估计，2026-06-13 不同位置复核。"
     }
   },
   {
@@ -6905,7 +7356,7 @@
     "kind": "object",
     "label": "ESPLANADE - THEATRES ON THE BAY",
     "regionId": "marina-bay-exterior",
-    "assetHash": "c5d3a36eb0e083d26db29f112e097b3afd94a0f944707e04b38ab66f2141eb9b",
+    "assetHash": "ae94c3424641851f524e92239f4010fc7596fa744fef83ef5d334d807a918129",
     "bounds": {
       "min": [
         80.611376,
@@ -6926,7 +7377,14 @@
       "原始分片": "7/78/12_0.b3dm",
       "数据创建日期": "2025-06-08",
       "官方测量高度（米）": 18.636,
-      "三角形数": 360
+      "三角形数": 344,
+      "舞台塔外墙": {
+        "原模型": "c5d3a36eb0e083d26db29f112e097b3afd94a0f944707e04b38ab66f2141eb9b",
+        "实拍": "https://www.esplanade.com/visit/venues-and-spaces/venues/singtel-waterfront-theatre",
+        "测绘墙面数": 7,
+        "跨湾参照": "https://commons.wikimedia.org/?curid=152986183",
+        "依据": "从原摄影图集采样涂层、通风口及临水饰面。竖纹间距、涂层色调与粗糙度按日景照估算，临水饰面按跨湾照校正采集阴影。"
+      }
     }
   },
   {
@@ -6995,7 +7453,7 @@
     "kind": "object",
     "label": "TOWER 2 (MARINA BAY SANDS SINGAPORE)",
     "regionId": "marina-bay-exterior",
-    "assetHash": "827fcc819e9171157b0540bd1fa1d054f69ccd42350737f86c614fe1febd92bd",
+    "assetHash": "99b96c5e74ba5505130ab98cedb61b9983ebd813cc737a764d234c21201497d2",
     "bounds": {
       "min": [
         -516.478454,
@@ -7016,7 +7474,15 @@
       "原始分片": "7/79/9_0.b3dm",
       "数据创建日期": "2025-06-08",
       "官方测量高度（米）": 181.013,
-      "三角形数": 1032
+      "三角形数": 516,
+      "原建筑资源": "827fcc819e9171157b0540bd1fa1d054f69ccd42350737f86c614fe1febd92bd",
+      "玻璃参考": "https://commons.wikimedia.org/wiki/File:Marina_Bay_Sands_view_from_Merlion_Park,_Singapore_(Ank_Kumar)_01.jpg",
+      "thinGlassMaterials": [
+        "Sands tower waterfront glazing"
+      ],
+      "立面处理": "临湾窗带使用鱼尾狮公园实拍投影，按窗格明暗估计玻璃与框料的粗糙度。每座塔在对应窗面外的三个高度采样湾区环境，随高度与视角反射。底层被遮挡的部分沿同列可见窗带估补。",
+      "玻璃影像署名": "Marina Bay Sands view from Merlion Park, Singapore (Ank Kumar) 01. Ank Kumar, CC BY-SA 4.0 (https://creativecommons.org/licenses/by-sa/4.0/). Cropped, masked and projected into the bay-facing glazing. https://commons.wikimedia.org/wiki/File:Marina_Bay_Sands_view_from_Merlion_Park,_Singapore_(Ank_Kumar)_01.jpg",
+      "塔端墙面": "按测绘端面与两处桥边实拍估计临湾和内侧墙板的反照率，按三座塔、窗带和空中花园的遮挡计算天光，分开表现涂层和板缝的粗糙度；按日景估计窗玻璃的反射强度。"
     }
   },
   {
@@ -7025,7 +7491,7 @@
     "kind": "object",
     "label": "MARINA BAY SANDS (CASINO)",
     "regionId": "marina-bay-exterior",
-    "assetHash": "2120f0f7b40b26370bad7698cdfc37a3a986a3c19aeb3d33c7aca4d3163d3609",
+    "assetHash": "4c9c68ec12aae367b3c89b53b212f9c6b9c1591aa7ea51afc81057dc92f3bfd7",
     "bounds": {
       "min": [
         -413.68048,
@@ -7047,6 +7513,9 @@
       "数据创建日期": "2025-06-08",
       "官方测量高度（米）": 45.215,
       "三角形数": 4568
+    },
+    "material": {
+      "shading": "baked"
     }
   },
   {
@@ -7325,7 +7794,7 @@
     "kind": "object",
     "label": "MARINA BAY FINANCIAL CENTRE",
     "regionId": "marina-bay-exterior",
-    "assetHash": "06c1ea3d086b507ff04e54cfa903f29685eb0f99ee137c4ee89cf416507f89e3",
+    "assetHash": "547983c3a354c7a816d000ec3007a748b4cd7d8df99074a7e202275ecb7210b6",
     "bounds": {
       "min": [
         -26.917404,
@@ -7346,7 +7815,12 @@
       "原始分片": "8/154/14_0.b3dm",
       "数据创建日期": "2025-06-08",
       "官方测量高度（米）": 238.991,
-      "三角形数": 924
+      "三角形数": 924,
+      "原建筑资源": "06c1ea3d086b507ff04e54cfa903f29685eb0f99ee137c4ee89cf416507f89e3",
+      "玻璃参考": [
+        "https://www.openstreetmap.org/way/116905042/history/14"
+      ],
+      "临湾幕墙受光": "在两处跨湾照片可见的竖向立面上校准窗框相对暗窗的反照率；按各塔自己的三个楼层采集周围环境反射。"
     }
   },
   {
@@ -7355,7 +7829,7 @@
     "kind": "object",
     "label": "ONE RAFFLES QUAY (NORTH TOWER)",
     "regionId": "marina-bay-exterior",
-    "assetHash": "f30b0b8445e6e8e066bd4c5a52faa811b6615b65e6f30c260d5fb10b82e0d25a",
+    "assetHash": "9daf5ba3498cd9b4b5b8298feea2c5824dd7bf87dbc64556a0ec89021bb21591",
     "bounds": {
       "min": [
         243.863294,
@@ -7376,8 +7850,17 @@
       "原始分片": "8/154/16_0.b3dm",
       "数据创建日期": "2025-06-08",
       "官方测量高度（米）": 242.286,
-      "三角形数": 584
-    }
+      "三角形数": 584,
+      "modelOcclusion": {
+        "sourceAsset": "9daf5ba3498cd9b4b5b8298feea2c5824dd7bf87dbc64556a0ec89021bb21591",
+        "material": "dc2400800",
+        "texture": "ecf05c773f2d0b3e291a8c83555be5c74f05b48f03d1dcb43e94584b100a2c6a"
+      },
+      "镀膜色度估计": "以天空与邻楼中性色校正两处实拍的色偏，从各立面的投影面积估计不同反射方向的镀膜色度。三层本地环境反射贴图记录估计结果，掠射方向逐渐趋近中性。"
+    },
+    "textures": [
+      "ecf05c773f2d0b3e291a8c83555be5c74f05b48f03d1dcb43e94584b100a2c6a"
+    ]
   },
   {
     "entityId": "bay.cc194fd8-80d6-401f-9ed8-bab8a00991d4",
@@ -7385,7 +7868,7 @@
     "kind": "object",
     "label": "THE SAIL @ MARINA BAY",
     "regionId": "marina-bay-exterior",
-    "assetHash": "ace72157147276458a32ae49a51f2b99a021857b9d0fd1f2b912488c1c235cdb",
+    "assetHash": "ebce167a9cde32357b4d3ea6d47638406d652e89ac258d08f4d3895b5b140a3e",
     "bounds": {
       "min": [
         150.199567,
@@ -7406,8 +7889,17 @@
       "原始分片": "8/154/16_0.b3dm",
       "数据创建日期": "2025-06-08",
       "官方测量高度（米）": 216.437,
-      "三角形数": 2344
-    }
+      "三角形数": 2344,
+      "modelOcclusion": {
+        "sourceAsset": "ebce167a9cde32357b4d3ea6d47638406d652e89ac258d08f4d3895b5b140a3e",
+        "material": "dc2400603",
+        "texture": "cb8911c84ce11a05c55c45724988f221e4e879baa7bf7956977ca88c504ecdc0"
+      },
+      "岸线天光": "以周边建筑、地面和一次漫反射估计普通外墙的间接日光，按测绘纹理坐标烘焙立面遮蔽。"
+    },
+    "textures": [
+      "cb8911c84ce11a05c55c45724988f221e4e879baa7bf7956977ca88c504ecdc0"
+    ]
   },
   {
     "entityId": "bay.0bcae51e-7b9c-4013-beca-761cbaaa8805",
@@ -7445,7 +7937,7 @@
     "kind": "object",
     "label": "HITACHI TOWER",
     "regionId": "marina-bay-exterior",
-    "assetHash": "f56c642e1e2d24d0f0309c388f54a6b11ee26d2227d0c49c1a58b4f69689ba2c",
+    "assetHash": "fc8d14b09381f74ee2ac03897c138a8a4235caa21772380e4c8fa24ec5e5d2dc",
     "bounds": {
       "min": [
         341.179069,
@@ -7466,7 +7958,17 @@
       "原始分片": "8/154/19_0.b3dm",
       "数据创建日期": "2025-06-08",
       "官方测量高度（米）": 176.732,
-      "三角形数": 1992
+      "三角形数": 1992,
+      "日间外观参考": "依据 2010 年 Singapore Skyline from Esplanade 和 2015 年 Singapore Marina-Bay-Panorama-02 的临湾立面亮度，以浮尔顿酒店向阳石墙作曝光参照。",
+      "原建筑资源": "f56c642e1e2d24d0f0309c388f54a6b11ee26d2227d0c49c1a58b4f69689ba2c",
+      "日间墙面校准": "用 2010-01-24 和 2015-02-19 跨湾实拍核对墙面亮度分布。原测绘纹理在线性光下按墙面法线调整中间调，亮度枢轴 0.72，额外指数 0.4。照片用于测量。",
+      "高层窗带反射": "按测绘贴图区分玻璃及框料的粗糙度，玻璃取本楼三个高度的环境反射。在三处实拍机位按相邻楼面配准曝光后校准窗带的底色。",
+      "窗格明暗校准": "在测绘立面的纹理坐标内，以相邻窗框、墙面和玻璃的实拍亮度差估计窗格漫反射。按跨湾机位分别校准，遮挡区域沿用测绘影像。",
+      "周边天空光": "从当前实景的遮挡几何、漫射天空与一次间接反弹估计窗面的可见天空光，并按不同朝向的跨湾照片校准。",
+      "镀膜色度估计": "以天空与邻楼中性色校正两处实拍的色偏，从各立面的投影面积估计不同反射方向的镀膜色度。三层本地环境反射贴图记录估计结果，掠射方向逐渐趋近中性。"
+    },
+    "material": {
+      "shading": "albedo"
     }
   },
   {
@@ -7475,7 +7977,7 @@
     "kind": "object",
     "label": "THE ARCADE",
     "regionId": "marina-bay-exterior",
-    "assetHash": "04ae1db399db6714377452a5678a1ac82cc004750751366109eab470e5921958",
+    "assetHash": "8fd95c1373f6afadbd8e0d0cd2cc5ce149ee72d6cff55793b47960f1cefed6e0",
     "bounds": {
       "min": [
         335.22899,
@@ -7496,8 +7998,17 @@
       "原始分片": "8/154/19_0.b3dm",
       "数据创建日期": "2025-06-08",
       "官方测量高度（米）": 83.819,
-      "三角形数": 1620
-    }
+      "三角形数": 1620,
+      "modelOcclusion": {
+        "sourceAsset": "8fd95c1373f6afadbd8e0d0cd2cc5ce149ee72d6cff55793b47960f1cefed6e0",
+        "material": "dc2400425",
+        "texture": "683ce7335e77ef2329fcac88f5ef21c7f7e7d9b519ba5120abcd0272cfc4c7a7"
+      },
+      "跨湾立面亮度": "按两处临水实拍中立面相对天空的亮度估计曝光，在测绘外墙图集上校准。窗格与遮阳构件的局部明暗以相邻框材为参照。"
+    },
+    "textures": [
+      "683ce7335e77ef2329fcac88f5ef21c7f7e7d9b519ba5120abcd0272cfc4c7a7"
+    ]
   },
   {
     "entityId": "bay.6dc8e0e1-acf5-41f4-9c59-3b01a23e7d46",
@@ -7535,7 +8046,7 @@
     "kind": "object",
     "label": "MANDARIN ORIENTAL, SINGAPORE",
     "regionId": "marina-bay-exterior",
-    "assetHash": "37772bf78798e97dbd829f1ef013051d766c31b7281f35ffc3620180b7a300f4",
+    "assetHash": "c825022a43572cc4c3e5f672b0b51b345ed0b6920740ee8efa4aea4d7932156d",
     "bounds": {
       "min": [
         -7.091591,
@@ -7556,7 +8067,8 @@
       "原始分片": "8/157/25_0.b3dm",
       "数据创建日期": "2025-06-08",
       "官方测量高度（米）": 83.819,
-      "三角形数": 5478
+      "三角形数": 8400,
+      "临湾日间材质": "对照 2026 年 9 月临水照片，将客房横梁、竖框与退进玻璃延续至邻接的临湾立面。采用邻面的楼层标高及开间近似，反射采自酒店所在地的三个高度。"
     }
   },
   {
@@ -7565,7 +8077,7 @@
     "kind": "object",
     "label": "PARKROYAL COLLECTION MARINA BAY, SINGAPORE",
     "regionId": "marina-bay-exterior",
-    "assetHash": "f664ce4ebb0c6d268b000500c1fdee93d6ce0f2d7a878db11d1290cf993e50d8",
+    "assetHash": "f0a878311d475172d4bf32fd7f5a00355b9e70af36f54fd4081254fb802d7084",
     "bounds": {
       "min": [
         209.569156,
@@ -7586,7 +8098,11 @@
       "原始分片": "8/157/25_0.b3dm",
       "数据创建日期": "2025-06-08",
       "官方测量高度（米）": 83.454,
-      "三角形数": 1364
+      "三角形数": 15068,
+      "原建筑资源": "f664ce4ebb0c6d268b000500c1fdee93d6ce0f2d7a878db11d1290cf993e50d8",
+      "几何处理": "两翼沿 OneMap 测绘弧面重建阳台，每翼 16 层。栏板、退进玻璃及竖向分隔按照片估算，阳台退深约 1.75 米。",
+      "立面参考": "https://commons.wikimedia.org/wiki/File:Singapore_Marina-Mandarin-Singapore-Hotel-03.jpg",
+      "临湾日间材质": "沿阳台前缘调整混凝土的反照率。凹入的客房窗面按高度插值街区、邻楼与天空的环境反射。"
     }
   },
   {
@@ -7595,7 +8111,7 @@
     "kind": "object",
     "label": "THE RITZ-CARLTON MILLENIA SINGAPORE",
     "regionId": "marina-bay-exterior",
-    "assetHash": "38ce4cbd7a086641de0014c1c22054e470b6d8489f786c3c36e4ffcae637f8cd",
+    "assetHash": "7b0fa30b40d80c93c9c27562d0b049916e5ee3ae4a4ae1c386cb0d896c9a25ba",
     "bounds": {
       "min": [
         -152.705061,
@@ -7616,7 +8132,9 @@
       "原始分片": "8/158/24_0.b3dm",
       "数据创建日期": "2025-06-08",
       "官方测量高度（米）": 139.176,
-      "三角形数": 2748
+      "三角形数": 2748,
+      "材质校准来源": "38ce4cbd7a086641de0014c1c22054e470b6d8489f786c3c36e4ffcae637f8cd",
+      "日间材质": "按官方同楼不同朝向的亮墙校正临湾及侧面窗间墙反照率，窗间墙与窗玻璃的粗糙度随原始纹理变化。"
     }
   },
   {
@@ -7707,6 +8225,173 @@
       "数据创建日期": "2025-06-08",
       "官方测量高度（米）": 7.994,
       "三角形数": 88
+    }
+  },
+  {
+    "entityId": "bay.3b2c3f12-5d43-4274-ace0-a4a32608288d",
+    "layer": "ext",
+    "kind": "object",
+    "label": "ONE GEORGE STREET",
+    "regionId": "marina-bay-exterior",
+    "assetHash": "7d5986275fb7493922b562096f5fb2778aa573749ddff043e672c979d6eb013a",
+    "material": {
+      "shading": "albedo"
+    },
+    "bounds": {
+      "min": [
+        884.9772748385071,
+        -60.076888787222295,
+        197.976746503809
+      ],
+      "max": [
+        947.914153150822,
+        83.87530840585141,
+        281.32327586451646
+      ]
+    },
+    "props": {
+      "background": true,
+      "数据来源": "OneMap 3D · Singapore Land Authority",
+      "版权": "Map Data © SLA",
+      "官方建筑编号": "SLA_BLDG2_3b2c3f12-5d43-4274-ace0-a4a32608288d",
+      "来源地址": "https://github.com/cheeaun/om3d/blob/ac451b84/optimized-tiles/7/73/10_5.b3dm",
+      "幕墙影像署名": "Facade texture adapted from Boat Quay and One George Street (13735227334) by Nicolas Lannuzel, CC BY-SA 2.0, https://commons.wikimedia.org/wiki/File:Boat_Quay_and_One_George_Street_(13735227334).jpg ; https://creativecommons.org/licenses/by-sa/2.0/",
+      "处理说明": "OneMap 三维测绘外形，按驳船码头实拍提取窗格。遮挡面使用同楼纹理，幕墙粗糙度和天光反射为估计值。",
+      "三角形数": 1354,
+      "镀膜色度估计": "以天空与邻楼中性色校正两处实拍的色偏，从各立面的投影面积估计不同反射方向的镀膜色度。三层本地环境反射贴图记录估计结果，掠射方向逐渐趋近中性。",
+      "临湾立面光度": "在三张日间跨湾照片中用邻楼校准曝光，分别估计两侧窗带、顶层遮阳片的亮度与色调。窗面与金属百叶依原照片明暗分配粗糙度。"
+    }
+  },
+  {
+    "entityId": "bay.98a165d8-1d2e-4025-a98b-7cd6deacc9e5",
+    "layer": "ext",
+    "kind": "object",
+    "label": "ONE UPPER PICKERING",
+    "regionId": "marina-bay-exterior",
+    "assetHash": "eb59f8c869b6039c45b21c9293a3094db1c3d8c6dd534dff11628029344c1a3d",
+    "material": {
+      "shading": "albedo"
+    },
+    "bounds": {
+      "min": [
+        1121.2292462328787,
+        -60.12032268776913,
+        148.14779088572982
+      ],
+      "max": [
+        1182.176635135051,
+        30.353123863020215,
+        185.85521420932457
+      ]
+    },
+    "props": {
+      "background": true,
+      "数据来源": "OneMap 3D · Singapore Land Authority",
+      "版权": "Map Data © SLA",
+      "官方建筑编号": "SLA_BLDG2_98a165d8-1d2e-4025-a98b-7cd6deacc9e5",
+      "来源地址": "https://github.com/cheeaun/om3d/blob/ac451b84/optimized-tiles/7/71/11_5.b3dm",
+      "幕墙影像署名": "Facade texture adapted from Boat Quay and One George Street (13735227334) by Nicolas Lannuzel, CC BY-SA 2.0, https://commons.wikimedia.org/wiki/File:Boat_Quay_and_One_George_Street_(13735227334).jpg ; https://creativecommons.org/licenses/by-sa/2.0/",
+      "处理说明": "OneMap 三维测绘外形，按驳船码头实拍提取窗格。遮挡面使用同楼纹理，幕墙粗糙度和天光反射为估计值。",
+      "三角形数": 5124
+    }
+  },
+  {
+    "entityId": "bay.729ab0b3-79a3-4d1b-bf5f-736f299bb54c",
+    "layer": "ext",
+    "kind": "object",
+    "label": "PARKROYAL ON PICKERING",
+    "regionId": "marina-bay-exterior",
+    "assetHash": "9977d0870f0f38a3170aa4884087b04399883279d3be2d294dd39e81588154aa",
+    "material": {
+      "shading": "albedo"
+    },
+    "bounds": {
+      "min": [
+        978.6252235619753,
+        -60.10176128257724,
+        138.8295359552225
+      ],
+      "max": [
+        1122.9130498182228,
+        30.41775597332676,
+        181.28792813203864
+      ]
+    },
+    "props": {
+      "background": true,
+      "数据来源": "OneMap 3D · Singapore Land Authority",
+      "版权": "Map Data © SLA",
+      "官方建筑编号": "SLA_BLDG2_729ab0b3-79a3-4d1b-bf5f-736f299bb54c",
+      "来源地址": "https://github.com/cheeaun/om3d/blob/ac451b84/optimized-tiles/7/72/10_5.b3dm",
+      "幕墙影像署名": "Facade and planted terrace textures adapted from Singapore (26116826522) by Visions of Domino, CC BY 2.0, https://commons.wikimedia.org/wiki/File:Singapore_(26116826522).jpg, https://creativecommons.org/licenses/by/2.0/",
+      "处理说明": "OneMap 三维测绘外形，按芳林公园实拍配准三座客房翼楼、层叠露台与实际种植区域。遮挡面使用同楼纹理，幕墙粗糙度和天光反射为估计值。",
+      "三角形数": 23690
+    }
+  },
+  {
+    "entityId": "bay.0d72385e-b91b-46ec-b5c3-9c815e4c5364",
+    "layer": "ext",
+    "kind": "object",
+    "label": "OCBC CENTRE",
+    "regionId": "marina-bay-exterior",
+    "assetHash": "c9a435ad0aaf9f74e3f03450ff398caeb551a8a454f5544b123ac029eb7a0b15",
+    "material": {
+      "shading": "albedo"
+    },
+    "bounds": {
+      "min": [
+        709.7972755883067,
+        -60.05519466694246,
+        247.49906609723539
+      ],
+      "max": [
+        769.4312457007902,
+        137.27424458038294,
+        279.5839089076999
+      ]
+    },
+    "props": {
+      "background": true,
+      "数据来源": "OneMap 3D · Singapore Land Authority",
+      "版权": "Map Data © SLA",
+      "官方建筑编号": "SLA_BLDG2_0d72385e-b91b-46ec-b5c3-9c815e4c5364",
+      "来源地址": "https://github.com/cheeaun/om3d/blob/ac451b84/optimized-tiles/6/37/5_5.b3dm",
+      "幕墙影像署名": "Terence Ong, OCBC Centre, Pickering Operations Complex and One George Street.JPG, CC BY 2.5. Perspective-corrected and adjusted window and concrete textures. https://commons.wikimedia.org/wiki/File:OCBC_Centre,_Pickering_Operations_Complex_and_One_George_Street.JPG https://creativecommons.org/licenses/by/2.5/",
+      "处理说明": "依测绘图元界定窗带和墙，配准河岸实拍的窗格与混凝土纹理。背向照片的墙面按同类材料估计。",
+      "三角形数": 582
+    }
+  },
+  {
+    "entityId": "bay.f6a8e92e-c80d-4149-a4cc-7e9ef813beed",
+    "layer": "ext",
+    "kind": "object",
+    "label": "PICKERING OPERATIONS COMPLEX",
+    "regionId": "marina-bay-exterior",
+    "assetHash": "de272a8a79debbacd3678d31b161e35fa639419d3fc5ba587f9e14753ee82d18",
+    "material": {
+      "shading": "albedo"
+    },
+    "bounds": {
+      "min": [
+        826.228622030888,
+        -60.06417721186801,
+        191.55793475796736
+      ],
+      "max": [
+        868.943543545665,
+        135.4382264848209,
+        217.3309033042166
+      ]
+    },
+    "props": {
+      "background": true,
+      "数据来源": "OneMap 3D · Singapore Land Authority",
+      "版权": "Map Data © SLA",
+      "官方建筑编号": "SLA_BLDG2_f6a8e92e-c80d-4149-a4cc-7e9ef813beed",
+      "来源地址": "https://github.com/cheeaun/om3d/blob/ac451b84/optimized-tiles/6/37/5_5.b3dm",
+      "幕墙影像署名": "Terence Ong, OCBC Centre, Pickering Operations Complex and One George Street.JPG, CC BY 2.5. Perspective-corrected and adjusted window and concrete textures. https://commons.wikimedia.org/wiki/File:OCBC_Centre,_Pickering_Operations_Complex_and_One_George_Street.JPG https://creativecommons.org/licenses/by/2.5/",
+      "处理说明": "依测绘图元界定窗带和墙，配准河岸实拍的窗格与混凝土纹理。背向照片的墙面按同类材料估计。",
+      "三角形数": 668
     }
   }
 ]

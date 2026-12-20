@@ -26,7 +26,7 @@ use axum::{
     Json, Router,
 };
 use base64::{engine::general_purpose::URL_SAFE_NO_PAD, Engine as _};
-use metaverse_core::ids::is_space_id;
+use metaverse_core::ids::{is_object_id, is_space_id};
 use metaverse_core::model::{
     ActorKind, Owner, OwnerKind, Rotation, ShareTokenRecord, Universe, UniverseHead, UniverseLink,
     UniverseMember, UniverseRevision, UniverseState, Visibility,
@@ -42,7 +42,7 @@ use super::ingest_common::{
     conflict_with, if_match_seq, invalid_with, no_store, path_actor, set_header,
 };
 use super::views::OwnerView;
-use super::ApiJson;
+use super::{ApiJson, StyleJson, StyleRequest};
 use crate::auth::{Caller, MembershipBasis, MembershipChange, Purpose, UniverseGrant};
 use crate::error::{ApiError, ProblemDocument};
 use crate::repo::{RepoError, UniverseFieldsUpdate, UniverseWrite};
@@ -83,9 +83,9 @@ pub struct CreateUniverseRequest {
     /// 主人：默认是调用者本人；组织组合要求调用者是组织本身或组织 admin。
     #[serde(default)]
     pub owner: Option<OwnerInput>,
-    /// 默认 `unlisted`（凭分享令牌）。
+    /// 省略时为 `unlisted`，访客需持分享令牌。选 `public` 允许匿名查看。
     #[serde(default)]
-    #[schema(value_type = Option<String>, example = "unlisted")]
+    #[schema(value_type = String, default = Visibility::default, example = "unlisted")]
     pub visibility: Visibility,
 }
 
@@ -97,6 +97,14 @@ pub struct MemberPlacement {
     pub offset: [i64; 3],
     #[schema(value_type = u16, example = 90)]
     pub rotation: Rotation,
+    /// 成员样式：省略 `styleId` 保留原值，`null` 或空字符串清除绑定。
+    #[serde(
+        default,
+        deserialize_with = "super::deserialize_optional_nullable_string",
+        skip_serializing_if = "Option::is_none"
+    )]
+    #[schema(value_type = Option<String>)]
+    pub style_id: Option<Option<String>>,
 }
 
 #[derive(Debug, Default, Deserialize, ToSchema)]
@@ -114,6 +122,12 @@ pub struct UpdateUniverseRequest {
     #[serde(default)]
     #[schema(value_type = Option<String>)]
     pub visibility: Option<Visibility>,
+    /// 组合主题：省略 `themeId` 保留原值，`null` 或空字符串清除绑定。
+    #[serde(
+        default,
+        deserialize_with = "super::deserialize_optional_nullable_string"
+    )]
+    pub theme_id: Option<Option<String>>,
     /// 全部成员的新摆放（成员集合必须和现在完全一样；加入、退出走成员接口）。
     #[serde(default)]
     pub members: Option<Vec<MemberPlacement>>,
@@ -139,10 +153,42 @@ pub struct JoinUniverseRequest {
     pub offset: [i64; 3],
     #[schema(value_type = u16, example = 0)]
     pub rotation: Rotation,
+    /// 加入时可绑定样式；省略 `styleId`、`null` 或空字符串表示不绑定。
+    #[serde(default, skip_serializing_if = "Option::is_none")]
+    pub style_id: Option<String>,
     #[serde(default)]
     pub base_seq: Option<u64>,
     #[serde(default)]
     pub message: Option<String>,
+}
+
+impl StyleRequest for UpdateUniverseRequest {
+    fn validate_style_fields(fields: &super::StyleInputFields) -> Result<(), ApiError> {
+        super::validate_style_id(fields.get("themeId").map(Box::as_ref), "themeId")?;
+        if let Some(raw) = fields.get("members") {
+            if let Ok(members) =
+                serde_json::from_str::<Vec<Box<serde_json::value::RawValue>>>(raw.get())
+            {
+                for member in members {
+                    if let Ok(fields) =
+                        serde_json::from_str::<super::StyleInputFields>(member.get())
+                    {
+                        super::validate_style_id(
+                            fields.get("styleId").map(Box::as_ref),
+                            "styleId",
+                        )?;
+                    }
+                }
+            }
+        }
+        Ok(())
+    }
+}
+
+impl StyleRequest for JoinUniverseRequest {
+    fn validate_style_fields(fields: &super::StyleInputFields) -> Result<(), ApiError> {
+        super::validate_style_id(fields.get("styleId").map(Box::as_ref), "styleId")
+    }
 }
 
 #[derive(Debug, Default, Deserialize, ToSchema)]
@@ -182,6 +228,8 @@ pub struct UniverseView {
     pub members: Vec<UniverseMember>,
     #[schema(value_type = Vec<Object>)]
     pub links: Vec<UniverseLink>,
+    #[serde(skip_serializing_if = "Option::is_none")]
+    pub theme_id: Option<String>,
     pub invitations: Vec<String>,
     /// 分享令牌（只有编号和时间，原文只在创建或轮换时返回一次）。只有组合主人能看到。
     #[serde(skip_serializing_if = "Option::is_none")]
@@ -215,6 +263,7 @@ impl UniverseView {
             at: universe.head.at,
             members: universe.members,
             links: universe.links,
+            theme_id: universe.theme_id,
             invitations: universe.invitations,
             created_at: universe.created_at,
         }
@@ -389,6 +438,7 @@ pub async fn create_universe(
         head: UniverseHead { seq: 0, at: now },
         members: Vec::new(),
         links: Vec::new(),
+        theme_id: None,
         created_at: now,
         owner_evidence: grant.evidence().cloned(),
         invitations: Vec::new(),
@@ -457,13 +507,29 @@ pub async fn get_universe(
 async fn member_facts(
     state: &AppState,
     grant: &UniverseGrant,
+    caller: &Caller,
 ) -> Result<Vec<(String, Visibility, BTreeSet<String>)>, ApiError> {
     let now = crate::now()?;
     let (_, grants) = state
         .authorizer
         .universe_member_grants_at(grant, now)
         .await?;
-    let mut facts = Vec::with_capacity(grants.len());
+    let mut facts = Vec::with_capacity(grants.len() + 1);
+    // 父空间自身的公开锚点也可以连接到子空间。
+    let root = state
+        .authorizer
+        .space(caller, grant.universe_id(), Purpose::Read)
+        .await?;
+    let space = state
+        .repo
+        .space(&root)
+        .await?
+        .ok_or_else(ApiError::not_found)?;
+    facts.push((
+        root.space_id().to_owned(),
+        space.visibility,
+        super::event_query::public_anchor_ids(state, &root).await?,
+    ));
     // 已经删除（或同编号重建）的成员没有凭据，也没有可以连接的锚点。
     for member in grants.into_iter().flatten() {
         let Some(space) = state.repo.space(&member).await? else {
@@ -500,7 +566,7 @@ pub async fn update_universe(
     caller: Caller,
     Path(universe_id): Path<String>,
     headers: HeaderMap,
-    ApiJson(request): ApiJson<UpdateUniverseRequest>,
+    StyleJson(request): StyleJson<UpdateUniverseRequest>,
 ) -> Result<Response, ApiError> {
     let grant = state
         .authorizer
@@ -527,13 +593,16 @@ pub async fn update_universe(
         .collect();
     let needs_facts = request.links.is_some() || request.visibility == Some(Visibility::Public);
     let facts = if needs_facts {
-        member_facts(&state, &grant).await?
+        member_facts(&state, &grant, &caller).await?
     } else {
         Vec::new()
     };
     if let Some(visibility) = request.visibility {
         if visibility == Visibility::Public {
-            if let Some((space, _, _)) = facts.iter().find(|(_, v, _)| *v != Visibility::Public) {
+            if let Some((space, _, _)) = facts
+                .iter()
+                .find(|(id, v, _)| id != &universe_id && *v != Visibility::Public)
+            {
                 return Err(conflict_with(
                     "visibility_conflict",
                     format!("成员 {space} 是凭链接查看的空间，组合不能设为公开"),
@@ -554,6 +623,11 @@ pub async fn update_universe(
         }
         for placement in placements {
             check_offset(&placement.offset)?;
+            if let Some(Some(style_id)) = &placement.style_id {
+                if !is_object_id(style_id) {
+                    return Err(ApiError::invalid("成员样式编号不合法"));
+                }
+            }
         }
         members = placements
             .iter()
@@ -561,6 +635,14 @@ pub async fn update_universe(
                 space_id: placement.space_id.clone(),
                 offset: placement.offset,
                 rotation: placement.rotation,
+                style_id: match &placement.style_id {
+                    Some(style_id) => style_id.clone(),
+                    None => universe
+                        .members
+                        .iter()
+                        .find(|member| member.space_id == placement.space_id)
+                        .and_then(|member| member.style_id.clone()),
+                },
             })
             .collect();
         state_changed |= members != universe.members;
@@ -580,7 +662,7 @@ pub async fn update_universe(
                     return Err(invalid_with(
                         "link_anchor_not_public",
                         format!(
-                            "连接两端必须是成员空间的公开锚点：{}/{}",
+                            "连接两端必须是本空间或子空间的公开锚点：{}/{}",
                             end.space_id, end.anchor_id
                         ),
                     ));
@@ -630,6 +712,16 @@ pub async fn update_universe(
         }
         fields.share_tokens = Some(tokens);
     }
+    if let Some(Some(theme_id)) = &request.theme_id {
+        if !is_object_id(theme_id) {
+            return Err(ApiError::invalid("组合主题编号不合法"));
+        }
+    }
+    let theme_id = request
+        .theme_id
+        .clone()
+        .unwrap_or_else(|| universe.theme_id.clone());
+    state_changed |= request.theme_id.is_some() && theme_id != universe.theme_id;
     let revision = state_changed.then(|| {
         revision(
             &universe,
@@ -638,6 +730,7 @@ pub async fn update_universe(
             UniverseState {
                 members: members.clone(),
                 links: links.clone(),
+                theme_id: theme_id.clone(),
             },
             now,
         )
@@ -694,7 +787,7 @@ pub async fn join_universe(
     caller: Caller,
     Path((universe_id, space_id)): Path<(String, String)>,
     headers: HeaderMap,
-    ApiJson(request): ApiJson<JoinUniverseRequest>,
+    StyleJson(request): StyleJson<JoinUniverseRequest>,
 ) -> Result<Response, ApiError> {
     let membership = state
         .authorizer
@@ -725,6 +818,12 @@ pub async fn join_universe(
     }
     base_seq(request.base_seq, &headers, universe.head.seq)?;
     check_offset(&request.offset)?;
+    let style_id = request.style_id.filter(|id| !id.is_empty());
+    if let Some(style_id) = &style_id {
+        if !is_object_id(style_id) {
+            return Err(ApiError::invalid("成员样式编号不合法"));
+        }
+    }
     let message = request
         .message
         .clone()
@@ -748,6 +847,7 @@ pub async fn join_universe(
         space_id: space_id.clone(),
         offset: request.offset,
         rotation: request.rotation,
+        style_id,
     });
     let invitations: Vec<String> = universe
         .invitations
@@ -762,6 +862,7 @@ pub async fn join_universe(
         UniverseState {
             members,
             links: universe.links.clone(),
+            theme_id: universe.theme_id.clone(),
         },
         now,
     );
@@ -852,7 +953,11 @@ pub async fn leave_universe(
         &universe,
         &caller,
         message,
-        UniverseState { members, links },
+        UniverseState {
+            members,
+            links,
+            theme_id: universe.theme_id.clone(),
+        },
         now,
     );
     match state

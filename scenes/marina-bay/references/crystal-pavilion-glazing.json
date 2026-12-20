@@ -1,0 +1,12 @@
+{
+  "entityId": "bay.8b1d1be8-7c67-4125-aba7-93462f56de17",
+  "source": "7df013f3deca8088c849fd5f64bb7b1845141fccac140902e4bbcc40a6c76a6c",
+  "sourceMaterial": "ms2400109",
+  "material": "North Crystal Pavilion waterfront glazing",
+  "roughness": 0.26,
+  "metalness": 0.14,
+  "shadowStops": 1.5,
+  "shadowDesaturation": 0.37,
+  "highlightPivot": 0.54,
+  "output": "6382a0061390cabc6d813c6ed02676d599b2a551580995e20122e130039609ec"
+}

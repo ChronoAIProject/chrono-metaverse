@@ -1,0 +1,28 @@
+{
+  "entityId": "bay.marina-barrage-roof",
+  "label": "滨海堤坝 · 环形草坡与庭院",
+  "kind": "structure",
+  "layer": "ext",
+  "regionId": "marina-bay-exterior",
+  "bounds": {
+    "min": [
+      -1803.4910888671875,
+      -60.51251983642578,
+      495.9991149902344
+    ],
+    "max": [
+      -1500.9434814453125,
+      -37.832942962646484,
+      720.4537353515625
+    ]
+  },
+  "assetHash": "54a00a77a32e47126286e1a6474742bbc4b32fe797a84764c9268b5367581147",
+  "material": {
+    "shading": "albedo"
+  },
+  "props": {
+    "background": true,
+    "attribution": "Map Data © Singapore Land Authority, OneMap 3D and OrthoJPG. Entrance footprints © OpenStreetMap contributors, via OpenMapTiles / OpenFreeMap.",
+    "survey": "Measured main building with registered aerial roof finish. Four entrance structures use map heights. Concrete finish and daylight reflectance are estimates."
+  }
+}

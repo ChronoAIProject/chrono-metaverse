@@ -1,0 +1,44 @@
+{
+  "attribution": "© OpenStreetMap contributors, ODbL 1.0.",
+  "alignmentUrl": "https://www.openstreetmap.org/way/245015483",
+  "appearanceUrls": [
+    "https://commons.wikimedia.org/?curid=196603532",
+    "https://commons.wikimedia.org/?curid=5198935",
+    "https://commons.wikimedia.org/?curid=185063597"
+  ],
+  "reference": {
+    "heading": 18.454586711764804,
+    "latitude": 1.280170677425135,
+    "longitude": 103.85419949862056,
+    "origin": [
+      12.698957563907662,
+      -60.257,
+      -12.785997359593134
+    ]
+  },
+  "lonLat": [
+    [
+      103.8714275,
+      1.2805516
+    ],
+    [
+      103.8725359,
+      1.281371
+    ],
+    [
+      103.8736192,
+      1.2821744
+    ],
+    [
+      103.8736523,
+      1.2821993
+    ],
+    [
+      103.8737022,
+      1.2822366
+    ]
+  ],
+  "widthM": 5,
+  "waterY": -60.25,
+  "method": "The shared path follows its mapped alignment and estimated width. Heights, side colours and landing transitions approximate the distant silhouette in public photographs. Mapped pier buildings remain visible."
+}

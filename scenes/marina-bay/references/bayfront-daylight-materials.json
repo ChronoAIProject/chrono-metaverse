@@ -1,0 +1,39 @@
+{
+  "method": "Per-material base color scaled in linear light. Exposure compared to both sky and nearby walls in registered photographs. Geometry, embedded images, alpha, roughness and reflection probes are preserved.",
+  "referencePhotos": [
+    "50301373",
+    "90050160",
+    "148217395",
+    "32263050",
+    "137548517",
+    "157871412",
+    "8324827",
+    "156945350"
+  ],
+  "buildings": [
+    {
+      "entityId": "bay.31dddc10-b1b7-4616-a1e2-76412638844e",
+      "label": "MARINA BAY SANDS (ARTSCIENCE MUSEUM)",
+      "source": "225a6fd266bb183c389e5f584f38a360c42f038d27d7f6ef74fb734a9d8e83da",
+      "output": "bb85bf1f8471a2a19f469e39893f6eec5f076abbd66604d7bcb9d4737e843c44",
+      "material": "ArtScience Museum fibre-reinforced cladding",
+      "baseColorChangeEV": -0.3333333333333333
+    },
+    {
+      "entityId": "bay.b407a4f0-0247-4fd3-bbef-1f94f29ccef8",
+      "label": "HITACHI TOWER",
+      "source": "12ff467a42892257f8dfb0ce74d2822535b130734e5d5d5a7e43d4c58e8f932f",
+      "output": "183db0a0c5725fc04a1de4c2c5cdf276db8e3e5f54df4400eb695cc186dcb544",
+      "material": "HITACHI TOWER glazing and frames",
+      "baseColorChangeEV": -0.3333333333333333
+    },
+    {
+      "entityId": "bay.647494f3-6637-490c-9a05-88bf0478efb3",
+      "label": "THE ARCADE",
+      "source": "369be6d1237976f642c3c2917380bc6bc600150cf4a5ab10f616caf25f2ceeb0",
+      "output": "6a5e43c2cedbc06696f342a4d9ffaf9a17318c8e56e3e4c4192aaf52992c0273",
+      "material": "dc2400425",
+      "baseColorChangeEV": -0.3333333333333333
+    }
+  ]
+}

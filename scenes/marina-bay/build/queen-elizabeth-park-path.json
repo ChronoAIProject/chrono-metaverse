@@ -1,0 +1,41 @@
+{
+  "assetHash": "9367259bf63ddacbd5f6c12f6e983a962842090fef9945654863caa17018bf13",
+  "bounds": {
+    "min": [
+      348.55951049235114,
+      -60.362164841601576,
+      1063.5496898643578
+    ],
+    "max": [
+      397.63978534996255,
+      -60.33982956478525,
+      1182.5885185451311
+    ]
+  },
+  "entityId": "bay.queen-elizabeth-park-path",
+  "kind": "structure",
+  "label": "伊丽莎白女皇道 · 林下步道与岔口",
+  "layer": "ext",
+  "material": {
+    "shading": "albedo"
+  },
+  "props": {
+    "background": true,
+    "pavingCourseAtlas": {
+      "Queen Elizabeth Walk park paving": {
+        "bond": "stack",
+        "grid": [
+          5,
+          5
+        ],
+        "originU": 0.0955
+      }
+    },
+    "surfaceRole": "landscape",
+    "地图来源": "Map Data © Singapore Land Authority / OneMap, OrthoJPG z20. © OpenStreetMap contributors, ODbL 1.0.",
+    "材质来源": "Poly Haven · Granite Tile 04 · CC0 · https://polyhaven.com/a/granite_tile_04",
+    "路线": "https://www.openstreetmap.org/way/256153683/history/8",
+    "铺装": "路缘参考邻接草坪、广场与正射影像，树下边界按图估读。地面按浏览器地图采样拟合。"
+  },
+  "regionId": "marina-bay-exterior"
+}

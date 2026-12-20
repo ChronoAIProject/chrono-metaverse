@@ -3,7 +3,7 @@
 
 use metaverse_core::grid::GridBox;
 use metaverse_core::model::{
-    Actor, Author, ChunkChange, IdChange, Layer, Plot, Region, RegionKind,
+    Actor, Author, ChunkChange, IdChange, Layer, Plot, Region, RegionKind, SpaceStyleSpec,
 };
 use metaverse_core::Timestamp;
 use serde::Serialize;
@@ -127,7 +127,14 @@ pub struct SnapshotView {
     pub anchors: Vec<Value>,
     pub regions: Vec<RegionView>,
     pub plots: Vec<PlotView>,
+    #[serde(default, skip_serializing_if = "Vec::is_empty")]
+    pub styles: Vec<SpaceStyleSpec>,
+    #[serde(skip_serializing_if = "Option::is_none")]
+    pub default_style_id: Option<String>,
     pub scan: Option<ScanView>,
+    /// 子空间、摆放与连接在这个版本的完整状态。
+    #[schema(value_type = Object)]
+    pub composition: metaverse_core::model::UniverseState,
 }
 
 /// 公开接口的操作人：只给类别。

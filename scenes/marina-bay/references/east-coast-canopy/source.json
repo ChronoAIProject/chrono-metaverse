@@ -1,0 +1,99 @@
+{
+  "inventory": "Singapore NParks public tree census, distributed by sgtreesdata",
+  "source": "https://github.com/cheeaun/sgtreesdata/tree/c97d9454adfddfc984f6fa0693c57739b002e79e",
+  "inputDigests": {
+    "trees.csv": "5dd28a89bbbf1bcb71c9070f071a95841172dba9e17facfeb057fba35ba74413",
+    "r117-species.json": "34b9d820f666c6785756b7fb10b3d6f61f3a7b9e590a05a2fc7dcadcb4c43070"
+  },
+  "selection": "Published broadleaf stems 5–45 m high along the Marina East–East Coast Park corridor. Public tree IDs already drawn by the inland and street layers and positions in the authored reservoir stands were excluded. Genus and height select the crown silhouette and width.",
+  "observerWgs84": [
+    103.8563,
+    1.2853,
+    110
+  ],
+  "longitudeBandDegrees": 0.0135,
+  "air": "Median daylight transmission and linear horizon radiance per longitude band, sampled from the Marina Bay sky and marine-path LUT, v197.",
+  "sectors": [
+    {
+      "sector": 0,
+      "count": 93,
+      "transmission": 0.88064,
+      "horizonLinear": [
+        0.43306,
+        0.45754,
+        0.47469
+      ]
+    },
+    {
+      "sector": 1,
+      "count": 993,
+      "transmission": 0.81599,
+      "horizonLinear": [
+        0.43636,
+        0.46246,
+        0.48049
+      ]
+    },
+    {
+      "sector": 2,
+      "count": 3042,
+      "transmission": 0.76785,
+      "horizonLinear": [
+        0.43636,
+        0.46209,
+        0.47972
+      ]
+    },
+    {
+      "sector": 3,
+      "count": 3008,
+      "transmission": 0.68294,
+      "horizonLinear": [
+        0.43636,
+        0.46246,
+        0.48049
+      ]
+    },
+    {
+      "sector": 4,
+      "count": 3326,
+      "transmission": 0.59907,
+      "horizonLinear": [
+        0.43636,
+        0.46246,
+        0.48049
+      ]
+    },
+    {
+      "sector": 5,
+      "count": 1654,
+      "transmission": 0.53064,
+      "horizonLinear": [
+        0.43636,
+        0.46246,
+        0.48049
+      ]
+    },
+    {
+      "sector": 6,
+      "count": 1439,
+      "transmission": 0.43925,
+      "horizonLinear": [
+        0.43636,
+        0.46246,
+        0.48049
+      ]
+    },
+    {
+      "sector": 7,
+      "count": 742,
+      "transmission": 0.36401,
+      "horizonLinear": [
+        0.43526,
+        0.46133,
+        0.47856
+      ]
+    }
+  ],
+  "atlas": "../inland-public-trees/source.json"
+}

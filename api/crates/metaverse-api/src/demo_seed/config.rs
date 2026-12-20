@@ -380,9 +380,12 @@ mod tests {
         let mut bare = seed();
         bare.as_object_mut().unwrap().remove("bundle");
         bare.as_object_mut().unwrap().remove("revision");
+        bare.as_object_mut().unwrap().remove("visibility");
+        assert!(reason(load_with(&bare, None, None)).contains(SHARE_TOKEN_ENV));
         let config = load_with(&bare, Some(TOKEN), None).unwrap().unwrap();
         assert!(config.bundle.is_none());
         assert_eq!(config.revision, 1);
+        assert_eq!(config.new_space().visibility, Visibility::Unlisted);
     }
 
     #[test]

@@ -1,0 +1,62 @@
+{
+  "response": {
+    "luminanceRange": [
+      0.36,
+      0.9
+    ],
+    "reflectanceScale": [
+      0.06,
+      0.7
+    ]
+  },
+  "photographs": [
+    "https://commons.wikimedia.org/?curid=115529983",
+    "https://commons.wikimedia.org/?curid=144923063",
+    "https://commons.wikimedia.org/?curid=24719117",
+    "https://commons.wikimedia.org/?curid=194836762"
+  ],
+  "buildings": [
+    {
+      "entityId": "bay.1ce79c44-305a-4e67-80bf-9aa31f2f39a4",
+      "source": "ae9a04cfbd7be2241e516d422dd4ecf0b079ccc185fc42e280cb558b778f1864",
+      "shellMaterial": "dc2400445",
+      "localBalconyTop": 175,
+      "localBalconyZ": [
+        -171,
+        -77
+      ],
+      "output": "a1a067faaea09f01641859044edeb42c6ddbb73a719449b3d1aa0bd3756e8f4e",
+      "previousOutputs": [
+        "b01140bff83371fe712132500714a878d72efbd44c1e975eac73149b01248142"
+      ]
+    },
+    {
+      "entityId": "bay.442cc6d3-c313-420b-a093-7c7e1173d30f",
+      "source": "e4ab7c6504ab5c5100f8f216878449d4877f042fd7bffcc9faa69468afd23fa7",
+      "shellMaterial": "dc2400442",
+      "localBalconyTop": 182,
+      "localBalconyZ": [
+        -38,
+        37
+      ],
+      "output": "9ac380a2723077ecc8426d69ff8f84e0b1d6719d96cf5a1f8e4ce0c22686a38f",
+      "previousOutputs": [
+        "c5a92f6e2be2686f3d352d33d935897ccc1102d9f692dc50ceb44e05dc382b95"
+      ]
+    },
+    {
+      "entityId": "bay.e9e5a4f5-3776-479b-bf51-34a87711ba7c",
+      "source": "1b95aa677cc0f9d51f24e461601ad96a20b32c0db911894e78321b8445824cec",
+      "shellMaterial": "dc2400441",
+      "localBalconyTop": 184,
+      "localBalconyZ": [
+        -41,
+        41
+      ],
+      "output": "b5a274c3a59619f398055ba8770916b061c5a925ea4cf7586881476efa3241a2",
+      "previousOutputs": [
+        "5a9fc5e328cafb1ed43654db005c45baaaabd2121f8b7fc70ba680bb65a2f6d7"
+      ]
+    }
+  ]
+}

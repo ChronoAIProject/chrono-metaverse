@@ -1,0 +1,891 @@
+[
+  {
+    "entityId": "bay.04d573f1-aed4-471d-bfa4-759ecdec771b",
+    "kind": "object",
+    "regionId": "marina-bay-exterior",
+    "layer": "ext",
+    "label": "SUNTEC TOWER ONE",
+    "assetHash": "977bc9d23c3ada5fb97b718ec6ed510de55c3e7959f9252b82fbe298889529f5",
+    "bounds": {
+      "min": [
+        79.2293701171875,
+        -60.252376556396484,
+        1711.4234619140625
+      ],
+      "max": [
+        127.91734313964844,
+        118.72154998779297,
+        1760.19775390625
+      ]
+    },
+    "material": {
+      "shading": "albedo"
+    },
+    "props": {
+      "background": true,
+      "立面方法": "实拍窗组透视校正与按米制重复",
+      "测绘模型": "OneMap 3D · SLA, cheeaun/om3d",
+      "来源地址": "https://github.com/cheeaun/om3d/tree/ac451b84/optimized-tiles",
+      "官方建筑编号": "SLA_BLDG2_04d573f1-aed4-471d-bfa4-759ecdec771b",
+      "归档分片": "7/78/13_5.b3dm",
+      "官方测量高度（米）": 178.948,
+      "经纬度": [
+        103.85839890338292,
+        1.295431075497501
+      ],
+      "三角形数": 588,
+      "立面影像": [
+        {
+          "author": "CEphoto, Uwe Aranas",
+          "url": "https://commons.wikimedia.org/wiki/File:Singapore_Marina-Mandarin-Singapore-Hotel-03.jpg",
+          "license": "CC BY-SA 3.0"
+        }
+      ]
+    }
+  },
+  {
+    "entityId": "bay.91dbb678-4dd7-4023-b13e-1fd19dc6497c",
+    "kind": "object",
+    "regionId": "marina-bay-exterior",
+    "layer": "ext",
+    "label": "CIVILIAN WAR MEMORIAL",
+    "assetHash": "14a9b48f605f450b0dcef48b01906789eb81410c510f686744c2aa602bf02f7d",
+    "bounds": {
+      "min": [
+        375.9156494140625,
+        -60.18316650390625,
+        1310.2802734375
+      ],
+      "max": [
+        433.48046875,
+        1.8501322269439697,
+        1368.174560546875
+      ]
+    },
+    "material": {
+      "shading": "albedo"
+    },
+    "props": {
+      "background": true,
+      "官方建筑编号": "SLA_BLDG2_91dbb678-4dd7-4023-b13e-1fd19dc6497c",
+      "测绘模型": "OneMap 3D · SLA, cheeaun/om3d",
+      "来源地址": "https://github.com/cheeaun/om3d/blob/ac451b84/optimized-tiles/6/38/6_5.b3dm",
+      "经纬度": [
+        103.85470398939393,
+        1.2928913349361697
+      ],
+      "测绘高度（米）": 62.025,
+      "立面影像": [
+        {
+          "author": "Deoma12",
+          "url": "https://commons.wikimedia.org/wiki/File:Civilian_War_Memorial_Entrance.jpg",
+          "license": "CC BY-SA 4.0",
+          "licenseUrl": "https://creativecommons.org/licenses/by-sa/4.0/"
+        }
+      ],
+      "表面与布局": "四柱与台基取自 OneMap 存档。浅池轮廓依 OneMap 正射影像描绘。入口两侧石壁取自 2019 年照片，步道与阶梯尺度为估值。",
+      "文物说明": "https://www.roots.gov.sg/places/places-landing/Places/national-monuments/civilian-war-memorial",
+      "正射影像": "https://www.onemap.gov.sg/maps/tiles/OrthoJPG/{z}/{x}/{y}.png",
+      "三角形数": 400
+    }
+  },
+  {
+    "entityId": "bay.f53396c2-9592-4187-9722-ee1dd3b7352b",
+    "kind": "object",
+    "regionId": "marina-bay-exterior",
+    "layer": "ext",
+    "label": "SINGAPORE RECREATION CLUB",
+    "assetHash": "fbfc17b4f852e108fbe5a809bfd29b56fe55199a156bb754493051f04a4462ad",
+    "bounds": {
+      "min": [
+        431.2150573730469,
+        -60.16265106201172,
+        1198.8582763671875
+      ],
+      "max": [
+        524.48193359375,
+        -41.71131134033203,
+        1244.097412109375
+      ]
+    },
+    "material": {
+      "shading": "albedo"
+    },
+    "props": {
+      "background": true,
+      "官方建筑编号": "SLA_BLDG2_f53396c2-9592-4187-9722-ee1dd3b7352b",
+      "测绘模型": "OneMap 3D · SLA, cheeaun/om3d",
+      "来源地址": "https://github.com/cheeaun/om3d/tree/ac451b84/optimized-tiles/6/38/6_5.b3dm",
+      "经纬度": [
+        103.85371441180706,
+        1.2920339341833043
+      ],
+      "测绘高度（米）": 18.418,
+      "三角形数": 2821,
+      "立面影像": [
+        {
+          "author": "Dietmar Rabich",
+          "url": "https://commons.wikimedia.org/wiki/File:Singapore_(SG),_Singapore_Recreation_Club_--_2019_--_4501.jpg",
+          "license": "CC BY-SA 4.0",
+          "licenseUrl": "https://creativecommons.org/licenses/by-sa/4.0/"
+        }
+      ],
+      "材质方法": "窗间墙、门廊石材与屋面取样自 2019 年草场正面照片。主体沿 OneMap 格局与标高，背面和被遮挡的开间沿用可见面样式。"
+    }
+  },
+  {
+    "entityId": "bay.bdf8a43d-df18-4111-a7a8-55e83260fd96",
+    "kind": "object",
+    "regionId": "marina-bay-exterior",
+    "layer": "ext",
+    "label": "SUNTEC TOWER FOUR",
+    "assetHash": "dcdf801848f13717585f3a39a7d3034c505ed973017a57378082fee949a25923",
+    "bounds": {
+      "min": [
+        -90.10428619384766,
+        -60.24849319458008,
+        1677.193359375
+      ],
+      "max": [
+        -41.41725540161133,
+        118.5697250366211,
+        1725.71630859375
+      ]
+    },
+    "material": {
+      "shading": "albedo"
+    },
+    "props": {
+      "background": true,
+      "立面方法": "实拍窗组透视校正与按米制重复",
+      "测绘模型": "OneMap 3D · SLA, cheeaun/om3d",
+      "来源地址": "https://github.com/cheeaun/om3d/tree/ac451b84/optimized-tiles",
+      "官方建筑编号": "SLA_BLDG2_bdf8a43d-df18-4111-a7a8-55e83260fd96",
+      "归档分片": "7/79/13_5.b3dm",
+      "官方测量高度（米）": 178.805,
+      "经纬度": [
+        103.859744243363,
+        1.2946521591304356
+      ],
+      "三角形数": 968,
+      "立面影像": [
+        {
+          "author": "CEphoto, Uwe Aranas",
+          "url": "https://commons.wikimedia.org/wiki/File:Singapore_Marina-Mandarin-Singapore-Hotel-03.jpg",
+          "license": "CC BY-SA 3.0"
+        }
+      ]
+    }
+  },
+  {
+    "entityId": "bay.648fdce7-4983-4752-9646-5057e13ed6ee",
+    "kind": "object",
+    "regionId": "marina-bay-exterior",
+    "layer": "ext",
+    "label": "CENTENNIAL TOWER",
+    "assetHash": "05aaa23359e84f0626a8fdca7c60cf4970eaeaf32051eec4ff5758c66b1b1607",
+    "bounds": {
+      "min": [
+        -198.87591552734375,
+        -60.2153205871582,
+        1567.1661376953125
+      ],
+      "max": [
+        -126.89844512939453,
+        98.59361267089844,
+        1610.71533203125
+      ]
+    },
+    "material": {
+      "shading": "albedo"
+    },
+    "props": {
+      "background": true,
+      "立面方法": "实拍窗组透视校正与按米制重复",
+      "测绘模型": "OneMap 3D · SLA, cheeaun/om3d",
+      "来源地址": "https://github.com/cheeaun/om3d/tree/ac451b84/optimized-tiles",
+      "官方建筑编号": "SLA_BLDG2_648fdce7-4983-4752-9646-5057e13ed6ee",
+      "归档分片": "7/79/13_5.b3dm",
+      "官方测量高度（米）": 158.8,
+      "经纬度": [
+        103.86025761296732,
+        1.2934059308087147
+      ],
+      "三角形数": 2320,
+      "立面影像": [
+        {
+          "author": "Daniel Case",
+          "url": "https://commons.wikimedia.org/wiki/File:Centennial_Tower_with_Millenia_Walk_skylight,_Singapore.jpg",
+          "license": "CC BY-SA 4.0"
+        }
+      ]
+    }
+  },
+  {
+    "entityId": "bay.da2bc05d-fea0-4a97-a1fa-42711a3b7f20",
+    "kind": "object",
+    "regionId": "marina-bay-exterior",
+    "layer": "ext",
+    "label": "SUNTEC TOWER THREE",
+    "assetHash": "ef40a0a4b3227bb23f94d8fe42233fff315ff31f641b5ce4676e1c793a05dbab",
+    "bounds": {
+      "min": [
+        -52.75089645385742,
+        -60.26472473144531,
+        1732.353515625
+      ],
+      "max": [
+        -3.710535764694214,
+        118.08235168457031,
+        1782.5191650390625
+      ]
+    },
+    "material": {
+      "shading": "albedo"
+    },
+    "props": {
+      "background": true,
+      "立面方法": "实拍窗组透视校正与按米制重复",
+      "测绘模型": "OneMap 3D · SLA, cheeaun/om3d",
+      "来源地址": "https://github.com/cheeaun/om3d/tree/ac451b84/optimized-tiles",
+      "官方建筑编号": "SLA_BLDG2_da2bc05d-fea0-4a97-a1fa-42711a3b7f20",
+      "归档分片": "7/79/13_5.b3dm",
+      "官方测量高度（米）": 178.333,
+      "经纬度": [
+        103.85958435656882,
+        1.295241271390605
+      ],
+      "三角形数": 752,
+      "立面影像": [
+        {
+          "author": "CEphoto, Uwe Aranas",
+          "url": "https://commons.wikimedia.org/wiki/File:Singapore_Marina-Mandarin-Singapore-Hotel-03.jpg",
+          "license": "CC BY-SA 3.0"
+        }
+      ]
+    }
+  },
+  {
+    "entityId": "bay.e8d3e6df-4f2f-4be4-9adb-2e7c5e958b77",
+    "kind": "object",
+    "regionId": "marina-bay-exterior",
+    "layer": "ext",
+    "label": "SUNTEC TOWER TWO",
+    "assetHash": "c262218d23fd487898a89fffea06b4b6f7bae74af2b4a33f5c7a1b5eea198143",
+    "bounds": {
+      "min": [
+        22.507465362548828,
+        -60.26938247680664,
+        1749.02294921875
+      ],
+      "max": [
+        71.24858093261719,
+        118.71237182617188,
+        1797.4993896484375
+      ]
+    },
+    "material": {
+      "shading": "albedo"
+    },
+    "props": {
+      "background": true,
+      "立面方法": "实拍窗组透视校正与按米制重复",
+      "测绘模型": "OneMap 3D · SLA, cheeaun/om3d",
+      "来源地址": "https://github.com/cheeaun/om3d/tree/ac451b84/optimized-tiles",
+      "官方建筑编号": "SLA_BLDG2_e8d3e6df-4f2f-4be4-9adb-2e7c5e958b77",
+      "归档分片": "7/79/13_5.b3dm",
+      "官方测量高度（米）": 178.973,
+      "经纬度": [
+        103.8589887282026,
+        1.295590186768552
+      ],
+      "三角形数": 788,
+      "立面影像": [
+        {
+          "author": "CEphoto, Uwe Aranas",
+          "url": "https://commons.wikimedia.org/wiki/File:Singapore_Marina-Mandarin-Singapore-Hotel-03.jpg",
+          "license": "CC BY-SA 3.0"
+        }
+      ]
+    }
+  },
+  {
+    "entityId": "bay.2ed0d7c0-03ce-4db9-9fc3-29c412ddd017",
+    "kind": "object",
+    "regionId": "marina-bay-exterior",
+    "layer": "ext",
+    "label": "MILLENIA TOWER",
+    "assetHash": "70ffe200cf60e549261f86c7153573647fe40360714c1909608ca25998e51710",
+    "bounds": {
+      "min": [
+        -224.8251495361328,
+        -60.206058502197266,
+        1482.4697265625
+      ],
+      "max": [
+        -169.9803009033203,
+        157.9144287109375,
+        1537.6658935546875
+      ]
+    },
+    "material": {
+      "shading": "albedo"
+    },
+    "props": {
+      "background": true,
+      "立面方法": "实拍窗组透视校正与按米制重复",
+      "测绘模型": "OneMap 3D · SLA, cheeaun/om3d",
+      "来源地址": "https://github.com/cheeaun/om3d/tree/ac451b84/optimized-tiles",
+      "官方建筑编号": "SLA_BLDG2_2ed0d7c0-03ce-4db9-9fc3-29c412ddd017",
+      "归档分片": "7/79/12_5.b3dm",
+      "官方测量高度（米）": 218.109,
+      "经纬度": [
+        103.86031966233678,
+        1.2926325474899547
+      ],
+      "三角形数": 1440,
+      "立面影像": [
+        {
+          "author": "Daniel Case",
+          "url": "https://commons.wikimedia.org/wiki/File:Centennial_Tower_and_Millenia_Tower,_Singapore,_by_day.jpg",
+          "license": "CC BY-SA 4.0"
+        },
+        {
+          "author": "Matti Blume",
+          "url": "https://commons.wikimedia.org/wiki/File:Marina_Bay,_Singapore_(P1110054).jpg",
+          "license": "CC BY-SA 4.0"
+        }
+      ],
+      "临湾日间材质": "依 Daniel Case 实拍配准塔冠下方的暗窗横带与转角连窗，使用三处高度的当地环境反射。下部和未拍到的侧面参照同楼开窗方式延续。"
+    }
+  },
+  {
+    "entityId": "bay.c445be87-c9a3-4420-a0ed-6099b239d5f0",
+    "kind": "object",
+    "regionId": "marina-bay-exterior",
+    "layer": "ext",
+    "label": "SOUTH BEACH RESIDENCES",
+    "assetHash": "e7874774c54f3bfa820ae1dc1a2094ef10994fcf039b1bc7bd8db88153ae5024",
+    "bounds": {
+      "min": [
+        291.90771484375,
+        -60.20880126953125,
+        1509.7489013671875
+      ],
+      "max": [
+        355.115966796875,
+        159.20911077182384,
+        1577.746337890625
+      ]
+    },
+    "material": {
+      "shading": "albedo"
+    },
+    "props": {
+      "background": true,
+      "测绘模型": "OneMap 3D · SLA, cheeaun/om3d",
+      "来源地址": "https://github.com/cheeaun/om3d/tree/ac451b84/optimized-tiles",
+      "官方建筑编号": "SLA_BLDG2_c445be87-c9a3-4420-a0ed-6099b239d5f0",
+      "归档分片": "8/156/27_5.b3dm",
+      "官方测量高度（米）": 219.038,
+      "经纬度": [
+        103.85597959500113,
+        1.294405943019891
+      ],
+      "三角形数": 4132,
+      "立面影像": [
+        {
+          "url": "https://commons.wikimedia.org/wiki/File:Hotel_Marriott,_Nicoll_Highway,_Singapur,_2023-08-18,_DD_14.jpg",
+          "author": "Diego Delso",
+          "license": "CC BY-SA 4.0"
+        },
+        {
+          "url": "https://commons.wikimedia.org/wiki/File:JW_Marriott_Singapore_from_Conrad_Centennial.jpg",
+          "author": "Daniel Case",
+          "license": "CC BY-SA 4.0"
+        },
+        {
+          "url": "https://commons.wikimedia.org/wiki/File:South_Beach_Towers,_Singapur,_2023-08-18,_DD_21.jpg",
+          "author": "Diego Delso",
+          "license": "CC BY-SA 4.0"
+        }
+      ],
+      "立面方法": "实拍立面透视校正和明度重建，按测绘屋顶坡面和现场照片的格距重建开放钢框架，各面窗墙分开校准。背向和遮挡区域参考可见立面。"
+    }
+  },
+  {
+    "entityId": "bay.3b567f26-6d50-443b-bc3e-5f7472d4307a",
+    "kind": "object",
+    "regionId": "marina-bay-exterior",
+    "layer": "ext",
+    "label": "SOUTH BEACH TOWER",
+    "assetHash": "12b1a81e25867027512d8537c417d1283c188abe5010ac40e57bc2d20e74cbc2",
+    "bounds": {
+      "min": [
+        282.2448425292969,
+        -60.25087356567383,
+        1650.18701171875
+      ],
+      "max": [
+        340.5545959472656,
+        159.70603847568128,
+        1712.3311767578125
+      ]
+    },
+    "material": {
+      "shading": "albedo"
+    },
+    "props": {
+      "background": true,
+      "测绘模型": "OneMap 3D · SLA, cheeaun/om3d",
+      "来源地址": "https://github.com/cheeaun/om3d/tree/ac451b84/optimized-tiles",
+      "官方建筑编号": "SLA_BLDG2_3b567f26-6d50-443b-bc3e-5f7472d4307a",
+      "归档分片": "7/78/13_5.b3dm",
+      "官方测量高度（米）": 219.58,
+      "经纬度": [
+        103.8559582190145,
+        1.294774434708738
+      ],
+      "三角形数": 3494,
+      "立面影像": [
+        {
+          "url": "https://commons.wikimedia.org/wiki/File:Hotel_Marriott,_Nicoll_Highway,_Singapur,_2023-08-18,_DD_14.jpg",
+          "author": "Diego Delso",
+          "license": "CC BY-SA 4.0"
+        },
+        {
+          "url": "https://commons.wikimedia.org/wiki/File:JW_Marriott_Singapore_from_Conrad_Centennial.jpg",
+          "author": "Daniel Case",
+          "license": "CC BY-SA 4.0"
+        },
+        {
+          "url": "https://commons.wikimedia.org/wiki/File:South_Beach_Towers,_Singapur,_2023-08-18,_DD_21.jpg",
+          "author": "Diego Delso",
+          "license": "CC BY-SA 4.0"
+        }
+      ],
+      "立面方法": "实拍立面透视校正和明度重建，按测绘屋顶坡面和现场照片的格距重建开放钢框架，各面窗墙分开校准。背向和遮挡区域参考可见立面。"
+    }
+  },
+  {
+    "entityId": "bay.1a2bd984-a7d6-4a5a-b553-db591b97b36b",
+    "kind": "object",
+    "regionId": "marina-bay-exterior",
+    "layer": "ext",
+    "label": "SUNTEC TOWER FIVE",
+    "assetHash": "031a4e1d8226a5f20b5a1443373cc7822dda01eb34f26cb218d95272f6825070",
+    "bounds": {
+      "min": [
+        78.81568145751953,
+        -60.22713088989258,
+        1592.1951904296875
+      ],
+      "max": [
+        144.0784454345703,
+        30.318460464477532,
+        1657.322998046875
+      ]
+    },
+    "material": {
+      "shading": "albedo"
+    },
+    "props": {
+      "background": true,
+      "立面方法": "实拍配准到 OneMap 裙线、屋顶及四向立面。遮挡层和背面沿用同楼窗带。",
+      "测绘模型": "OneMap 3D · SLA, cheeaun/om3d",
+      "来源地址": "https://github.com/cheeaun/om3d/tree/ac451b84/optimized-tiles",
+      "官方建筑编号": "SLA_BLDG2_1a2bd984-a7d6-4a5a-b553-db591b97b36b",
+      "测绘高度（米）": 90.539,
+      "经纬度": [
+        103.8580163262388,
+        1.2945006246969128
+      ],
+      "三角形数": 416,
+      "立面影像": [
+        {
+          "author": "Merlion444",
+          "url": "https://commons.wikimedia.org/wiki/File:Suntec_Tower_Five.JPG",
+          "license": "Public domain"
+        }
+      ]
+    }
+  },
+  {
+    "entityId": "bay.04bef3bb-3e9b-40da-9b03-5d18389ef8eb",
+    "kind": "object",
+    "regionId": "marina-bay-exterior",
+    "layer": "ext",
+    "label": "SUNTEC SINGAPORE INTERNATIONAL CONVENTION AND EXHIBITION CENTRE",
+    "assetHash": "99ba9a248469edd5625b409537991aa32d96f1f6b2884e99bdfbf141b1c1701d",
+    "bounds": {
+      "min": [
+        71.69107055664062,
+        -60.22352981567383,
+        1394.7381591796875
+      ],
+      "max": [
+        246.4457550048828,
+        -1.2602930068969727,
+        1654.6826171875
+      ]
+    },
+    "material": {
+      "shading": "albedo"
+    },
+    "props": {
+      "background": true,
+      "测绘模型": "OneMap 3D · SLA, cheeaun/om3d",
+      "官方建筑编号": "SLA_BLDG2_04bef3bb-3e9b-40da-9b03-5d18389ef8eb",
+      "来源地址": "https://github.com/cheeaun/om3d/tree/ac451b84/optimized-tiles/8/157/26_5.b3dm",
+      "测绘高度（米）": 58.93,
+      "经纬度": [
+        103.8572170149955,
+        1.2937333502254984
+      ],
+      "三角形数": 12486,
+      "立面影像": [
+        {
+          "author": "User:Sengkang",
+          "url": "https://commons.wikimedia.org/wiki/File:Suntec_Singapore_International_Convention_and_Exhibition_Centre,_Aug_06.JPG",
+          "license": "Copyrighted free use"
+        },
+        {
+          "author": "Terence Ong",
+          "url": "https://commons.wikimedia.org/wiki/File:Suntec_Singapore_International_Convention_and_Exhibition_Centre_4.JPG",
+          "license": "CC BY 2.5"
+        }
+      ],
+      "材质方法": "保留测绘折板、张拉棚和杆件的外形，消除重复三角形。玻璃砖与屋面颜色按实拍取样，梁柱间距据折线檐口定位，底层及背面明暗为估值。",
+      "立面反射": "三层高度采集周围城市与日照天空。玻璃砖、窗带及浅色构件按实拍区分粗糙度与微表面朝向，材质参数为估值。"
+    }
+  },
+  {
+    "entityId": "bay.5b0efee0-096c-465b-9cc5-f8fee4bd4007",
+    "kind": "object",
+    "regionId": "marina-bay-exterior",
+    "layer": "ext",
+    "label": "ONE RAFFLES LINK",
+    "assetHash": "b4640a51933a969323d185f94ab0c1f4c5df19196cf9f342695d6862d8ef4c94",
+    "bounds": {
+      "min": [
+        220.6945343017578,
+        -60.15718078613281,
+        1214.5831298828125
+      ],
+      "max": [
+        304.7402038574219,
+        -16.525955200195312,
+        1379.0916748046875
+      ]
+    },
+    "material": {
+      "shading": "albedo"
+    },
+    "props": {
+      "background": true,
+      "测绘模型": "OneMap 3D · SLA, cheeaun/om3d",
+      "官方建筑编号": "SLA_BLDG2_5b0efee0-096c-465b-9cc5-f8fee4bd4007",
+      "附属构件编号": "SLA_BLDG2_2289bcaf-9390-45e0-a266-e7133dbbc834",
+      "来源地址": "https://github.com/cheeaun/om3d/tree/ac451b84/optimized-tiles/7/78/12_5.b3dm",
+      "经纬度": [
+        103.85579542564459,
+        1.2920709181952248
+      ],
+      "测绘高度（米）": 43.637,
+      "三角形数": 2127,
+      "立面影像": [
+        {
+          "author": "Terence Ong",
+          "url": "https://commons.wikimedia.org/wiki/File:One_Raffles_Link.JPG",
+          "license": "CC BY 2.5"
+        },
+        {
+          "author": "User:Sengkang",
+          "url": "https://commons.wikimedia.org/wiki/File:One_Raffles_Link,_Jan_06.JPG",
+          "license": "Copyrighted free use"
+        }
+      ],
+      "材质方法": "窗带及玻璃楼端取样自同楼照片。面朝草场的檐口按测绘剖面恢复开放弧梁，梁距、截面及背面窗带为估值。",
+      "立面反射": "三层高度采集周围城市与日照天空。玻璃砖、窗带及浅色构件按实拍区分粗糙度与微表面朝向，材质参数为估值。"
+    }
+  },
+  {
+    "entityId": "bay.d9952b9a-c894-4231-984e-b5b44238a62a",
+    "layer": "ext",
+    "regionId": "marina-bay-exterior",
+    "kind": "object",
+    "assetHash": "b3f84c18343aa6599be6a9db7e0d4ccc7fec62e1490b39710454012ff9b0bb28",
+    "label": "Guoco Midtown office tower",
+    "bounds": {
+      "min": [
+        175.50167846679688,
+        -60.32666015625,
+        1799.2181396484375
+      ],
+      "max": [
+        278.7172546386719,
+        133.1763916015625,
+        1979.29345703125
+      ]
+    },
+    "material": {
+      "shading": "albedo"
+    },
+    "props": {
+      "background": true,
+      "官方建筑编号": "SLA_BLDG2_d9952b9a-c894-4231-984e-b5b44238a62a",
+      "建筑识别": "归档无楼名。经 OneMap 地址坐标、相邻建筑关系和跨湾实拍屋顶轮廓比对。",
+      "测绘模型": "OneMap 3D · SLA, cheeaun/om3d",
+      "来源地址": "https://github.com/cheeaun/om3d/blob/ac451b84/optimized-tiles/6/39/7_5.b3dm",
+      "经纬度": [
+        103.85782877752008,
+        1.2971422760875664
+      ],
+      "测绘高度（米）": 193.475,
+      "立面影像": [
+        {
+          "author": "Waldyrious",
+          "url": "https://commons.wikimedia.org/wiki/File:Guoco_Midtown_II.jpg",
+          "license": "CC BY-SA 4.0",
+          "licenseUrl": "https://creativecommons.org/licenses/by-sa/4.0/"
+        },
+        {
+          "author": "Waldyrious",
+          "url": "https://commons.wikimedia.org/wiki/File:Midtown_Bay_and_Guoco_Midtown_II.jpg",
+          "license": "CC BY-SA 4.0",
+          "licenseUrl": "https://creativecommons.org/licenses/by-sa/4.0/"
+        },
+        {
+          "author": "Matti Blume",
+          "url": "https://commons.wikimedia.org/wiki/File:Marina_Bay,_Singapore_(P1110054).jpg",
+          "license": "CC BY-SA 4.0",
+          "licenseUrl": "https://creativecommons.org/licenses/by-sa/4.0/"
+        }
+      ],
+      "材质方法": "办公塔玻璃和开放层来自街面实拍；朝水库的设备层开口与标识按同机位跨湾照片校正。背面沿用可见面样式。",
+      "三角形数": 4440,
+      "玻璃反射": "从建筑内部三个高度移除自身后采集周围街区与天空，按视线及立面高度采样。"
+    }
+  },
+  {
+    "entityId": "bay.7c9b86de-1e7d-4c64-9ba6-75f42f96847c",
+    "layer": "ext",
+    "regionId": "marina-bay-exterior",
+    "kind": "object",
+    "assetHash": "58e8e525f4bf23364b29a248ba1763546f9b418346317ab84b45ac5bb141cacb",
+    "label": "Midtown Bay",
+    "bounds": {
+      "min": [
+        230.86268615722656,
+        -60.277793884277344,
+        1755.5931396484375
+      ],
+      "max": [
+        291.1630859375,
+        70.68598175048828,
+        1823.7005615234375
+      ]
+    },
+    "material": {
+      "shading": "albedo"
+    },
+    "props": {
+      "background": true,
+      "官方建筑编号": "SLA_BLDG2_7c9b86de-1e7d-4c64-9ba6-75f42f96847c",
+      "建筑识别": "归档无楼名。经 OneMap 地址坐标、相邻建筑关系和跨湾实拍屋顶轮廓比对。",
+      "测绘模型": "OneMap 3D · SLA, cheeaun/om3d",
+      "来源地址": "https://github.com/cheeaun/om3d/blob/ac451b84/optimized-tiles/6/39/7_5.b3dm",
+      "经纬度": [
+        103.85722145093594,
+        1.2963229787609374
+      ],
+      "测绘高度（米）": 130.951,
+      "立面影像": [
+        {
+          "author": "Waldyrious",
+          "url": "https://commons.wikimedia.org/wiki/File:Guoco_Midtown_II.jpg",
+          "license": "CC BY-SA 4.0",
+          "licenseUrl": "https://creativecommons.org/licenses/by-sa/4.0/"
+        },
+        {
+          "author": "Waldyrious",
+          "url": "https://commons.wikimedia.org/wiki/File:Midtown_Bay_and_Guoco_Midtown_II.jpg",
+          "license": "CC BY-SA 4.0",
+          "licenseUrl": "https://creativecommons.org/licenses/by-sa/4.0/"
+        }
+      ],
+      "材质方法": "按实拍层间关系重建住宅开间，施工遮挡与背面处的竣工材质和阳台细部为估值。",
+      "三角形数": 1232
+    }
+  },
+  {
+    "entityId": "bay.7812bb48-9647-4873-830a-e85602c3d247",
+    "kind": "object",
+    "layer": "ext",
+    "regionId": "marina-bay-exterior",
+    "material": {
+      "shading": "albedo"
+    },
+    "assetHash": "f023cea13bdc15257089a89e25064ad38b137a40182fba808a93a1465ba75aca",
+    "bounds": {
+      "min": [
+        196.58396911621094,
+        -60.42922592163086,
+        2075.0849609375
+      ],
+      "max": [
+        426.4098205566406,
+        128.23487854003906,
+        2296.856689453125
+      ]
+    },
+    "label": "DUO · 双塔及裙楼",
+    "props": {
+      "background": true,
+      "材质方法": "按测绘曲面展开六角遮阳构件，以法线和粗糙度纹理描述折边。冠部、退台与凹弧沿用测绘，遮阳构件尺度及隐蔽立面作了估计。",
+      "设计资料": "https://buro-os.com/projects/duo",
+      "正射影像": "https://www.onemap.gov.sg/maps/tiles/OrthoJPG/{z}/{x}/{y}.png",
+      "测绘模型": "OneMap 3D · SLA, cheeaun/om3d",
+      "官方建筑编号": [
+        "SLA_BLDG2_7812bb48-9647-4873-830a-e85602c3d247"
+      ],
+      "来源地址": [
+        "https://github.com/cheeaun/om3d/blob/ac451b84/optimized-tiles/3/4/1_3.b3dm"
+      ],
+      "测绘高度（米）": [
+        188.618
+      ],
+      "经纬度": [
+        [
+          103.85785851506854,
+          1.2998788172698434
+        ]
+      ],
+      "立面影像": [
+        {
+          "author": "Basile Morin",
+          "url": "https://commons.wikimedia.org/wiki/File:Fa%C3%A7ade_hoist_along_the_Andaz_Hotel_of_Singapore_at_sunset.jpg",
+          "license": "CC BY-SA 4.0",
+          "licenseUrl": "https://creativecommons.org/licenses/by-sa/4.0/"
+        },
+        {
+          "author": "Basile Morin",
+          "url": "https://commons.wikimedia.org/wiki/File:Parkview_Square_and_Andaz_Hotel_buildings.jpg",
+          "license": "CC BY-SA 4.0",
+          "licenseUrl": "https://creativecommons.org/licenses/by-sa/4.0/"
+        }
+      ],
+      "三角形数": 4302,
+      "玻璃反射": "在三个高度隐藏该组楼体后采集街区和天空，并依楼层高度插值。"
+    }
+  },
+  {
+    "entityId": "bay.34d976f9-3b66-452c-a286-4025ec565240",
+    "kind": "object",
+    "layer": "ext",
+    "regionId": "marina-bay-exterior",
+    "material": {
+      "shading": "albedo"
+    },
+    "assetHash": "8ff2c0028b94003c8d5b9d975de47f6aa6f0e7232ac5b7e9e28d0e9a58d74ef9",
+    "bounds": {
+      "min": [
+        94.43683624267578,
+        -60.373695373535156,
+        2041.2720947265625
+      ],
+      "max": [
+        198.55349731445312,
+        90.42935180664062,
+        2156.469970703125
+      ]
+    },
+    "label": "The Gateway · 东塔与西塔",
+    "props": {
+      "background": true,
+      "材质方法": "玻璃窗带与银灰色层间板从同楼实拍校正；两座测绘塔共享材质，背面采用可见立面样式。",
+      "测绘模型": "OneMap 3D · SLA, cheeaun/om3d",
+      "官方建筑编号": [
+        "SLA_BLDG2_34d976f9-3b66-452c-a286-4025ec565240",
+        "SLA_BLDG2_533e7318-e76d-4b4f-9123-6a701d6ff8cb"
+      ],
+      "来源地址": [
+        "https://github.com/cheeaun/om3d/blob/ac451b84/optimized-tiles/7/79/15_5.b3dm"
+      ],
+      "测绘高度（米）": [
+        146.586,
+        150.804
+      ],
+      "经纬度": [
+        [
+          103.85885309534756,
+          1.2983695653522258
+        ],
+        [
+          103.85933147345162,
+          1.2988449257292212
+        ]
+      ],
+      "立面影像": [
+        {
+          "author": "Darlingmav",
+          "url": "https://commons.wikimedia.org/wiki/File:The_Gateway_at_Beach_Road.jpg",
+          "license": "CC BY-SA 4.0",
+          "licenseUrl": "https://creativecommons.org/licenses/by-sa/4.0/"
+        }
+      ],
+      "三角形数": 783,
+      "玻璃反射": "在三个高度隐藏该组楼体后采集街区和天空，并依楼层高度插值。"
+    }
+  },
+  {
+    "entityId": "bay.ab40e823-8c31-454c-af85-bc734d103a21",
+    "kind": "object",
+    "layer": "ext",
+    "regionId": "marina-bay-exterior",
+    "label": "Conrad Singapore Marina Bay",
+    "bounds": {
+      "min": [
+        -59.22096252441406,
+        -60.19977569580078,
+        1504.9482421875
+      ],
+      "max": [
+        36.722248077392564,
+        55.708786010742195,
+        1575.485595703125
+      ]
+    },
+    "assetHash": "bb5551397ef3703df65b8df5ab39a208856f440a8d667b103dd29430b55c9032",
+    "material": {
+      "shading": "albedo"
+    },
+    "props": {
+      "background": true,
+      "官方建筑编号": "SLA_BLDG2_ab40e823-8c31-454c-af85-bc734d103a21",
+      "测绘高度（米）": 115.904,
+      "经纬度": [
+        103.85876825280353,
+        1.2934546612906583
+      ],
+      "测绘模型": "Map Data © Singapore Land Authority, OneMap 3D",
+      "来源地址": "https://github.com/cheeaun/om3d/blob/ac451b84/optimized-tiles/8/157/26_5.b3dm",
+      "立面影像": [
+        {
+          "author": "Terence Ong",
+          "url": "https://commons.wikimedia.org/wiki/File:Conrad_Centennial_Singapore.JPG",
+          "license": "CC BY 2.5",
+          "licenseUrl": "https://creativecommons.org/licenses/by/2.5/"
+        },
+        {
+          "author": "User:Sengkang",
+          "url": "https://commons.wikimedia.org/wiki/File:Conrad_Centennial_Singapore,_Aug_06.JPG",
+          "license": "Copyrighted free use"
+        }
+      ],
+      "屋面影像": "OneMap 正射影像，按测绘平面配准",
+      "材质方法": "主立面按两侧实拍透视校正；侧墙、裙楼重复使用同楼窗格。玻璃和石材的粗糙度为估计。",
+      "三角形数": 676
+    }
+  }
+]

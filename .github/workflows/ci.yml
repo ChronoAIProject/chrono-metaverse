@@ -101,6 +101,30 @@ jobs:
       - name: 生产构建
         run: npm run build
 
+  studio:
+    name: 本地工作室（macOS）
+    runs-on: macos-15
+    timeout-minutes: 30
+    steps:
+      - uses: actions/checkout@fbc6f3992d24b796d5a048ff273f7fcc4a7b6c09 # v5.1.0
+      - uses: actions/setup-node@249970729cb0ef3589644e2896645e5dc5ba9c38 # v6.5.0
+        with:
+          node-version: 22
+      - uses: dtolnay/rust-toolchain@683b588c487a69d01f6c6ddf40f036ff682cc2c8 # master
+        with:
+          toolchain: 1.95.0
+          components: rustfmt, clippy
+      - uses: Swatinem/rust-cache@d1527c8f67ef9af357290475d4af4b0fab8f12e0 # v2.9.3
+        with:
+          workspaces: desktop
+      - run: npm ci --prefix web
+      - run: npm ci --prefix desktop
+      - run: cargo fmt --manifest-path desktop/Cargo.toml --check
+      - run: cargo clippy --release --manifest-path desktop/Cargo.toml --locked --all-targets -- -D warnings
+      - run: cargo test --release --manifest-path desktop/Cargo.toml --locked
+      - run: npm --prefix desktop run build
+      - run: codesign --verify --deep --strict 'desktop/target/release/bundle/macos/Chrono Studio.app'
+
   # 网站的端到端测试（Playwright，夹具模式：src/fixtures 回答公开接口，不需要后端）：
   # 三种视图、剖切、时间轴、现在模式、组合页、预览页、错误页、浅色主题、手机。
   # 无头 Chromium 用 SwiftShader 软件渲染 WebGL，不需要显卡。
@@ -126,6 +150,8 @@ jobs:
         run: npm ci --no-audit --no-fund
       - name: 端到端测试
         run: npm run e2e
+      - name: 工作室视口与交互
+        run: node --experimental-strip-types build/studioSmoke.ts
       - name: 失败时上传截图
         if: failure()
         uses: actions/upload-artifact@cf430e030ddbb5b0abf93d22962f4752f3646cd9 # v7.0.2
@@ -226,6 +252,10 @@ jobs:
             echo "::error::开发改动合入 dev；正式版只从 dev 合入 main"
             exit 1
           fi
+      - name: 场景隔离边界
+        run: |
+          node --test .github/scripts/check-scene-boundary.test.mjs
+          node .github/scripts/check-scene-boundary.mjs
       - name: 数据访问边界（不需要编译）
         run: bash .github/scripts/check-db-boundary.sh
       # 模拟 NyxID、九步验收脚本的小工具和参数检查（验收本身要起全套和前厅扫描，不在这里跑）。

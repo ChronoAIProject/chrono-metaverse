@@ -1,6 +1,9 @@
+import { retryTransientRead } from './readRetry';
+import type { ExternalRequest } from '../externalSource';
 import { decompressChunk } from '../chunk';
 import { sha256HexOfText } from '../hash';
 import { browserAssetCache } from './assetCache';
+import { sceneCdnBlob } from './sceneCdn';
 import type {
   CommitSummary,
   EventDensity,
@@ -92,6 +95,19 @@ export interface DensityQuery {
 export type SnapshotQuery = { readonly seq: number } | { readonly at: Timestamp };
 
 export interface PublicClient {
+  readonly scene: (spaceId: string, at?: Timestamp) => Promise<UniverseView>;
+  readonly forComposition: (path: string | null) => PublicClient;
+  readonly external?: (
+    spaceId: string,
+    seq: number,
+    resource: ExternalRequest,
+    signal: AbortSignal,
+  ) => Promise<Response>;
+  readonly previewExternal?: (
+    token: string,
+    resource: ExternalRequest,
+    signal: AbortSignal,
+  ) => Promise<Response>;
   readonly space: (spaceId: string) => Promise<SpaceInfo>;
   readonly head: (spaceId: string, etag?: string | null) => Promise<HeadResult>;
   readonly snapshot: (spaceId: string, query: SnapshotQuery) => Promise<Snapshot>;
@@ -268,10 +284,15 @@ export function trimTrailingSlashes(value: string): string {
   return value.slice(0, end);
 }
 
+const PREVIEW_DOWNLOAD_CONCURRENCY = 6;
+const defaultFetch: typeof fetch = (input, init) => globalThis.fetch(input, init);
+
 export function createPublicClient(options: PublicClientOptions = {}): PublicClient {
   const base = trimTrailingSlashes(options.baseUrl ?? '');
   const universe = options.universe ?? undefined;
-  const fetcher = options.fetch ?? ((input, init) => globalThis.fetch(input, init));
+  const fetcher = options.fetch ?? defaultFetch;
+  let activeDownloads = 0;
+  const waitingDownloads: (() => void)[] = [];
   const previewGrants = new Map<string, { scope: string; expires: number }>();
   const headers = (extra: Record<string, string> = {}): Record<string, string> => ({
     ...(options.share ? { Authorization: `Share ${options.share}` } : {}),
@@ -282,23 +303,29 @@ export function createPublicClient(options: PublicClientOptions = {}): PublicCli
     path: string,
     extra?: Record<string, string>,
     preview?: string,
+    signal?: AbortSignal,
+    retryResource = false,
   ): Promise<Response> {
     const browser = options.browser && path.startsWith('/spaces/') ? options.browser : undefined;
-    const response = await fetcher(
-      `${base}${browser ? '/api/auth/nyxid/view' : '/api/public'}${path}`,
-      {
-        method: browser ? 'POST' : 'GET',
-        headers: browser
-          ? { ...extra, 'x-csrf-token': browser.csrfToken }
-          : preview === undefined
-            ? headers(extra)
-            : { Authorization: `Preview ${preview}` },
-        ...(preview === undefined && !browser ? {} : { cache: 'no-store' as const }),
-        // 链接里的令牌不随 Referer 带出去（设计 7.2）。
-        referrerPolicy: 'no-referrer',
-        credentials: browser ? 'same-origin' : 'omit',
-      },
-    );
+    const url = `${base}${browser ? '/api/auth/nyxid/view' : '/api/public'}${path}`;
+    const init: RequestInit = {
+      signal,
+      method: browser ? 'POST' : 'GET',
+      headers: browser
+        ? { ...extra, 'x-csrf-token': browser.csrfToken }
+        : preview === undefined
+          ? headers(extra)
+          : { Authorization: `Preview ${preview}` },
+      ...(preview === undefined && !browser ? {} : { cache: 'no-store' }),
+      // 链接里的令牌不随 Referer 带出去（设计 7.2）。
+      referrerPolicy: 'no-referrer',
+      credentials: browser ? 'same-origin' : 'omit',
+    };
+    let response = await fetcher(url, init);
+    // A transient resource or index failure can otherwise leave gaps until the page is reopened.
+    if ((browser || retryResource) && (await retryTransientRead(response, signal))) {
+      response = await fetcher(url, init);
+    }
     if (!response.ok && response.status !== 304) throw await problem(response);
     return response;
   }
@@ -313,8 +340,25 @@ export function createPublicClient(options: PublicClientOptions = {}): PublicCli
     onProgress?: ProgressCallback,
   ): Promise<Blob> {
     const checked = checkedHash(hash);
-    const load = async () =>
-      readBody(await request(`/previews/assets/${checked}`, undefined, token), onProgress);
+    // Queue cache misses through body completion. Large previews share the same asset service.
+    const load = async () => {
+      if (activeDownloads < PREVIEW_DOWNLOAD_CONCURRENCY) activeDownloads++;
+      else await new Promise<void>((resolve) => waitingDownloads.push(resolve));
+      try {
+        const response = await request(
+          `/previews/assets/${checked}`,
+          undefined,
+          token,
+          undefined,
+          true,
+        );
+        return await readBody(response, onProgress);
+      } finally {
+        const next = waitingDownloads.shift();
+        if (next) next();
+        else activeDownloads--;
+      }
+    };
     const grant = previewGrants.get(token);
     if (!grant || grant.expires <= Date.now()) return load();
     const blob = await browserAssetCache.get(grant.scope, checked, load);
@@ -327,7 +371,40 @@ export function createPublicClient(options: PublicClientOptions = {}): PublicCli
   const q = (params: Record<string, string | number | readonly string[] | undefined> = {}) =>
     query({ ...params, universe });
 
+  async function publishedBlob(hash: string, onProgress?: ProgressCallback): Promise<Blob> {
+    const checked = checkedHash(hash);
+    if (!base) {
+      // 校验通过后再报告完成，损坏的响应不能提前结束进度条。
+      const blob = await sceneCdnBlob(fetcher, checked, (response) =>
+        readBody(
+          response,
+          onProgress &&
+            ((loaded, total) => {
+              if (total === null || loaded < total) onProgress(loaded, total);
+            }),
+        ),
+      );
+      if (blob) {
+        onProgress?.(blob.size, blob.size);
+        return blob;
+      }
+    }
+    return readBody(await request(`/assets/${checked}.bin${q()}`), onProgress);
+  }
+
   return {
+    scene: (spaceId, at) => json<UniverseView>(`/spaces/${segment(spaceId)}/scene${query({ at })}`),
+    forComposition: (path) => createPublicClient({ ...options, universe: path }),
+    external: (spaceId, seq, resource, signal) =>
+      request(
+        `${space(spaceId)}/external${q({ seq, ...resource })}`,
+        undefined,
+        undefined,
+        signal,
+        true,
+      ),
+    previewExternal: (token, resource, signal) =>
+      request(`/previews/external${query({ ...resource })}`, undefined, token, signal, true),
     space: (spaceId) => json<SpaceInfo>(`${space(spaceId)}${q()}`),
     async head(spaceId, etag) {
       const response = await request(
@@ -352,13 +429,9 @@ export function createPublicClient(options: PublicClientOptions = {}): PublicCli
       return decompressChunk(new Uint8Array(await response.arrayBuffer()), checked);
     },
     async asset(hash, onProgress) {
-      const response = await request(`/assets/${checkedHash(hash)}.bin${q()}`);
-      return (await readBody(response, onProgress)).arrayBuffer();
+      return (await publishedBlob(hash, onProgress)).arrayBuffer();
     },
-    async assetBlob(hash, onProgress) {
-      const response = await request(`/assets/${checkedHash(hash)}.bin${q()}`);
-      return readBody(response, onProgress);
-    },
+    assetBlob: publishedBlob,
     universe: (universeId, at) =>
       json<UniverseView>(`/universes/${segment(universeId)}${query({ at })}`),
     universeRevision: (universeId, seq) =>

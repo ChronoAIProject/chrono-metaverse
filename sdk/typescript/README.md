@@ -50,10 +50,10 @@ cd web && npm ci && npm run build     # 生成 web/dist；dev 默认在 SDK 所�
 1. `--token <令牌>`；
 2. 环境变量 `NYXID_TOKEN`；
 3. 环境变量 `NYXID_TOKEN_FILE` 指定的文件；
-4. 给了 `--profile <名称>`（或 `metaverse.json` 的 `profile`）时读 `~/.nyxid/profiles/<名称>/access_token`；
+4. 给了 `--profile <名称>`（或 `metaverse.json` 的 `profile`）时读对应 profile。标为 `auth_kind=agent_key` 的 profile 使用 `token`，旧版账号 profile 使用 `access_token`；
 5. 否则读 `~/.nyxid/access_token`。
 
-第 4、5 条的文件位置是按 `nyxid login --agent-key --profile <名称>` 推测的，实际不同就用 `NYXID_TOKEN_FILE`。
+通过 `nyxid login --agent-key --profile <名称>` 授权后，在 SDK 中使用同名 profile。SDK 将 Agent Key 放进发往 NyxID 代理的 `x-api-key` 请求头，并关闭该请求的自动重定向。显式令牌和旧版账号文件仍使用 Bearer。
 文件内容可以是令牌原文，也可以是带 `access_token` / `accessToken` / `token` 字段的 JSON。
 AI 建造时应当用它自己的 agent key 配置（由人在 NyxID 里审批和限定操作范围），不要用人的登录态。
 配置名（`profile`）和 `slug` 只能用 1–64 个字母、数字、`_` 和 `-`，不能拼出别的路径。
@@ -92,6 +92,8 @@ out/             build 的输出：ops.ndjson、result.json、新区块、drafts
                  本地重建工具的基线 out/recon/ 和重建包 out/bundle/
 .claude/skills/metaverse-builder/SKILL.md       技能说明（建造）
 .claude/skills/metaverse-reconstruct/SKILL.md   技能说明（用 AI 重建实体空间）
+.claude/skills/web-scene-realism/SKILL.md       技能说明（实时场景写实优化）
+.claude/skills/metaverse-scene-backup/SKILL.md   技能说明（线上场景和组合备份）
 tsconfig.json、node_modules/@chrono-metaverse/sdk（指向这份 SDK 的链接，编辑器和脚本里的 import 用）
 ```
 
@@ -114,6 +116,11 @@ tsconfig.json、node_modules/@chrono-metaverse/sdk（指向这份 SDK 的链接�
 ## 命令
 
 每个命令加 `--help` 看完整说明；`--json` 输出机器可读的结果。
+
+`metaverse admin create-space` 默认创建 `unlisted` 空间，访客通过命令输出的带令牌链接查看。
+创建时加 `--visibility public` 即可允许访客直接打开 `/s/<空间编号>`。在已有空间的工作区中运行
+`metaverse admin update-space --visibility unlisted` 可收紧访问，运行
+`metaverse admin update-space --visibility public --yes` 可确认公开已发布的历史。
 
 | 命令                                                                                                         | 作用                                                                                                                                                                                                                                                                                                                                                                                   |
 | ------------------------------------------------------------------------------------------------------------ | -------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------- |
@@ -140,7 +147,7 @@ tsconfig.json、node_modules/@chrono-metaverse/sdk（指向这份 SDK 的链接�
 一份清单 `manifest.json` 加清单列出的文件（原始扫描、网页用模型、物件模型、贴图、建模记录）。清单与托管位置无关，`base`
 写明基于空间的第几版。`bundle push` 的要点：
 
-- 写重建层要令牌带 `metaverse:rebuild:write`（没有就 403 `rebuild_permission_required`）；重建用的 agent key 默认不给发布，
+- 写重建层要求目标空间管理权（个人主人、组织主体或当前组织管理员），无需额外平台角色；重建用的 agent key 默认不给发布，
   人看过预览链接后自己 `metaverse publish <草稿编号>`；
 - 清单没有 `base` 时要显式 `--base latest`；`base.spaceId` 与工作区不同、`base.seq` 超过最新版本都拒绝；时间线前进了会提示，
   发布时服务端检查冲突（重建层整体是一个冲突单位）；
@@ -248,9 +255,22 @@ npm run test:coverage
   `api/crates/metaverse-core/tests/ops_vectors.rs` 生成，格式见 `vectors/README.md` 第 4 节。
 - 接口调用的测试用本地假服务器（`tests/helpers/fakeApi.ts`），按接口服务的路径和字段回答：和接口服务一样拒绝未知字段和缺少的
   必填字段（422），核对上传格式的白名单和第 0 片的文件头，经地块路径只看得到本地块的任务，还能按路径前缀模拟 NyxID 的操作范围。
-  重建路径（上传、草稿、交包、发布的 `unchanged`、重建权限）、资源的 `Range` 分段和公开读也在里面，按 `docs/design/server-slim.md`
+  重建路径（上传、草稿、交包、发布的 `unchanged`、空间管理权限）、资源的 `Range` 分段和公开读也在里面，按 `docs/design/server-slim.md`
   2.3 的约定写；接口服务实现以后要对着真服务联调一次。
 - 资源核对：`tests/check.test.ts` 用 `tests/helpers/samples.ts` 在内存里造 glb、图片、zip、操作文件样本（设计 6.5 列出的
   各种不合规文件）；`tests/check-vectors.test.ts` 跑接口服务生成的二进制样本 `vectors/check/`（`expected.json` 的格式和拒绝码
   见 `vectors/README.md` 第 9 节；目录还没有时跳过），按声明的格式和按内容认各跑一遍，通过时的核对记录、被拒时的拒绝码都要
   与 Rust 相同。
+
+## 通用空间编辑
+
+`metaverse edit inspect/stage/check/upload/push` 使用已有空间操作协议和可选资源表，统一新增、更新、移除物件及调整锚点和方块。模型、参数形状和贴图可混合使用，不要求背景身份、编号前缀或新地块；已有实体区可以直接编辑。数据文件交给固定程序生成草稿，用户不用写建造脚本。
+
+普通 GLB 用 `metaverse-recon content import --model <文件> --id <物件编号> --label <名称>` 生成标准计划，再 `metaverse edit push --file work/edit.json`。位置、朝向、缩放及显示属性由内容数据决定。用户确认预览后发布；版本、范围与资源哈希不符时拒绝写入。步骤见 [通用编辑](skills/metaverse-builder/references/edit.md)。
+
+## 可选内容提供方：地图与楼体
+
+`metaverse context plan/stage/upload/check/push` 兼容地图工具的背景清单，在入口转为标准操作后复用 `edit`，不再有独立上传和预览实现。
+操作留在独立空间工作区，通过用户现有的 NyxID 权限执行，不需要仓库写权限。
+`plan` 只生成布局计划；`push` 核对模型并产出草稿预览，由用户确认后发布。
+具体步骤见 [背景与楼体配准](skills/metaverse-reconstruct/references/context.md)。

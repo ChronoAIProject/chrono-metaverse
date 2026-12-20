@@ -1,6 +1,6 @@
 # NyxID 用户授权与 Agent 组织访问
 
-当前 CMA 工作台采用 [CMA 用户 OAuth 直连](CMA_OAUTH.md)。下文保留网页登录、组织访问和历次部署记录；历史浏览器 Key 和早期 OAuth 兼容缺口描述不代表本次代码已上线。
+网页聊天的独立授权流程见 [工作台 NyxBot](NYXAGENT.md)。
 
 Agent 继续使用已有的、绑定服务的 Agent Key。NyxID 校验 Key、服务访问权限和操作范围，再向 metaverse 签发身份令牌。metaverse 根据令牌的 `sub` 找到**同一用户**保存的 OAuth 授权，实时查询该用户在资源所属组织的角色。组织 admin 可管理，member/viewer 只读。
 
@@ -22,7 +22,7 @@ Agent 原有 Key → NyxID（Key / 服务 / 操作范围检查）
                  metaverse 资源 ACL → 执行业务操作
 ```
 
-OAuth 用于账号核验、组织查询，以及经用户明确授权后的固定 CMA 操作。CMA 请求直接使用同一用户 grant；服务范围通过 OAuth resource 限定到 CMA，业务流量不经过 NyxID 服务代理。具体前置能力、权限与发布条件见上面的 CMA 接入文档。浏览器会话仍不能认证 `/api/v1/*` 业务写入。
+OAuth 用于账号核验、组织查询和空间目录。浏览器会话不能认证 `/api/v1/*` 业务写入。
 
 ## 网页管理
 
@@ -42,7 +42,7 @@ OAuth 回调成功后返回 `/connect?connected=1`；取消、过期、provider 
 
 ## 配置
 
-在 NyxID 注册一个专用于此部署的**保密 OAuth 客户端**，支持 `authorization_code`、`refresh_token`、PKCE S256、`client_secret_post`，允许 scopes `openid roles offline_access proxy`；启用 CMA 时申请固定 CMA resource。`proxy` 在这里用于受限服务授权，实际请求直接到 CMA。现有 NyxID 的普通用户组织查询接口以用户身份判定成员权限，不要求新增组织 scope。此结论根据 NyxID 源码核对；实际部署仍需完成下文的线上验收。
+在 NyxID 注册一个专用于此部署的**保密 OAuth 客户端**，支持 `authorization_code`、`refresh_token`、PKCE S256、`client_secret_post`，允许 scopes `openid roles offline_access`。现有 NyxID 的普通用户组织查询接口以用户身份判定成员权限，不要求新增组织 scope。此结论根据 NyxID 源码核对；实际部署仍需完成下文的线上验收。
 
 `openid offline_access` 是历史组织查询方案申请的 scope 集合，但 NyxID 现有普通用户组织接口没有“仅查询角色”的专用 scope。账号核验和组织查询是 metaverse 对已保存 OAuth 的代码使用边界，不代表 provider 已将令牌硬限制到这些接口；令牌仍须按敏感用户凭据保护，其他接口能否接受它取决于各服务路由的身份、scope 及资源检查。
 
@@ -91,11 +91,24 @@ nyxid proxy request chrono-cd "$APP/services/metaverse-api/secrets?org_id=$ORG" 
 - Cookie 为 HttpOnly、SameSite=Lax，HTTPS 部署加 Secure，限制到 `/api/auth/nyxid`；浏览器拿不到 access/refresh token。浏览器会话过期不会自动取消 Agent 使用的授权；可重新连接后断开，或在 NyxID 撤销该应用授权。
 - 访问令牌即将过期时刷新，数据库 60 秒租约避免不同副本同时轮换。刷新任务在调用请求取消后继续落库；刷新和重新连接/断开之间以版本条件更新。userinfo 暂时失败时，轮换结果会加密保留，但核对主体成功前不可使用。凭据被撤销或主体不符时本地授权失效。进程崩溃或数据库在轮换后持续不可写，仍可能需要重新连接。
 - 有显式转发 Bearer 时优先使用它，失败不回退到保存的 OAuth；无转发凭据时才查同一 `sub` 的授权。无效或重复的 Authorization 头直接拒绝。收到的 Agent Key 原文不会被持久保存。
-- 组织角色每次实时查询，不缓存成员权限；查询结束再次核对授权版本。断开后，尚未通过这项核对的查询会被拒绝；已经取得资源授权并开始执行的操作不会被回滚。服务访问、路径/输入限制和审批仍由 NyxID 在转发前执行。
+- 已登录的工作台场景读取可复用最近 5 秒内开始且成功的主体核验和组织角色查询。两个进程内缓存各存至多 1,024 条，按用户、授权版本隔离，组织角色还按组织隔离。连接管理、空间目录和业务接口实时核验所需权限。工作台每次读取检查会话，读取前后都核对当前授权版本。本地断开和重新授权会立即使旧会话失效，NyxID 侧撤权在缓存到期后重新核验。服务访问、路径和输入限制及审批由 NyxID 在转发前执行。
 - 断开要求同源 Origin 和会话绑定的 CSRF 令牌，会删除本地密文、失效相关浏览器会话。它不调用 NyxID 的全局登出或远端撤销接口；如需同时撤销 provider 侧授权，请在 NyxID 中撤销此应用。
 - API Trace 和网站 nginx 访问日志不记录查询参数、请求头或令牌。CD 的 `/api` 入口直接到 API，需确认外层 ingress、CDN 和日志采集也不记录 OAuth 回调查询参数。
 
 性能上，保存授权路径相对直接转发凭据多两次数据库读取（取密文、查询后核对版本），正常仍只有一次 NyxID 组织角色请求；刷新或恢复待核对凭据时增加 token/userinfo 请求。组织查询整体 15 秒截止，失败时读取按不可见返回 404，写入返回 503 `org_membership_unavailable`。未连接、已断开时不会放宽资源权限。
+
+## 空间目录的并发和故障处理
+
+打开工作台时，目录和查看器可能同时遇到即将过期的令牌。同一进程按授权编号和版本合并正在进行的刷新。共享任务只返回刷新结果，完成后每个请求重新读取当前授权并检查主体、授权实例、令牌有效期及主体核验标记。目录仍实时核对身份和组织列表。即使退出或更换账号发生在刷新期间，旧会话也不能读取新目录。
+
+跨副本仍靠 MongoDB 租约互斥。竞争失败的一方先订阅该授权文档的变更，再检查同版本租约是否仍在，避免错过完成通知。需要副本集以及对 `oauthGrants` 的 `find`、`changeStream` 权限（普通数据库 `readWrite` 角色包含两者）。刷新令牌和核验主体各有 12 秒上限，其他副本的等待上限为 26 秒，包含 2 秒数据库余量。通知仅用于唤醒，不能代替重新校验。没有竞争时不打开变更流。
+
+排障时先查 `POST /api/auth/nyxid/spaces`。健康检查不访问 NyxID。
+
+- `503 nyxid_oauth_unavailable` 表示暂时无法核验。保留会话，在工作台重试。按请求时间对照 API 日志中的 `stage`、`elapsed_ms`、`timeout` 或 `status`。其中 `refresh` 是令牌轮换，`userinfo` 是身份核验，`organizations` 是组织列表。请求已返回响应头后发生的解码错误也可能返回 503。排障不要复制浏览器 Cookie、令牌或回调参数。
+- `401 nyxid_reconnect_required` 需要重新连接。只有成功响应的空列表才表示当前没有可见空间。
+- 发布前运行 `cargo test -p metaverse-api --locked --test api oauth_tests -- --nocapture`（在 `api/` 下）。慢刷新测试使用 4 秒延迟、一个查看器和 12 个目录请求，期望全部成功且只刷新一次。另有双实例租约和上游故障恢复测试。不要在线注入延迟。
+- 本次变更未修改密文、数据库结构或接口字段。需要回退时按[部署说明](../infra/chrono-cd/README.md)恢复上一修订的镜像摘要，保留数据库和密钥。
 
 ## 验证
 
@@ -118,12 +131,3 @@ nyxid proxy request chrono-cd "$APP/services/metaverse-api/secrets?org_id=$ORG" 
 - 已在线核对：新页面真实渲染、手机布局与滚动、未连接时组织查询不可操作、权限范围说明可展开、回调失败返回固定恢复页面且清理地址参数、点击授权可到 NyxID 登录页；未执行用户同意步骤。
 - 新增 `check`、`organizations` 接口对无会话请求返回 401，回调错误和状态响应不缓存；授权跳转仍包含原客户端、最小 scopes、精确回调与 PKCE；业务接口仍拒绝未签名请求，既有 NyxID OAuth 代理仍能读取 `chronoai-lobby`。
 - 连接后的账号检查、组织列表和角色查询、断开流程已通过本地真实 MongoDB + 模拟 NyxID 的集成测试及桌面/手机浏览器测试。线上完整连接链路仍需用户以与 Agent Key 相同的账号授权后验收。
-
-
-## 在线 CMA worker 工作台
-
-`/workspace` 提供自然语言委托、准备与执行状态、对话、追加需求、停止当前响应、结果链接及三维预览。查看预览后可明确要求同一 worker 发布。详细规划与权限边界见 [WEB_CONSOLE_PLAN.md](WEB_CONSOLE_PLAN.md)。没有手工编辑方块、坐标或业务 JSON 的控制台。
-
-部署设置 `CMA_BASE_URL`（固定 HTTPS 根地址，生产为 `https://cma.nyxid.ai`）。
-本次代码迁移、实际 OAuth 令牌测试结果和 CMA 发布前提见 [CMA 用户 OAuth 直连](CMA_OAUTH.md)。
-CMA 与 Metaverse 均完成验证之前，不把这次迁移描述为已部署或连续聊天已修复。

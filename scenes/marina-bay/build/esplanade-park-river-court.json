@@ -1,0 +1,42 @@
+{
+  "entityId": "bay.esplanade-park-river-court",
+  "kind": "structure",
+  "layer": "ext",
+  "regionId": "marina-bay-exterior",
+  "label": "滨海公园 · 临河铺装与林下步道",
+  "assetHash": "943b869c95cf70bd120c3ca246883e0a34243a85458c568b28bc178a4dcd9898",
+  "bounds": {
+    "min": [
+      335.991256,
+      -60.3283814234251,
+      827.9757690429688
+    ],
+    "max": [
+      396.3368835449219,
+      -59.032429645087845,
+      938.911527
+    ]
+  },
+  "material": {
+    "shading": "albedo"
+  },
+  "props": {
+    "background": true,
+    "surfaceRole": "landscape",
+    "地图来源": "Map Data © Singapore Land Authority / OneMap, OrthoJPG z20. © OpenStreetMap contributors, ODbL 1.0.",
+    "路线": "https://www.openstreetmap.org/way/256153689/history/8",
+    "材质来源": "Poly Haven · Granite Tile 04 · CC0 · https://polyhaven.com/a/granite_tile_04",
+    "铺装": "广场轮廓和步道宽度按正射影像估读。地面标高由浏览器地形取样拟合。",
+    "pavingCourseAtlas": {
+      "Esplanade Park river court stone": {
+        "bond": "stack",
+        "grid": [
+          5,
+          5
+        ],
+        "originU": 0.0955
+      }
+    },
+    "临水看台": "沿 OpenFreeMap 公共底图中与水线相邻的铺石轮廓恢复临水侧面，与原广场共用石材。踏面高度、宽度和湿色按场景水位估计。 © OpenStreetMap contributors，ODbL 1.0。"
+  }
+}

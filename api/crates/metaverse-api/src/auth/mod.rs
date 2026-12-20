@@ -23,6 +23,7 @@ pub mod jwt;
 pub mod oauth;
 pub mod organizations;
 pub mod permissions;
+mod read_checks;
 
 pub use authorizer::{
     Authorizer, AuthorizerKey, CreateGrant, Grant, GrantAccess, PublicBasis, Purpose,

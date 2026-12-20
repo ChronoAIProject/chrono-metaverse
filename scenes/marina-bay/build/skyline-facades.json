@@ -1,0 +1,198 @@
+[
+  {
+    "entityId": "bay.waterfront-skyline-facades.downtown",
+    "layer": "ext",
+    "kind": "structure",
+    "label": "滨海湾 · 远景楼群与临湾外墙",
+    "regionId": "marina-bay-exterior",
+    "assetHash": "9d19ebf8e5c622353e3de5c85b3bd693ed3a28a0d3c0db3bccf9ead4cc1a0ca5",
+    "material": {
+      "shading": "albedo"
+    },
+    "bounds": {
+      "min": [
+        -1122.5049923630827,
+        -60.273,
+        -551.6676811982946
+      ],
+      "max": [
+        455.15522305662796,
+        176.712,
+        -113.82721777428543
+      ]
+    },
+    "props": {
+      "background": true,
+      "版权": "Building footprints and heights © OpenStreetMap contributors (ODbL), via OpenFreeMap. Daylight glass sample by ambientCG and concrete scan by Poly Haven (CC0). Cladding, floor pitches and openings are visual approximations. Concrete coping scan by Poly Haven (CC0). Office grids adapted for daylight from Facade014 and Facade017 by ambientCG (CC0).",
+      "表面": "基于地图楼高与轮廓，采用阳台、竖向陶板、石柱窗墙、蓝色层间板、成对窗与横向百叶区分楼群。"
+    }
+  },
+  {
+    "entityId": "bay.waterfront-skyline-facades.bayfront",
+    "layer": "ext",
+    "kind": "structure",
+    "label": "滨海湾 · 远景楼群与临湾外墙",
+    "regionId": "marina-bay-exterior",
+    "assetHash": "54ae8de59154b3a6e478af9b27518f5e440d89bcefde4b18294ced9a51f2d77d",
+    "material": {
+      "shading": "albedo"
+    },
+    "bounds": {
+      "min": [
+        -519.8063727080804,
+        -60.2799,
+        22.146869583578667
+      ],
+      "max": [
+        -461.7676949225349,
+        -25.2748,
+        100.34131646770642
+      ]
+    },
+    "props": {
+      "background": true,
+      "版权": "Building footprints and heights © OpenStreetMap contributors (ODbL), via OpenFreeMap. Daylight glass sample by ambientCG and concrete scan by Poly Haven (CC0). Cladding, floor pitches and openings are visual approximations. Concrete coping scan by Poly Haven (CC0). Ground-floor cladding and shutter scans by Poly Haven (CC0).",
+      "表面": "基于地图楼高与轮廓，采用阳台、竖向陶板、石柱窗墙、蓝色层间板、成对窗与横向百叶区分楼群。"
+    }
+  },
+  {
+    "entityId": "bay.waterfront-skyline-facades.north",
+    "layer": "ext",
+    "kind": "structure",
+    "label": "滨海湾 · 远景楼群与临湾外墙",
+    "regionId": "marina-bay-exterior",
+    "assetHash": "c28ec5551bd8c35656d70440b80660a5aff0895cae13030655cc54eb621e1fc6",
+    "material": {
+      "shading": "albedo"
+    },
+    "bounds": {
+      "min": [
+        285.1056850149973,
+        -60.5344,
+        1790.9255984431009
+      ],
+      "max": [
+        314.8565129639225,
+        60.4795,
+        1840.914586343132
+      ]
+    },
+    "props": {
+      "background": true,
+      "版权": "Building footprints and heights © OpenStreetMap contributors (ODbL), via OpenFreeMap. Daylight glass sample by ambientCG and concrete scan by Poly Haven (CC0). Cladding, floor pitches and openings are visual approximations. Concrete coping scan by Poly Haven (CC0).",
+      "表面": "基于地图楼高与轮廓，采用阳台、竖向陶板、石柱窗墙、蓝色层间板、成对窗与横向百叶区分楼群。"
+    }
+  },
+  {
+    "entityId": "bay.waterfront-skyline-facades.service-south",
+    "layer": "ext",
+    "kind": "structure",
+    "label": "滨海湾 · 低层建筑屋面与墙身",
+    "regionId": "marina-bay-exterior",
+    "assetHash": "aae0990d62af7459468058b25862e936cf9a74cc85b272d438c5a4341cba4077",
+    "material": {
+      "shading": "albedo"
+    },
+    "bounds": {
+      "min": [
+        -1211.2335594241986,
+        -60.441,
+        -1337.0891114068343
+      ],
+      "max": [
+        510.64416304393274,
+        -55.2144,
+        -141.77104406235665
+      ]
+    },
+    "props": {
+      "background": true,
+      "版权": "Building footprints and heights © OpenStreetMap contributors (ODbL), via OpenFreeMap. Wall, shutter and roof scans by Poly Haven (CC0). Window panels use sampled Marina Bay scene radiance. Openings and finishes are visual approximations. Roof tone samples: Map Data © Singapore Land Authority / OneMap.",
+      "表面": "基于地图楼高与轮廓，砖墙、面砖、压型板和肋纹混凝土沿街交替。玻璃门窗、百叶、装卸门及屋顶收边按米制尺度估算。"
+    }
+  },
+  {
+    "entityId": "bay.waterfront-skyline-facades.service-centre",
+    "layer": "ext",
+    "kind": "structure",
+    "label": "滨海湾 · 低层建筑屋面与墙身",
+    "regionId": "marina-bay-exterior",
+    "assetHash": "ddb5ac914b470b9c5cc554cd25521c0d3049fcce08cbdcd09780ab926544df16",
+    "material": {
+      "shading": "albedo"
+    },
+    "bounds": {
+      "min": [
+        -309.14040813273306,
+        -60.4915,
+        1404.3495008005339
+      ],
+      "max": [
+        -202.16155493447187,
+        -57.3761,
+        1697.9917165761672
+      ]
+    },
+    "props": {
+      "background": true,
+      "版权": "Building footprints and heights © OpenStreetMap contributors (ODbL), via OpenFreeMap. Wall, shutter and roof scans by Poly Haven (CC0). Window panels use sampled Marina Bay scene radiance. Openings and finishes are visual approximations. Roof tone samples: Map Data © Singapore Land Authority / OneMap.",
+      "表面": "基于地图楼高与轮廓，砖墙、面砖、压型板和肋纹混凝土沿街交替。玻璃门窗、百叶、装卸门及屋顶收边按米制尺度估算。"
+    }
+  },
+  {
+    "entityId": "bay.waterfront-skyline-facades.beach-road",
+    "layer": "ext",
+    "kind": "structure",
+    "label": "滨海湾 · 远景楼群与临湾外墙",
+    "regionId": "marina-bay-exterior",
+    "assetHash": "ac39bc28b32c4824ec15d14f4fbc38c5db63961f3e9eed1c79125b38438d3821",
+    "material": {
+      "shading": "albedo"
+    },
+    "bounds": {
+      "min": [
+        -314.6970881435491,
+        -60.6826,
+        2250.122356903758
+      ],
+      "max": [
+        96.21347217083779,
+        57.339,
+        2733.958758524039
+      ]
+    },
+    "props": {
+      "background": true,
+      "版权": "Building footprints and heights © OpenStreetMap contributors (ODbL), via OpenFreeMap. Daylight glass sample by ambientCG and concrete scan by Poly Haven (CC0). Cladding, floor pitches and openings are visual approximations. Concrete coping scan by Poly Haven (CC0).",
+      "表面": "基于地图楼高与轮廓，采用阳台、竖向陶板、石柱窗墙、蓝色层间板、成对窗与横向百叶区分楼群。"
+    }
+  },
+  {
+    "entityId": "bay.waterfront-skyline-facades.concourse",
+    "layer": "ext",
+    "kind": "structure",
+    "label": "滨海中心远景 · Concourse 楼群",
+    "regionId": "marina-bay-exterior",
+    "assetHash": "1b1f29a961868e4fb2557e2a90a819a2eeca3270a3fdb0e0ea78c56b02078767",
+    "material": {
+      "shading": "albedo"
+    },
+    "bounds": {
+      "min": [
+        -187.63287584140812,
+        -60.764545624906056,
+        2359.6609125748905
+      ],
+      "max": [
+        -18.216666533175307,
+        101.26278742955724,
+        2524.993386512448
+      ]
+    },
+    "props": {
+      "background": true,
+      "版权": "© OpenStreetMap contributors (ODbL), building relations 14347745–14347748. OpenFreeMap building tile 14/12918/8132 supplies the scene-space footprints and elevations. Cladding design is a visual approximation. Glass and concrete samples adapted from Facade005 by ambientCG and Concrete Floor 02 by Poly Haven (CC0). Tower facade textures adapted from Singapore The-Concourse-Office-Tower-and-Concourse-Condo-01 by CEphoto, Uwe Aranas, CC BY-SA 3.0, https://commons.wikimedia.org/?curid=39424571 . Cropped, reordered and relit, adaptations CC BY-SA 3.0, https://creativecommons.org/licenses/by-sa/3.0/.",
+      "表面": "两栋阶梯住宅、八角办公塔与商业裙楼分别采用阳台、遮阳屏、银灰横窗与石质竖柱。"
+    }
+  }
+]

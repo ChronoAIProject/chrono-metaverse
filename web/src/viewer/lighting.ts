@@ -1,4 +1,8 @@
 import * as THREE from 'three';
+import { skyProbe } from './skyProbe';
+import { CITY_REFLECTION_LAYER } from './mapReflection';
+import type { LightingPreset } from '../core/api/types';
+import type { SkyDaylight } from '../core/environment';
 
 /**
  * 查看器的灯光和贴图材质的明暗。
@@ -42,6 +46,37 @@ export const FILL_LIGHT: DirectionalSpec = {
   direction: [-0.55, 0.5, -0.6],
 };
 
+const PRESET_LIGHTS: Record<
+  LightingPreset,
+  {
+    hemisphere: { sky: number; ground: number; factor: number };
+    key: DirectionalSpec;
+    fill: DirectionalSpec;
+  }
+> = {
+  daylight: { hemisphere: HEMISPHERE_LIGHT, key: KEY_LIGHT, fill: FILL_LIGHT },
+  warm: {
+    hemisphere: { sky: 0xffead0, ground: 0x8c7160, factor: 0.7 },
+    key: { color: 0xffc27c, factor: 0.72, direction: [0.45, 0.8, 0.4] },
+    fill: { color: 0xffe5c0, factor: 0.22, direction: [-0.55, 0.5, -0.6] },
+  },
+  night: {
+    hemisphere: { sky: 0x20284f, ground: 0x080b18, factor: 0.28 },
+    key: { color: 0x718cff, factor: 0.42, direction: [0.45, 0.8, 0.4] },
+    fill: { color: 0xff6bd6, factor: 0.38, direction: [-0.55, 0.5, -0.6] },
+  },
+  studio: {
+    hemisphere: { sky: 0xf7f7f7, ground: 0xbfc3cc, factor: 0.78 },
+    key: { color: 0xffffff, factor: 0.48, direction: [0.45, 0.8, 0.4] },
+    fill: { color: 0xdbe5ff, factor: 0.38, direction: [-0.55, 0.5, -0.6] },
+  },
+  blueprint: {
+    hemisphere: { sky: 0x234d83, ground: 0x071326, factor: 0.45 },
+    key: { color: 0x86cfff, factor: 0.55, direction: [0.45, 0.8, 0.4] },
+    fill: { color: 0x4c7aff, factor: 0.34, direction: [-0.55, 0.5, -0.6] },
+  },
+};
+
 /** 贴图材质受光照影响的部分。 */
 export const TEXTURE_DIFFUSE = 0.3;
 /** 贴图材质不受光照、直接显示的部分（自发光，贴图同一张）。 */
@@ -52,23 +87,78 @@ function directionOf(spec: DirectionalSpec): THREE.Vector3 {
 }
 
 /** 场景用的三盏灯（物理单位的强度）。平行光放在离原点 20 米处，照向原点。 */
-export function createLights(): THREE.Light[] {
+export function createLights(
+  preset: LightingPreset = 'daylight',
+  daylight?: SkyDaylight,
+  skyYaw = 0,
+): THREE.Light[] {
+  const specs = PRESET_LIGHTS[preset] ?? PRESET_LIGHTS.daylight;
   const hemisphere = new THREE.HemisphereLight(
-    HEMISPHERE_LIGHT.sky,
-    HEMISPHERE_LIGHT.ground,
-    HEMISPHERE_LIGHT.factor * Math.PI,
+    specs.hemisphere.sky,
+    specs.hemisphere.ground,
+    specs.hemisphere.factor * Math.PI,
   );
   hemisphere.name = 'light:hemisphere';
   const lights: THREE.Light[] = [hemisphere];
-  for (const [name, spec] of [
-    ['light:key', KEY_LIGHT],
-    ['light:fill', FILL_LIGHT],
-  ] as const) {
-    const light = new THREE.DirectionalLight(spec.color, spec.factor * Math.PI);
-    light.position.copy(directionOf(spec).multiplyScalar(20));
-    light.name = name;
-    lights.push(light);
+  if (preset === 'daylight' && daylight) {
+    // 方位随全景旋转。从水平白面入射照度按比例分配太阳与天光。
+    const azimuth = THREE.MathUtils.degToRad(daylight.azimuth - skyYaw);
+    const elevation = THREE.MathUtils.degToRad(daylight.elevation);
+    const horizontal = Math.cos(elevation);
+    const irradiance = Math.PI * diffuseResponse(new THREE.Vector3(0, 1, 0));
+    hemisphere.color.fromArray(daylight.skyColor);
+    hemisphere.intensity =
+      (irradiance * (1 - daylight.directFraction)) / luminance(hemisphere.color);
+    const sun = new THREE.DirectionalLight();
+    sun.name = 'light:key';
+    sun.color.fromArray(daylight.sunColor);
+    sun.position
+      .set(horizontal * Math.cos(azimuth), Math.sin(elevation), horizontal * Math.sin(azimuth))
+      .multiplyScalar(20);
+    sun.intensity =
+      (irradiance * daylight.directFraction) / (Math.sin(elevation) * luminance(sun.color));
+    // 航拍地表已有日照。阴影只保留水平面各色通道收到的天光。
+    const skyLight = hemisphere.color.clone().multiplyScalar(hemisphere.intensity);
+    const sunlight = sun.color.clone().multiplyScalar(sun.intensity * Math.sin(elevation));
+    sun.userData.horizontalDiffuse = skyLight
+      .clone()
+      .add(sunlight)
+      .multiplyScalar(1 / Math.PI);
+    const transmission = (sky: number, direct: number) =>
+      sky + direct > 0 ? sky / (sky + direct) : 1;
+    sun.userData.groundShadow = new THREE.Color(
+      transmission(skyLight.r, sunlight.r),
+      transmission(skyLight.g, sunlight.g),
+      transmission(skyLight.b, sunlight.b),
+    );
+    if (daylight.diffuseProbe) {
+      const sky = skyProbe(daylight.diffuseProbe, skyYaw, hemisphere.intensity);
+      sky.name = 'light:sky-probe';
+      lights[0] = sky;
+    }
+    lights.push(sun);
+  } else {
+    for (const [name, spec] of [
+      ['light:key', specs.key],
+      ['light:fill', specs.fill],
+    ] as const) {
+      const light = new THREE.DirectionalLight(spec.color, spec.factor * Math.PI);
+      light.position.copy(directionOf(spec).multiplyScalar(20));
+      light.name = name;
+      lights.push(light);
+    }
   }
+  // 水平面直射照度占比决定水体在岸影中损失的日照。场景光组切换时计算一次。
+  const directIrradiance = (sun: THREE.DirectionalLight) =>
+    sun.intensity * luminance(sun.color) * Math.max(0, sun.position.y / sun.position.length());
+  const directional = lights.filter((light) => light instanceof THREE.DirectionalLight);
+  const total = directional.reduce(
+    (sum, sun) => sum + directIrradiance(sun),
+    hemisphere.intensity * luminance(hemisphere.color),
+  );
+  for (const sun of directional)
+    sun.userData.directFraction = directIrradiance(sun) / Math.max(1e-6, total);
+  for (const light of lights) light.layers.enable(CITY_REFLECTION_LAYER);
   return lights;
 }
 

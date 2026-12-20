@@ -24,8 +24,10 @@ export default defineConfig(({ command, mode }) => {
       __CHRONO_BUILD_LOCAL__: JSON.stringify(identity.local),
     },
     build: {
+      ...(mode === 'studio' ? { outDir: 'dist/studio' } : {}),
       // three.js 本身就有 600KB 左右，按库拆开，避免单个包过大的警告。
       rollupOptions: {
+        ...(mode === 'studio' ? { input: 'studio.html' } : {}),
         output: {
           manualChunks: { three: ['three'] },
         },

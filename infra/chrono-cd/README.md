@@ -14,6 +14,8 @@ chrono-metaverse 部署在 chrono-cd 的 ChronoAI 组织下：项目 `metaverse`
 | `dev`（默认） | `staging` | `chrono-metaverse` | https://chrono-metaverse-chronoai.apps.nyxid.ai |
 | `main` | `production` | `chrono-metaverse-prod` | https://chrono-metaverse-prod-chronoai.apps.nyxid.ai |
 
+测试版已启用对象存储，用于[已发布模型和贴图的 CDN 分发与增量同步](../../docs/design/cdn.md)。正式版网站和 API 已缩至零副本，保留 MongoDB。恢复服务时同步核对部署权限基线。
+
 当前已有的应用、地址和数据归测试版。正式版使用 [`app.production.json`](app.production.json)，
 服务名是 `metaverse-prod-web` / `metaverse-prod-api`。正式网站以配置文件覆盖 nginx 上游，
 只转发到正式接口；两个应用各自申请 MongoDB 插件，各自设置 OAuth 客户端、加密密钥和分享令牌。
@@ -119,8 +121,7 @@ Key 轮换继承现有操作范围；替换相应 GitHub environment 的 `CHRONO
 | `PUBLIC_CACHE_BYTES` | `134217728` | 公开接口进程内缓存的字节上限（128MiB；接口服务默认 256MiB，按"内存预算"调小） |
 | `METAVERSE_DEMO_SEED` | [`demo-seed.json`](demo-seed.json) 压缩成的一行 | 部署配置种子：接口服务启动、建好索引后在后台建演示空间 `chronoai-lobby`，带重建包时导入它（第 8 步）。改种子时两处一起改，`check-app.mjs` 检查一致。现在是第 4 版，带前厅第 4 版的重建包（[`demo/lobby-r4/`](demo/lobby-r4/)），线上 2026-11-10 已导入（第 5 次提交），之后重启是 `AlreadyDone` |
 | `METAVERSE_DEMO_SEED_HOSTS` | `raw.githubusercontent.com,github.com,release-assets.githubusercontent.com,objects.githubusercontent.com,scaniverse.com` | 种子允许下载的主机（只用 https，重定向的每一跳都查，最多 5 跳）：清单和来源表在 `raw.githubusercontent.com`，发布页的文件从 `github.com` 重定向到 `release-assets.githubusercontent.com` 或 `objects.githubusercontent.com`，扫描成员在 `scaniverse.com`。有种子时 `check-app.mjs` 要求显式写出，并且和 `infra/dev/up.sh` 的默认值相同 |
-| `METAVERSE_DEMO_SHARE_TOKEN` | **密钥**（`secret_keys`，不在 `env` 里） | 演示空间的分享令牌原文，接口服务只存它的 sha256、不写日志；用 `set_app_secrets` 设置（第 5 步）。种子是凭链接查看（`unlisted`）时必须有，缺了接口服务启动失败 |
-| `CMA_BASE_URL` | `https://cma.nyxid.ai` | 网页在线 worker 的固定 CMA API 地址；不设置则关闭 worker 调用。沿用现有 OAuth scopes，用户需在工作台明确启用 |
+| `METAVERSE_DEMO_SHARE_TOKEN` | **密钥**（`secret_keys`，不在 `env` 里） | 演示空间的分享令牌原文。接口服务只存它的 sha256。种子省略 `visibility` 或设为 `unlisted` 时，必须用 `set_app_secrets` 设置此密钥（第 5 步）。显式设为 `public` 时可省略密钥 |
 | `NYXID_OAUTH_CLIENT_ID` | `be885bc0-94fd-4a30-bb5e-613723cd0eef` | ChronoAI 组织的 chrono-metaverse 保密 OAuth 客户端；回调为本站 `/api/auth/nyxid/callback` |
 | `NYXID_OAUTH_CLIENT_SECRET` / `NYXID_OAUTH_ENCRYPTION_KEY` | **密钥** | 客户端秘密及 32 字节随机加密密钥，使用应用密钥注入；见 [OAuth 部署说明](../../docs/NYXID_OAUTH.md) |
 | `RUST_LOG` | `info` | |
@@ -318,16 +319,16 @@ curl -s -o /dev/null -w '%{http_code}\n' $URL/api/v1/spaces/x   # 401（没有�
 
 ### 第 7 步：注册成 NyxID 服务（组织管理员，在自己电脑上）
 
-ChronoAI 的现有部署已完成注册：组织 `chronoai`（`52aa284c-b5b2-49bd-9d12-79f24772dbd7`），服务 `chrono-metaverse`，连接编号 `362df1f5-8135-4a05-aa85-d929a5fd9f73`，地址 `https://chrono-metaverse-chronoai.apps.nyxid.ai`，OpenAPI 地址为该域名下的 `/api/openapi.json`。连接已开启 `jwt` 身份传递、受众 `urn:chrono-metaverse:api` 和 `forward_access_token`，允许组织成员使用；`app.json` 的服务编号白名单已同步。
+ChronoAI 的现有部署已完成注册：组织 `chronoai`（`52aa284c-b5b2-49bd-9d12-79f24772dbd7`），服务 `chrono-metaverse`，连接编号 `362df1f5-8135-4a05-aa85-d929a5fd9f73`，地址 `https://chrono-metaverse-chronoai.apps.nyxid.ai`，OpenAPI 地址为该域名下的 `/api/openapi.json`。连接使用 `jwt` 身份传递和受众 `urn:chrono-metaverse:api`，允许组织成员使用；`app.json` 的服务编号白名单已同步。
 
-已验证 `nyxid proxy request chrono-metaverse api/v1/spaces/chronoai-lobby --output json` 可读取前厅数据，MCP 可发现 `chrono-metaverse__get_space` 等具体工具。MCP 使用 `x-api-key` 时不会转发用户访问令牌。旧版本因此无法查询组织角色，读取组织空间返回 404；本次 OAuth 实现允许用户先在 `/connect` 授权，再以原有 Agent Key 调用。需先发布新版 API/web，并按 [NyxID OAuth 接入](../../docs/NYXID_OAUTH.md) 注册 OAuth 客户端、设置两个应用密钥和客户端 ID；本次发布同时配置该功能；每位用户仍需打开 `/connect` 授权一次。无需新建服务连接或 Agent Key。
+早期部署曾验证 `nyxid proxy request chrono-metaverse api/v1/spaces/chronoai-lobby --output json` 可读取前厅数据，MCP 可发现 `chrono-metaverse__get_space` 等具体工具。MCP 使用 `x-api-key` 时不会转发用户访问令牌。旧版本因此无法查询组织角色，读取组织空间返回 404；本次 OAuth 实现允许用户先在 `/connect` 授权，再以原有 Agent Key 调用。需先发布新版 API/web，并按 [NyxID OAuth 接入](../../docs/NYXID_OAUTH.md) 注册 OAuth 客户端、设置两个应用密钥和客户端 ID；本次发布同时配置该功能；每位用户仍需打开 `/connect` 授权一次。无需新建服务连接或 Agent Key。
 
 维护现有部署时复用这条连接，无需再次创建。以下步骤用于新建或重建连接：
 
 完整命令见开发教程 [`docs/tutorials/cloud-claude-code-nyxid.md`](../../docs/tutorials/cloud-claude-code-nyxid.md) 第 9.3 节。要点：
 
 1. `nyxid service add --custom --slug chrono-metaverse --endpoint-url "$URL" --openapi-spec-url "$URL/api/openapi.json" --auth-method none --org chronoai`；
-2. 开启身份令牌（`identity_propagation_mode = jwt`，受众 `urn:chrono-metaverse:api`）和转发调用者令牌（`forward_access_token = true`，查组织角色要用，设计 9.2）；
+2. 设置 `identity_propagation_mode = jwt`、受众 `urn:chrono-metaverse:api` 和 `forward_access_token = false`。用户在当前部署的 `/connect` 授权后，接口服务使用同一主体的 OAuth 凭据查询组织角色；
 3. 把服务编号填进接口服务的允许列表：
 
 ```bash

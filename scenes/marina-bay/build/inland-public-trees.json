@@ -1,0 +1,310 @@
+[
+  {
+    "entityId": "bay.inland-public-trees.-2.0",
+    "kind": "object",
+    "label": "滨海湾 · 远城区公共树冠",
+    "layer": "ext",
+    "assetHash": "dfefe819084b1122e5d3d2e55da12655338f292c896564f0fc294a499f5cc814",
+    "bounds": {
+      "min": [
+        -2215.333911035802,
+        -60.72402649623409,
+        158.94326027935392
+      ],
+      "max": [
+        -1699.9128139063262,
+        -42.50156560019381,
+        993.4838173769879
+      ]
+    },
+    "regionId": "marina-bay-exterior",
+    "material": {
+      "shading": "albedo"
+    },
+    "props": {
+      "background": true,
+      "surfaceRole": "landscape",
+      "树位数": 117
+    }
+  },
+  {
+    "entityId": "bay.inland-public-trees.-2.1",
+    "kind": "object",
+    "label": "滨海湾 · 远城区公共树冠",
+    "layer": "ext",
+    "assetHash": "6b84ae9f0511c6a344cdacae01a961b4827abca0e7f9bc6603ffbd3b136ca6a4",
+    "bounds": {
+      "min": [
+        -2273.543502958216,
+        -61.21236944605112,
+        2419.487154096868
+      ],
+      "max": [
+        -1810.4581091803384,
+        -43.08123150751722,
+        2773.057123172881
+      ]
+    },
+    "regionId": "marina-bay-exterior",
+    "material": {
+      "shading": "albedo"
+    },
+    "props": {
+      "background": true,
+      "surfaceRole": "landscape",
+      "树位数": 351
+    }
+  },
+  {
+    "entityId": "bay.inland-public-trees.-1.0",
+    "kind": "object",
+    "label": "滨海湾 · 远城区公共树冠",
+    "layer": "ext",
+    "assetHash": "c3583b5a3c472d1294e1e90c1e31d9e91e684cc139d9fea73a2743d799473a84",
+    "bounds": {
+      "min": [
+        -1700.221229188767,
+        -60.499965959164264,
+        2.5528430736883165
+      ],
+      "max": [
+        -1565.6045142897703,
+        -42.46014810621037,
+        437.74589879979186
+      ]
+    },
+    "regionId": "marina-bay-exterior",
+    "material": {
+      "shading": "albedo"
+    },
+    "props": {
+      "background": true,
+      "surfaceRole": "landscape",
+      "树位数": 27
+    }
+  },
+  {
+    "entityId": "bay.inland-public-trees.-1.1",
+    "kind": "object",
+    "label": "滨海湾 · 远城区公共树冠",
+    "layer": "ext",
+    "assetHash": "f9b3a06a7a98eb7cb2ef29da76c2b8640a646d91b45a291482671772c9854252",
+    "bounds": {
+      "min": [
+        -1141.2543075283845,
+        -60.8825112380728,
+        1864.399517274273
+      ],
+      "max": [
+        1.7651329756430347,
+        -36.550519626772974,
+        2747.2837104607484
+      ]
+    },
+    "regionId": "marina-bay-exterior",
+    "material": {
+      "shading": "albedo"
+    },
+    "props": {
+      "background": true,
+      "surfaceRole": "landscape",
+      "树位数": 658
+    }
+  },
+  {
+    "entityId": "bay.inland-public-trees.0.-1",
+    "kind": "object",
+    "label": "滨海湾 · 远城区公共树冠",
+    "layer": "ext",
+    "assetHash": "7cff4eed1dda8d5f97a2ea6964f6cd4787c20c0550bb20715b6f93ff892cb387",
+    "bounds": {
+      "min": [
+        983.4474735277151,
+        -60.646898436219075,
+        -1495.1917270869728
+      ],
+      "max": [
+        1702.7825461614339,
+        -36.458936841815685,
+        4.26899087657232
+      ]
+    },
+    "regionId": "marina-bay-exterior",
+    "material": {
+      "shading": "albedo"
+    },
+    "props": {
+      "background": true,
+      "surfaceRole": "landscape",
+      "树位数": 428
+    }
+  },
+  {
+    "entityId": "bay.inland-public-trees.0.0",
+    "kind": "object",
+    "label": "滨海湾 · 远城区公共树冠",
+    "layer": "ext",
+    "assetHash": "8abdaea280e7d1923298d409e99a30490cea2337c439165576745d2276aa577e",
+    "bounds": {
+      "min": [
+        15.356980044558846,
+        -60.70510332596155,
+        -1.1018346004509736
+      ],
+      "max": [
+        1704.587025888788,
+        -36.44145978860312,
+        1703.9849804601965
+      ]
+    },
+    "regionId": "marina-bay-exterior",
+    "material": {
+      "shading": "albedo"
+    },
+    "props": {
+      "background": true,
+      "surfaceRole": "landscape",
+      "树位数": 2806
+    }
+  },
+  {
+    "entityId": "bay.inland-public-trees.0.1",
+    "kind": "object",
+    "label": "滨海湾 · 远城区公共树冠",
+    "layer": "ext",
+    "assetHash": "fbfec629c4655dea56fc540a353fb9b1760e68f745da79285d0f14144cacb235",
+    "bounds": {
+      "min": [
+        -0.6412473154960303,
+        -61.033616309695724,
+        1695.3500203095098
+      ],
+      "max": [
+        1702.4138378133646,
+        -36.533263313667725,
+        2771.7900135242926
+      ]
+    },
+    "regionId": "marina-bay-exterior",
+    "material": {
+      "shading": "albedo"
+    },
+    "props": {
+      "background": true,
+      "surfaceRole": "landscape",
+      "树位数": 2486
+    }
+  },
+  {
+    "entityId": "bay.inland-public-trees.1.-2",
+    "kind": "object",
+    "label": "滨海湾 · 远城区公共树冠",
+    "layer": "ext",
+    "assetHash": "54755e4790655bf59f0b4655ed9e35a50e05822f61a33e9793a2bc2b2811785a",
+    "bounds": {
+      "min": [
+        2128.2538830781446,
+        -60.86453538261799,
+        -1766.5494896327002
+      ],
+      "max": [
+        2182.4117108186592,
+        -45.8389593717754,
+        -1718.0632524587998
+      ]
+    },
+    "regionId": "marina-bay-exterior",
+    "material": {
+      "shading": "albedo"
+    },
+    "props": {
+      "background": true,
+      "surfaceRole": "landscape",
+      "树位数": 5
+    }
+  },
+  {
+    "entityId": "bay.inland-public-trees.1.-1",
+    "kind": "object",
+    "label": "滨海湾 · 远城区公共树冠",
+    "layer": "ext",
+    "assetHash": "ebe0fa46a8cecd42033ec12027a44d51976560fdedc72df441b42246a040b880",
+    "bounds": {
+      "min": [
+        1697.237463420024,
+        -60.842233306062155,
+        -1695.6478566245494
+      ],
+      "max": [
+        2284.4893521233416,
+        -36.48268202075479,
+        8.450306301984213
+      ]
+    },
+    "regionId": "marina-bay-exterior",
+    "material": {
+      "shading": "albedo"
+    },
+    "props": {
+      "background": true,
+      "surfaceRole": "landscape",
+      "树位数": 896
+    }
+  },
+  {
+    "entityId": "bay.inland-public-trees.1.0",
+    "kind": "object",
+    "label": "滨海湾 · 远城区公共树冠",
+    "layer": "ext",
+    "assetHash": "f7c3ab1d4edc23fe9631b7022e6caacc8134cc576a11f18fca13ca4cb8b22897",
+    "bounds": {
+      "min": [
+        1698.0195249734352,
+        -60.867876743227946,
+        -5.697717520266675
+      ],
+      "max": [
+        2265.458285042289,
+        -36.50822731913348,
+        1705.0291971402316
+      ]
+    },
+    "regionId": "marina-bay-exterior",
+    "material": {
+      "shading": "albedo"
+    },
+    "props": {
+      "background": true,
+      "surfaceRole": "landscape",
+      "树位数": 1167
+    }
+  },
+  {
+    "entityId": "bay.inland-public-trees.1.1",
+    "kind": "object",
+    "label": "滨海湾 · 远城区公共树冠",
+    "layer": "ext",
+    "assetHash": "351a5c40b097f57bce45fbc47c94d5c7668c9222f3d215f60a57a691b27e8ae7",
+    "bounds": {
+      "min": [
+        1694.7886739416142,
+        -61.259993726200385,
+        1697.7333762905519
+      ],
+      "max": [
+        2271.579353340082,
+        -36.74541939771936,
+        2768.785970252513
+      ]
+    },
+    "regionId": "marina-bay-exterior",
+    "material": {
+      "shading": "albedo"
+    },
+    "props": {
+      "background": true,
+      "surfaceRole": "landscape",
+      "树位数": 904
+    }
+  }
+]

@@ -1,0 +1,60 @@
+{
+  "bounds": {
+    "max": [
+      8.09,
+      -60.98,
+      8.09
+    ],
+    "min": [
+      8.07,
+      -61,
+      8.07
+    ]
+  },
+  "entityId": "bay.east-coast-park-canopy",
+  "kind": "object",
+  "label": "东海岸公园 · 沿海林带",
+  "layer": "ext",
+  "props": {
+    "background": true,
+    "externalContent": {
+      "format": "3d-tiles",
+      "version": 1,
+      "reference": {
+        "heading": 18.454586711764804,
+        "latitude": 1.2801706774251347,
+        "longitude": 103.85419949862057,
+        "origin": [
+          12.698957563907662,
+          -60.257,
+          -12.785997359593134
+        ]
+      },
+      "sources": [
+        {
+          "url": "https://raw.githubusercontent.com/ChronoAIProject/chrono-metaverse/dev/scenes/marina-bay/references/east-coast-canopy/tiles/d3e5880b92ecbed20a586767aec5c50de359e4b235342b4ec89aaf83cf391575.json",
+          "attribution": "NParks via sgtreesdata · Crown textures by Poly Haven (CC0)",
+          "page": "https://github.com/cheeaun/sgtreesdata"
+        }
+      ]
+    },
+    "依据": "NParks 公共树木记录提供树位和登记高度。阔叶树冠的宽度和形状按树属近似。"
+  },
+  "regionId": "marina-bay-exterior",
+  "shape": {
+    "size": [
+      0.02,
+      0.02,
+      0.02
+    ],
+    "transform": {
+      "position": [
+        8.08,
+        -61,
+        8.08
+      ]
+    },
+    "type": "box"
+  },
+  "textures": []
+}

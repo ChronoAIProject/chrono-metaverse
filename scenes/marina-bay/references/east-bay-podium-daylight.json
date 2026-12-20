@@ -1,0 +1,80 @@
+{
+  "buildings": [
+    {
+      "entityId": "bay.31dddc10-b1b7-4616-a1e2-76412638844e",
+      "label": "MARINA BAY SANDS (ARTSCIENCE MUSEUM)",
+      "source": "bb85bf1f8471a2a19f469e39893f6eec5f076abbd66604d7bcb9d4737e843c44",
+      "material": "dc2400447",
+      "normalToWorld": [
+        [
+          1,
+          0,
+          0
+        ],
+        [
+          0,
+          1,
+          0
+        ],
+        [
+          0,
+          0,
+          1
+        ]
+      ],
+      "gains": {
+        "8": 2.25,
+        "9": 2.25,
+        "10": 2.25,
+        "11": 2.25,
+        "12": 2.25,
+        "13": 2.25,
+        "14": 2.25,
+        "15": 2.25,
+        "0": 2.25,
+        "1": 2.25,
+        "2": 2.25,
+        "3": 2.25,
+        "4": 2.25,
+        "5": 2.25,
+        "6": 2.25,
+        "7": 2.25
+      },
+      "whitePoint": 0.28,
+      "maximumVertexY": 25.5,
+      "output": "318c9191207f44d61a85912cc754b731606ef049b56825cb22a037535adda9c3"
+    },
+    {
+      "entityId": "bay.d23a14f1-ee9f-4731-9bb5-080032ef42b4",
+      "label": "THE RITZ-CARLTON MILLENIA SINGAPORE",
+      "source": "0654f6b89a8d5a6cb2c09981d1a71b9487c86dccbf42dce685ae514e08402059",
+      "material": "dc2400783",
+      "normalToWorld": [
+        [
+          1,
+          0,
+          0
+        ],
+        [
+          0,
+          1,
+          0
+        ],
+        [
+          0,
+          0,
+          1
+        ]
+      ],
+      "gains": {
+        "3": 2.05,
+        "4": 1.25,
+        "5": 1.55,
+        "6": 2.1
+      },
+      "whitePoint": 0.26,
+      "maximumVertexY": 26,
+      "output": "7b0fa30b40d80c93c9c27562d0b049916e5ee3ae4a4ae1c386cb0d896c9a25ba"
+    }
+  ]
+}

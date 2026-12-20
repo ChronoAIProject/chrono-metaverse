@@ -53,7 +53,6 @@ cargo run -p metaverse-api
 | `ALLOWED_NYX_SERVICE_IDS` | 是 | 允许的 NyxID 服务编号，逗号分隔（过渡期可同时填自定义服务和目录服务的编号） |
 | `BIND` | 否 | 默认 `0.0.0.0:8080` |
 | `PUBLIC_BASE_URL` | 否 | 默认 `http://localhost:8080`；用于预览链接和 OAuth 回调；OAuth 启用时须为 HTTPS 根地址（本机可用 HTTP） |
-| `CMA_BASE_URL` | 否 | 固定 CMA 根地址；设置后可在 `/workspace` 授权浏览器 CMA 子凭据并明确同意调用在线 worker；Key 仅临时转发，账号/组织查询仍要求已配置 OAuth；HTTPS，本机测试可用 HTTP |
 | `NYXID_OAUTH_CLIENT_ID` | 否 | 专用保密 OAuth 客户端 ID；三个 OAuth 变量须同时配置，否则默认禁用 |
 | `NYXID_OAUTH_CLIENT_SECRET` | 启用 OAuth 时必填 | 客户端秘密，使用应用密钥注入 |
 | `NYXID_OAUTH_ENCRYPTION_KEY` | 启用 OAuth 时必填 | 32 字节随机密钥的标准 base64 编码，使用应用密钥注入 |
@@ -117,7 +116,7 @@ NyxID 地址只接受 https；明文 http 只允许本机地址（本地测试�
 | `src/openapi.rs` | utoipa 文档；`GET /api/openapi.json` 只含 `/api/v1/*` 非管理接口（注册给 NyxID），并去掉没被引用的结构；`operationId` 全部小写加下划线（有测试） |
 | `src/auth/jwt.rs` | 身份令牌验签 |
 | `src/auth/organizations.rs` | 组织角色查询 |
-| `src/auth/permissions.rs` | `metaverse:*` 权限字符串 → 固定能力（含始终生效的重建权限 `metaverse:rebuild:write`） |
+| `src/auth/permissions.rs` | `metaverse:*` 权限字符串 → 固定能力（重建编辑独立按空间管理权判断） |
 | `src/auth/access.rs` | 访问级别表（设计 9.2）及测试矩阵 |
 | `src/auth/authorizer.rs` | 资源级授权；签发授权凭据 `Grant`、`CreateGrant`、`AuthorizerKey`（字段私有，只有这里能构造） |
 | `src/auth/mod.rs` | `Caller`、身份层（验签 + jti 防重放）、`/api/v1` 身份中间件 |
@@ -143,7 +142,7 @@ NyxID 地址只接受 https；明文 http 只允许本机地址（本地测试�
 | `src/auth/authorizer/system.rs` | 由已有凭据派生的系统范围 `SystemGrant`（写审计日志），用于保存和删除状态快照；部署配置种子的建空间凭据 `seed_create_grant` 和种子空间凭据 `seed_space`；后台执行器、清理、迁移的跨空间凭据 `BackgroundGrant`（同样写审计日志） |
 | `tests/api.rs` | 集成测试：本地 MongoDB + 模拟 NyxID（公钥列表、组织授权接口） |
 | `tests/timeline.rs`、`tests/timeline_support/` | 时间线、草稿、公开读、管理接口的集成测试（同样的设施，另加直接写库模拟上传和瘦身前写的旧数据） |
-| `tests/rebuild.rs` | 重建路径（docs/design/server-slim.md 13.2 S3 的验收）：重建权限、真实上传清单、交包展开、预览、发布规则、冲突和重放、没有变化、锚点不复活、文件角色、没定义实体区的范围（用 `tests/timeline_support/`，资源带核对记录直接登记） |
+| `tests/rebuild.rs` | 重建路径（docs/design/server-slim.md 13.2 S3 的验收）：空间管理权限、真实上传清单、交包展开、预览、发布规则、冲突和重放、没有变化、锚点不复活、文件角色、没定义实体区的范围（用 `tests/timeline_support/`，资源带核对记录直接登记） |
 | `tests/asset_fence.rs` | 与定期清理的栅栏（见"与定期清理的栅栏"）：模拟清理在追加、复用、建任务、发布之间删除资源（用 `tests/timeline_support/`） |
 | `tests/uploads_jobs.rs`、`tests/events.rs`、`tests/universes.rs`、`tests/ingest_support/` | 上传与任务、事件、组合的集成测试（同样的设施；后台任务的结果按约定的文档格式直接写库模拟） |
 | `tests/runner.rs`、`tests/runner_cleanup.rs`、`tests/runner_support/` | 后台执行器、上传核对、`ops_from_upload`、定期清理、后台迁移的集成测试（从处理服务移植的场景，另加僵尸执行器、名额、重试分类、核对期间健康检查） |
@@ -188,7 +187,7 @@ NyxID 地址只接受 https；明文 http 只允许本机地址（本地测试�
 | `POST /api/v1/spaces/{space_id}/sources/{source}/corrections` | `write_corrections` | `{corrections: [...]}`：替换或撤回，`corrects`（事件编号）或 `correctsSourceEventId`；只能更正同一数据源的事件；同一批里多条更正指向同一条原事件时 422 `duplicate_target`（它们的记录时间相同，无法按调用方的先后顺序决定哪条生效，请分批写，后写的生效）；每条原事件最多 100 条更正，超过 422 `too_many_corrections`（同一批重试不算） |
 | `GET /api/v1/spaces/{space_id}/events?from=&to=&since=&types=&after=&limit=&raw=` | `list_events` | 含内部级，更正已应用（`raw=true` 返回原始记录）；时间窗 ≤ 24 小时；每页默认 200、最多 1000 |
 | `GET /api/v1/spaces/{space_id}/event-types` | `list_event_types` | 事件类型全部版本（含 schema） |
-| `POST /api/v1/universes` | `create_universe` | `{id, name, owner?, visibility?}`；默认主人是调用者本人；分享令牌原文只返回一次 |
+| `POST /api/v1/universes` | `create_universe` | `{id, name, owner?, visibility?}`；默认主人是调用者本人，省略 `visibility` 时新组合空间为 `unlisted`；分享令牌原文只返回一次 |
 | `GET /api/v1/universes/{universe_id}` | `get_universe` | 组合主人和主人组织成员可读；ETag 是最新修订 seq |
 | `PATCH /api/v1/universes/{universe_id}` | `update_universe` | 只有组合主人：`{baseSeq?, message?, name?, visibility?, members?(摆放), links?, invitations?, rotateShareToken?, revokeShareTokens?}`；也认 `If-Match` |
 | `POST /api/v1/universes/{universe_id}/members/{space_id}` | `join_universe` | `{offset, rotation, baseSeq?, message?}`；调用者要能管理该空间，并且能管理组合或空间在邀请列表里 |
@@ -198,7 +197,7 @@ NyxID 地址只接受 https；明文 http 只允许本机地址（本地测试�
 
 | 接口 | operationId | 说明 |
 |---|---|---|
-| `POST /api/v1/admin/spaces` | `admin_create_space` | 个人空间由本人建；组织空间要求调用者是组织本身，或经 NyxID 现场核验是 admin，写入归属证据（`basis` 是 `org_subject` 或 `org_admin`）；返回一次性的分享令牌原文；随即写第一次提交（`_space` 锚点 + 通用方块表）。写入路径 `create_space_with` 与部署配置种子共用 |
+| `POST /api/v1/admin/spaces` | `admin_create_space` | 省略 `visibility` 默认 `unlisted`（凭分享链接查看），显式指定 `public` 可开放匿名读取；个人空间由本人建；组织空间要求调用者是组织本身，或经 NyxID 现场核验是 admin，写入归属证据（`basis` 是 `org_subject` 或 `org_admin`）；返回一次性的分享令牌原文；随即写第一次提交（`_space` 锚点 + 通用方块表）。写入路径 `create_space_with` 与部署配置种子共用 |
 | `PATCH /api/v1/admin/spaces/{space_id}` | `admin_update_space` | `{name?, description?, visibility?, confirmPublicHistory?}`；凭链接查看 → 公开必须 `confirmPublicHistory: true`，否则 409 `confirmation_required` |
 | `POST /api/v1/admin/spaces/{space_id}/share-tokens` | `admin_rotate_share_token` | 吊销全部现有分享令牌，新令牌原文只返回一次 |
 | `PUT /api/v1/admin/spaces/{space_id}/layout` | `admin_set_layout` | `{regions, plots, message?, baseSeq?}`，写成一次提交（`regionsHash`） |
@@ -400,7 +399,7 @@ universeRevisions { _id: "<组合编号>:<seq>", universeId, owner, seq, at, act
                          "sha256": "…", "size": 4567}}}
 ```
 
-- `spaceId`、`name`、`description` 按建空间接口的规则校验；`owner` 只能是组织；`visibility` 默认 `unlisted`，这时必须设 `METAVERSE_DEMO_SHARE_TOKEN`（`public` 不需要，设了也存哈希）；`revision`（默认 1）是导入版本；
+- `spaceId`、`name`、`description` 按建空间接口的规则校验；`owner` 只能是组织；`visibility` 默认 `unlisted`，必须配置 `METAVERSE_DEMO_SHARE_TOKEN`。显式设为 `public` 时令牌可选（配置后只存哈希）；`revision`（默认 1）是导入版本；
 - `bundle`（可选，不给时只保证空间存在）：清单 ≤ `UPLOAD_MAX_BUNDLE_BYTES`、来源表 ≤ 1 MiB，地址必须在 `METAVERSE_DEMO_SEED_HOSTS` 里（只用 https，本机测试可用 `http://127.0.0.1:<端口>`，列表里写带端口的本机地址）；
 - **来源表**（`chrono-metaverse-bundle-sources` 版本 1）：键是清单 `files[]` 的 sha256（不在清单里的键拒绝；空间里已有的文件可以不列），值是 `{url}` 或 `{zip: [{name, url, sha256, size}, …]}`（1–32 个成员、每个 ≤ 128 MiB，只用于 `scan` 用途、`.zip` 结尾的文件，按数组顺序打包成 stored zip，打包后的长度必须等于清单写的大小）；
 - **旧格式**（出现 `files`、`rebuild`、`voxelize`、`hints`、`authored`、`observedAt`）：记错误日志、跳过种子，服务照常启动；其他不合法时启动失败。
@@ -432,10 +431,11 @@ universeRevisions { _id: "<组合编号>:<seq>", universeId, owner, seq, at, act
 
    读接口（含读草稿、查任务）不要求能力。管理接口里的改名称和可见性、轮换分享令牌、删除空间只要求资源级"管理"，不对应能力（它们只该由主人或组织 admin 经命令行调用，不进 AI 工具）。
 
-   **重建权限**（始终生效，docs/design/server-slim.md 3.1）：重建路径（`/api/v1/spaces/{space_id}/rebuild/`）上的写操作（建上传、传片、完成上传、建草稿、交包、预览、发布、丢弃）一律要求 `metaverse:rebuild:write`，不看上面的开关，也没有关掉它的配置，没有就 403 `rebuild_permission_required`；重建路径不要求 `metaverse:content:write`，读操作只按访问级别。NyxID 里配好这个权限之前，通过接口谁都写不了重建层，只有部署种子（系统范围）能写。
+   **重建编辑**：重建路径（`/api/v1/spaces/{space_id}/rebuild/`）的全部写操作要求目标空间管理权，无需额外平台角色或功能权限；个人主人、组织主体和经现场核验的组织 admin 可管理，member/viewer 只读。NyxID 继续独立限制 Agent Key 的目标空间及操作范围；读操作只按访问级别。
+
 3. **资源级**：读出主人（没有一致归属证据的组织空间按个人所有处理）→ 主人本人或组织本身直接是"管理"→ 否则优先用调用者转发来的 `Authorization: Bearer`，没有转发凭据时按签名 `sub` 获取同一用户保存的 OAuth 凭据，再调 NyxID `GET /api/v1/orgs/{id}/authorization`（转发的是 JWT 时先验签并要求 sub 一致；返回编号必须等于组织编号；401/403/404 判为不是成员，其他判为查不到；15 秒截止；不跨请求缓存；证据最多用 60 秒）→ admin 是"管理"，member/viewer 是"只读"。看不到 404，能看不能写 403，写操作查不到角色 503 `org_membership_unavailable`。
 
-用户连接入口为 `/connect`，OAuth 管理端点在 `/api/auth/nyxid/*`，独立于业务身份中间件；浏览器 Cookie 不能调用 `/api/v1/*`。在线工作台另有经同意的固定 CMA 操作集合，见 [工作台规划](../docs/WEB_CONSOLE_PLAN.md)。凭据加密存储、自动刷新和断开流程见 [NyxID OAuth 接入](../docs/NYXID_OAUTH.md)。
+用户连接入口为 `/connect`，OAuth 管理端点在 `/api/auth/nyxid/*`，独立于业务身份中间件；浏览器 Cookie 不能调用 `/api/v1/*`。凭据加密存储、自动刷新和断开流程见 [NyxID OAuth 接入](../docs/NYXID_OAUTH.md)。
 
 ### 从 CMA 复用了什么
 
@@ -460,4 +460,8 @@ universeRevisions { _id: "<组合编号>:<seq>", universeId, owner, seq, at, act
 - 迁移锁（`migrations` 集合）。
 - 草稿、草稿区块、预览、上传会话的过期清理：这些集合的 `expiresAt` 是 RFC 3339 字符串，由接口服务的定期清理（`runner/cleanup.rs`）删除，不用 TTL 索引；只有 `replay` 用 BSON 日期和 TTL 索引。
 
-网页空间目录与只读场景使用 `/api/auth/nyxid/spaces` 和固定的 `/api/auth/nyxid/view/spaces/{id}` 子路径（均为 POST，浏览器会话 + Origin + CSRF），经过 OAuth userinfo、主人/组织权限与授权版本检查；不认证业务写入、不签发分享令牌。见 [空间聊天工作台](../docs/WEB_CONSOLE_PLAN.md)。
+网页空间目录与只读场景使用 `/api/auth/nyxid/spaces` 和固定的 `/api/auth/nyxid/view/spaces/{id}` 子路径（均为 POST，使用浏览器会话、Origin 和 CSRF 校验），经过 OAuth userinfo、主人或组织权限和授权版本检查。见 [空间聊天工作台](../docs/NYXAGENT.md)。
+
+`POST /api/auth/nyxid/spaces/{id}/share` 使用同样的浏览器校验并要求空间管理权限。公开空间返回 `{"token":null}`，未列出的空间返回可重复复制的 `{"token":"…"}`。签发时登记令牌哈希，并将工作台需要再次显示的令牌用 `NYXID_OAUTH_ENCRYPTION_KEY` 加密存储。管理接口轮换令牌时同时撤销该链接，之后从工作台取链接会生成新令牌。
+
+外部地图与三维资源的服务端读取、磁盘缓存配置及授权边界见 [外部资源](../docs/EXTERNAL_RESOURCES.md)。`EXTERNAL_CACHE_DIR` 必须为实例独占的绝对目录；默认容器临时盘，容量由 `EXTERNAL_CACHE_BYTES` 限制，默认 512 MiB，不写 MongoDB。

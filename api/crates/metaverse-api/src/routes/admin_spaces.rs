@@ -51,9 +51,9 @@ pub struct CreateSpaceRequest {
     #[serde(default)]
     pub description: String,
     pub owner: OwnerInput,
-    /// 默认 `unlisted`（凭分享令牌查看）。
+    /// 省略时为 `unlisted`，访客需持分享令牌。选 `public` 允许匿名查看。
     #[serde(default)]
-    #[schema(value_type = Option<String>, example = "unlisted")]
+    #[schema(value_type = String, default = Visibility::default, example = "unlisted")]
     pub visibility: Visibility,
 }
 
@@ -238,6 +238,13 @@ pub(crate) async fn create_space_with(
         },
         regions: Vec::new(),
         plots: Vec::new(),
+        styles: Vec::new(),
+        default_style_id: None,
+        composition_enabled: false,
+        members: Vec::new(),
+        links: Vec::new(),
+        theme_id: None,
+        invitations: Vec::new(),
         storage_limit_bytes: DEFAULT_STORAGE_LIMIT_BYTES,
         storage_used_bytes: 0,
         created_at: now,
