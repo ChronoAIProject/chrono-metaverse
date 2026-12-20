@@ -7,7 +7,7 @@
 
 # ---- 构建 ----
 # 用 glibc 的 Debian 镜像：锁文件里 rollup 等原生包的 gnu 版本最常用，少一类 musl 问题。
-FROM node:26.12.1-trixie-slim@sha256:94816674c62774da0d099a947bf4613b9e1972a2733abd0d0cd80e795f8411d0 AS build
+FROM node:26.15.0-trixie-slim@sha256:d1bc497dd8ceb2b022365a924f667bca16d1cfe64079911ede70f426a8346818 AS build
 WORKDIR /build/web
 COPY web/package.json web/package-lock.json ./
 RUN --mount=type=cache,id=metaverse-web-npm,target=/root/.npm,sharing=locked \
