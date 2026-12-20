@@ -597,6 +597,72 @@ async fn rebuild_writes_follow_space_management_without_platform_permissions() {
 /// assetRefs 只登记可预览的资源）、快照的对齐信息、同一个包再推一次没有变化、同一扫描换变换时
 /// 拍摄时间沿用、坐标系不变。
 #[tokio::test]
+async fn rebuild_bundle_is_applied_once_after_lease_takeover() {
+    use metaverse_api::runner::{Outcome, Runner, RunnerConfig, SlotClass};
+    let Some(app) = TestApp::start().await else {
+        return;
+    };
+    app.create_space(SPACE).await;
+    app.define_layout(SPACE).await;
+    let files = register_files(&app, SPACE, "v1").await;
+    let bytes = serde_json::to_vec(&full_manifest(&files, "接管测试")).unwrap();
+    let upload = upload_small(&app, SPACE, "bundle", "json", &bytes).await;
+    let draft = new_rebuild_draft(&app, SPACE, None).await;
+    let queued = rebuilder(
+        &app,
+        Method::POST,
+        &format!("{draft}/bundle"),
+        Some(json!({"uploadId": upload})),
+    )
+    .await;
+    assert_eq!(queued.status, StatusCode::ACCEPTED);
+    let job_id = queued.body["jobId"].as_str().unwrap();
+    let worker = |id: &str| {
+        Runner::new(
+            app.state.clone(),
+            RunnerConfig {
+                instance_id: id.to_owned(),
+                ..Default::default()
+            },
+        )
+    };
+    let a = worker("first");
+    let b = worker("second");
+    let first = a
+        .claim(SlotClass::Heavy, metaverse_api::now().unwrap())
+        .await
+        .unwrap()
+        .unwrap();
+    assert_eq!(first.job.attempt, 1);
+    // 模拟 A 在交包后暂停至租约过期，由 B 接手后 A 才恢复。
+    app.collection("jobs")
+        .update_one(
+            doc! {"_id": job_id},
+            doc! {"$set": {"leaseUntil": "2000-01-01T00:00:00.000Z"}},
+        )
+        .await
+        .unwrap();
+    let second = b
+        .claim(SlotClass::Heavy, metaverse_api::now().unwrap())
+        .await
+        .unwrap()
+        .unwrap();
+    assert_eq!(second.job.attempt, 2);
+    assert_eq!(a.execute(first).await, Outcome::LeaseLost);
+    assert_eq!(b.execute(second).await, Outcome::Done);
+    let job = app
+        .collection("jobs")
+        .find_one(doc! {"_id": job_id})
+        .await
+        .unwrap()
+        .unwrap();
+    assert_eq!(job.get_str("leaseOwner").unwrap(), "second");
+    assert_eq!(job_result(&job)["applied"], 7);
+    let saved = rebuilder(&app, Method::GET, &draft, None).await;
+    assert_eq!(saved.body["rev"], 1, "{:?}", saved.body);
+}
+
+#[tokio::test]
 async fn rebuild_path_end_to_end() {
     let Some(app) = TestApp::start().await else {
         return;

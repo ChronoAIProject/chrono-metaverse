@@ -67,6 +67,7 @@ it.each(['成员样式', '全局样式'] as const)(
       'fetch',
       vi.fn<typeof fetch>(async (input) => {
         const url = String(input);
+        if (url === '/api/app') return fixtureFetch(input);
         if (url.endsWith('/session'))
           return Response.json({
             enabled: true,

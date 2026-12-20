@@ -14,13 +14,9 @@ stop() {
     echo "[down] 停止 ${name}（进程号 ${pid}）"
     # 进程组号就是进程号（up.sh 用 set -m 起的）；不行再只停这个进程。
     kill -TERM -- "-$pid" 2>/dev/null || kill -TERM "$pid" 2>/dev/null || true
-    for _ in $(seq 1 "$grace"); do
-      kill -0 "$pid" 2>/dev/null || break
-      sleep 1
-    done
-    if kill -0 "$pid" 2>/dev/null; then
-      echo "[down] $name 没有在 $grace 秒内退出，强制结束"
-      kill -KILL -- "-$pid" 2>/dev/null || kill -KILL "$pid" 2>/dev/null || true
+    if ! python3 "$repo/infra/dev/wait-exit.py" "$pid" "$grace"; then
+      echo "[down] 未确认 $name 退出，保留进程号 $pid" >&2
+      return 1
     fi
   fi
   rm -f "$pidfile"

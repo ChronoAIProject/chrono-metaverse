@@ -1,4 +1,5 @@
 import { useEffect, useMemo, useState } from 'react';
+import { useSpaceTitle } from '../appConfig';
 import type { PublicClient } from '../core/api/client';
 import type { PreviewView } from '../core/api/types';
 import {
@@ -83,6 +84,7 @@ export function PreviewPage({
   // 原始视图里扫描天花板的高度（查看器生成完场景后报告）。
   const [scanCeiling, setScanCeiling] = useState<number | null>(null);
   const [preview, setPreview] = useState<PreviewView | null>(null);
+  useSpaceTitle(preview ? `草稿预览 · ${preview.spaceName ?? preview.spaceId}` : '草稿预览');
   const [scene, setScene] = useState<SceneDocument | null>(null);
   const [error, setError] = useState<RuntimeError | null>(null);
   const [progress, setProgress] = useState<LoadProgress | null>(null);
@@ -121,7 +123,6 @@ export function PreviewPage({
         if (cancelled) return;
         setScene(doc);
         setProgress(null);
-        document.title = `草稿预览 · ${view.spaceName ?? view.spaceId} · chrono-metaverse`;
       })
       .catch((cause: unknown) => {
         if (!cancelled) setError(runtimeError(cause));

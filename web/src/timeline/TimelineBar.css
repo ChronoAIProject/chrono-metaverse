@@ -178,16 +178,34 @@
 
 @media (max-width: 720px) {
   .timeline {
-    flex-wrap: wrap;
+    display: grid;
+    grid-template-columns: auto auto minmax(0, 1fr) auto;
+    gap: 4px 8px;
+    padding: 6px 12px;
+  }
+
+  .timeline__speed select {
+    max-width: 100%;
   }
 
   .timeline__track {
-    order: 5;
-    flex-basis: 100%;
+    grid-column: 1 / -1;
+    grid-row: 3;
+    min-width: 0;
+  }
+
+  .timeline__track::before {
+    content: '';
+    position: absolute;
+    inset: calc(50% - 7px) 0 auto;
+    height: 2px;
+    background: var(--rule-2);
+    pointer-events: none;
   }
 
   .timeline__time {
+    grid-column: 1 / -1;
+    grid-row: 2;
     min-width: 0;
-    flex: 1;
   }
 }

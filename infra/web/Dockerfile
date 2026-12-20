@@ -13,6 +13,7 @@ COPY web/package.json web/package-lock.json ./
 RUN --mount=type=cache,id=metaverse-web-npm,target=/root/.npm,sharing=locked \
     npm ci --no-audit --no-fund
 COPY web/ ./
+COPY app.config.json /build/app.config.json
 # 构建身份（web/build/identity.ts）：本地构建默认 local；CI 传入完整提交哈希和
 # git-<12 位哈希>，并标成 promotable。ARG 只在构建阶段的命令里可见，不留在镜像里。
 ARG CHRONO_BUILD=dev

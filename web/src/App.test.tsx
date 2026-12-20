@@ -1,6 +1,7 @@
 import { act, fireEvent, render, screen, waitFor } from '@testing-library/react';
 import userEvent from '@testing-library/user-event';
-import { afterEach, describe, expect, it } from 'vitest';
+import { afterEach, describe, expect, it, vi } from 'vitest';
+import { defaultConfig, parseAppConfig } from './appConfig';
 import {
   App,
   FIXTURE_LINK,
@@ -32,6 +33,7 @@ function visit(url: string) {
 }
 
 afterEach(() => {
+  vi.unstubAllGlobals();
   visit('/');
 });
 
@@ -39,7 +41,7 @@ describe('应用外壳', () => {
   it('首页在夹具模式下给出演示空间的链接', () => {
     visit('/');
     render(<App createClient={createClient} showFixtureLink />);
-    expect(screen.getByRole('heading', { name: '你的空间，聊着改' })).toBeInTheDocument();
+    expect(screen.getByRole('heading', { name: defaultConfig.name })).toBeInTheDocument();
     expect(screen.getByRole('link', { name: /演示前厅/ })).toHaveAttribute('href', FIXTURE_LINK);
   });
 
@@ -144,7 +146,7 @@ describe('应用外壳', () => {
   it('预览页：没有令牌或令牌无效都给出提示', async () => {
     visit('/preview');
     const { unmount } = render(<App createClient={createClient} />);
-    expect(screen.getByRole('alert')).toHaveTextContent('没有预览令牌');
+    expect(await screen.findByRole('alert')).toHaveTextContent('没有预览令牌');
     unmount();
     visit('/preview#t=wrong');
     render(<App createClient={createClient} createView={fakeViewFactory().factory} />);
@@ -386,6 +388,76 @@ describe('应用外壳', () => {
   });
 });
 
+describe('公开配置', () => {
+  const remote = {
+    ...defaultConfig,
+    name: '城市展厅',
+    theme: 'light',
+    layout: 'gallery',
+    assistant: true,
+  };
+  it.each([
+    { assistant: 'false' },
+    { assistant: undefined },
+    { theme: 'unknown' },
+    { layout: 'other' },
+    { name: '空\n间' },
+    { name: ' ' },
+    { name: '中'.repeat(81) },
+    { permissionNamespace: 'portal' },
+  ])('拒绝无效配置 %o', (change) => {
+    expect(parseAppConfig({ ...remote, ...change })).toBeNull();
+  });
+
+  it('根据服务端开关显示助手，尊重浏览器明暗偏好', async () => {
+    localStorage.setItem('metaverse:appearance', 'dark');
+    const request = vi.fn(async () => Response.json(remote));
+    vi.stubGlobal('fetch', request);
+    render(<App />);
+    expect(await screen.findByRole('heading', { name: remote.name })).toBeVisible();
+    expect(request).toHaveBeenCalledWith(
+      '/api/app',
+      expect.objectContaining({ credentials: 'omit', cache: 'no-store' }),
+    );
+    expect(document.title).toEqual(remote.name);
+    expect(document.documentElement.dataset).toMatchObject({ layout: 'gallery', theme: 'light' });
+    expect(document.body).toHaveAttribute('data-ds-dark-theme');
+    expect(screen.getByText(/Nyx 助手/)).toBeVisible();
+  });
+
+  it.each([503, 200])('配置失败时分享页仍加载并保留令牌（%i）', async (status) => {
+    vi.stubGlobal('fetch', async () => Response.json({ ...remote, theme: 'bad' }, { status }));
+    visit(FIXTURE_LINK);
+    const { factory, views } = fakeViewFactory();
+    render(<App createClient={createClient} createView={factory} />);
+    await screen.findByRole('heading', { name: '演示前厅' });
+    await waitFor(() => expect(views[0]?.contents.length).toBeGreaterThan(0));
+    expect(document.title).toBe(`演示前厅 · ${defaultConfig.name}`);
+    expect(location.hash).toBe('#share=fixture-share-token-0123456789abcdef');
+  });
+
+  it('不等配置即可访问分享页，配置迟到不会重建查看器或重取空间', async () => {
+    let finish!: (response: Response) => void;
+    vi.stubGlobal(
+      'fetch',
+      () =>
+        new Promise<Response>((resolve) => {
+          finish = resolve;
+        }),
+    );
+    const { factory, views } = fakeViewFactory();
+    const makeClient = vi.fn(createClient);
+    visit(FIXTURE_LINK);
+    render(<App createClient={makeClient} createView={factory} />);
+    await waitFor(() => expect(views[0]?.contents.length).toBeGreaterThan(0));
+    await act(async () => finish(Response.json(remote)));
+    expect(document.title).toBe(`演示前厅 · ${remote.name}`);
+    expect(views).toHaveLength(1);
+    expect(makeClient).toHaveBeenCalledOnce();
+    expect(views[0]?.dispose).not.toHaveBeenCalled();
+  });
+});
+
 describe('查看器外壳', () => {
   it('WebGL 不可用时给出提示，不抛错', () => {
     render(
@@ -409,10 +481,41 @@ describe('查看器外壳', () => {
   });
 });
 
+it('开发演示入口与全部样式直达公开空间，保留工作台入口', () => {
+  vi.stubGlobal('__DEV_DEMO_PATH__', '/s/chronoai-lobby');
+  const { container } = render(<App />);
+  expect(screen.getByRole('link', { name: '打开演示前厅' })).toHaveAttribute(
+    'href',
+    '/s/chronoai-lobby',
+  );
+  expect(screen.getByRole('link', { name: '打开在线工作台' })).toHaveAttribute(
+    'href',
+    '/workspace',
+  );
+  const links = [...container.querySelectorAll<HTMLAnchorElement>('.home__style-card')];
+  expect(links.map((a) => a.getAttribute('href'))).toEqual(
+    [
+      'raw-scan',
+      'arch-realistic',
+      'voxel-blocks',
+      'maquette',
+      'blueprint',
+      'night-neon',
+      'minimal-office',
+    ].map((id) => '/s/chronoai-lobby?look=' + id),
+  );
+});
+
 it.each([true, false])('首页样式卡片分别链接到对应命名样式（夹具：`%s`）', (showFixtureLink) => {
   window.history.replaceState(null, '', '/');
+  if (showFixtureLink) vi.stubGlobal('__DEV_DEMO_PATH__', '/s/chronoai-lobby');
   const { container } = render(<App showFixtureLink={showFixtureLink} />);
+  expect(screen.queryByRole('link', { name: '打开演示前厅' })).toBeNull();
   const links = [...container.querySelectorAll<HTMLAnchorElement>('.home__style-card')];
+  for (const link of links) {
+    const url = new URL(link.href);
+    expect(url.pathname + url.hash).toBe(showFixtureLink ? FIXTURE_LINK : '/workspace');
+  }
   expect(links.map((link) => new URL(link.href).searchParams.get('look'))).toEqual([
     'raw-scan',
     'arch-realistic',

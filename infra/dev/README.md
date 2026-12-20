@@ -262,3 +262,18 @@ node infra/dev/call.mjs --share <分享令牌> GET /api/public/spaces/front-hall
 | `--as chronoai POST /api/v1/admin/spaces`（组织本身，不查角色） | 201，`ownerEvidence.basis = org_subject` |
 
 分享令牌只在创建时返回一次，库里只存哈希；示例里用占位符代替了实测时的随机值。
+## 模板命令
+
+### 本地前厅
+
+运行 `mise run app-dev demo` 或 `infra/dev/up.sh --demo-lobby`。只在本机开发库使用。此模式读取仓库的 `infra/chrono-cd/demo-seed.json`，只在内存中将演示前厅归属设为本机模拟组织 `chronoai`，可见性设为公开，供未登录的开发者直接打开。原始配置及 `--demo-seed` 保留分享限制。开发演示入口不会编入正式网站。
+
+首次导入完成后再读 `/head` 和 `/snapshot?seq=当前版本`，确认有扫描和物件才启动网页。使用独立的本机库，避免与已有同名空间冲突。启动后点首页“打开演示前厅”，或直达 `/s/chronoai-lobby`。这条路径不要求工作台登录。重复启动沿用已完成的种子任务。已有服务先运行 `mise run app-dev down`。
+
+真实场景的浏览器验收在 `web/` 运行 `npx playwright test --config e2e/lobby.config.ts`，复用已启动的网站，按需传入 `METAVERSE_WEB_PORT` 和 `METAVERSE_E2E_BROWSER_PATH`。用例面向初次导入的第 2 次提交，覆盖桌面和手机尺寸、从首页进入、模型文件、三种视图、刷新和提交切换。
+
+### 启动与验收
+
+在根目录用 `mise run app-dev` 启动，`mise run app-dev check` 对运行中的 API 验收，`mise run app-dev down` 停止。自定义端口时启动和验收需使用同一个 `METAVERSE_API_PORT`。停机依赖 Python 3 的 macOS kqueue 或 Linux pidfd。服务收到终止信号后，在宽限期内等待系统通知，超时保留进程号供诊断。启动时依赖默认 info 级别的索引就绪日志。
+
+验收也可直接运行 `node infra/dev/acceptance.mjs http://127.0.0.1:8080`。只接受回环地址，使用默认站点布局与主题。检查服务发现和匿名拒绝，再按路由以并发 8 预热 16 次、采样 200 次，延迟包含下载、JSON 解码和断言。只验证启动就绪的 `/api/healthz` 不能证实后续数据库仍可读写。
