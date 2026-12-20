@@ -8,7 +8,7 @@ import { dirname, join } from 'node:path';
 import { spawnSync } from 'node:child_process';
 import { fileURLToPath } from 'node:url';
 
-import { SeedFileError, compactSeed, newShareToken, readSeed } from './demo-seed.mjs';
+import { SeedFileError, compactSeed, newShareToken, readSeed, verifyLobby } from './demo-seed.mjs';
 
 const here = dirname(fileURLToPath(import.meta.url));
 const script = join(here, 'demo-seed.mjs');
@@ -17,6 +17,28 @@ const production = join(here, '..', 'chrono-cd', 'demo-seed.json');
 function run(...args) {
   return spawnSync(process.execPath, [script, ...args], { encoding: 'utf8' });
 }
+
+test('本机前厅使用相同重建包，不改变线上配置和分享权限', () => {
+  const original = readSeed(production);
+  const demo = JSON.parse(run('local-lobby').stdout);
+  assert.deepEqual(demo, { ...original, visibility: 'public', owner: { kind: 'org', id: 'chronoai' } });
+  assert.equal(readSeed(production).visibility, 'unlisted');
+});
+
+test('按当前序号读快照，空库、缺扫描、版本不符或请求失败均不能宣布就绪', async () => {
+  const good = { seq: 7, entities: [{}], scan: { id: 'scan' } };
+  const request = body => async url => {
+    if (url === 'http://127.0.0.1:8080/api/public/spaces/chronoai-lobby/head') return Response.json({ seq: 7 });
+    assert.equal(url, 'http://127.0.0.1:8080/api/public/spaces/chronoai-lobby/snapshot?seq=7');
+    return Response.json(body);
+  };
+  assert.match(await verifyLobby('8080', request(good)), /版本 #7/);
+  for (const change of [{ seq: 6 }, { entities: [] }, { scan: null }]) {
+    await assert.rejects(verifyLobby('8080', request({ ...good, ...change })), SeedFileError);
+  }
+  await assert.rejects(verifyLobby('8080', async () => Response.json({ seq: 1 })), /尚未发布/);
+  await assert.rejects(verifyLobby('8080', async () => new Response(null, { status: 503 })), /503/);
+});
 
 test('线上种子压缩成一行，内容不变', () => {
   const seed = readSeed(production);

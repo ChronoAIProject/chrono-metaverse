@@ -5,6 +5,9 @@ edition.workspace = true
 publish = false
 description = "chrono-metaverse 接口服务：公开读、写和管理接口，NyxID 鉴权，OpenAPI"
 
+[lints.rust]
+unexpected_cfgs = { level = "warn", check-cfg = ["cfg(verus_keep_ghost)"] }
+
 [[bin]]
 name = "metaverse-api"
 path = "src/main.rs"
@@ -26,12 +29,13 @@ serde_ignored = { workspace = true }
 serde_json = { workspace = true }
 sha2 = { workspace = true }
 subtle = { workspace = true }
+summer = { workspace = true }
+summer-web = { workspace = true }
 thiserror = { workspace = true }
 time = { workspace = true }
 tokio = { workspace = true }
 tower-http = { workspace = true }
 tracing = { workspace = true }
-tracing-subscriber = { workspace = true }
 url = { workspace = true }
 utoipa = { workspace = true }
 uuid = { workspace = true }

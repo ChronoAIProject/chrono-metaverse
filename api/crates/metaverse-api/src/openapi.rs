@@ -29,6 +29,8 @@ use utoipa::{
         description = "实体空间的数字孪生 + 虚拟扩展，按一条时间线记录和回放。写接口经 NyxID 代理调用，服务端校验 NyxID 身份令牌（X-NyxID-Identity-Token）。",
     ),
     paths(
+        crate::catalog::app_config,
+        crate::catalog::me,
         crate::health::healthz,
         crate::routes::external::get_public_external,
         crate::routes::external::get_preview_external,
@@ -173,9 +175,20 @@ pub fn full_document() -> Value {
 
 /// 注册给 NyxID 的文档：只保留 `/api/v1/*` 中非管理接口，并去掉没被引用的结构。
 pub fn nyxid_document() -> Value {
+    discovery(false)
+}
+
+fn discovery(template: bool) -> Value {
     let mut document = full_document();
     if let Some(paths) = document.get_mut("paths").and_then(Value::as_object_mut) {
-        paths.retain(|path, _| path.starts_with("/api/v1/") && !path.starts_with("/api/v1/admin"));
+        paths.retain(|path, _| match path.as_str() {
+            "/api/app" | "/api/v1/me" => template,
+            _ => path.starts_with("/api/v1/") && !path.starts_with("/api/v1/admin"),
+        });
+        if template {
+            paths.get_mut("/api/app").unwrap()["get"]["operationId"] = "getAppConfig".into();
+            paths.get_mut("/api/v1/me").unwrap()["get"]["operationId"] = "getMyIdentity".into();
+        }
     }
     prune_schemas(&mut document);
     document
@@ -274,10 +287,26 @@ pub struct DocumentQuery {
 )]
 pub async fn serve(Query(query): Query<DocumentQuery>) -> Result<Response, crate::error::ApiError> {
     static DOCUMENT: OnceLock<String> = OnceLock::new();
+    serve_document(query, &DOCUMENT, nyxid_document)
+}
+
+/// 保留原有工具名与空间限定文档，仅在模板的通用目录里加入两个标准操作。
+pub async fn serve_catalog(
+    Query(query): Query<DocumentQuery>,
+) -> Result<Response, crate::error::ApiError> {
+    static DOCUMENT: OnceLock<String> = OnceLock::new();
+    serve_document(query, &DOCUMENT, || discovery(true))
+}
+
+fn serve_document(
+    query: DocumentQuery,
+    cache: &OnceLock<String>,
+    document: fn() -> Value,
+) -> Result<Response, crate::error::ApiError> {
     let body = match query.space_id {
         Some(id) => serde_json::to_string(&space_document(&id)?).expect("可以序列化"),
-        None => DOCUMENT
-            .get_or_init(|| serde_json::to_string(&nyxid_document()).expect("可以序列化"))
+        None => cache
+            .get_or_init(|| serde_json::to_string(&document()).expect("可以序列化"))
             .clone(),
     };
     let mut response = body.into_response();
@@ -386,6 +415,28 @@ mod tests {
                 .to_string()
                 .contains("SpaceStyleSpec"));
         }
+    }
+
+    #[test]
+    fn template_schema_matches_public_response() {
+        let document = discovery(true);
+        let config = crate::catalog::AppConfig::load(None, None).unwrap();
+        let response = serde_json::to_value(config).unwrap();
+        let schema = &document["components"]["schemas"]["AppConfig"];
+        let fields = |value: &Value| {
+            value
+                .as_object()
+                .unwrap()
+                .keys()
+                .cloned()
+                .collect::<BTreeSet<_>>()
+        };
+        assert_eq!(fields(&schema["properties"]), fields(&response));
+        assert!(schema["required"]
+            .as_array()
+            .unwrap()
+            .iter()
+            .any(|v| v == "assistant"));
     }
 
     #[test]

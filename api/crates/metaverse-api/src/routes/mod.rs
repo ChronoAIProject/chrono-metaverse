@@ -4,7 +4,7 @@
 //! - `/api/v1/*`：写和给 AI 的读，经 NyxID 代理，先过身份中间件；
 //! - `/api/v1/admin/*`：管理接口，同样先过身份中间件，资源级要求"管理"。
 //!
-//! 索引建好之前，除健康检查和 OpenAPI 外一律返回 503。
+//! 索引建好前只提供健康检查、公开配置、指南和服务发现。
 
 use std::{collections::BTreeMap, time::Duration};
 
@@ -119,6 +119,7 @@ async fn require_ready(State(state): State<AppState>, request: Request, next: Ne
 
 pub fn router(state: AppState) -> Router {
     let v1 = Router::new()
+        .route("/api/v1/me", get(crate::catalog::me))
         .route("/api/v1/spaces/{space_id}", get(spaces::get_space))
         .route("/api/v1/admin/spaces", post(admin_spaces::create_space))
         // 时间线与公开读分工：时间线读接口、草稿、管理接口。
@@ -266,6 +267,8 @@ pub fn router(state: AppState) -> Router {
         .merge(crate::auth::oauth::router(state.clone(), browser_view))
         .route_layer(middleware::from_fn_with_state(state.clone(), require_ready));
     Router::new()
+        .route("/api/app", get(crate::catalog::app_config))
+        .route("/api/nyxid/openapi.json", get(crate::openapi::serve_catalog))
         .route("/api/healthz", get(crate::health::healthz))
         .route("/api/openapi.json", get(crate::openapi::serve))
         .route(

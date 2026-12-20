@@ -4,6 +4,7 @@ import { expect, test, type Page } from '@playwright/test';
 import * as THREE from 'three';
 import { MODELS } from '../src/fixtures/assets';
 import { frameBox } from '../src/viewer/framing';
+import { checkMobileLayout } from './mobileLayout';
 import {
   brightCoverage,
   decodePng,
@@ -1091,6 +1092,21 @@ test('可见的相机控制器可以点按移动并切换第一、第三视角',
 
 test.describe('移动端', () => {
   test.use({ viewport: { width: 390, height: 844 }, hasTouch: true, isMobile: true });
+
+  for (const [width, height] of [
+    [390, 844],
+    [320, 568],
+  ] as const) {
+    test(`长提交说明不挤出画布、相机和时间轴（${width}px）`, async ({ page }) => {
+      await page.setViewportSize({ width, height });
+      await page.goto(LINK);
+      await page.locator('.viewer[data-ready=true]').waitFor();
+      await page.locator('.space__version').evaluate((el) => {
+        el.textContent = '版本 #2 · 前厅第 4 版：常见物件换成精致带贴图的现成模型'.repeat(3);
+      });
+      await checkMobileLayout(page);
+    });
+  }
 
   test('手机宽度下可用，画布交给触控手势', async ({ page }) => {
     await page.goto(LINK);

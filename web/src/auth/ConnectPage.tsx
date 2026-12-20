@@ -1,4 +1,5 @@
-import { useEffect, useRef, useState, type FormEvent } from 'react';
+import { useContext, useEffect, useRef, useState, type FormEvent } from 'react';
+import { AppConfigContext } from '../appConfig';
 import './ConnectPage.css';
 import { forgetLegacyGrants } from './browserKey';
 
@@ -59,6 +60,7 @@ function Notice({ feedback }: { readonly feedback: Feedback }) {
 }
 
 export function ConnectPage({ request = fetch }: { readonly request?: typeof fetch }) {
+  const { name, assistant } = useContext(AppConfigContext);
   const [session, setSession] = useState<Session | null>(null);
   const [loading, setLoading] = useState(true);
   const [loadError, setLoadError] = useState(false);
@@ -247,7 +249,7 @@ export function ConnectPage({ request = fetch }: { readonly request?: typeof fet
             在线工作台
           </a>
           <a className="connect__brand" href="/">
-            chrono-metaverse
+            {name}
           </a>
           <a className="connect__text-link" href="/">
             回到首页 <span aria-hidden="true">↗</span>
@@ -509,7 +511,11 @@ export function ConnectPage({ request = fetch }: { readonly request?: typeof fet
                 </li>
                 <li>
                   <strong>选择工作空间</strong>
-                  <p>打开个人或组织空间后，可在 Nyx 助手中单独授权聊天。</p>
+                  <p>
+                    {assistant
+                      ? '打开个人或组织空间后，可在 Nyx 助手中单独授权聊天。'
+                      : '在工作台中打开个人或组织空间。'}
+                  </p>
                 </li>
                 <li>
                   <strong>按组织角色访问空间</strong>
@@ -554,7 +560,8 @@ export function ConnectPage({ request = fetch }: { readonly request?: typeof fet
                 <summary>凭据保存在哪里，如何撤销？</summary>
                 <p>
                   访问和刷新令牌加密保存在 metaverse 服务端，不提供给网页或 Agent。浏览器使用会话
-                  Cookie 访问空间。助手的 Agent Key 由 SDK 在本地加密保存，可在助手中断开。
+                  Cookie 访问空间。
+                  {assistant && '助手的 Agent Key 由 SDK 在本地加密保存，可在助手中断开。'}
                 </p>
                 <p>
                   “断开连接”删除本部署保存的凭据。若要撤销 NyxID 侧的应用授权，请到 NyxID 管理。

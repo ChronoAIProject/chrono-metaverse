@@ -11,7 +11,8 @@
 ## 目录
 
 ```
-api/          接口服务：Rust 工作区（axum + mongodb + utoipa）
+app.config.json  chrono-app-template 的站点名称、权限命名空间、布局和主题
+api/          接口服务：Rust 工作区（Summer + Axum + MongoDB + utoipa）
   crates/metaverse-core   区块编码、内容哈希、回放、操作、形状词表（纯计算）
   crates/metaverse-api    公开读、写、管理接口；NyxID 身份令牌校验与组织角色查询
 web/          查看器与 Nyx 助手工作台：React + Vite + three.js，nginx 托管
@@ -41,6 +42,10 @@ spikes/       第 0 阶段验证代码与结果
 导入时记录空间版本。保存到本机后可以断网渲染，灯光和材质调整留在本地。两种流程都无需部署渲染服务器，也不会自动改写网页。
 
 ## 快速开始（本地全套）
+
+首次体验可在仓库根目录运行 `mise run app-dev demo`，打开 [本地前厅](http://127.0.0.1:5173/s/chronoai-lobby)。此模式在本机 MongoDB 导入仓库的第 4 版演示包，首页直接显示“打开演示前厅”。首次需要联网下载约 40 MB。普通开发模式仍保留原有分享权限和空库行为。[真实数据验收](infra/dev/README.md#本地前厅)
+
+应用沿用 [chrono-app-template 的宿主架构](docs/design/chrono-app-template.md)。[验收标准](spec/catalog.zh.md) 覆盖配置、代理身份、工作台、数据恢复和回退。使用 mise 时，首次检出先阅读并信任本仓的 `mise.toml`，运行 `mise run app-dev` 启动，`mise run app-dev check` 验收，`mise run app-dev down` 停止。也可直接使用下面的脚本。
 
 需要 Node 22、Rust（`rustup`，版本由 `api/rust-toolchain.toml` 固定）、Python 3.13（推荐 [uv](https://docs.astral.sh/uv/)）和一个 MongoDB 副本集（没有的话脚本会提示怎么装）。
 

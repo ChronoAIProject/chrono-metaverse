@@ -60,8 +60,33 @@ export function newShareToken() {
   return randomBytes(32).toString('base64url');
 }
 
+export async function verifyLobby(port, request = fetch) {
+  if (!/^[0-9]{1,5}$/.test(port)) throw new SeedFileError('无效的本机端口');
+  async function read(path) {
+    const response = await request(`http://127.0.0.1:${port}/api/public/spaces/chronoai-lobby/${path}`, {
+      redirect: 'error',
+      signal: AbortSignal.timeout(20000),
+    });
+    if (!response.ok) throw new SeedFileError(`前厅 ${path} 返回 HTTP ${response.status}`);
+    return response.json();
+  }
+  const { seq } = await read('head');
+  if (!Number.isSafeInteger(seq) || seq < 2) throw new SeedFileError('前厅尚未发布重建版本');
+  const snapshot = await read(`snapshot?seq=${seq}`);
+  if (snapshot.seq !== seq || !snapshot.scan || !Array.isArray(snapshot.entities) || !snapshot.entities.length) {
+    throw new SeedFileError('前厅快照缺少对应版本的扫描或物件');
+  }
+  return `演示前厅已就绪，版本 #${seq}，物件数 ${snapshot.entities.length}`;
+}
+
 function main(argv) {
   const [command, ...rest] = argv;
+  if (command === 'verify-lobby' && rest.length === 1) return verifyLobby(rest[0]);
+  if (command === 'local-lobby' && !rest.length) {
+    const seed = readSeed(new URL('../chrono-cd/demo-seed.json', import.meta.url));
+    if (seed.spaceId !== 'chronoai-lobby') throw new SeedFileError('本机演示只适用于前厅');
+    return compactSeed({ ...seed, visibility: 'public' }, { owner: 'chronoai' });
+  }
   if (command === 'token' && rest.length === 0) return newShareToken();
   if (command === 'space-id' && rest.length === 1) {
     const id = readSeed(rest[0]).spaceId;
@@ -76,7 +101,7 @@ function main(argv) {
 
 if (process.argv[1] && resolve(process.argv[1]) === fileURLToPath(import.meta.url)) {
   try {
-    process.stdout.write(`${main(process.argv.slice(2))}\n`);
+    process.stdout.write(`${await main(process.argv.slice(2))}\n`);
   } catch (error) {
     if (!(error instanceof SeedFileError)) throw error;
     console.error(error.message);

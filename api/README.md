@@ -1,6 +1,6 @@
 # api：Rust 后端工作区
 
-chrono-metaverse 的后端，结构和技术栈与 CMA 的 `api/` 保持一致：一个 Cargo 工作区，axum 0.8 + tokio + mongodb 3 + utoipa（`meteroid-utoipa`），依赖版本取自 CMA 的 `api/Cargo.toml`。
+chrono-metaverse 的后端由 Summer 装配，在一个 Cargo 工作区内使用 Axum 0.8、Tokio、MongoDB 3 和 utoipa（`meteroid-utoipa`）。
 
 ```
 api/
@@ -465,3 +465,14 @@ universeRevisions { _id: "<组合编号>:<seq>", universeId, owner, seq, at, act
 `POST /api/auth/nyxid/spaces/{id}/share` 使用同样的浏览器校验并要求空间管理权限。公开空间返回 `{"token":null}`，未列出的空间返回可重复复制的 `{"token":"…"}`。签发时登记令牌哈希，并将工作台需要再次显示的令牌用 `NYXID_OAUTH_ENCRYPTION_KEY` 加密存储。管理接口轮换令牌时同时撤销该链接，之后从工作台取链接会生成新令牌。
 
 外部地图与三维资源的服务端读取、磁盘缓存配置及授权边界见 [外部资源](../docs/EXTERNAL_RESOURCES.md)。`EXTERNAL_CACHE_DIR` 必须为实例独占的绝对目录；默认容器临时盘，容量由 `EXTERNAL_CACHE_BYTES` 限制，默认 512 MiB，不写 MongoDB。
+## 模板接口
+
+Summer 注册共享的应用状态和 Axum 路由，Tokio 监听端口。保留原有 `BIND` 和 `ALLOWED_NYX_SERVICE_IDS` 的优先级，缺省时支持模板的 `PORT` 和单个 `NYXID_SERVICE_ID`。默认端口仍为 8080。
+
+启动时读取镜像内置的 [app.config.json](../app.config.json)，可用 `APP_CONFIG_PATH` 指向替代文件。应用名限 1 至 80 个字符，权限命名空间固定为 `metaverse`。助手默认启用，设置 `NYX_ASSISTANT_ENABLED=false` 关闭。配置仅含公开字段，改动后重启。模板接口和权限边界见[接入设计](../docs/design/chrono-app-template.md)。
+
+- `GET /api/app` 匿名读取配置。配置文件不能携带密钥。
+- `GET /api/v1/me` 经 NyxID 身份令牌校验，返回主体和服务 ID。浏览器会话仍走原 OAuth 路径。
+- `GET /api/nyxid/openapi.json` 额外发现上述两个操作。现有注册继续使用 `/api/openapi.json`，两者的 `?spaceId=…` 都保留原有空间限制。
+
+从仓库根目录运行 `mise run app-verify`，用 Verus 验证 `config_policy::valid_app` 与 `config_policy::assistant`。这两条证明的输入是已解析的值。文件读取、环境变量、MongoDB 和 HTTP 通过测试检查。

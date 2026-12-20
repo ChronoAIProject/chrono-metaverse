@@ -1,7 +1,6 @@
 //! chrono-metaverse 接口服务。
 //!
-//! 结构参照 CMA（`api/crates/cma`）：配置、健康检查、错误格式、OpenAPI、NyxID 鉴权、
-//! 组织角色、权限映射都沿用 CMA 的写法；数据访问集中在 [`repo`]，并强制带授权凭据。
+//! Summer 装配站点与路由，数据访问集中在 [`repo`]，并强制带授权凭据。
 
 use std::sync::{
     atomic::{AtomicBool, Ordering},
@@ -13,7 +12,9 @@ use axum::Router;
 use metaverse_core::Timestamp;
 
 pub mod auth;
+pub mod catalog;
 pub mod config;
+mod config_policy;
 pub mod demo_seed;
 pub mod error;
 pub mod external;
@@ -35,6 +36,7 @@ use repo::{Repo, RepoError};
 /// 请求处理共享的状态。
 #[derive(Clone)]
 pub struct AppState {
+    pub app_config: catalog::AppConfig,
     pub repo: Repo,
     /// 外部地图、三维内容与依赖的有界磁盘缓存。
     pub external: Arc<external::ExternalResources>,
@@ -74,6 +76,7 @@ impl AppState {
         let organizations = OrganizationClient::new(&config.nyxid.base_url, verifier.clone())?
             .with_oauth(oauth.clone());
         Ok(Self {
+            app_config: config.app.clone(),
             external: external::ExternalResources::new(&config.external),
             oauth,
             authenticator: Arc::new(Authenticator::new(verifier, repo.clone())),

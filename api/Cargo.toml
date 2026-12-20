@@ -8,11 +8,9 @@ members = [
 [workspace.package]
 version = "0.1.0"
 edition = "2021"
-publish = false
 
-# 依赖版本与 CMA（api/Cargo.toml）保持一致；只保留本项目用得到的部分。
+# 宿主按 chrono-app-template 装配，领域库不依赖 Web 运行时。
 [workspace.dependencies]
-async-trait = "0.1"
 # 事件数据的 JSON Schema 校验（纯 Rust，正则用 regex 库，线性时间）。
 boon = "0.6"
 axum = { version = "0.8", features = ["macros"] }
@@ -42,6 +40,10 @@ serde_ignored = "0.1"
 serde_json = { version = "1", features = ["float_roundtrip"] }
 sha2 = "0.10"
 subtle = "2.6"
+# 上游 #259 用 jiff 替代停止维护的 chrono（RUSTSEC-2026-0543）。
+# 待包含 #259、#260 的正式版本发布后切回 crates.io。
+summer = { git = "https://github.com/summer-rs/summer-rs", rev = "833d868f202d7647cda22e3e86b5fa5c14cc5596" }
+summer-web = { git = "https://github.com/summer-rs/summer-rs", rev = "833d868f202d7647cda22e3e86b5fa5c14cc5596", default-features = false }
 thiserror = "2"
 time = { version = "0.3", features = ["formatting", "parsing", "macros"] }
 tokio = { version = "1", features = [
@@ -57,7 +59,6 @@ tokio = { version = "1", features = [
 tower = { version = "0.5", features = ["util"] }
 tower-http = { version = "0.6", features = ["trace", "limit", "request-id", "timeout"] }
 tracing = "0.1"
-tracing-subscriber = { version = "0.3", features = ["env-filter"] }
 url = "2"
 # 与 CMA 相同：维护中的 utoipa 分支，去掉了 cargo-deny 拒绝的已归档 `paste` 依赖。
 utoipa = { package = "meteroid-utoipa", version = "5.6", features = ["axum_extras"] }

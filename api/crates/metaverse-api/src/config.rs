@@ -38,6 +38,7 @@ pub struct NyxIdConfig {
 
 #[derive(Debug, Clone, PartialEq, Eq)]
 pub struct Config {
+    pub app: crate::catalog::AppConfig,
     pub external: crate::external::ExternalConfig,
     pub bind: SocketAddr,
     pub public_base_url: url::Url,
@@ -77,7 +78,16 @@ impl Config {
         };
         let required = |name: &'static str| optional(name).ok_or(ConfigError::Missing(name));
 
-        let bind_text = optional("BIND").unwrap_or_else(|| DEFAULT_BIND.into());
+        let bind_text = match (optional("BIND"), optional("PORT")) {
+            (Some(bind), _) => bind,
+            (None, Some(port)) => {
+                let port = port
+                    .parse::<u16>()
+                    .map_err(|_| ConfigError::Invalid("PORT", port))?;
+                format!("0.0.0.0:{port}")
+            }
+            (None, None) => DEFAULT_BIND.into(),
+        };
         let bind = bind_text
             .parse()
             .map_err(|_| ConfigError::Invalid("BIND", bind_text.clone()))?;
@@ -120,7 +130,12 @@ impl Config {
         if audience.len() > 2048 || audience.chars().any(char::is_control) {
             return Err(ConfigError::Invalid("NYXID_JWT_AUDIENCE", audience));
         }
-        let services = required("ALLOWED_NYX_SERVICE_IDS")?;
+        let services = match optional("ALLOWED_NYX_SERVICE_IDS") {
+            Some(services) => services,
+            None => optional("NYXID_SERVICE_ID")
+                .filter(|id| !id.contains(','))
+                .ok_or(ConfigError::Missing("ALLOWED_NYX_SERVICE_IDS"))?,
+        };
         let mut allowed_service_ids: Vec<String> = Vec::new();
         for id in services
             .split(',')
@@ -160,6 +175,10 @@ impl Config {
         public.site_base_url = public_base_url.as_str().trim_end_matches('/').to_owned();
         let oauth = crate::auth::oauth::OAuthConfig::from_lookup(&lookup, &public_base_url)?;
         Ok(Self {
+            app: crate::catalog::AppConfig::load(
+                optional("APP_CONFIG_PATH").as_deref(),
+                optional("NYX_ASSISTANT_ENABLED").as_deref(),
+            )?,
             external: crate::external::ExternalConfig::from_lookup(&lookup)?,
             oauth,
             public,
@@ -222,6 +241,28 @@ mod tests {
         assert_eq!(config.mongodb_database, DEFAULT_DATABASE);
         assert_eq!(config.nyxid.allowed_service_ids, ["svc-a", "svc-b"]);
         assert!(!config.require_permissions);
+    }
+
+    #[test]
+    fn template_settings_preserve_the_existing_allowlist() {
+        let mut values = base();
+        values.insert("PORT", "3001");
+        values.insert("NYXID_SERVICE_ID", "svc-c");
+        assert_eq!(
+            load(&values).unwrap().nyxid.allowed_service_ids,
+            ["svc-a", "svc-b"]
+        );
+        values.remove("ALLOWED_NYX_SERVICE_IDS");
+        let config = load(&values).unwrap();
+        assert_eq!(config.nyxid.allowed_service_ids, ["svc-c"]);
+        assert_eq!(config.bind.port(), 3001);
+        values.insert("BIND", "127.0.0.1:8080");
+        assert_eq!(load(&values).unwrap().bind.port(), 8080);
+        values.insert("APP_CONFIG_PATH", "no-such-config-file");
+        assert!(matches!(
+            load(&values),
+            Err(ConfigError::Invalid("APP_CONFIG_PATH", _))
+        ));
     }
 
     #[test]

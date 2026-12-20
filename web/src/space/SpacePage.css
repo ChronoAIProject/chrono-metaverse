@@ -2,6 +2,8 @@
 
 .space {
   display: grid;
+  /* 长提交说明在标题内省略，不能撑宽画布和时间轴共享的列。 */
+  grid-template-columns: minmax(0, 1fr);
   grid-template-rows: auto 1fr auto;
   height: 100%;
   background: var(--ground);
@@ -9,7 +11,6 @@
 }
 
 .space--preview {
-  grid-template-columns: minmax(0, 1fr);
   grid-template-rows: auto 1fr;
 }
 
@@ -30,6 +31,7 @@
 
 .space__title h1 {
   display: flex;
+  overflow-wrap: anywhere;
   align-items: center;
   gap: 8px;
   font-size: var(--text-title);
@@ -165,7 +167,10 @@
   position: absolute;
   right: var(--space-4);
   top: var(--space-4);
-  max-width: 360px;
+  max-width: min(360px, calc(100% - 144px));
+  white-space: nowrap;
+  overflow: hidden;
+  text-overflow: ellipsis;
   padding: 6px 10px;
   border-radius: var(--radius);
   background: color-mix(in srgb, var(--surface) 90%, transparent);
@@ -528,6 +533,10 @@
   top: 12px;
   left: 12px;
 }
+.space__stage:has(.viewer-panel--navigation) .viewer__hud {
+  top: 64px;
+  left: 12px;
+}
 .viewer-panel--navigation .viewer-panel__body {
   left: 0;
   right: auto;
@@ -577,11 +586,36 @@
   .space__primary-actions .segmented button {
     padding: 0 10px;
   }
+  .space__primary-actions > .segmented {
+    justify-self: start;
+  }
   .space__bar {
     gap: 8px;
   }
+  .space__bar:has(.space__workspace-link) {
+    display: grid;
+    grid-template-columns: minmax(0, 1fr) auto;
+  }
+  .space__primary-actions:has(.space__workspace-link) {
+    display: contents;
+  }
+  .space__workspace-link {
+    grid-area: 1 / 2;
+    justify-self: end;
+  }
+  .space__primary-actions > .viewer-panel {
+    justify-self: end;
+  }
   .viewer-panel__body {
-    max-height: calc(100dvh - 200px);
+    max-height: calc(100dvh - 250px);
+  }
+  .viewer-panel--navigation .viewer-panel__body {
+    max-height: calc(100dvh - 300px);
+  }
+}
+@media (max-width: 360px) {
+  .space__primary-actions .segmented button {
+    padding: 0 7px;
   }
 }
 

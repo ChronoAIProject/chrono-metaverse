@@ -1,0 +1,53 @@
+/* 模板品牌色落到现有设计变量。CMA 沿用原值，明暗仍由外观设置决定。 */
+[data-theme='nyx'] body {
+  --brand-dark: #b59ff9;
+  --brand-light: #5a2af1;
+  --brand-base: #0d0d0d;
+}
+[data-theme='chronoai'] body {
+  --brand-dark: #8ba5ff;
+  --brand-light: #1d51f6;
+  --brand-base: #000;
+}
+[data-theme='holo'] body {
+  --brand-dark: #67e8f9;
+  --brand-light: #086378;
+  --brand-base: #04070c;
+}
+[data-theme='matrix'] body {
+  --brand-dark: #18e060;
+  --brand-light: #006632;
+  --brand-base: #000602;
+}
+[data-theme='light'] body {
+  --brand-dark: #7de1d5;
+  --brand-light: #0a726b;
+  --brand-base: #122334;
+}
+
+[data-theme]:not([data-theme='cma']) body {
+  --dsw-alias-state-business-primary: var(--brand-light);
+  --dsw-alias-bg-base: color-mix(in srgb, var(--brand-light) 4%, white);
+  --dsw-alias-button-primary-foreground: white;
+  --dsw-alias-button-primary-fill: var(--dsw-alias-state-business-primary);
+  --dsw-alias-button-primary-hover: color-mix(
+    in srgb,
+    var(--dsw-alias-button-primary-fill) 88%,
+    var(--dsw-alias-label-primary)
+  );
+  --dsw-alias-button-primary-active: var(--dsw-alias-button-primary-hover);
+}
+[data-theme]:not([data-theme='cma']) body[data-ds-dark-theme] {
+  --dsw-alias-bg-base: var(--brand-base);
+  --dsw-alias-bg-layer-1: color-mix(in srgb, var(--brand-dark) 5%, var(--brand-base));
+  --dsw-alias-bg-layer-2: color-mix(in srgb, var(--brand-dark) 9%, var(--brand-base));
+  --dsw-alias-state-business-primary: var(--brand-dark);
+  --dsw-alias-button-primary-foreground: var(--brand-base);
+}
+[data-theme='light'] body:not([data-ds-dark-theme]) {
+  --dsw-alias-bg-base: #dce2ea;
+  --dsw-alias-bg-layer-1: #eef2f7;
+  --dsw-alias-bg-layer-2: #f8fafd;
+  --dsw-alias-label-primary: #122334;
+  --dsw-alias-label-secondary: #2c4358;
+}
