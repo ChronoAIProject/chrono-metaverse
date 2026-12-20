@@ -2,6 +2,7 @@ import { sha256HexOfText } from '../hash';
 import { matchesAssetHash } from './assetCache';
 
 export const STAGING = 'https://chrono-metaverse-chronoai.apps.nyxid.ai';
+const PRODUCTION = 'https://chrono-metaverse-prod-chronoai.apps.nyxid.ai';
 const CDN = 'https://cdn.unidrop.io/chronoai/chrono-metaverse/scene/';
 
 type Index = Record<string, unknown>;
@@ -51,7 +52,8 @@ export async function sceneCdnBlob(
   hash: string,
   read: (response: Response) => Promise<Blob>,
 ): Promise<Blob | null> {
-  if (globalThis.location?.origin !== STAGING && !stagingReaders.has(fetcher)) return null;
+  const origin = globalThis.location?.origin;
+  if (origin !== STAGING && origin !== PRODUCTION && !stagingReaders.has(fetcher)) return null;
   // 同一页面的各空间共用一次索引请求。失败时也保留结果，避免每个模型都重试。
   let pending = indexes.get(fetcher);
   if (!pending) {

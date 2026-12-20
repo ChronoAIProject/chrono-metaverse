@@ -1,4 +1,4 @@
-"""仅在 staging 应用内执行。按公开读接口的 assetRefs 边界盘点，禁止输出空间、密钥或连接信息。"""
+"""在对应环境应用内执行。按公开读接口的 assetRefs 边界盘点，禁止输出空间、密钥或连接信息。"""
 import hashlib
 import json
 import os
