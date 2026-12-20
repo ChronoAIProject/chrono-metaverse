@@ -153,7 +153,9 @@ export async function publish(entries, api = control, request = fetch, publishIn
 }
 
 if (process.argv[1] && resolve(process.argv[1]) === fileURLToPath(import.meta.url)) {
-  const entries = await scenes();
-  console.log('staging 已校验 %d 个文件，%d 字节', entries.length, entries.reduce((n, e) => n + e.file.size, 0));
-  if (process.argv[2] === '--publish') console.log(await publish(entries));
+  const args = process.argv.slice(2);
+  const environment = args.find(arg => arg !== '--publish') ?? 'staging';
+  const entries = await scenes(environment);
+  console.log('%s 已校验 %d 个文件，%d 字节', environment, entries.length, entries.reduce((n, e) => n + e.file.size, 0));
+  if (args.includes('--publish')) console.log(await publish(entries, control, fetch, 'append'));
 }

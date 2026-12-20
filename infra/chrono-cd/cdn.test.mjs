@@ -2,7 +2,7 @@ import assert from 'node:assert/strict';
 import { existsSync, mkdtempSync, rmSync, writeFileSync } from 'node:fs';
 import { join } from 'node:path';
 import { test } from 'node:test';
-import { asset, describe, digest, immutable, inventory, parallel } from './cdn-files.mjs';
+import { asset, describe, digest, immutable, inventory, parallel, scenes } from './cdn-files.mjs';
 import { publish, verify } from './cdn-upload.mjs';
 import { ORG } from './deploy.mjs';
 
@@ -42,6 +42,28 @@ test('摘要匹配也不能放行非法路径、非字符串哈希、额外字�
     ['../secret', 2], [hash.toUpperCase(), 1], [[hash], 1], [hash, 1, 'extra'],
     [hash, 0], [hash, 100_000_001], [hash, 1.5], [hash, '1'],
   ]) assert.throws(() => inventory(log([row])), JSON.stringify(row));
+});
+
+test('两环境按哈希去重，独有资源回对应原站，冲突时拒绝发布', async (t) => {
+  const root = temp(t);
+  const save = (file, rows) => writeFileSync(join(root, file), JSON.stringify({ pods: [{ logs: log(rows) }] }));
+  const row = [hash, bytes.length];
+  const extra = Buffer.from('production');
+  save('inventory.json', [row]);
+  save('inventory.production.json', [row, [digest(extra), extra.length]].sort());
+  const urls = [];
+  const entries = await scenes('both', root, async url => {
+    urls.push(url);
+    return new Response(url.includes(hash) ? bytes : extra, { headers: { 'Content-Type': glb } });
+  });
+  assert.equal(entries.length, 2);
+  assert.deepEqual(urls.sort(), [
+    'https://chrono-metaverse-chronoai.apps.nyxid.ai/api/public/assets/' + hash + '.bin',
+    'https://chrono-metaverse-prod-chronoai.apps.nyxid.ai/api/public/assets/' + digest(extra) + '.bin',
+  ]);
+  save('inventory.production.json', [[hash, bytes.length + 1]]);
+  await assert.rejects(scenes('both', root, assert.fail), /长度冲突/);
+  await assert.rejects(scenes('unknown', root, assert.fail), /未知环境/);
 });
 
 test('匿名回源并校验缓存，按 MIME 选择扩展名', async (t) => {
