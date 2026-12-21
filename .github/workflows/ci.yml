@@ -207,7 +207,8 @@ jobs:
         if: steps.detect.outputs.present == 'true'
         run: |
           npm run typecheck --prefix scenes/marina-bay
-          node --test scenes/recipes/*.test.mjs scenes/marina-bay/build/waterfront.test.mjs scenes/verify/baseline.test.mjs
+          node scenes/verify/inventory.mjs --check
+          node --test scenes/recipes/*.test.mjs scenes/marina-bay/build/*.test.mjs scenes/verify/*.test.mjs
 
   repo:
     name: 仓库检查

@@ -1,6 +1,16 @@
 # MBFC Tower 1 十四层 · 滨海湾外景
 
-已有外景的默认构建仅应用显式编辑。参数文件、局部更新、校验与回滚命令见[场景数据化设计](../../docs/design/scene-recipes.md)。
+已有外景的默认构建仅应用显式编辑。全量编译和离线复验见[完整场景交付](../../docs/design/scene-delivery.md)。参数文件、局部更新与回滚命令见[场景数据化设计](../../docs/design/scene-recipes.md)。
+
+## 外景建造与回放
+
+正式入口 `build/main.ts` 从 [作者目录](../authoring/index.json) 编译场景，用 [外景规则](build/exterior.v1.json) 选择区域、扩展层和编号范围。第 349 版包含 672 条外景记录，室内设施和同区的看台由其他流程管理。旧版清单及历史补丁集中在 `build/legacy-catalog.ts`，仅离线对照调用 `buildCatalog(base, kit)` 时加载。
+
+- **首次建造** 在没有可写外景编号且无显式编辑时生成 671 条地块操作。构建消息标出 `bay.tower1-above-office` 已保留或缺失。此楼体最低处高 3.21 米，穿过办公室上方 5 米的地块边界。在原有权限下，地块和实体区都无法单独补建这条记录。要完整复现第 349 版，目标空间须已保有与档案一致的楼体。缺失时可从完整作者目录离线还原，不能将地块构建结果作为完整复现发布。
+- **已有外景** 在 `build/exterior.edit.json` 中按需声明编辑，只有 `{"version":1}` 时不产生操作。采用作者目录中的指定实体时，`catalog` 数组的每项提供 `id` 和编辑前的完整 `before` 实体。新增时 `before` 为 `null`。目标已一致时跳过，其余前值不一致、越界或多次写同一编号时整批报错。
+- **步道局部编辑** 将 [步道描述](build/waterfront.v1.json) 的完整副本用作 `waterfront.after`，按需编辑 `site` 中的测站、端点、配准、贴图和标注，或修改石岸、铺装与栏杆参数。`waterfront.before` 默认使用该文件，先前没有 `site` 的 v1 描述沿用默认现场数据。只对外景规则列明的位置、缩放和材质偏移做浮点往返对齐。其他字段按原值判断人工修改冲突。
+
+在已构建 SDK 的仓库根目录运行 `node --test scenes/marina-bay/build/*.test.mjs`，验证首次建造、地块权限、旧版对照、编辑冲突与重复回放。
 
 基于 OneMap 官方三维地图下载并转换的滨海湾外景，作为扩展层接入现有的 `chronoai-lobby` 空间。复用系统已有的 52 个室内重建物件，通过系统自己的查看器和草稿接口验收。MBFC Tower 1 地址为 **8 Marina Boulevard, Singapore 018981**，位于滨海湾西南岸，金沙酒店在东偏北方向。
 
@@ -20,7 +30,7 @@
 
 新达城四栋的改编贴图按 CC BY-SA 3.0 分发，原照由 CEphoto / Uwe Aranas 拍摄。Centennial 与 Millenia 的改编贴图按 CC BY-SA 4.0 分发，两栋立面原照由 Daniel Case 拍摄，Millenia 屋顶实拍来自 Matti Blume。[新达城原照](https://commons.wikimedia.org/wiki/File:Singapore_Marina-Mandarin-Singapore-Hotel-03.jpg) · [CC BY-SA 3.0](https://creativecommons.org/licenses/by-sa/3.0/) · [Centennial 原照](https://commons.wikimedia.org/wiki/File:Centennial_Tower_with_Millenia_Walk_skylight,_Singapore.jpg) · [Millenia 原照](https://commons.wikimedia.org/wiki/File:Centennial_Tower_and_Millenia_Tower,_Singapore,_by_day.jpg) · [临湾屋顶原照](https://commons.wikimedia.org/wiki/File:Marina_Bay,_Singapore_(P1110054).jpg) · [CC BY-SA 4.0](https://creativecommons.org/licenses/by-sa/4.0/)
 
-浮尔顿步道沿滨海蓄水池西岸建模了约 165 米直岸。岸线两端的纬度、经度分别为 `1.2849604, 103.8539466` 和 `1.2863666, 103.8544468`。`context.json` 的 `quay` 保存投影到 OneMap 外景的米制端点，构建时与建筑一起配准到办公室。步道有铺石记录，石板宽度、岸墙横截面及栏杆高度依据行人尺度估算。地图数据 © OpenStreetMap contributors，ODbL 1.0。[岸线](https://www.openstreetmap.org/way/687912605) · [浮尔顿步道](https://www.openstreetmap.org/way/479233715) · [许可](https://www.openstreetmap.org/copyright)
+浮尔顿步道沿滨海蓄水池西岸建模了约 165 米直岸。岸线两端的纬度、经度分别为 `1.2849604, 103.8539466` 和 `1.2863666, 103.8544468`。步道描述的 `site.quay` 保存投影到 OneMap 外景的米制端点，构建时与建筑一起配准到办公室。步道有铺石记录，石板宽度、岸墙横截面及栏杆高度依据行人尺度估算。地图数据 © OpenStreetMap contributors，ODbL 1.0。[岸线](https://www.openstreetmap.org/way/687912605) · [浮尔顿步道](https://www.openstreetmap.org/way/479233715) · [许可](https://www.openstreetmap.org/copyright)
 
 South Beach Tower 与 South Beach Residences 的塔身和斜屋顶采用同一批 OneMap 派生测绘数据。北塔的测绘记录还包括低层园区，场景仅提取塔身。九条地图部件记录用于保留裙楼并替换重复的塔楼。玻璃窗墙取自 Diego Delso 的 2023 年照片，背向立面参考 Daniel Case 从康莱德酒店拍摄的照片。屋顶钢构按测绘坡面和照片中的格距生成，杆径为估值。贴图经透视校正、明度调整和裁切，背面及被遮挡的窗格按可见面近似，改编贴图以 CC BY-SA 4.0 分发。[双塔原照](https://commons.wikimedia.org/wiki/File:South_Beach_Towers,_Singapur,_2023-08-18,_DD_21.jpg) · [侧面原照](https://commons.wikimedia.org/wiki/File:Hotel_Marriott,_Nicoll_Highway,_Singapur,_2023-08-18,_DD_14.jpg) · [背向原照](https://commons.wikimedia.org/wiki/File:JW_Marriott_Singapore_from_Conrad_Centennial.jpg) · [贴图许可](https://creativecommons.org/licenses/by-sa/4.0/)
 

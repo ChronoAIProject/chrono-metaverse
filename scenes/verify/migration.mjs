@@ -8,12 +8,14 @@ import { compileRecipe } from '../recipes/compile.ts';
 import { rollback, operations } from '../recipes/changes.ts';
 import { archive, restore } from '../recipes/recovery.mjs';
 import { verifyBaseline } from './baseline.mjs';
+import { compileScene } from '../recipes/scene.mjs';
 
 const file = (name) => new URL(name, import.meta.url);
 const json = (name) => JSON.parse(readFileSync(file(name), 'utf8'));
 const load = (name) => json('../marina-bay/build/' + name + '.v1.json');
 const source = '../../.scene-audit/base.json';
-const snap = await verifyBaseline();
+const snap = compileScene(file('../authoring/index.json'));
+assert.deepEqual(snap, await verifyBaseline());
 assert.equal(snap.seq, 349);
 assert.equal(snap.spaceId, 'chronoai-lobby');
 assert.equal(snap.entities.length, 765);
@@ -42,16 +44,27 @@ const changed = catalog.filter(
 );
 assert.equal(changed.length, 33);
 const adopt = changed[0].entityId;
+const stale = {
+  ...base,
+  entities: base.entities.map((x) => (x.entityId === adopt ? changed[0] : x)),
+};
 assert.throws(
-  () => build(base, kit, { version: 1, catalog: [{ id: adopt, before: null }] }),
+  () => build(stale, kit, { version: 1, catalog: [{ id: adopt, before: null }] }),
   /清单冲突/,
 );
-const approved = build(base, kit, {
+const approved = build(stale, kit, {
   version: 1,
-  catalog: [{ id: adopt, before: live.get(adopt) }],
+  catalog: [{ id: adopt, before: changed[0] }],
 }).ops;
 assert.equal(approved.length, 1);
-assert.equal(approved[0].entity.entityId, adopt);
+assert.deepEqual(approved[0].entity, live.get(adopt));
+assert.deepEqual(
+  build(base, kit, {
+    version: 1,
+    catalog: [{ id: adopt, before: changed[0] }],
+  }).ops,
+  [],
+);
 const quays = catalog.filter((x) => x.entityId.startsWith('bay.fullerton-quay.'));
 assert.equal(quays.length, 203);
 assert.equal(quays.flatMap((x) => x.shape.children).length, 1930);

@@ -8,7 +8,7 @@ uv run --script scenes/tide-arena/build.py snapshot.json new --bindings scene.js
 uv run --script scenes/tide-arena/build.py snapshot.json candidate --template template.json --regenerate
 ```
 
-只要当前绑定的目标编号中有一条已存在，默认复用已有的完整实体和资源引用，操作清单为空，不生成 GLB，也不补回缺失物件。没有任何目标记录时按新建处理。显式 `--regenerate` 会重建整组，包括缺失物件、镜像贴图和楼体投影，并计算绑定楼体的可见距离变更。重建保留已有标签、地标、直播、巡演和自定义属性，座席数按新网格计算。请使用独立输出目录并逐项核对候选差异。脚本不会上传或发布。
+只要当前绑定的目标编号中有一条已存在，默认复用已有的完整实体和资源引用，操作清单为空，不生成 GLB，也不补回缺失物件。没有任何目标记录时按新建处理。显式 `--regenerate` 会重新计算所有看台、光池、穹顶、镜像和楼体投影，包括缺失物件。请使用独立输出目录并逐项核对候选差异。脚本不会上传或发布。
 
 ## 模板与实例
 
@@ -27,13 +27,34 @@ uv run --script scenes/tide-arena/build.py snapshot.json candidate --template te
 
 `rows` 支持 2 到 32 排，投影纹理边长支持 32 到 1024 像素。颜色为六位 sRGB 十六进制值，透明度范围是 0 到 1。镜像偏移量以米计，偏航角用度数。屏幕的源实体和面板路径由绑定里的 `screen` 指定。
 
+`geometry.stand` 控制玻璃剖面、排距之外的座位退距、桥、扶手、光环和光池。`geometry.seatProfile` 的每两个相邻断面对应一个材质。`geometry.dome` 控制穹顶采样、经纬线和光纹。`projection` 控制光池贴图，`screen` 控制镜像、扫描线、角标和下沿光束。`surfaces` 指向 `materials` 中的材质，`pbr` 和 `rendering` 分别控制 GLB 和实体着色。
+
+编号由绑定前缀和固定部件名组成。东、南、西、北分别使用 `east`、`south`、`west`、`north`，对应投影加 `light-`。其余部件为 `dome`、`mirror`、`shell-outer`、`shell-inner` 和 `deck`。标签或 JSON 键的排列不影响编号。重建更新实际座数、边界和几何。沿用已发布标签和取景，偏离默认值的模板标签和距离按对应部件更新。机位、巡演、节目和地标继续取自快照。
+
+## 资源来源
+
+第 349 版保留独立编辑过的镜像与投影。原生成器 `1f610ff2` 直接复制来源，造成以下差异。表内哈希只列前八位。
+
+| 目标 | 已发布 | 旧算法 | 新规则 |
+| --- | --- | --- | --- |
+| 镜像 | `9895f2b3` | `bfa3b543` | 重新生成屏幕和边界，同一绑定保留已发布面板贴图。拓扑一致且坐标相差至多一个浮点间隔时沿用原坐标精度。 |
+| 内层、外层楼体投影 | `a0472e8a` | `714b139b`，还带入来源的新幕墙反射说明 | 每层各自保留模型、边界和来源信息，重新计算投影材质与可见范围。 |
+
+`sources.mirror`、`sources.shell` 和 `sources.deck` 分别默认使用 `published`。新建时取绑定来源。主动更换屏幕绑定会读取新屏。已有实例要跟随来源更新，可在模板中显式设为 `bound`，例如 `{"version":1,"sources":{"mirror":"bound","shell":"bound"}}`。此配置会重新引入上表的三项变更。改变排数、材质或扫描线无需切换来源。
+
 ## 离线验证
 
 ```sh
-ARENA_BASE=.scene-audit/base.json uv run --script scenes/tide-arena/test_build.py -v
+PYTHONDONTWRITEBYTECODE=1 ARENA_BASE=.scene-audit/base.json \
+ARENA_CANDIDATE=.scene-audit/full-candidate.json \
+uv run --script scenes/tide-arena/test_build.py -v
 ```
 
-指定第 349 版公开快照时，测试从本地 Git 版本 `1f610ff2` 读取原算法，逐字节核对 9 个 GLB 和两份 JSON，另核对 13 条快照记录、1108 席、人工字段和资源开销。原算法会产生两条楼体投影和一条镜像差异，默认复用应为零变更。省略 `ARENA_BASE` 可单独运行合成数据测试。
+测试使用独立编译的 `ARENA_CANDIDATE`，以第 349 版公开快照 `ARENA_BASE` 为对照。省略候选路径时使用基准作为输入。省略基准时只运行合成测试。历史对照需本地 Git 含原算法版本。
+
+实测默认复用和显式重建各 13 条、1108 席、零变更。9 个 GLB 与原算法逐字节一致，SHA-256 均匹配发布引用，共 78,752 个三角形、71 个图元、6,988,812 字节。测试还会检查实际烘焙调用、镜像生成以及资源损坏和编号冲突。耗时及测试进程内存峰值随机器和依赖版本变化，命令会输出本次测量。
+
+回滚使用冻结的输入和原模板，在新目录重新运行 `--regenerate`。测试将排数改为 6，同时修改座面、桥段、屏幕、距离和楼体材质，得到 800 席、11 项变更。撤销覆盖后，即使移除九个网格的派生值并破坏镜像扫描线和内层材质，也能恢复全部 13 条记录。人工贴图、投影模型和机位仍需保留原始快照作为来源。
 
 ## 场景绑定
 

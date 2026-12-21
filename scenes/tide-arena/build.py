@@ -13,7 +13,7 @@ import json
 import re
 from collections import defaultdict
 from itertools import pairwise
-from math import cos, pi, sin
+from math import cos, pi, sin, ulp
 from pathlib import Path
 
 import numpy as np
@@ -48,6 +48,98 @@ def _merge(target, overrides, prefix="template"):
             target[name] = copy.deepcopy(value)
 
 
+def _check_shape(value, default, path):
+    """模板给出向量维数和元素类型，可变长度的重复图案另设数量上限。"""
+    if isinstance(default, dict):
+        for key, child in default.items():
+            _check_shape(value[key], child, f"{path}.{key}")
+    elif isinstance(default, list):
+        key = path.rsplit(".", 1)[-1]
+        repeated = {"arcs", "wingStrokeOffsets", "lightOffsets", "railBands", "accents",
+                    "sections", "materials", "shellBands"}
+        if not isinstance(value, list):
+            raise ValueError(f"{path} 需要数组")
+        if (key in repeated and len(value) > 16) or (key not in repeated and len(value) != len(default)):
+            raise ValueError(f"{path} 数组长度无效")
+        for i, item in enumerate(value):
+            _check_shape(item, default[0 if key in repeated else i], f"{path}[{i}]")
+    elif type(default) is bool:
+        if type(value) is not bool:
+            raise ValueError(f"{path} 需要布尔值")
+    elif type(default) in (int, float):
+        if path.lower().endswith("samples"):
+            _number(value, path, 2, 256, integer=True)
+        elif path.endswith(".count"):
+            _number(value, path, 0, 256, integer=True)
+        elif path.endswith(".opacity"):
+            _number(value, path, 0, 1)
+        elif path.startswith("screen.") and ".color" in path:
+            _number(value, path, 0, 255, integer=True)
+        elif path.startswith("projection.") and "Color" in path:
+            _number(value, path, -255 if "pinkColor" in path else 0, 255)
+        elif path.endswith(".seed"):
+            _number(value, path, 0, 2**32 - 1, integer=True)
+        else:
+            _number(value, path, -1e6, 1e6)
+
+
+def _check_details(data):
+    for key in ("geometry", "projection", "screen", "pbr"):
+        _check_shape(data[key], DEFAULT_TEMPLATE[key], key)
+    geometry = data["geometry"]
+    stand = geometry["stand"]
+    dome = geometry["dome"]
+    profile = geometry["seatProfile"]
+    if len(profile["sections"]) < 2 or len(profile["materials"]) != len(profile["sections"]) - 1:
+        raise ValueError("seatProfile 每对相邻断面需要一个材质")
+    if any(width <= 0 for _, _, width in profile["sections"]):
+        raise ValueError("seatProfile 断面半宽必须为正数")
+    for lo, hi, _ in stand["shellBands"]:
+        if not 0 <= lo < hi <= 1:
+            raise ValueError("stand.shellBands 需要递增的分段边界")
+    names = [*data["surfaces"].values(), *data["pbr"]["accents"], *profile["materials"],
+             *stand["shellRims"], *(band[2] for band in stand["shellBands"])]
+    for name in names:
+        if not isinstance(name, str) or name == "pool" or name not in data["materials"]:
+            raise ValueError(f"未定义的网格材质 {name!r}")
+    for key, policy in data["sources"].items():
+        if policy not in ("published", "bound"):
+            raise ValueError(f"sources.{key} 需要 published 或 bound")
+    for key in ("meridians", "lightStagger", "lightInterval"):
+        _number(dome[key], f"dome.{key}", 1, 64, integer=True)
+    if not 0 <= dome["meridianStart"] < dome["meridianEnd"] <= dome["elevationMax"] <= pi / 2:
+        raise ValueError("dome 经线仰角区间无效")
+    if any(not 0 <= v < pi / 2 or r <= 0 for v, r in dome["railBands"]):
+        raise ValueError("dome.railBands 纬度或半径无效")
+    _number(stand["bridgeSteps"], "stand.bridgeSteps", 1, 256, integer=True)
+    _number(stand["halfArc"], "stand.halfArc", 0.01, pi / 4)
+    _number(stand["wingArc"], "stand.wingArc", 0.01, pi / 4)
+    for key in ("rowArcEndGap", "rowArcShrink", "rowCenterGap", "topEndGap"):
+        _number(stand[key], f"stand.{key}", 0, stand["halfArc"])
+    if (stand["rowArcEndGap"] + stand["rowArcShrink"] + stand["rowCenterGap"] >= stand["halfArc"]
+            or stand["topEndGap"] >= stand["halfArc"]):
+        raise ValueError("stand 的通道或边距超过可用弧长")
+    for key in ("shellBaseRadius", "shellBaseWidth", "shellWaveWidth", "rowStartRadius",
+                "topRadius", "wingRadius", "wingWaveRadius", "seatStart", "seatEndGap",
+                "seatEndOffset", "seatRadiusOffset", "openingGap"):
+        _number(stand[key], f"stand.{key}", 0, 50)
+    for key in ("wavePower", "shellWaveExponent", "bridgeHalfWidth", "poolRadius", "ledgeDepth"):
+        _number(stand[key], f"stand.{key}", 0.0001, 50)
+    for key in ("shellRail", "ledgeRail", "topRail", "lowerRail", "wingRail",
+                "wingStrokeRail", "poolThickness", "ringRadius"):
+        if min(stand[key]) <= 0:
+            raise ValueError(f"stand.{key} 需要正数")
+    for key in ("geometry", "projection"):
+        _number(data[key]["curvePower"], f"{key}.curvePower", 1, 10)
+    for key in ("lightWidth", "pinkWidth", "glowWidth", "gridSpacing", "gridWidth",
+                "gridFadeDistance", "arcWidth", "alphaOuterWidth", "alphaInnerWidth", "bankPower"):
+        _number(data["projection"][key], f"projection.{key}", 1e-6, 1000)
+    _number(data["projection"]["noise"], "projection.noise", 0, 255)
+    _number(data["screen"]["thickness"], "screen.thickness", 1e-6, 1)
+    for key, value in data["screen"]["padding"].items():
+        _number(value, f"screen.padding.{key}", 0, 100)
+
+
 def load_template(path=None, override=None):
     """按版本默认值、模板文件、实例参数顺序合并，每次构建独立校验。"""
     data = copy.deepcopy(DEFAULT_TEMPLATE)
@@ -60,6 +152,7 @@ def load_template(path=None, override=None):
     if override is not None:
         _merge(data, override)
     _number(data["version"], "version", 1, 1, integer=True)
+    _check_details(data)
     geometry = data["geometry"]
     _number(geometry["rows"], "geometry.rows", 2, 32, integer=True)
     _number(geometry["arenaScale"], "geometry.arenaScale", 0.5, 4)
@@ -90,8 +183,12 @@ def load_template(path=None, override=None):
         if not isinstance(surface["color"], str) or not re.fullmatch("[0-9a-fA-F]{6}", surface["color"]):
             raise ValueError(f"materials.{name}.color 需要六位 sRGB 十六进制颜色")
         _number(surface["opacity"], f"materials.{name}.opacity", 0, 1)
-    for key, value in data["pbr"].items():
-        _number(value, f"pbr.{key}", 0, 1 if key in ("metallic", "roughness") else 4)
+    for key in ("metallic", "roughness", "emissive", "accentEmissive"):
+        _number(data["pbr"][key], f"pbr.{key}", 0, 1 if key in ("metallic", "roughness") else 4)
+    if data["rendering"]["shading"] not in ("albedo", "baked"):
+        raise ValueError("rendering.shading 必须为 albedo 或 baked")
+    if type(data["rendering"]["poolUnlit"]) is not bool:
+        raise ValueError("rendering.poolUnlit 需要布尔值")
     for key, value in data["shell"].items():
         if key in ("tint", "deckTint"):
             if not isinstance(value, list) or len(value) != 3:
@@ -152,7 +249,8 @@ def curve(t, r, y, template=DEFAULT_TEMPLATE):
     # 微微方圆的轮廓让四片玻璃沿前厅四壁展开。
     c, s = cos(t), sin(t)
     geometry = template["geometry"]
-    normalizer = (abs(c) ** 3 + abs(s) ** 3) ** (-1 / 3)
+    power = geometry["curvePower"]
+    normalizer = (abs(c) ** power + abs(s) ** power) ** (-1 / power)
     return np.array(
         [
             geometry["arenaScale"] * (geometry["rx"] + r) * c * normalizer,
@@ -163,6 +261,7 @@ def curve(t, r, y, template=DEFAULT_TEMPLATE):
 
 
 def seat(mesh, t, r, y, accent, template=DEFAULT_TEMPLATE):
+    seat_config = template["geometry"]["seatProfile"]
     origin = curve(t, r, y, template)
     front = curve(t + 0.001, r, y, template) - curve(t - 0.001, r, y, template)
     front /= np.linalg.norm(front)
@@ -172,208 +271,196 @@ def seat(mesh, t, r, y, accent, template=DEFAULT_TEMPLATE):
         return origin + distance * radial + lateral * front + height * UP
 
     # 每个座位是一片折弯壳；座面略亮，靠背有一条激光刻线。
-    profile = [
-        (-0.25, 0.23, 0.20),
-        (-0.21, 0.29, 0.24),
-        (0.11, 0.27, 0.24),
-        (0.22, 0.55, 0.21),
-        (0.27, 0.54, 0.19),
-        (0.15, 0.23, 0.18),
-    ]
+    profile = seat_config["sections"]
     for (ra, ha, wa), (rb, hb, wb), color in zip(
-        profile,
-        profile[1:],
-        ["seat", "seat-top", "seat", "seat-seam", "seat"],
-        strict=False,
+        profile[:-1], profile[1:], seat_config["materials"], strict=True,
     ):
         mesh.quad(color, p(ra, -wa, ha), p(ra, wa, ha), p(rb, wb, hb), p(rb, -wb, hb))
-    mesh.quad(
-        accent,
-        p(0.225, -0.13, 0.528),
-        p(0.225, 0.13, 0.528),
-        p(0.23, 0.13, 0.546),
-        p(0.23, -0.13, 0.546),
-    )
+    mesh.quad(accent, *(p(*point) for point in seat_config["accent"]))
     mesh.seats += 1
 
 
 def glass_stand(mesh, axis, side, template=DEFAULT_TEMPLATE):
     geometry = template["geometry"]
+    stand = geometry["stand"]
     style = template["sides"][SIDES[side]]
+    surfaces = template["surfaces"]
     rows = geometry["rows"]
     arena_scale = geometry["arenaScale"]
-    half = 0.665
+    half = stand["halfArc"]
     a, b = axis - half, axis + half
-    wave = lambda t: max(0.0, cos((t - axis) * pi / (2 * half))) ** 2
+    wave = lambda t: max(0.0, cos((t - axis) * pi / (2 * half))) ** stand["wavePower"]
 
     # 平台尖端收细，中央的玻璃托盘具有下凸的透镜形剖面。
     def shell(t, u):
-        width = 0.65 + 3.12 * wave(t) ** 0.52
-        return curve(t, 0.05 + width * u, 1.04 + 0.31 * u + 0.30 * wave(t), template)
+        width = stand["shellBaseWidth"] + stand["shellWaveWidth"] * wave(t) ** stand["shellWaveExponent"]
+        return curve(
+            t,
+            stand["shellBaseRadius"] + width * u,
+            stand["shellBaseY"] + stand["shellWidthY"] * u + stand["shellWaveY"] * wave(t),
+            template,
+        )
 
-    angles = np.linspace(a, b, 65)
-    for u, v, mat in (
-        (0, 0.13, "edge"),
-        (0.13, 0.58, "crystal"),
-        (0.58, 0.91, "prism"),
-        (0.91, 1, "edge"),
-    ):
+    angles = np.linspace(a, b, stand["samples"])
+    for u, v, mat in stand["shellBands"]:
         mesh.strip(mat, angles, lambda t, u=u: shell(t, u), lambda t, v=v: shell(t, v))
-    for u, mat in ((0, "cyan"), (1, "ice")):
+    for u, mat in enumerate(stand["shellRims"]):
         path = lambda t, u=u: shell(t, u)
-        mesh.rail(mat, angles, path, 0.035, 0.026)
+        mesh.rail(mat, angles, path, *stand["shellRail"])
         mesh.strip(
-            "edge",
+            surfaces["edge"],
             angles,
             path,
-            lambda t, path=path: path(t) - UP * (0.06 + 0.17 * wave(t)),
+            lambda t, path=path: path(t) - UP * (stand["shellDrop"][0] + stand["shellDrop"][1] * wave(t)),
         )
-    mesh.strip(
-        "crystal",
-        angles,
-        lambda t: shell(t, 0.02) - UP * 0.12,
-        lambda t: shell(t, 0.61) - UP * (0.18 + 0.35 * wave(t)),
-    )
-    mesh.strip(
-        "prism",
-        angles,
-        lambda t: shell(t, 0.61) - UP * (0.18 + 0.35 * wave(t)),
-        lambda t: shell(t, 0.99) - UP * 0.15,
-    )
-    # 透镜内仅留少数斜切面，透过玻璃可以看见其下方的光晕。
-    for t in np.linspace(a + 0.04, b - 0.085, 10):
-        mesh.quad(
-            "sheen",
-            shell(t, 0.06),
-            shell(t + 0.024, 0.06),
-            shell(t + 0.079, 0.96),
-            shell(t + 0.066, 0.96),
-        )
+    def lens(band):
+        radius, drop, amplitude = band
+        return lambda t: shell(t, radius) - UP * (drop + amplitude * wave(t))
+
+    for name, (lo, hi) in zip(("glass", "prism"), pairwise(stand["lens"]), strict=True):
+        mesh.strip(surfaces[name], angles, lens(lo), lens(hi))
+    left, right = stand["facetMargins"]
+    for t in np.linspace(a + left, b - right, stand["facetSamples"]):
+        mesh.quad(surfaces["facet"], *(shell(t + dt, u) for dt, u in stand["facetCorners"]))
     for row in range(rows):
-        arc = half - 0.023 - 0.16 * row / (rows - 1)
-        intervals = [(axis - arc, axis - 0.048), (axis + 0.048, axis + arc)]
-        r = 0.24 + geometry["rowDepth"] * row / arena_scale
-        y = 1.57 + geometry["rowRise"] * row
+        arc = half - stand["rowArcEndGap"] - stand["rowArcShrink"] * row / (rows - 1)
+        intervals = [(axis - arc, axis - stand["rowCenterGap"]), (axis + stand["rowCenterGap"], axis + arc)]
+        r = stand["rowStartRadius"] + geometry["rowDepth"] * row / arena_scale
+        y = stand["rowStartY"] + geometry["rowRise"] * row
         for lo, hi in intervals:
-            points = np.linspace(lo, hi, 32)
+            points = np.linspace(lo, hi, stand["rowSamples"])
 
             def ledge(t, offset=0, height=0, r=r, y=y):
-                return curve(t, r + offset, y + height + 0.09 * wave(t), template)
+                return curve(t, r + offset, y + height + stand["ledgeHeight"] * wave(t), template)
 
-            mesh.strip("crystal", points, ledge, lambda t: ledge(t, 0.72 / arena_scale))
-            mesh.strip("edge", points, ledge, lambda t: ledge(t, 0.04, -0.115))
+            mesh.strip(surfaces["glass"], points, ledge, lambda t: ledge(t, stand["ledgeDepth"] / arena_scale))
+            mesh.strip(surfaces["edge"], points, ledge, lambda t: ledge(t, stand["ledgeEdge"], -stand["ledgeDrop"]))
             mesh.rail(
-                "aqua" if row in (0, rows - 1) else "rim",
+                surfaces["rowEnd" if row in (0, rows - 1) else "rim"],
                 points,
-                lambda t: ledge(t, 0, -0.046),
-                0.020,
-                0.016,
+                lambda t: ledge(t, 0, -stand["railDrop"]),
+                *stand["ledgeRail"],
             )
             # 按实际弧长排座，给中央通道和两端退距。
             lengths = [np.linalg.norm(ledge(t1) - ledge(t0)) for t0, t1 in pairwise(points)]
             length = sum(lengths)
-            count = int((length - 0.40) / geometry["seatPitch"])
+            count = int((length - stand["seatEndOffset"]) / geometry["seatPitch"])
+            if count <= 0:
+                continue
             arc_lengths = np.r_[0, np.cumsum(lengths)]
             for t in np.interp(
-                np.linspace(0.39, length - 0.39, count), arc_lengths, points
+                np.linspace(stand["seatStart"], length - stand["seatEndGap"], count), arc_lengths, points
             ):
                 seat(
                     mesh,
                     t,
-                    r + 0.32 / arena_scale,
-                    y + 0.09 * wave(t),
+                    r + stand["seatRadiusOffset"] / arena_scale,
+                    y + stand["ledgeHeight"] * wave(t),
                     style["accent"],
                     template,
                 )
 
     # 上缘的弯玻璃伸过末排，头部透光；两侧的灯带在角区前终止。
     def top(t):
-        return curve(t, 3.70, 4.40 + 1.02 * wave(t) + 0.42 * sin(2 * (t - axis)), template)
+        return curve(
+            t,
+            stand["topRadius"],
+            stand["topY"] + stand["topWaveY"] * wave(t)
+            + stand["topSineY"] * sin(stand["topSineFrequency"] * (t - axis)),
+            template,
+        )
 
-    rail_angles = np.linspace(a + 0.11, b - 0.11, 51)
+    rail_angles = np.linspace(a + stand["topEndGap"], b - stand["topEndGap"], stand["topSamples"])
     mesh.strip(
-        "balustrade", rail_angles, top, lambda t: top(t) - UP * (0.34 + 0.51 * wave(t))
+        surfaces["balustrade"], rail_angles, top,
+        lambda t: top(t) - UP * (stand["topLowerDrop"] + stand["topWaveDrop"] * wave(t)),
     )
-    mesh.rail(style["rail"], rail_angles, top, 0.036, 0.028)
+    mesh.rail(style["rail"], rail_angles, top, *stand["topRail"])
     mesh.rail(
-        "rim",
+        surfaces["rim"],
         rail_angles,
-        lambda t: top(t) - UP * (0.34 + 0.51 * wave(t)),
-        0.023,
-        0.021,
+        lambda t: top(t) - UP * (stand["topLowerDrop"] + stand["topWaveDrop"] * wave(t)),
+        *stand["lowerRail"],
     )
     # 在两个外侧翼缘留一道悬浮光弧和扫线，端头逐渐收窄。
     if style["wing"]:
 
         def wing(t):
-            u = (t - axis + 0.48) / 0.96
+            u = (t - axis + stand["wingArc"]) / (2 * stand["wingArc"])
             return curve(
                 t,
-                4.22 + 0.42 * sin(u * pi),
-                4.71 + 1.39 * sin(pi * u) + 0.67 * (u - 0.5),
+                stand["wingRadius"] + stand["wingWaveRadius"] * sin(u * pi),
+                stand["wingBaseY"] + stand["wingWaveY"] * sin(pi * u)
+                + stand["wingSlopeY"] * (u - 0.5),
                 template,
             )
 
-        span = np.linspace(axis - 0.48, axis + 0.48, 55)
+        span = np.linspace(axis - stand["wingArc"], axis + stand["wingArc"], stand["wingSamples"])
         mesh.strip(
-            "prism",
+            surfaces["prism"],
             span,
             wing,
-            lambda t: wing(t) - UP * (0.04 + 0.26 * sin(pi * (t - axis + 0.48) / 0.96)),
+            lambda t: wing(t) - UP * (
+                stand["wingDrop"] + stand["wingWaveDrop"]
+                * sin(pi * (t - axis + stand["wingArc"]) / (2 * stand["wingArc"]))
+            ),
         )
-        mesh.rail(style["wing"], span, wing, 0.042, 0.029)
-        for lo, hi in ((-0.42, -0.20), (-0.14, -0.09), (0.18, 0.37)):
-            micro = np.linspace(axis + lo, axis + hi, 10)
-            mesh.rail("aqua", micro, lambda t: wing(t) + UP * 0.19, 0.019, 0.013)
+        mesh.rail(style["wing"], span, wing, *stand["wingRail"])
+        for lo, hi in stand["wingStrokeOffsets"]:
+            micro = np.linspace(axis + lo, axis + hi, stand["wingStrokeSamples"])
+            mesh.rail(surfaces["wingStroke"], micro, lambda t: wing(t) + UP * stand["wingStrokeHeight"], *stand["wingStrokeRail"])
 
 
 def access_bridge(mesh, axis, opening, template=DEFAULT_TEMPLATE):
+    stand = template["geometry"]["stand"]
+    surfaces = template["surfaces"]
     normal = np.array([cos(axis), 0, sin(axis)])
     tangent = np.cross(normal, UP)
     inside = opening[0] if abs(cos(axis)) > 0.5 else opening[1]
-    outer = np.linalg.norm(curve(axis, 0.31, 0, template))
+    outer = np.linalg.norm(curve(axis, stand["bridgeRadius"], 0, template))
 
     def edge(t, grow, y):
         c, s = cos(t), sin(t)
         d = 1 / max(abs(c), abs(s))
         return np.array([d * c * (opening[0] + grow), y, d * s * (opening[1] + grow)])
 
-    points = np.linspace(axis - pi / 4, axis + pi / 4, 48)
-    mesh.strip(
-        "plinth", points, lambda t: edge(t, 0, -0.07), lambda t: edge(t, 0.48, -0.07)
-    )
-    mesh.strip(
-        "edge", points, lambda t: edge(t, 0.48, -0.07), lambda t: edge(t, 0.42, -0.25)
-    )
-    mesh.strip(
-        "aqua", points, lambda t: edge(t, 0.42, -0.19), lambda t: edge(t, 0.42, -0.22)
-    )
-    for i in range(9):
-        u, v = i / 9, (i + 1) / 9
+    points = np.linspace(axis - pi / 4, axis + pi / 4, stand["bridgeSamples"])
+    rim = stand["bridgeEdgeGrow"]
+    y = stand["bridgePlinthY"]
+    top, bottom = stand["bridgeStripY"]
+    lip = lambda t: edge(t, stand["bridgePlinthGrow"], y)
+    mesh.strip(surfaces["plinth"], points, lambda t: edge(t, 0, y), lip)
+    mesh.strip(surfaces["edge"], points, lip, lambda t: edge(t, rim, stand["bridgeEdgeY"]))
+    mesh.strip(surfaces["bridgeStrip"], points, lambda t: edge(t, rim, top), lambda t: edge(t, rim, bottom))
+    steps = stand["bridgeSteps"]
+    half = stand["bridgeHalfWidth"]
+    start = stand["bridgeDeckStart"]
+    for i in range(steps):
+        u, v = i / steps, (i + 1) / steps
 
         def deck(k, w):
             return (
-                normal * (inside + 0.47 + k * (outer - inside - 0.47))
+                normal * (inside + start + k * (outer - inside - start))
                 + tangent * w
-                + UP * (-0.06 + 1.70 * k)
+                + UP * (stand["bridgeBaseHeight"] + stand["bridgeHeight"] * k)
             )
 
-        corners = [deck(u, -0.53), deck(u, 0.53), deck(v, 0.53), deck(v, -0.53)]
-        mesh.quad("crystal", *corners)
+        corners = [deck(u, -half), deck(u, half), deck(v, half), deck(v, -half)]
+        mesh.quad(surfaces["glass"], *corners)
         mesh.quad(
-            "edge",
+            surfaces["edge"],
             corners[0],
             corners[1],
-            corners[1] - 0.058 * UP,
-            corners[0] - 0.058 * UP,
+            corners[1] - stand["bridgeThickness"] * UP,
+            corners[0] - stand["bridgeThickness"] * UP,
         )
-        for lateral in (-0.53, 0.53):
+        for lateral in (-half, half):
             mesh.quad(
-                "cyan",
+                surfaces["bridgeRail"],
                 deck(u, lateral),
                 deck(v, lateral),
-                deck(v, lateral) + UP * 0.024,
-                deck(u, lateral) + UP * 0.024,
+                deck(v, lateral) + UP * stand["bridgeRailHeight"],
+                deck(u, lateral) + UP * stand["bridgeRailHeight"],
             )
 
 
@@ -384,36 +471,35 @@ def projection_image(template=DEFAULT_TEMPLATE):
     line = (np.arange(size) + 0.5) / size * span - span / 2
     x, z = np.meshgrid(line, -line)
     rx, rz = projection["rx"], projection["rz"]
-    radial = ((abs(x) / rx) ** 3 + (abs(z) / rz) ** 3) ** (1 / 3)
+    power = projection["curvePower"]
+    radial = ((abs(x) / rx) ** power + (abs(z) / rz) ** power) ** (1 / power)
     a = np.arctan2(z / rz, x / rx)
-    banks = 0.38 + 0.62 * (0.5 + 0.5 * np.cos(4 * a)) ** 1.9
-    light = np.exp(-(((radial - 1.06) / 0.18) ** 2)) * banks
-    pink = np.exp(-((a - pi) ** 2) / 0.5) + np.exp(-((a + pi) ** 2) / 0.5)
+    banks = projection["bankBase"] + projection["bankAmplitude"] * (0.5 + 0.5 * np.cos(projection["bankFrequency"] * a)) ** projection["bankPower"]
+    light = np.exp(-(((radial - projection["lightRadius"]) / projection["lightWidth"]) ** 2)) * banks
+    pink = np.exp(-((a - pi) ** 2) / projection["pinkWidth"]) + np.exp(-((a + pi) ** 2) / projection["pinkWidth"])
     dist = np.hypot(x, z)
-    glow = np.exp(-(((radial - 1.05) / 0.84) ** 2))
-    rgb = np.zeros((size, size, 3)) + [10, 16, 31]
-    rgb += glow[:, :, None] * [4, 11, 19]
-    rgb += light[:, :, None] * ([6, 47, 58] + pink[:, :, None] * [45, -24, 8])
+    glow = np.exp(-(((radial - projection["glowRadius"]) / projection["glowWidth"]) ** 2))
+    rgb = np.zeros((size, size, 3)) + projection["baseColor"]
+    rgb += glow[:, :, None] * projection["glowColor"]
+    rgb += light[:, :, None] * (projection["lightColor"] + pink[:, :, None] * projection["pinkColor"])
     # 坐标刻度逐渐淡出，避免地面变成另一个实体平台。
-    grid = np.exp(-((np.abs((x + 0.75) % 1.5 - 0.75) / 0.021) ** 2)) + np.exp(
-        -((np.abs((z + 0.75) % 1.5 - 0.75) / 0.021) ** 2)
-    )
-    ticks = (np.abs((x + 0.75) % 1.5 - 0.75) < 0.052) & (
-        np.abs((z + 0.75) % 1.5 - 0.75) < 0.052
-    )
+    step = projection["gridSpacing"]
+    dx, dz = (np.abs((q + step / 2) % step - step / 2) for q in (x, z))
+    grid = np.exp(-((dx / projection["gridWidth"]) ** 2)) + np.exp(-((dz / projection["gridWidth"]) ** 2))
+    ticks = (dx < projection["tickWidth"]) & (dz < projection["tickWidth"])
     rgb += (
-        (grid * 0.55 + ticks * 1.7)[:, :, None]
-        * np.exp(-((dist / 26) ** 2))[:, :, None]
-        * [11, 22, 29]
+        (grid * projection["gridIntensity"] + ticks * projection["tickIntensity"])[:, :, None]
+        * np.exp(-((dist / projection["gridFadeDistance"]) ** 2))[:, :, None]
+        * projection["gridColor"]
     )
-    for r, intensity in ((1.31, 1.0), (1.34, 0.62), (0.79, 0.53)):
-        arc = np.exp(-(((radial - r) / 0.0029) ** 2)) * (np.sin(5 * a + 0.7) > -0.35)
-        rgb += arc[:, :, None] * [15 * intensity, 44 * intensity, 50 * intensity]
+    for r, intensity in projection["arcs"]:
+        arc = np.exp(-(((radial - r) / projection["arcWidth"]) ** 2)) * (np.sin(projection["arcFrequency"] * a + projection["arcPhase"]) > projection["arcThreshold"])
+        rgb += arc[:, :, None] * [c * intensity for c in projection["arcColor"]]
     rng = np.random.default_rng(projection["seed"])
-    rgb += rng.uniform(-0.85, 0.85, (size, size, 1))
+    rgb += rng.uniform(-projection["noise"], projection["noise"], (size, size, 1))
     alpha = (
-        np.clip((1.39 - radial) / 0.28, 0, 1)
-        * np.clip((radial - 0.46) / 0.16, 0, 1)
+        np.clip((projection["alphaOuter"] - radial) / projection["alphaOuterWidth"], 0, 1)
+        * np.clip((radial - projection["alphaInner"]) / projection["alphaInnerWidth"], 0, 1)
         * projection["opacity"]
     )
     return Image.fromarray(np.uint8(np.clip(np.dstack((rgb, alpha * 255)), 0, 255)))
@@ -432,10 +518,10 @@ def material(color, image=None, template=DEFAULT_TEMPLATE):
         baseColorTexture=image,
         metallicFactor=pbr["metallic"],
         roughnessFactor=pbr["roughness"],
-        doubleSided=True,
+        doubleSided=pbr["doubleSided"],
         alphaMode="BLEND" if alpha < 1 or image is not None else "OPAQUE",
         emissiveFactor=linear
-        * (pbr["accentEmissive"] if color in ("cyan", "aqua", "ice", "magenta", "violet") else pbr["emissive"])
+        * (pbr["accentEmissive"] if color in pbr["accents"] else pbr["emissive"])
         if image is None
         else None,
     )
@@ -482,6 +568,8 @@ def hologram_dome(template=DEFAULT_TEMPLATE):
     # 整片穹顶的下缘高于实体区；仰视时能从同一层薄膜和光纹间看到真实天空。
     mesh = Mesh()
     geometry = template["geometry"]
+    dome = geometry["dome"]
+    surfaces = template["surfaces"]
     rx = geometry["domeRx"] * geometry["arenaScale"]
     rz = geometry["domeRz"] * geometry["arenaScale"]
     bottom, rise = geometry["domeBase"], geometry["domeRise"]
@@ -491,47 +579,48 @@ def hologram_dome(template=DEFAULT_TEMPLATE):
             [rx * cos(v) * cos(a), bottom + rise * sin(v), rz * cos(v) * sin(a)]
         )
 
-    angles = np.linspace(0, 2 * pi, 129)
-    elevations = np.linspace(0, pi / 2, 21)
+    angles = np.linspace(0, 2 * pi, dome["angleSamples"])
+    elevations = np.linspace(0, dome["elevationMax"], dome["elevationSamples"])
     for lo, hi in pairwise(elevations):
         mesh.strip(
-            "veil", angles, lambda a, lo=lo: point(a, lo), lambda a, hi=hi: point(a, hi)
+            surfaces["dome"], angles, lambda a, lo=lo: point(a, lo), lambda a, hi=hi: point(a, hi)
         )
     # 纬线只保留底圈和极冠；旋转的菱格经线使曲面从上、下两个方向都可读。
-    for v, r in ((0, 0.065), (0.035, 0.026), (1.425, 0.04)):
-        mesh.rail("veil-edge", angles, lambda a, v=v: point(a, v), r, r * 0.64)
-    for n in range(12):
-        meridian = 2 * pi * n / 12
+    for v, r in dome["railBands"]:
+        mesh.rail(surfaces["domeRail"], angles, lambda a, v=v: point(a, v), r, r * dome["railAspect"])
+    for n in range(dome["meridians"]):
+        meridian = 2 * pi * n / dome["meridians"]
         for direction in (-1, 1):
 
             def longitude(v, az=meridian, sign=direction):
-                return az + sign * (0.86 * v + 0.09 * sin(2 * v))
+                return az + sign * (dome["twist"] * v + dome["twistWave"] * sin(dome["twistFrequency"] * v))
 
-            values = np.linspace(0.028, 1.425, 50)
+            values = np.linspace(dome["meridianStart"], dome["meridianEnd"], dome["meridianSamples"])
 
             def stroke(v, sign, lon=longitude):
-                spread = 0.032 / max(1.0, rx * cos(v))
+                spread = dome["strokeWidth"] / max(1.0, rx * cos(v))
                 return point(lon(v) + sign * spread, v)
 
             mesh.strip(
-                "weave" if direction == 1 else "weave-violet",
+                surfaces["weave" if direction == 1 else "weaveReverse"],
                 values,
                 lambda v, stroke=stroke: stroke(v, -1),
                 lambda v, stroke=stroke: stroke(v, 1),
             )
             # 光纹每隔几格点亮一小截，提供在城市亮背景上的纵深线索。
-            start = 0.13 + (n % 3) * 0.21
-            vals = np.linspace(start, start + 0.13, 7)
+            start = dome["lightStrokeStart"] + (n % dome["lightStagger"]) * dome["lightStrokeStep"]
+            vals = np.linspace(start, start + dome["lightStrokeLength"], dome["lightStrokeSamples"])
             mesh.strip(
-                "ice" if n % 4 else "magenta",
+                surfaces["stroke" if n % dome["lightInterval"] else "strokeAccent"],
                 vals,
-                lambda v, lon=longitude: point(lon(v) - 0.0017, v),
-                lambda v, lon=longitude: point(lon(v) + 0.0017, v),
+                lambda v, lon=longitude: point(lon(v) - dome["lightStrokeWidth"], v),
+                lambda v, lon=longitude: point(lon(v) + dome["lightStrokeWidth"], v),
             )
     return mesh
 
 
 def shape_screen(source, center, region, face_path, mirror_id, template=DEFAULT_TEMPLATE):
+    screen = template["screen"]
     face = source.get("shape", {})
     if not isinstance(face_path, list):
         raise ValueError("screen.facePath 需要子节点索引数组")
@@ -555,15 +644,15 @@ def shape_screen(source, center, region, face_path, mirror_id, template=DEFAULT_
                 rotation = trimesh.transformations.rotation_matrix(np.deg2rad(transform[key]), axis)
                 points = points @ rotation[:3,:3].T
         points += transform.get("position", [0,0,0])
-    width = np.linalg.norm(points[1] - points[0]) * template["screen"]["scale"]
-    height = np.linalg.norm(points[2] - points[1]) * template["screen"]["scale"]
+    width = np.linalg.norm(points[1] - points[0]) * screen["scale"]
+    height = np.linalg.norm(points[2] - points[1]) * screen["scale"]
     if not np.isfinite([width, height]).all() or min(width, height) <= 0:
         raise ValueError("镜像来源宽高必须是有限正数")
     # 屏幕浮在原屏上方、略朝向场内；板的原始 UV 在应用旋转前投影。
-    midpoint = points.mean(0) + template["screen"]["offset"]
+    midpoint = points.mean(0) + screen["offset"]
     shape = {
         "type": "group",
-        "transform": {"position": midpoint.round(5).tolist(), "yaw": template["screen"]["yaw"]},
+        "transform": {"position": midpoint.round(5).tolist(), "yaw": screen["yaw"]},
         "children": [],
     }
     children = shape["children"]
@@ -573,70 +662,57 @@ def shape_screen(source, center, region, face_path, mirror_id, template=DEFAULT_
             {
                 "type": "plate",
                 "points": [[x1, y1, z], [x2, y1, z], [x2, y2, z], [x1, y2, z]],
-                "thickness": 0.002,
+                "thickness": screen["thickness"],
                 "material": mat,
             }
         )
 
     w, h = width / 2, height / 2
     tex = face["material"]["texture"]
-    plate(-w, -h, w, h, 0, {**face["material"], "opacity": template["screen"]["opacity"]})
-    for y in np.linspace(-h + 0.021, h - 0.02, 45):
+    plate(-w, -h, w, h, 0, {**face["material"], "opacity": screen["opacity"]})
+    scan, corner = screen["scan"], screen["corner"]
+    beam, markers = screen["beam"], screen["markers"]
+    unlit = screen["unlit"]
+    for y in np.linspace(-h + scan["bottom"], h - scan["top"], scan["count"]):
         plate(
-            -w,
-            float(y),
-            w,
-            float(y + 0.009),
-            0.011,
-            {"color": [13, 61, 86], "opacity": 0.31, "unlit": True},
+            -w, float(y), w, float(y + scan["height"]), scan["depth"],
+            {"color": scan["color"], "opacity": scan["opacity"], "unlit": unlit},
         )
+    dx, dy = corner["offset"]
+    length, height = corner["size"]
+    radius = corner["halfWidth"]
     for sx in (-1, 1):
         for sy in (-1, 1):
-            x, y = sx * (w + 0.115), sy * (h + 0.095)
-            mat = {
-                "color": [156, 249, 255] if sx == sy else [216, 157, 247],
-                "unlit": True,
-            }
+            x, y = sx * (w + dx), sy * (h + dy)
+            mat = {"color": corner["colors"][0 if sx == sy else 1], "unlit": unlit}
             plate(
-                *[min(x, x - sx * 0.35), y - 0.013, max(x, x - sx * 0.35), y + 0.013],
-                0.015,
-                mat,
+                min(x, x - sx * length), y - radius, max(x, x - sx * length), y + radius,
+                corner["depth"][0], mat,
             )
             plate(
-                x - 0.013,
-                min(y, y - sy * 0.17),
-                x + 0.013,
-                max(y, y - sy * 0.17),
-                0.016,
-                mat,
+                x - radius, min(y, y - sy * height), x + radius, max(y, y - sy * height),
+                corner["depth"][1], mat,
             )
     for sign in (-1, 1):
-        children.append(
-            {
-                "type": "plate",
-                "thickness": 0.002,
-                "points": [
-                    [sign * w * 0.42, -h - 0.56, -0.03],
-                    [sign * w * 0.92, -h, -0.03],
-                    [sign * w * 0.20, -h, -0.03],
-                ],
-                "material": {"color": [82, 205, 239], "opacity": 0.11, "unlit": True},
-            }
-        )
-    for i in range(9):
-        x = -w + 0.18 * i
+        children.append({
+            "type": "plate",
+            "thickness": screen["thickness"],
+            "points": [[sign * w * x, -h - y, beam["depth"]] for x, y in beam["profile"]],
+            "material": {"color": beam["color"], "opacity": beam["opacity"], "unlit": unlit},
+        })
+    for i in range(markers["count"]):
+        x = -w + markers["step"] * i
         plate(
-            x,
-            -h - 0.068,
-            x + 0.115,
-            -h - 0.045,
-            0.013,
-            {"color": [111, 236, 250], "unlit": True},
+            x, -h - markers["bottom"], x + markers["width"], -h - markers["top"],
+            markers["depth"], {"color": markers["color"], "unlit": unlit},
         )
-    angle = np.deg2rad(template["screen"]["yaw"])
-    ext = np.array(
-        [(w + 0.14) * abs(cos(angle)) + 0.05, h + 0.13, (w + 0.14) * abs(sin(angle)) + 0.10]
-    )
+    angle = np.deg2rad(screen["yaw"])
+    pad = screen["padding"]
+    ext = np.array([
+        (w + pad["width"]) * abs(cos(angle)) + pad["x"],
+        h + pad["y"],
+        (w + pad["width"]) * abs(sin(angle)) + pad["z"],
+    ])
     return {
         "entityId": mirror_id,
         "regionId": region,
@@ -645,7 +721,7 @@ def shape_screen(source, center, region, face_path, mirror_id, template=DEFAULT_
         "label": source.get("label", source["entityId"]) + template["labels"]["mirrorSuffix"],
         "shape": shape,
         "bounds": {
-            "min": (midpoint - ext - [0, 0.53, 0]).tolist(),
+            "min": (midpoint - ext - [0, pad["bottom"], 0]).tolist(),
             "max": (midpoint + ext).tolist(),
         },
         "textures": [tex],
@@ -655,6 +731,51 @@ def shape_screen(source, center, region, face_path, mirror_id, template=DEFAULT_
             "镜像来源": source["entityId"],
         },
     }
+
+
+def _projected_model(existing, target, source, policy):
+    """模型、边界和来源信息属于同一份资产，不能在两次修订间拼接。"""
+    previous = existing.get(target, {})
+    if policy == "published" and previous.get("assetHash"):
+        model = previous
+    else:
+        model = existing[source]
+    if not re.fullmatch("[0-9a-f]{64}", str(model.get("assetHash", ""))):
+        raise ValueError(f"{target} 的投影模型 assetHash 无效")
+    return model
+
+
+def _mirror_texture(mirror, previous, screen, policy):
+    if policy == "bound" or not previous:
+        return
+    props = previous.get("props", {})
+    old_screen = props.get("arenaBindings", {}).get("screen")
+    if old_screen and old_screen != screen:
+        return
+    if props.get("镜像来源", screen["entity"]) != screen["entity"]:
+        return
+    children = previous.get("shape", {}).get("children", [])
+    if not children and "textures" not in previous:
+        return
+    texture = children[0].get("material", {}).get("texture") if children else None
+    textures = previous.get("textures", [])
+    if not isinstance(texture, str) or not texture or not isinstance(textures, list) or texture not in textures:
+        raise ValueError("镜像面板贴图与已发布 textures 不一致")
+    mirror["shape"]["children"][0]["material"]["texture"] = texture
+    mirror["textures"] = list(textures)
+    # 快照经 JSON 往返后，单个坐标可能相差一个浮点间隔。仅在同一拓扑上保留该位精度。
+    rebuilt = mirror["shape"]["children"]
+    if len(rebuilt) == len(children):
+        for plate, old in zip(rebuilt, children):
+            points = old.get("points", [])
+            if len(points) != len(plate["points"]):
+                continue
+            for point, prior in zip(plate["points"], points):
+                if not isinstance(prior, list) or len(prior) != len(point):
+                    continue
+                for i, (value, original) in enumerate(zip(point, prior)):
+                    if isinstance(original, float) and abs(float(value) - original) <= ulp(value):
+                        point[i] = original
 
 
 def _write_result(root, entities, ops):
@@ -676,6 +797,7 @@ def build(snapshot, root, bindings=None, *, template_path=None, regenerate=False
     if "template" in bindings and not isinstance(bindings["template"], dict):
         raise ValueError("bindings.template 必须是对象")
     template = load_template(template_path, bindings.get("template"))
+    sources = template["sources"]
     geometry = template["geometry"]
     labels = template["labels"]
     shell = template["shell"]
@@ -704,13 +826,22 @@ def build(snapshot, root, bindings=None, *, template_path=None, regenerate=False
     existing = {e["id"]: e["body"] for e in snapshot["entities"]}
     if len(existing) != len(snapshot["entities"]):
         raise ValueError("快照包含重复实体编号")
+    if any(body.get("entityId", key) != key for key, body in existing.items()):
+        raise ValueError("快照 id 与 body.entityId 不一致")
     screen = bindings.get("screen")
     if screen is not None and (not isinstance(screen, dict) or not isinstance(screen.get("entity"), str)):
         raise ValueError("screen 需要 entity")
     upper_id = bindings.get("upperBuilding")
     slab_id = bindings.get("floorSlab")
+    for key in ("facades", "alwaysVisible"):
+        ids = bindings.get(key, [])
+        if not isinstance(ids, list) or any(not isinstance(item, str) or not item for item in ids):
+            raise ValueError(f"{key} 需要实体编号数组")
     facades = set(bindings.get("facades", []))
     visible = set(bindings.get("alwaysVisible", []))
+    if (facades & visible or slab_id in facades | visible or upper_id in facades | visible
+            or (slab_id and upper_id == slab_id)):
+        raise ValueError("楼体、楼板、立面和常显实体的可见距离绑定冲突")
     entry = bindings.get("entrance")
     references = facades | visible | {k for k in (upper_id, slab_id, entry) if k}
     if screen:
@@ -740,7 +871,22 @@ def build(snapshot, root, bindings=None, *, template_path=None, regenerate=False
             existing[screen["entity"]], center, region, screen.get("facePath", []),
             prefix + "mirror", template,
         )
-    opening = (box[[3, 5]] - box[[0, 2]]) / 2 + 0.08
+        _mirror_texture(mirror, existing.get(prefix + "mirror"), screen, sources["mirror"])
+    prior_bindings = existing.get(prefix + "mirror", {}).get("props", {}).get("arenaBindings", {})
+    moved = any(
+        bindings.get(key) != prior_bindings.get(key)
+        for key in ("infieldRegion", "floorY")
+    ) if prior_bindings else False
+    if upper_id:
+        projections = {
+            tag: _projected_model(existing, prefix + "shell-" + tag, upper_id, sources["shell"])
+            for tag in ("outer", "inner")
+        }
+    if slab_id:
+        deck_model = _projected_model(existing, prefix + "deck", slab_id, sources["deck"])
+    stand = geometry["stand"]
+    surfaces = template["surfaces"]
+    opening = (box[[3, 5]] - box[[0, 2]]) / 2 + stand["openingGap"]
     root.mkdir(parents=True, exist_ok=True)
     entities = []
 
@@ -752,7 +898,10 @@ def build(snapshot, root, bindings=None, *, template_path=None, regenerate=False
                 "regionId": region,
                 "layer": "ext",
                 "kind": "structure",
-                "material": {"shading": "albedo", **({"unlit": True} if unlit else {})},
+                "material": {
+                    "shading": template["rendering"]["shading"],
+                    **({"unlit": True} if unlit else {}),
+                },
                 "props": {
                     "background": True,
                     "backgroundView": {
@@ -770,25 +919,25 @@ def build(snapshot, root, bindings=None, *, template_path=None, regenerate=False
         bank = Mesh()
         glass_stand(bank, side * pi / 2, side, template)
         # 两枚小型投影环使托盘与地面的空隙在低角度也清晰可见。
-        for offset in (-0.34, 0.34):
-            origin = curve(side * pi / 2 + offset, 1.55, 0.04, template)
+        for offset in stand["lightOffsets"]:
+            origin = curve(side * pi / 2 + offset, *stand["ringPosition"], template)
 
             def ring(t, r, h, origin=origin):
                 return origin + np.array([r * cos(t), h, r * sin(t)])
 
-            angles = np.linspace(0, 2 * pi, 37)
-            for r, mat in ((0.30, "cyan"), (0.48, "violet")):
+            angles = np.linspace(0, 2 * pi, stand["ringSamples"])
+            for r, mat in zip(stand["ringRadius"], (surfaces["ringInner"], surfaces["ringOuter"]), strict=True):
                 bank.strip(
                     mat,
                     angles,
                     lambda t, r=r, ring=ring: ring(t, r, 0),
-                    lambda t, r=r, ring=ring: ring(t, r + 0.035, 0),
+                    lambda t, r=r, ring=ring: ring(t, r + stand["ringWidth"], 0),
                 )
             bank.strip(
-                "beam",
+                surfaces["beam"],
                 angles,
-                lambda t, ring=ring: ring(t, 0.18, 0.025),
-                lambda t, ring=ring: ring(t, 0.63, 1.12),
+                lambda t, ring=ring: ring(t, stand["beamInner"], stand["beamBase"]),
+                lambda t, ring=ring: ring(t, stand["beamOuter"], stand["beamHeight"]),
             )
         access_bridge(bank, side * pi / 2, opening, template)
         props = {"座席数": bank.seats}
@@ -796,28 +945,30 @@ def build(snapshot, root, bindings=None, *, template_path=None, regenerate=False
         # 光池只投在看台的正下方，边缘自然消退，缝隙里仍能看到城市。
         glow = Mesh()
         a, b = side * pi / 2 - pi / 4, side * pi / 2 + pi / 4
-        for t, v in pairwise(np.linspace(a, b, 65)):
+        pool_y = stand["poolHeight"]
+        for t, v in pairwise(np.linspace(a, b, stand["poolSamples"])):
 
             def corner(k):
                 c, s = cos(k), sin(k)
                 d = 1 / max(abs(c), abs(s))
-                return np.array([d * c * opening[0], -0.08, d * s * opening[1]])
+                return np.array([d * c * opening[0], pool_y, d * s * opening[1]])
 
-            quad = (corner(t), corner(v), curve(v, 8, -0.08, template), curve(t, 8, -0.08, template))
+            quad = (corner(t), corner(v), curve(v, stand["poolRadius"], pool_y, template), curve(t, stand["poolRadius"], pool_y, template))
             span = template["projection"]["span"] * geometry["arenaScale"]
             uv = [(q[0] / span + 0.5, q[2] / span + 0.5) for q in quad]
             glow.quad("pool", *quad, uv=uv)
         # 非零的几何厚度用于地块范围核对；侧缘随同透明画面一起隐去。
         q = corner(a)
+        dx, dy = stand["poolThickness"]
         glow.quad(
             "pool",
             q,
-            q + [0.005, 0, 0],
-            q + [0.005, -0.006, 0],
-            q + [0, -0.006, 0],
+            q + [dx, 0, 0],
+            q + [dx, -dy, 0],
+            q + [0, -dy, 0],
             uv=[(0, 0)] * 4,
         )
-        add("light-" + part, labels["light"], glow, {"pool": pool}, True)
+        add("light-" + part, labels["light"], glow, {"pool": pool}, template["rendering"]["poolUnlit"])
     add(
         "dome",
         labels["dome"],
@@ -828,10 +979,8 @@ def build(snapshot, root, bindings=None, *, template_path=None, regenerate=False
     )
     if screen:
         # 节目源和巡演由空间作者在 API 上维护。重建几何时沿用最新快照。
-        previous_props = existing.get(mirror["entityId"], {}).get("props", {})
-        mirror["props"] = {**previous_props, **mirror["props"]}
         mirror["props"]["arenaBindings"] = bindings
-        mirror["props"].setdefault("liveScreen", {"plate": [0]})
+        mirror["props"]["liveScreen"] = {"plate": [0]}
         entities.append(mirror)
     focus = center.tolist()
 
@@ -844,11 +993,11 @@ def build(snapshot, root, bindings=None, *, template_path=None, regenerate=False
 
     # 楼外与楼内之间沿用同一栋官方楼体。过渡距离内只绘制一份立面。
     if upper_id:
-        upper = existing[upper_id]
         for tag, lo, hi, alpha in (
             ("outer", facade_distance, shell_distance, shell["outerOpacity"]),
             ("inner", 0, facade_distance, shell["innerOpacity"]),
         ):
+            upper = projections[tag]
             entities.append(
                 {
                     **upper,
@@ -857,7 +1006,7 @@ def build(snapshot, root, bindings=None, *, template_path=None, regenerate=False
                     "material": {
                         "tint": shell["tint"],
                         "opacity": alpha,
-                        "shading": "albedo",
+                        "shading": template["rendering"]["shading"],
                     },
                     "props": {**upper.get("props", {}), "backgroundView": view(lo, hi)},
                 }
@@ -879,26 +1028,46 @@ def build(snapshot, root, bindings=None, *, template_path=None, regenerate=False
         slab = existing[slab_id]
         entities.append(
             {
-                **slab,
+                **deck_model,
                 "entityId": prefix + "deck",
                 "label": labels["deck"],
-                "material": {"shading": "albedo", "tint": shell["deckTint"], "opacity": shell["deckOpacity"]},
-                "props": {**slab.get("props", {}), "backgroundView": view(0, deck_distance)},
+                "material": {
+                    "shading": template["rendering"]["shading"],
+                    "tint": shell["deckTint"],
+                    "opacity": shell["deckOpacity"],
+                },
+                "props": {**deck_model.get("props", {}), "backgroundView": view(0, deck_distance)},
             }
         )
         # 实景楼板在剖开楼身的过渡段承接玻璃基面。
         changes.append(
             {**slab, "props": {**slab.get("props", {}), "backgroundView": view(deck_distance, shell_distance)}}
         )
-    # 网格重建后座席数与实际排布一致，作者的标签、地标、节目和取景优先。
+    # 显式编辑标签或距离时覆盖相应派生值，其余机位与节目始终来自当前实例。
+    distances = ("distance", "shellDistance", "facadeDistance", "deckDistance")
+    edited_distances = {key for key in distances if geometry[key] != DEFAULT_TEMPLATE["geometry"][key]}
+    view_keys = {
+        "shell-outer": ("facadeDistance", "shellDistance"),
+        "shell-inner": ("facadeDistance",),
+        "deck": ("deckDistance",),
+        "dome": ("shellDistance",),
+    }
     for entity in entities:
         previous = existing.get(entity["entityId"])
         if previous:
+            part = entity["entityId"][len(prefix):]
+            if part in SIDES:
+                edit_label = template["sides"][part]["label"] != DEFAULT_TEMPLATE["sides"][part]["label"]
+            else:
+                label_key = "mirrorSuffix" if part == "mirror" else part.split("-")[0]
+                edit_label = labels[label_key] != DEFAULT_TEMPLATE["labels"][label_key]
             for key, value in previous.items():
-                if key == "label" or key not in entity:
+                if (key == "label" and not edit_label) or key not in entity:
                     entity[key] = value
             generated = entity["props"]
             entity["props"] = {**generated, **previous.get("props", {})}
+            if moved or edited_distances.intersection(view_keys.get(part, ("distance",))):
+                entity["props"]["backgroundView"] = generated["backgroundView"]
             if "座席数" in generated:
                 entity["props"]["座席数"] = generated["座席数"]
             if entity["entityId"] == prefix + "mirror":

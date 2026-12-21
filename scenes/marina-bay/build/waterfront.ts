@@ -1,11 +1,12 @@
 import { readFileSync } from 'node:fs';
 import type { Kit, Shape, Vec3 } from '@chrono-metaverse/sdk';
-import type { Placement } from './placement.ts';
 import type waterfrontV1 from './waterfront.v1.json';
 
-export type WaterfrontDescription = typeof waterfrontV1;
+type Placement = { yaw: number; translation: Vec3 };
+type Site = Omit<typeof waterfrontV1.site, 'quay' | 'placement'> & { quay: Quay; placement: Placement };
+export type WaterfrontDescription = Omit<typeof waterfrontV1, 'site'> & { site?: Site };
 
-function readWaterfront(): WaterfrontDescription {
+export function readWaterfront(): WaterfrontDescription & { site: Site } {
   return JSON.parse(readFileSync(new URL('./waterfront.v1.json', import.meta.url), 'utf8'));
 }
 
@@ -109,6 +110,7 @@ export function waterfront(
   const { deck, wall, facing, cap } = stone;
   const { rows, rowCuts, joint, chamfer, fieldLength, redWidth, darkWidth } = paving;
   const { granite, uv, shading } = materials;
+  const site = description.site ?? readWaterfront().site;
   const angle = (placement.yaw * Math.PI) / 180;
   const yaw = placement.yaw + (Math.atan2(dx, dz) * 180) / Math.PI;
   const [tx, ty, tz] = placement.translation;
@@ -216,7 +218,7 @@ export function waterfront(
         background: true,
         varyTextureOrigin: true,
         来源地址: quay.source,
-        版权: '© OpenStreetMap contributors · ODbL',
+        版权: site.credit,
         ...props,
       },
     });
@@ -234,18 +236,13 @@ export function waterfront(
     slab(row, redWidth, -darkWidth / 2, granite.redBand),
     slab(row, darkWidth, redWidth / 2, granite.darkBand),
   ]).flat();
-  const source = {
-    正射影像: 'Map Data © Singapore Land Authority / OneMap · OrthoJPG z20',
-    实景参考: 'https://commons.wikimedia.org/wiki/File:Singapore_-_panoramio_(109).jpg',
-    铺装依据: '深灰带中心沿 OneMap 影像配准估读。宽度、窄红棕边与色泽来自 2014 年照片估值。',
-  };
   const pavingEntities = bounds.map(([lo, hi], i) =>
     stationEntity(
       `${quay.id}.band.${i + 1}`,
-      '浮尔顿滨水步道 · 双色横向石带',
+      site.band.label,
       band,
       (lo + hi) / (2 * length),
-      source,
+      site.band.props,
     ),
   );
   // Fit the ordinary staggered slabs between surveyed bands. Root scaling keeps
@@ -257,7 +254,7 @@ export function waterfront(
       pavingEntities.push(
         stationEntity(
           `${quay.id}.field.${i + 1}.${j + 1}`,
-          '浮尔顿滨水步道 · 错缝花岗岩',
+          site.field.label,
           field,
           mid / length,
           {},
@@ -266,21 +263,16 @@ export function waterfront(
       );
     }
   }
-  const railProps = {
-    实景参考: 'https://commons.wikimedia.org/wiki/File:Singapore_-_panoramio_(109).jpg',
-    栏杆依据:
-      '2014 年临水立面可辨一道扶手、五道下横杆。按广场嵌石配准估读柱距约 1.8 米。杆径、高度、两端收口与现状均为估值。',
-  };
   return [
     ...stoneEntities,
     ...pavingEntities,
     ...Array.from({ length: railCount }, (_, i) =>
       stationEntity(
         `${quay.id}.rail.${i + 1}`,
-        '浮尔顿滨水步道 · 六道金属栏杆',
+        site.rail.label,
         rails,
         (i + 0.5) / railCount,
-        railProps,
+        site.rail.props,
       ),
     ),
   ];
