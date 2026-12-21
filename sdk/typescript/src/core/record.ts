@@ -1,4 +1,4 @@
-import { canonicalJson, contentHash } from './canonical.js';
+import { canonicalJson, contentHash, verifyRecordContentHash } from './canonical.js';
 import type { Layer } from './chunk.js';
 import {
   aabbContains,
@@ -561,6 +561,18 @@ export function recordHash(kind: RecordKind, spaceId: string, body: unknown): st
 
 export function entityRecordHash(spaceId: string, body: EntityBody): string {
   return recordHash('entity', spaceId, normalizeEntityBody(body));
+}
+
+/** 核验快照的原始摘要，兼容历史 API 浮点写法。通过后保留原摘要作为记录地址。 */
+export function verifyEntityRecordHash(
+  spaceId: string,
+  body: EntityBody,
+  expectedHash: string,
+): boolean {
+  return verifyRecordContentHash(
+    { body: normalizeEntityBody(body), kind: 'entity', spaceId },
+    expectedHash,
+  );
 }
 
 export function anchorRecordHash(spaceId: string, body: AnchorBody): string {

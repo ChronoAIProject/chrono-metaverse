@@ -161,6 +161,8 @@ jobs:
         run: .venv/bin/pytest
       - name: 场景导入通用性（本地模拟源）
         run: .venv/bin/python ../scenes/marina-bay/scripts/check-import-reuse.py
+      - name: 悬浮看台模板与旧空间兼容
+        run: uv run --script ../scenes/tide-arena/test_build.py
 
   sdk-typescript:
     name: 命令行（sdk/typescript）
@@ -201,6 +203,11 @@ jobs:
           npm run format:check --if-present
           npm test --if-present
           npm run build --if-present
+      - name: 验证场景数据编译与实体恢复
+        if: steps.detect.outputs.present == 'true'
+        run: |
+          npm run typecheck --prefix scenes/marina-bay
+          node --test scenes/recipes/*.test.mjs scenes/marina-bay/build/waterfront.test.mjs scenes/verify/baseline.test.mjs
 
   repo:
     name: 仓库检查

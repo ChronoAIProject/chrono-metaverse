@@ -1,6 +1,41 @@
 # 悬浮看台生成器
 
-在已有空间的快照上运行 `uv run --script build.py snapshot.json output --bindings scene.json`。输出目录包含生成的 GLB、物件列表和该次快照对应的地块操作。生成不会发布场景。省略绑定文件时，使用快照实体的 `props.arenaBindings`。已有空间从 API 获取最新快照，新建时可用 `--bindings` 传入初始绑定。用 `entityPrefix` 指定生成实体的编号前缀，更新已有空间时沿用其前缀。
+生成器只读取传入的快照，在本地输出实体列表 `entities.json` 和操作清单 `ops.json`。省略 `--bindings` 时，使用快照中唯一的 `props.arenaBindings`。新建时可传入初始绑定，用 `entityPrefix` 指定编号前缀，更新已有空间时沿用其前缀。以下命令都在项目根目录运行。
+
+```sh
+uv run --script scenes/tide-arena/build.py snapshot.json retained
+uv run --script scenes/tide-arena/build.py snapshot.json new --bindings scene.json
+uv run --script scenes/tide-arena/build.py snapshot.json candidate --template template.json --regenerate
+```
+
+只要当前绑定的目标编号中有一条已存在，默认复用已有的完整实体和资源引用，操作清单为空，不生成 GLB，也不补回缺失物件。没有任何目标记录时按新建处理。显式 `--regenerate` 会重建整组，包括缺失物件、镜像贴图和楼体投影，并计算绑定楼体的可见距离变更。重建保留已有标签、地标、直播、巡演和自定义属性，座席数按新网格计算。请使用独立输出目录并逐项核对候选差异。脚本不会上传或发布。
+
+## 模板与实例
+
+[defaults.v1.json](defaults.v1.json) 提供历史绑定的默认值。可用 `--template` 指定带版本号的局部覆盖文件，绑定内的 `template` 对象最后生效。两者都按字段递归合并，数组整体替换。独立模板文件只对本次生成生效，需与快照一起保存以便重建。绑定内的覆盖会保存在镜像的 `props.arenaBindings.template` 中。
+
+```json
+{
+  "version": 1,
+  "geometry": {"rows": 6, "seatPitch": 0.72},
+  "projection": {"size": 512},
+  "materials": {"crystal": {"color": "72cfe0"}},
+  "sides": {"north": {"accent": "ice"}},
+  "screen": {"scale": 2.1, "yaw": -12}
+}
+```
+
+`rows` 支持 2 到 32 排，投影纹理边长支持 32 到 1024 像素。颜色为六位 sRGB 十六进制值，透明度范围是 0 到 1。镜像偏移量以米计，偏航角用度数。屏幕的源实体和面板路径由绑定里的 `screen` 指定。
+
+## 离线验证
+
+```sh
+ARENA_BASE=.scene-audit/base.json uv run --script scenes/tide-arena/test_build.py -v
+```
+
+指定第 349 版公开快照时，测试从本地 Git 版本 `1f610ff2` 读取原算法，逐字节核对 9 个 GLB 和两份 JSON，另核对 13 条快照记录、1108 席、人工字段和资源开销。原算法会产生两条楼体投影和一条镜像差异，默认复用应为零变更。省略 `ARENA_BASE` 可单独运行合成数据测试。
+
+## 场景绑定
 
 最小绑定只需要内场区域和输出区域。内场按区域所有格子盒的外包围盒定位，默认取最低面，可用米制 `floorY` 指定楼层。示例配置如下。
 

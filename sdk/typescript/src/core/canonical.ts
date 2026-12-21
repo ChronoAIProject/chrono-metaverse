@@ -56,7 +56,25 @@ function writeNumber(value: number, path: string, checkUnsafe: boolean): string 
   return String(value);
 }
 
-function write(value: unknown, out: string[], path: string, checkUnsafe = true): void {
+/**
+ * 历史 API 的 Rust `{:e}` 在两个最短表示等距时向绝对值较大的一端舍入。
+ * JS 指定有效位数的 toPrecision 也这样舍入，而 String(value) 取偶。
+ * 沿用最短表示的有效位数，且只接受能精确还原原值的表示。
+ */
+function apiNumber(value: number, shortest: string): string {
+  if (Number.isInteger(value)) return shortest;
+  const mantissa = Math.abs(value).toExponential().split('e')[0]!;
+  const precision = mantissa.replace('.', '').length;
+  const rounded = value.toPrecision(precision);
+  return Number(rounded) === value ? rounded : shortest;
+}
+
+function write(
+  value: unknown,
+  out: string[],
+  path: string,
+  mode: 'sdk' | 'text' | 'api' = 'sdk',
+): void {
   if (value === null) {
     out.push('null');
     return;
@@ -65,9 +83,11 @@ function write(value: unknown, out: string[], path: string, checkUnsafe = true):
     case 'boolean':
       out.push(value ? 'true' : 'false');
       return;
-    case 'number':
-      out.push(writeNumber(value, path, checkUnsafe));
+    case 'number': {
+      const shortest = writeNumber(value, path, mode !== 'text');
+      out.push(mode === 'api' ? apiNumber(value, shortest) : shortest);
       return;
+    }
     case 'string':
       out.push(JSON.stringify(value));
       return;
@@ -80,7 +100,7 @@ function write(value: unknown, out: string[], path: string, checkUnsafe = true):
     out.push('[');
     value.forEach((item, index) => {
       if (index > 0) out.push(',');
-      write(item, out, `${path}[${index}]`, checkUnsafe);
+      write(item, out, `${path}[${index}]`, mode);
     });
     out.push(']');
     return;
@@ -93,7 +113,7 @@ function write(value: unknown, out: string[], path: string, checkUnsafe = true):
   keys.forEach((key, index) => {
     if (index > 0) out.push(',');
     out.push(JSON.stringify(key), ':');
-    write(record[key], out, `${path}.${key}`, checkUnsafe);
+    write(record[key], out, `${path}.${key}`, mode);
   });
   out.push('}');
 }
@@ -110,6 +130,14 @@ export function canonicalJson(value: unknown): string {
 /** 规范化之后取 sha256 的小写十六进制，即内容哈希。 */
 export function contentHash(value: unknown): string {
   return sha256Hex(canonicalJson(value));
+}
+
+/** 仅供读取既有记录时核验。整条记录统一使用一种数字格式。 */
+export function verifyRecordContentHash(value: unknown, expectedHash: string): boolean {
+  if (contentHash(value) === expectedHash) return true;
+  const out: string[] = [];
+  write(value, out, '$', 'api');
+  return sha256Hex(out.join('')) === expectedHash;
 }
 
 /**
@@ -132,6 +160,6 @@ export function canonicalizeText(text: string): string {
   };
   const value: unknown = JSON.parse(text, reviver as (key: string, value: unknown) => unknown);
   const out: string[] = [];
-  write(value, out, '$', false);
+  write(value, out, '$', 'text');
   return out.join('');
 }

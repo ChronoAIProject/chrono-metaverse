@@ -4,6 +4,7 @@ import type { BuildBase, EntityBody, Kit } from '@chrono-metaverse/sdk';
 import { placeExterior, type Placement } from './placement.ts';
 import { waterfront } from './waterfront.ts';
 import { placeParkModels, riverValleyRelief } from './riverValleyRelief.ts';
+import { editScene } from './edit.ts';
 
 /** Keep the saved tile source and suppress the footprints replaced by the quay model. */
 export function withBoatQuay(surroundings: EntityBody): EntityBody {
@@ -629,7 +630,37 @@ function readFacadeFinishes(name: string) {
   return new Map(survey.buildings.map((row) => [row.entityId, row]));
 }
 
-export default function build(base: BuildBase, kit: Kit) {
+export default function build(base: BuildBase, kit: Kit, edit = JSON.parse(
+  readFileSync(new URL('./exterior.edit.json', import.meta.url), 'utf8'),
+)) {
+  // 已有外景只提交显式编辑。离线存档不能取代线上已经修订的模型和人工新增的物件。
+  const config = JSON.parse(readFileSync(new URL('../context.json', import.meta.url), 'utf8'));
+  if (base.entities.some(x => x.entityId.startsWith(config.entityPrefix)) || Object.keys(edit).some(k => k !== 'version')) {
+    const { catalog, ...recipe } = edit;
+    const changes = editScene(base, kit, 'exterior', recipe);
+    if (catalog === undefined) return changes;
+    // 旧清单只能按编号逐条采纳，带上编辑前的完整记录，新增条目须明确写 null。
+    if (!Array.isArray(catalog)) throw new Error('更新清单应为数组');
+    const saved = new Map(base.entities.map(x => [x.entityId, x]));
+    const proposed = new Map(buildCatalog(base, kit).ops.map(op => [op.entity.entityId, op]));
+    const seen = new Set(changes.ops.map(op => op.op === 'placeEntity' ? op.entity.entityId : op.entityId));
+    for (const entry of catalog) {
+      const op = proposed.get(entry?.id);
+      if (!op || seen.has(entry.id)) throw new Error('清单编号缺失或重复');
+      seen.add(entry.id);
+      const current = saved.get(entry.id) ?? null;
+      if (isDeepStrictEqual(current, op.entity)) continue;
+      if (!isDeepStrictEqual(current, entry.before)) throw new Error('清单冲突 ' + entry.id);
+      changes.ops.push(op);
+    }
+    return changes;
+  }
+  if (edit.version !== 1) throw new Error('未知的编辑版本');
+  return buildCatalog(base, kit);
+}
+
+/** 生成首次导入清单，既有空间仅用于离线对照。 */
+export function buildCatalog(base: BuildBase, kit: Kit) {
   const buildings: EntityBody[] = JSON.parse(
     readFileSync(new URL('./onemap-entities.json', import.meta.url), 'utf8'),
   );
@@ -1009,18 +1040,9 @@ export default function build(base: BuildBase, kit: Kit) {
     const existing = base.entities.find(entity => entity.entityId === 'bay.distant-district-heights');
     entities.push(existing ?? JSON.parse(readFileSync(new URL('./distant-district-heights.json', import.meta.url), 'utf8')));
   }
-  const ids = new Set(entities.map((entity) => entity.entityId));
   return {
     message: config.message,
     ops: [
-      ...base.entities
-        .filter(
-          (entity) =>
-            entity.layer === 'ext' &&
-            entity.entityId.startsWith(config.entityPrefix) &&
-            !ids.has(entity.entityId),
-        )
-        .map((entity) => kit.removeEntity(entity.entityId)),
       ...entities.map((entity) => {
         const placed = entity;
         const reflection = config.quay ? reflections.get(entity.entityId) : undefined;

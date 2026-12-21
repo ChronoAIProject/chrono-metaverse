@@ -1,0 +1,84 @@
+{
+  "version": 1,
+  "geometry": {
+    "distance": 116,
+    "shellDistance": 138,
+    "rx": 8.35,
+    "rz": 10.75,
+    "arenaScale": 2.0,
+    "rows": 8,
+    "rowDepth": 0.82,
+    "rowRise": 0.34,
+    "seatPitch": 0.66,
+    "domeRx": 14.8,
+    "domeRz": 17.4,
+    "domeBase": 5.15,
+    "domeRise": 10.85,
+    "facadeDistance": 96,
+    "deckDistance": 80
+  },
+  "screen": {
+    "scale": 2.26,
+    "offset": [0, 6.2, -1.65],
+    "yaw": -18,
+    "opacity": 0.68
+  },
+  "projection": {
+    "size": 768,
+    "seed": 71,
+    "span": 40,
+    "rx": 10.7,
+    "rz": 13.1,
+    "opacity": 0.8
+  },
+  "sides": {
+    "east": {"label": "星潮 · 东侧浮空玻璃看台", "accent": "aqua", "rail": "cyan", "wing": "ice"},
+    "south": {"label": "星潮 · 南侧浮空玻璃看台", "accent": "aqua", "rail": "cyan", "wing": null},
+    "west": {"label": "星潮 · 西侧浮空玻璃看台", "accent": "aqua", "rail": "cyan", "wing": "magenta"},
+    "north": {"label": "星潮 · 北侧浮空玻璃看台", "accent": "violet", "rail": "violet", "wing": null}
+  },
+  "labels": {
+    "light": "星潮 · 投影光池",
+    "dome": "星潮 · 透景全息罩",
+    "mirrorSuffix": " · 悬浮全息镜像",
+    "shell": "楼体过渡投影",
+    "deck": "投影玻璃基面"
+  },
+  "pbr": {
+    "metallic": 0.06,
+    "roughness": 0.28,
+    "emissive": 0.15,
+    "accentEmissive": 1.15
+  },
+  "shell": {
+    "tint": [142, 221, 246],
+    "outerOpacity": 0.36,
+    "innerOpacity": 0.086,
+    "deckTint": [42, 59, 81],
+    "deckOpacity": 0.57
+  },
+  "materials": {
+    "pool": {"color": "ffffff", "opacity": 1},
+    "veil": {"color": "538ed8", "opacity": 0.055},
+    "veil-edge": {"color": "9ccdff", "opacity": 0.34},
+    "weave": {"color": "73dcf9", "opacity": 0.47},
+    "weave-violet": {"color": "b3a0f6", "opacity": 0.44},
+    "crystal": {"color": "62becf", "opacity": 0.24},
+    "edge": {"color": "70cede", "opacity": 0.58},
+    "prism": {"color": "486fbe", "opacity": 0.27},
+    "balustrade": {"color": "77bad5", "opacity": 0.18},
+    "sheen": {"color": "b6f3fa", "opacity": 0.12},
+    "laminate": {"color": "284e72", "opacity": 0.75},
+    "seat": {"color": "193852", "opacity": 1},
+    "seat-top": {"color": "39617a", "opacity": 1},
+    "seat-seam": {"color": "88b6c9", "opacity": 1},
+    "cyan": {"color": "7af2ff", "opacity": 1},
+    "ice": {"color": "c4ffff", "opacity": 1},
+    "aqua": {"color": "27b8d4", "opacity": 1},
+    "violet": {"color": "9984ef", "opacity": 1},
+    "magenta": {"color": "ff69b0", "opacity": 1},
+    "rim": {"color": "39577e", "opacity": 1},
+    "beam": {"color": "53cbdc", "opacity": 0.045},
+    "plinth": {"color": "20304b", "opacity": 1}
+  }
+}
