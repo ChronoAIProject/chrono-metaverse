@@ -6818,7 +6818,7 @@
     },
     {
       "path": "scenes/recipes/scene.test.mjs",
-      "sha256": "ca62f631def88e5266bba82c32671f2dc245e3b453a8f3deee3a29f890806e1f",
+      "sha256": "71b19a910488135ffa348388cad41624619676d4da55ae1d6f2a7862c7ab4ffb",
       "category": "审计",
       "purpose": "验证空目录编译与导入往返不依赖基线文件、空间提供节目和跳转地址，换源、停播、重导入和空间隔离",
       "disposition": "保留",
