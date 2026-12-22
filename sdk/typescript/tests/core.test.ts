@@ -38,12 +38,15 @@ import { isObjectId, isSpaceId, isSubjectId } from '../src/core/ids.js';
 import { OpError, parseOp, touchedToModel, WorkingState, type Op } from '../src/core/ops.js';
 import {
   anchorFootprint,
+  entityRecordHash,
+  type EntityBody,
   isHttpsUrl,
   parseAnchorBody,
   parseEntityBody,
   RecordError,
   validateEntityBody,
   validateModelSource,
+  verifyEntityRecordHash,
 } from '../src/core/record.js';
 import { AllowedArea, parsePathScope, plotScope, ScopeError } from '../src/core/scope.js';
 import {
@@ -133,6 +136,53 @@ describe('规范化 JSON', () => {
     expect(() => canonicalJson(2 ** 53)).toThrow('安全范围');
     expect(() => canonicalJson({ f: () => 1 })).toThrow('不支持');
     expect(() => canonicalJson(10n)).toThrow('不支持');
+  });
+});
+
+describe('历史实体摘要', () => {
+  // 第 349 版出现的五个半数坐标，加上指数形式的半数和外观相同的字符串。
+  const body: EntityBody = {
+    entityId: 'sample',
+    kind: 'structure',
+    layer: 'ext',
+    bounds: {
+      min: [
+        Number('71.691070556640625'),
+        Number('-16.5259552001953125'),
+        Number('724.11090087890625'),
+      ],
+      max: [Number('198.553497314453125'), Number('90.429351806640625'), 725],
+    },
+    props: { scale: 2 ** -25, ref: '71.69107055664062' },
+  };
+  const sdk = '8cf660768424e39e8a4cc3b8b333490c2ba391e32f359a784fede0aa3ee03807';
+  // 使用 metaverse-core/src/canonical.rs 的 format_number 生成。
+  const api = '62f10e171c766e4ddfc4b7c06b67f04261549d2725f502cec63313cb63f89e4a';
+
+  it('验证两端原有摘要，不改变写入结果或输入', () => {
+    const original = structuredClone(body);
+    expect(verifyEntityRecordHash('test', body, api)).toBe(true);
+    expect(verifyEntityRecordHash('test', body, sdk)).toBe(true);
+    expect(entityRecordHash('test', body)).toBe(sdk);
+    expect(body).toEqual(original);
+  });
+
+  it('拒绝混合舍入、跨空间和相邻浮点值', () => {
+    // 只有 min[2] 改用 JS 舍入的摘要。
+    const mixed = '1859310412eaf15ef9a532d0c0ff92e310be3269f36f9d904f64e7277a3e73b4';
+    expect(verifyEntityRecordHash('test', body, mixed)).toBe(false);
+    expect(verifyEntityRecordHash('other', body, api)).toBe(false);
+    const altered = { ...body, props: { ...body.props, scale: 2 ** -25 + 2 ** -77 } };
+    expect(verifyEntityRecordHash('test', altered, api)).toBe(false);
+    expect(verifyEntityRecordHash('test', altered, sdk)).toBe(false);
+  });
+
+  it('继续拒绝非法数值', () => {
+    for (const value of [Infinity, NaN, 2 ** 53]) {
+      expect(() => verifyEntityRecordHash('test', { ...body, props: { value } }, api)).toThrow(
+        CanonicalError,
+      );
+    }
   });
 });
 

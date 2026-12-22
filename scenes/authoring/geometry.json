@@ -1,0 +1,8834 @@
+{
+  "shape-001": {
+    "template": "basket-slot-mat",
+    "type": "instance"
+  },
+  "shape-002": {
+    "type": "group",
+    "children": [
+      {
+        "size": [
+          0.1,
+          0.006,
+          0.025
+        ],
+        "transform": {
+          "position": [
+            -0.225,
+            0,
+            -0.3
+          ]
+        },
+        "type": "box",
+        "finish": "material-001"
+      },
+      {
+        "size": [
+          0.1,
+          0.006,
+          0.025
+        ],
+        "transform": {
+          "position": [
+            -0.225,
+            0,
+            0.3
+          ]
+        },
+        "type": "box",
+        "finish": "material-001"
+      },
+      {
+        "size": [
+          0.025,
+          0.006,
+          0.1
+        ],
+        "transform": {
+          "position": [
+            -0.3,
+            0,
+            -0.225
+          ]
+        },
+        "type": "box",
+        "finish": "material-001"
+      },
+      {
+        "size": [
+          0.025,
+          0.006,
+          0.1
+        ],
+        "transform": {
+          "position": [
+            0.3,
+            0,
+            -0.225
+          ]
+        },
+        "type": "box",
+        "finish": "material-001"
+      },
+      {
+        "size": [
+          0.1,
+          0.006,
+          0.025
+        ],
+        "transform": {
+          "position": [
+            -0.075,
+            0,
+            -0.3
+          ]
+        },
+        "type": "box",
+        "finish": "material-001"
+      },
+      {
+        "size": [
+          0.1,
+          0.006,
+          0.025
+        ],
+        "transform": {
+          "position": [
+            -0.075,
+            0,
+            0.3
+          ]
+        },
+        "type": "box",
+        "finish": "material-001"
+      },
+      {
+        "size": [
+          0.025,
+          0.006,
+          0.1
+        ],
+        "transform": {
+          "position": [
+            -0.3,
+            0,
+            -0.075
+          ]
+        },
+        "type": "box",
+        "finish": "material-001"
+      },
+      {
+        "size": [
+          0.025,
+          0.006,
+          0.1
+        ],
+        "transform": {
+          "position": [
+            0.3,
+            0,
+            -0.075
+          ]
+        },
+        "type": "box",
+        "finish": "material-001"
+      },
+      {
+        "size": [
+          0.1,
+          0.006,
+          0.025
+        ],
+        "transform": {
+          "position": [
+            0.075,
+            0,
+            -0.3
+          ]
+        },
+        "type": "box",
+        "finish": "material-001"
+      },
+      {
+        "size": [
+          0.1,
+          0.006,
+          0.025
+        ],
+        "transform": {
+          "position": [
+            0.075,
+            0,
+            0.3
+          ]
+        },
+        "type": "box",
+        "finish": "material-001"
+      },
+      {
+        "size": [
+          0.025,
+          0.006,
+          0.1
+        ],
+        "transform": {
+          "position": [
+            -0.3,
+            0,
+            0.075
+          ]
+        },
+        "type": "box",
+        "finish": "material-001"
+      },
+      {
+        "size": [
+          0.025,
+          0.006,
+          0.1
+        ],
+        "transform": {
+          "position": [
+            0.3,
+            0,
+            0.075
+          ]
+        },
+        "type": "box",
+        "finish": "material-001"
+      },
+      {
+        "size": [
+          0.1,
+          0.006,
+          0.025
+        ],
+        "transform": {
+          "position": [
+            0.225,
+            0,
+            -0.3
+          ]
+        },
+        "type": "box",
+        "finish": "material-001"
+      },
+      {
+        "size": [
+          0.1,
+          0.006,
+          0.025
+        ],
+        "transform": {
+          "position": [
+            0.225,
+            0,
+            0.3
+          ]
+        },
+        "type": "box",
+        "finish": "material-001"
+      },
+      {
+        "size": [
+          0.025,
+          0.006,
+          0.1
+        ],
+        "transform": {
+          "position": [
+            -0.3,
+            0,
+            0.225
+          ]
+        },
+        "type": "box",
+        "finish": "material-001"
+      },
+      {
+        "size": [
+          0.025,
+          0.006,
+          0.1
+        ],
+        "transform": {
+          "position": [
+            0.3,
+            0,
+            0.225
+          ]
+        },
+        "type": "box",
+        "finish": "material-001"
+      }
+    ]
+  },
+  "shape-003": {
+    "size": [
+      0.02,
+      0.02,
+      0.02
+    ],
+    "type": "box"
+  },
+  "shape-004": {
+    "type": "group",
+    "children": [
+      {
+        "size": [
+          3.04,
+          0.45,
+          2.5023486007471014
+        ],
+        "transform": {
+          "position": [
+            1.98,
+            -0.18,
+            0
+          ]
+        },
+        "type": "box",
+        "finish": "material-006"
+      },
+      {
+        "chamfer": 0.003,
+        "size": [
+          0.594,
+          0.115,
+          1.2451743003735507
+        ],
+        "transform": {
+          "position": [
+            0.78,
+            0.17,
+            -0.6255871501867754
+          ]
+        },
+        "type": "box",
+        "finish": "material-007"
+      },
+      {
+        "chamfer": 0.003,
+        "size": [
+          0.594,
+          0.115,
+          1.2451743003735507
+        ],
+        "transform": {
+          "position": [
+            0.78,
+            0.17,
+            0.6255871501867754
+          ]
+        },
+        "type": "box",
+        "finish": "material-008"
+      },
+      {
+        "chamfer": 0.003,
+        "size": [
+          0.594,
+          0.115,
+          0.6195871501867753
+        ],
+        "transform": {
+          "position": [
+            1.38,
+            0.17,
+            -0.938380725280163
+          ]
+        },
+        "type": "box",
+        "finish": "material-008"
+      },
+      {
+        "chamfer": 0.003,
+        "size": [
+          0.594,
+          0.115,
+          1.2451743003735507
+        ],
+        "transform": {
+          "position": [
+            1.38,
+            0.17,
+            0
+          ]
+        },
+        "type": "box",
+        "finish": "material-009"
+      },
+      {
+        "chamfer": 0.003,
+        "size": [
+          0.594,
+          0.115,
+          0.6195871501867753
+        ],
+        "transform": {
+          "position": [
+            1.38,
+            0.17,
+            0.938380725280163
+          ]
+        },
+        "type": "box",
+        "finish": "material-010"
+      },
+      {
+        "chamfer": 0.003,
+        "size": [
+          0.594,
+          0.115,
+          1.2451743003735507
+        ],
+        "transform": {
+          "position": [
+            1.98,
+            0.17,
+            -0.6255871501867754
+          ]
+        },
+        "type": "box",
+        "finish": "material-009"
+      },
+      {
+        "chamfer": 0.003,
+        "size": [
+          0.594,
+          0.115,
+          1.2451743003735507
+        ],
+        "transform": {
+          "position": [
+            1.98,
+            0.17,
+            0.6255871501867754
+          ]
+        },
+        "type": "box",
+        "finish": "material-010"
+      },
+      {
+        "chamfer": 0.003,
+        "size": [
+          0.594,
+          0.115,
+          0.6195871501867753
+        ],
+        "transform": {
+          "position": [
+            2.58,
+            0.17,
+            -0.938380725280163
+          ]
+        },
+        "type": "box",
+        "finish": "material-010"
+      },
+      {
+        "chamfer": 0.003,
+        "size": [
+          0.594,
+          0.115,
+          1.2451743003735507
+        ],
+        "transform": {
+          "position": [
+            2.58,
+            0.17,
+            0
+          ]
+        },
+        "type": "box",
+        "finish": "material-007"
+      },
+      {
+        "chamfer": 0.003,
+        "size": [
+          0.594,
+          0.115,
+          0.6195871501867753
+        ],
+        "transform": {
+          "position": [
+            2.58,
+            0.17,
+            0.938380725280163
+          ]
+        },
+        "type": "box",
+        "finish": "material-008"
+      },
+      {
+        "chamfer": 0.003,
+        "size": [
+          0.594,
+          0.115,
+          1.2451743003735507
+        ],
+        "transform": {
+          "position": [
+            3.1799999999999997,
+            0.17,
+            -0.6255871501867754
+          ]
+        },
+        "type": "box",
+        "finish": "material-007"
+      },
+      {
+        "chamfer": 0.003,
+        "size": [
+          0.594,
+          0.115,
+          1.2451743003735507
+        ],
+        "transform": {
+          "position": [
+            3.1799999999999997,
+            0.17,
+            0.6255871501867754
+          ]
+        },
+        "type": "box",
+        "finish": "material-008"
+      },
+      {
+        "size": [
+          0.46,
+          1.1,
+          2.5023486007471014
+        ],
+        "transform": {
+          "position": [
+            0.2,
+            -0.6,
+            0
+          ]
+        },
+        "type": "box",
+        "finish": "material-011"
+      },
+      {
+        "size": [
+          0.52,
+          0.28,
+          2.4863486007471014
+        ],
+        "transform": {
+          "position": [
+            0.19,
+            0.22,
+            0
+          ]
+        },
+        "type": "box",
+        "finish": "material-012"
+      },
+      {
+        "chamfer": 0.016,
+        "size": [
+          0.63,
+          0.16,
+          2.4903486007471014
+        ],
+        "transform": {
+          "position": [
+            0.2,
+            0.5,
+            0
+          ]
+        },
+        "type": "box",
+        "finish": "material-013"
+      }
+    ]
+  },
+  "shape-005": {
+    "type": "group",
+    "children": [
+      {
+        "size": [
+          3.04,
+          0.45,
+          2.5023486007471014
+        ],
+        "transform": {
+          "position": [
+            1.98,
+            -0.18,
+            0
+          ]
+        },
+        "type": "box",
+        "finish": "material-006"
+      },
+      {
+        "size": [
+          0.46,
+          1.1,
+          2.5023486007471014
+        ],
+        "transform": {
+          "position": [
+            0.2,
+            -0.6,
+            0
+          ]
+        },
+        "type": "box",
+        "finish": "material-011"
+      },
+      {
+        "size": [
+          0.52,
+          0.28,
+          2.4863486007471014
+        ],
+        "transform": {
+          "position": [
+            0.19,
+            0.22,
+            0
+          ]
+        },
+        "type": "box",
+        "finish": "material-012"
+      },
+      {
+        "chamfer": 0.016,
+        "size": [
+          0.63,
+          0.16,
+          2.4903486007471014
+        ],
+        "transform": {
+          "position": [
+            0.2,
+            0.5,
+            0
+          ]
+        },
+        "type": "box",
+        "finish": "material-013"
+      }
+    ]
+  },
+  "shape-006": {
+    "type": "group",
+    "children": [
+      {
+        "chamfer": 0.003,
+        "size": [
+          0.594,
+          0.115,
+          0.314
+        ],
+        "transform": {
+          "position": [
+            0.78,
+            0.17,
+            -0.58
+          ]
+        },
+        "type": "box",
+        "finish": "material-014"
+      },
+      {
+        "chamfer": 0.003,
+        "size": [
+          0.594,
+          0.115,
+          1.154
+        ],
+        "transform": {
+          "position": [
+            0.78,
+            0.17,
+            0.16
+          ]
+        },
+        "type": "box",
+        "finish": "material-015"
+      },
+      {
+        "chamfer": 0.003,
+        "size": [
+          0.594,
+          0.115,
+          0.314
+        ],
+        "transform": {
+          "position": [
+            1.38,
+            0.17,
+            -0.58
+          ]
+        },
+        "type": "box",
+        "finish": "material-014"
+      },
+      {
+        "chamfer": 0.003,
+        "size": [
+          0.594,
+          0.115,
+          1.154
+        ],
+        "transform": {
+          "position": [
+            1.38,
+            0.17,
+            0.16
+          ]
+        },
+        "type": "box",
+        "finish": "material-015"
+      },
+      {
+        "chamfer": 0.003,
+        "size": [
+          0.594,
+          0.115,
+          0.314
+        ],
+        "transform": {
+          "position": [
+            1.98,
+            0.17,
+            -0.58
+          ]
+        },
+        "type": "box",
+        "finish": "material-014"
+      },
+      {
+        "chamfer": 0.003,
+        "size": [
+          0.594,
+          0.115,
+          1.154
+        ],
+        "transform": {
+          "position": [
+            1.98,
+            0.17,
+            0.16
+          ]
+        },
+        "type": "box",
+        "finish": "material-015"
+      },
+      {
+        "chamfer": 0.003,
+        "size": [
+          0.594,
+          0.115,
+          0.314
+        ],
+        "transform": {
+          "position": [
+            2.58,
+            0.17,
+            -0.58
+          ]
+        },
+        "type": "box",
+        "finish": "material-014"
+      },
+      {
+        "chamfer": 0.003,
+        "size": [
+          0.594,
+          0.115,
+          1.154
+        ],
+        "transform": {
+          "position": [
+            2.58,
+            0.17,
+            0.16
+          ]
+        },
+        "type": "box",
+        "finish": "material-015"
+      },
+      {
+        "chamfer": 0.003,
+        "size": [
+          0.594,
+          0.115,
+          0.314
+        ],
+        "transform": {
+          "position": [
+            3.1799999999999997,
+            0.17,
+            -0.58
+          ]
+        },
+        "type": "box",
+        "finish": "material-014"
+      },
+      {
+        "chamfer": 0.003,
+        "size": [
+          0.594,
+          0.115,
+          1.154
+        ],
+        "transform": {
+          "position": [
+            3.1799999999999997,
+            0.17,
+            0.16
+          ]
+        },
+        "type": "box",
+        "finish": "material-015"
+      }
+    ]
+  },
+  "shape-007": {
+    "type": "group",
+    "children": [
+      {
+        "chamfer": 0.003,
+        "size": [
+          0.594,
+          0.115,
+          0.944
+        ],
+        "transform": {
+          "position": [
+            0.78,
+            0.17,
+            -0.475
+          ]
+        },
+        "type": "box",
+        "finish": "material-007"
+      },
+      {
+        "chamfer": 0.003,
+        "size": [
+          0.594,
+          0.115,
+          0.944
+        ],
+        "transform": {
+          "position": [
+            0.78,
+            0.17,
+            0.475
+          ]
+        },
+        "type": "box",
+        "finish": "material-008"
+      },
+      {
+        "chamfer": 0.003,
+        "size": [
+          0.594,
+          0.115,
+          0.469
+        ],
+        "transform": {
+          "position": [
+            1.38,
+            0.17,
+            -0.7124999999999999
+          ]
+        },
+        "type": "box",
+        "finish": "material-008"
+      },
+      {
+        "chamfer": 0.003,
+        "size": [
+          0.594,
+          0.115,
+          0.944
+        ],
+        "transform": {
+          "position": [
+            1.38,
+            0.17,
+            0
+          ]
+        },
+        "type": "box",
+        "finish": "material-009"
+      },
+      {
+        "chamfer": 0.003,
+        "size": [
+          0.594,
+          0.115,
+          0.469
+        ],
+        "transform": {
+          "position": [
+            1.38,
+            0.17,
+            0.7124999999999999
+          ]
+        },
+        "type": "box",
+        "finish": "material-010"
+      },
+      {
+        "chamfer": 0.003,
+        "size": [
+          0.594,
+          0.115,
+          0.944
+        ],
+        "transform": {
+          "position": [
+            1.98,
+            0.17,
+            -0.475
+          ]
+        },
+        "type": "box",
+        "finish": "material-009"
+      },
+      {
+        "chamfer": 0.003,
+        "size": [
+          0.594,
+          0.115,
+          0.944
+        ],
+        "transform": {
+          "position": [
+            1.98,
+            0.17,
+            0.475
+          ]
+        },
+        "type": "box",
+        "finish": "material-010"
+      },
+      {
+        "chamfer": 0.003,
+        "size": [
+          0.594,
+          0.115,
+          0.469
+        ],
+        "transform": {
+          "position": [
+            2.58,
+            0.17,
+            -0.7124999999999999
+          ]
+        },
+        "type": "box",
+        "finish": "material-010"
+      },
+      {
+        "chamfer": 0.003,
+        "size": [
+          0.594,
+          0.115,
+          0.944
+        ],
+        "transform": {
+          "position": [
+            2.58,
+            0.17,
+            0
+          ]
+        },
+        "type": "box",
+        "finish": "material-007"
+      },
+      {
+        "chamfer": 0.003,
+        "size": [
+          0.594,
+          0.115,
+          0.469
+        ],
+        "transform": {
+          "position": [
+            2.58,
+            0.17,
+            0.7124999999999999
+          ]
+        },
+        "type": "box",
+        "finish": "material-008"
+      },
+      {
+        "chamfer": 0.003,
+        "size": [
+          0.594,
+          0.115,
+          0.944
+        ],
+        "transform": {
+          "position": [
+            3.1799999999999997,
+            0.17,
+            -0.475
+          ]
+        },
+        "type": "box",
+        "finish": "material-007"
+      },
+      {
+        "chamfer": 0.003,
+        "size": [
+          0.594,
+          0.115,
+          0.944
+        ],
+        "transform": {
+          "position": [
+            3.1799999999999997,
+            0.17,
+            0.475
+          ]
+        },
+        "type": "box",
+        "finish": "material-008"
+      }
+    ]
+  },
+  "shape-008": {
+    "type": "group",
+    "children": [
+      {
+        "height": 0.025,
+        "radius": 0.071,
+        "segments": 10,
+        "transform": {
+          "position": [
+            0.21,
+            0.66,
+            0
+          ]
+        },
+        "type": "cylinder",
+        "finish": "material-016"
+      },
+      {
+        "height": 0.98,
+        "radius": 0.031,
+        "segments": 10,
+        "transform": {
+          "position": [
+            0.21,
+            0.68,
+            0
+          ]
+        },
+        "type": "cylinder",
+        "finish": "material-016"
+      },
+      {
+        "height": 1.7951631266229204,
+        "radius": 0.016,
+        "segments": 10,
+        "transform": {
+          "pitch": 90,
+          "position": [
+            0.21,
+            0.82,
+            -0.8975815633114602
+          ]
+        },
+        "type": "cylinder",
+        "finish": "material-016"
+      },
+      {
+        "height": 1.7951631266229204,
+        "radius": 0.016,
+        "segments": 10,
+        "transform": {
+          "pitch": 90,
+          "position": [
+            0.21,
+            0.99,
+            -0.8975815633114602
+          ]
+        },
+        "type": "cylinder",
+        "finish": "material-016"
+      },
+      {
+        "height": 1.7951631266229204,
+        "radius": 0.016,
+        "segments": 10,
+        "transform": {
+          "pitch": 90,
+          "position": [
+            0.21,
+            1.15,
+            -0.8975815633114602
+          ]
+        },
+        "type": "cylinder",
+        "finish": "material-016"
+      },
+      {
+        "height": 1.7951631266229204,
+        "radius": 0.016,
+        "segments": 10,
+        "transform": {
+          "pitch": 90,
+          "position": [
+            0.21,
+            1.32,
+            -0.8975815633114602
+          ]
+        },
+        "type": "cylinder",
+        "finish": "material-016"
+      },
+      {
+        "height": 1.7951631266229204,
+        "radius": 0.016,
+        "segments": 10,
+        "transform": {
+          "pitch": 90,
+          "position": [
+            0.21,
+            1.49,
+            -0.8975815633114602
+          ]
+        },
+        "type": "cylinder",
+        "finish": "material-016"
+      },
+      {
+        "height": 1.7951631266229204,
+        "radius": 0.035,
+        "segments": 10,
+        "transform": {
+          "pitch": 90,
+          "position": [
+            0.21,
+            1.66,
+            -0.8975815633114602
+          ]
+        },
+        "type": "cylinder",
+        "finish": "material-016"
+      }
+    ]
+  },
+  "shape-009": {
+    "type": "group",
+    "children": [
+      {
+        "size": [
+          0.7,
+          0.7,
+          0.008
+        ],
+        "transform": {
+          "pitch": -12,
+          "position": [
+            0,
+            0.545196,
+            0.264536
+          ]
+        },
+        "type": "box",
+        "finish": "material-017"
+      }
+    ]
+  },
+  "shape-010": {
+    "type": "group",
+    "children": [
+      {
+        "points": [
+          [
+            3.74,
+            0.235,
+            1.171
+          ],
+          [
+            8.3,
+            0.235,
+            1.1316
+          ],
+          [
+            8.3,
+            2.645,
+            1.0828
+          ],
+          [
+            3.74,
+            2.645,
+            1.1222
+          ]
+        ],
+        "thickness": 0.01,
+        "type": "plate",
+        "finish": "material-018"
+      },
+      {
+        "points": [
+          [
+            3.72,
+            -0.003,
+            1.1655
+          ],
+          [
+            3.72,
+            -0.003,
+            1.0455
+          ],
+          [
+            3.72,
+            2.675,
+            1.1117
+          ],
+          [
+            3.72,
+            2.675,
+            0.9917
+          ],
+          [
+            8.32,
+            -0.003,
+            1.1258
+          ],
+          [
+            8.32,
+            -0.003,
+            1.0058
+          ],
+          [
+            8.32,
+            2.675,
+            1.072
+          ],
+          [
+            8.32,
+            2.675,
+            0.952
+          ]
+        ],
+        "type": "hull",
+        "finish": "material-019"
+      },
+      {
+        "points": [
+          [
+            3.8,
+            -0.003,
+            1.1628
+          ],
+          [
+            3.8,
+            0.045,
+            1.2593
+          ],
+          [
+            3.8,
+            0.15,
+            1.2722
+          ],
+          [
+            3.8,
+            0.245,
+            1.1703
+          ],
+          [
+            8.26,
+            -0.003,
+            1.1243
+          ],
+          [
+            8.26,
+            0.045,
+            1.2208
+          ],
+          [
+            8.26,
+            0.15,
+            1.2337
+          ],
+          [
+            8.26,
+            0.245,
+            1.1318
+          ]
+        ],
+        "type": "hull",
+        "finish": "material-020"
+      },
+      {
+        "fillet": 0.015,
+        "size": [
+          0.48,
+          0.211,
+          0.38
+        ],
+        "transform": {
+          "position": [
+            6.06,
+            -0.003,
+            1.38
+          ]
+        },
+        "type": "box",
+        "finish": "material-021"
+      },
+      {
+        "fillet": 0.015,
+        "size": [
+          0.2,
+          1.248,
+          0.14
+        ],
+        "transform": {
+          "position": [
+            3.6151,
+            -0.003,
+            1.1681
+          ],
+          "yaw": 14
+        },
+        "type": "box",
+        "finish": "material-022"
+      },
+      {
+        "fillet": 0.015,
+        "size": [
+          0.23,
+          1.223,
+          0.16
+        ],
+        "transform": {
+          "position": [
+            8.4539,
+            -0.003,
+            1.2312
+          ],
+          "yaw": -10
+        },
+        "type": "box",
+        "finish": "material-023"
+      }
+    ]
+  },
+  "shape-011": {
+    "type": "group",
+    "children": [
+      {
+        "transform": {
+          "position": [
+            1.9915,
+            0,
+            1.8252
+          ],
+          "yaw": 42.858
+        },
+        "type": "group",
+        "children": [
+          {
+            "height": 0.14,
+            "outline": {
+              "points": [
+                [
+                  -1.3,
+                  -0.15
+                ],
+                [
+                  1.14,
+                  -0.15
+                ],
+                [
+                  1.14,
+                  0.12
+                ],
+                [
+                  1.1,
+                  0.12
+                ],
+                [
+                  1.1,
+                  0
+                ],
+                [
+                  -1.26,
+                  0
+                ],
+                [
+                  -1.26,
+                  0.15
+                ],
+                [
+                  -1.3,
+                  0.15
+                ]
+              ]
+            },
+            "transform": {
+              "position": [
+                0,
+                2.19,
+                0
+              ]
+            },
+            "type": "extrude",
+            "finish": "material-024"
+          },
+          {
+            "height": 0.22,
+            "outline": {
+              "points": [
+                [
+                  -1.3,
+                  -0.15
+                ],
+                [
+                  1.14,
+                  -0.15
+                ],
+                [
+                  1.14,
+                  0.12
+                ],
+                [
+                  1.1,
+                  0.12
+                ],
+                [
+                  1.1,
+                  0
+                ],
+                [
+                  -1.26,
+                  0
+                ],
+                [
+                  -1.26,
+                  0.15
+                ],
+                [
+                  -1.3,
+                  0.15
+                ]
+              ]
+            },
+            "transform": {
+              "position": [
+                0,
+                2.33,
+                0
+              ]
+            },
+            "type": "extrude",
+            "finish": "material-025"
+          },
+          {
+            "height": 0.2,
+            "outline": {
+              "points": [
+                [
+                  -1.3,
+                  -0.15
+                ],
+                [
+                  1.14,
+                  -0.15
+                ],
+                [
+                  1.14,
+                  0.12
+                ],
+                [
+                  1.1,
+                  0.12
+                ],
+                [
+                  1.1,
+                  0
+                ],
+                [
+                  -1.26,
+                  0
+                ],
+                [
+                  -1.26,
+                  0.15
+                ],
+                [
+                  -1.3,
+                  0.15
+                ]
+              ]
+            },
+            "transform": {
+              "position": [
+                0,
+                2.55,
+                0
+              ]
+            },
+            "type": "extrude",
+            "finish": "material-024"
+          },
+          {
+            "size": [
+              0.36,
+              0.165,
+              0.035
+            ],
+            "transform": {
+              "position": [
+                -0.07,
+                2.545,
+                0.0175
+              ]
+            },
+            "type": "box",
+            "finish": "material-026"
+          },
+          {
+            "fillet": 0.002,
+            "size": [
+              0.26,
+              0.08,
+              0.035
+            ],
+            "transform": {
+              "position": [
+                -0.27,
+                2.41,
+                0.0175
+              ]
+            },
+            "type": "box",
+            "finish": "material-025"
+          },
+          {
+            "fillet": 0.002,
+            "size": [
+              0.26,
+              0.08,
+              0.035
+            ],
+            "transform": {
+              "position": [
+                0.12,
+                2.41,
+                0.0175
+              ]
+            },
+            "type": "box",
+            "finish": "material-025"
+          },
+          {
+            "fillet": 0.002,
+            "size": [
+              0.08,
+              2.19,
+              0.25
+            ],
+            "transform": {
+              "position": [
+                0.91,
+                0,
+                -0.125
+              ]
+            },
+            "type": "box",
+            "finish": "material-025"
+          },
+          {
+            "fillet": 0.002,
+            "size": [
+              0.08,
+              2.19,
+              0.2
+            ],
+            "transform": {
+              "position": [
+                -1.085,
+                0,
+                -0.1
+              ]
+            },
+            "type": "box",
+            "finish": "material-025"
+          },
+          {
+            "size": [
+              0.873,
+              2.165,
+              0.012
+            ],
+            "transform": {
+              "position": [
+                -0.589,
+                0.014,
+                -0.072
+              ]
+            },
+            "type": "box",
+            "finish": "material-027"
+          },
+          {
+            "fillet": 0.002,
+            "size": [
+              0.876,
+              0.055,
+              0.025
+            ],
+            "transform": {
+              "position": [
+                -0.589,
+                0.013,
+                -0.072
+              ]
+            },
+            "type": "box",
+            "finish": "material-025"
+          },
+          {
+            "fillet": 0.002,
+            "size": [
+              0.876,
+              0.036,
+              0.025
+            ],
+            "transform": {
+              "position": [
+                -0.589,
+                2.142,
+                -0.072
+              ]
+            },
+            "type": "box",
+            "finish": "material-025"
+          },
+          {
+            "fillet": 0.002,
+            "size": [
+              0.075,
+              0.2,
+              0.018
+            ],
+            "transform": {
+              "position": [
+                -0.243,
+                0.92,
+                -0.052
+              ]
+            },
+            "type": "box",
+            "finish": "material-025"
+          },
+          {
+            "fillet": 0.004,
+            "size": [
+              0.018,
+              0.32,
+              0.038
+            ],
+            "transform": {
+              "position": [
+                -0.243,
+                0.86,
+                -0.029
+              ]
+            },
+            "type": "box",
+            "finish": "material-028"
+          },
+          {
+            "points": [
+              [
+                -0.309,
+                1.418,
+                -0.0648
+              ],
+              [
+                -0.181,
+                1.418,
+                -0.0648
+              ],
+              [
+                -0.181,
+                1.546,
+                -0.0648
+              ],
+              [
+                -0.309,
+                1.546,
+                -0.0648
+              ]
+            ],
+            "thickness": 0.0003,
+            "type": "plate",
+            "finish": "material-029"
+          },
+          {
+            "transform": {
+              "position": [
+                0.86,
+                0,
+                -0.072
+              ],
+              "yaw": 0
+            },
+            "type": "group",
+            "children": [
+              {
+                "fillet": 0.001,
+                "size": [
+                  1.007,
+                  2.165,
+                  0.012
+                ],
+                "transform": {
+                  "position": [
+                    -0.5035,
+                    0.014,
+                    0
+                  ]
+                },
+                "type": "box",
+                "finish": "material-030"
+              },
+              {
+                "fillet": 0.002,
+                "size": [
+                  0.986,
+                  0.062,
+                  0.027
+                ],
+                "transform": {
+                  "position": [
+                    -0.493,
+                    0.013,
+                    0
+                  ]
+                },
+                "type": "box",
+                "finish": "material-025"
+              },
+              {
+                "fillet": 0.002,
+                "size": [
+                  0.986,
+                  0.042,
+                  0.027
+                ],
+                "transform": {
+                  "position": [
+                    -0.493,
+                    2.136,
+                    0
+                  ]
+                },
+                "type": "box",
+                "finish": "material-025"
+              },
+              {
+                "fillet": 0.002,
+                "size": [
+                  0.066,
+                  0.17,
+                  0.019
+                ],
+                "transform": {
+                  "position": [
+                    -0.909,
+                    0.94,
+                    0.012
+                  ]
+                },
+                "type": "box",
+                "finish": "material-025"
+              },
+              {
+                "fillet": 0.004,
+                "size": [
+                  0.018,
+                  0.27,
+                  0.039
+                ],
+                "transform": {
+                  "position": [
+                    -0.909,
+                    0.89,
+                    0.035
+                  ]
+                },
+                "type": "box",
+                "finish": "material-028"
+              },
+              {
+                "points": [
+                  [
+                    -0.9550000000000001,
+                    1.418,
+                    0.0072
+                  ],
+                  [
+                    -0.827,
+                    1.418,
+                    0.0072
+                  ],
+                  [
+                    -0.827,
+                    1.546,
+                    0.0072
+                  ],
+                  [
+                    -0.9550000000000001,
+                    1.546,
+                    0.0072
+                  ]
+                ],
+                "thickness": 0.0003,
+                "type": "plate",
+                "finish": "material-029"
+              },
+              {
+                "size": [
+                  0.002,
+                  2.065,
+                  0.012
+                ],
+                "transform": {
+                  "position": [
+                    -0.985,
+                    0.07200000000000001,
+                    0
+                  ]
+                },
+                "type": "box",
+                "finish": "material-031"
+              }
+            ]
+          },
+          {
+            "size": [
+              0.002,
+              2.065,
+              0.012
+            ],
+            "transform": {
+              "position": [
+                -0.15349999999999997,
+                0.07200000000000001,
+                -0.072
+              ]
+            },
+            "type": "box",
+            "finish": "material-031"
+          }
+        ]
+      },
+      {
+        "points": [
+          [
+            2.665,
+            0.01,
+            1.1528
+          ],
+          [
+            2.935,
+            0.01,
+            1.1358
+          ],
+          [
+            2.935,
+            2.19,
+            1.1358
+          ],
+          [
+            2.665,
+            2.19,
+            1.1528
+          ]
+        ],
+        "thickness": 0.012,
+        "type": "plate",
+        "finish": "material-032"
+      },
+      {
+        "points": [
+          [
+            1.1389,
+            2.19,
+            2.5299
+          ],
+          [
+            1.0911,
+            2.19,
+            2.7201
+          ],
+          [
+            1.0911,
+            0.01,
+            2.7201
+          ],
+          [
+            1.1389,
+            0.01,
+            2.5299
+          ]
+        ],
+        "thickness": 0.012,
+        "type": "plate",
+        "finish": "material-032"
+      },
+      {
+        "points": [
+          [
+            1.098,
+            2.75,
+            2.733
+          ],
+          [
+            1.185,
+            2.75,
+            2.858
+          ],
+          [
+            1.185,
+            0,
+            2.858
+          ],
+          [
+            1.098,
+            0,
+            2.733
+          ]
+        ],
+        "thickness": 0.05,
+        "type": "plate",
+        "finish": "material-033"
+      },
+      {
+        "height": 2.75,
+        "outline": {
+          "arcs": [
+            {
+              "bulge": 1,
+              "from": 2
+            }
+          ],
+          "points": [
+            [
+              2.93,
+              1.2
+            ],
+            [
+              3.03,
+              1.2
+            ],
+            [
+              3.03,
+              1.22
+            ],
+            [
+              2.93,
+              1.22
+            ]
+          ]
+        },
+        "type": "extrude",
+        "finish": "material-033"
+      },
+      {
+        "type": "group",
+        "children": [
+          {
+            "size": [
+              0.03,
+              0.115,
+              0.15
+            ],
+            "transform": {
+              "position": [
+                3.043,
+                1.14,
+                1.137
+              ]
+            },
+            "type": "box",
+            "finish": "material-034"
+          },
+          {
+            "size": [
+              0.02,
+              0.08,
+              0.075
+            ],
+            "transform": {
+              "position": [
+                3.038,
+                1.16,
+                1.024
+              ]
+            },
+            "type": "box",
+            "finish": "material-035"
+          }
+        ]
+      }
+    ]
+  },
+  "shape-012": {
+    "type": "group",
+    "children": [
+      {
+        "points": [
+          [
+            10.54,
+            0,
+            7.06
+          ],
+          [
+            10.48,
+            0,
+            8.04
+          ],
+          [
+            10.48,
+            2.78,
+            8.04
+          ],
+          [
+            10.54,
+            2.78,
+            7.06
+          ]
+        ],
+        "thickness": 0.012,
+        "type": "plate",
+        "finish": "material-036"
+      },
+      {
+        "points": [
+          [
+            10.48,
+            0,
+            8.04
+          ],
+          [
+            9.901,
+            0,
+            9.521
+          ],
+          [
+            9.901,
+            2.78,
+            9.521
+          ],
+          [
+            10.48,
+            2.78,
+            8.04
+          ]
+        ],
+        "thickness": 0.012,
+        "type": "plate",
+        "finish": "material-036"
+      },
+      {
+        "points": [
+          [
+            9.901,
+            0,
+            9.521
+          ],
+          [
+            9.489,
+            0,
+            10.805
+          ],
+          [
+            9.489,
+            2.78,
+            10.805
+          ],
+          [
+            9.901,
+            2.78,
+            9.521
+          ]
+        ],
+        "thickness": 0.012,
+        "type": "plate",
+        "finish": "material-036"
+      },
+      {
+        "size": [
+          0.9818,
+          0.04,
+          0.05
+        ],
+        "transform": {
+          "position": [
+            10.51,
+            0,
+            7.55
+          ],
+          "yaw": -93.504
+        },
+        "type": "box",
+        "finish": "material-037"
+      },
+      {
+        "size": [
+          1.5902,
+          0.04,
+          0.05
+        ],
+        "transform": {
+          "position": [
+            10.1905,
+            0,
+            8.7805
+          ],
+          "yaw": -111.353
+        },
+        "type": "box",
+        "finish": "material-037"
+      },
+      {
+        "size": [
+          1.3485,
+          0.04,
+          0.05
+        ],
+        "transform": {
+          "position": [
+            9.695,
+            0,
+            10.163
+          ],
+          "yaw": -107.79
+        },
+        "type": "box",
+        "finish": "material-037"
+      },
+      {
+        "size": [
+          0.9818,
+          0.04,
+          0.05
+        ],
+        "transform": {
+          "position": [
+            10.51,
+            2.7399999999999998,
+            7.55
+          ],
+          "yaw": -93.504
+        },
+        "type": "box",
+        "finish": "material-037"
+      },
+      {
+        "size": [
+          1.5902,
+          0.04,
+          0.05
+        ],
+        "transform": {
+          "position": [
+            10.1905,
+            2.7399999999999998,
+            8.7805
+          ],
+          "yaw": -111.353
+        },
+        "type": "box",
+        "finish": "material-037"
+      },
+      {
+        "size": [
+          1.3485,
+          0.04,
+          0.05
+        ],
+        "transform": {
+          "position": [
+            9.695,
+            2.7399999999999998,
+            10.163
+          ],
+          "yaw": -107.79
+        },
+        "type": "box",
+        "finish": "material-037"
+      },
+      {
+        "size": [
+          0.026,
+          2.78,
+          0.04
+        ],
+        "transform": {
+          "position": [
+            10.54,
+            0,
+            7.06
+          ]
+        },
+        "type": "box",
+        "finish": "material-037"
+      },
+      {
+        "size": [
+          0.026,
+          2.78,
+          0.04
+        ],
+        "transform": {
+          "position": [
+            10.48,
+            0,
+            8.04
+          ]
+        },
+        "type": "box",
+        "finish": "material-037"
+      },
+      {
+        "size": [
+          0.026,
+          2.78,
+          0.04
+        ],
+        "transform": {
+          "position": [
+            9.901,
+            0,
+            9.521
+          ]
+        },
+        "type": "box",
+        "finish": "material-037"
+      },
+      {
+        "height": 2.7,
+        "outline": {
+          "closed": true,
+          "points": [
+            [
+              10.6329,
+              7.0857
+            ],
+            [
+              10.6245,
+              7.1045
+            ],
+            [
+              10.6295,
+              7.124
+            ],
+            [
+              10.6448,
+              7.1442
+            ],
+            [
+              10.6612,
+              7.1645
+            ],
+            [
+              10.6694,
+              7.1842
+            ],
+            [
+              10.6641,
+              7.2032
+            ],
+            [
+              10.6476,
+              7.2214
+            ],
+            [
+              10.6283,
+              7.2395
+            ],
+            [
+              10.616,
+              7.258
+            ],
+            [
+              10.6167,
+              7.2773
+            ],
+            [
+              10.6294,
+              7.2973
+            ],
+            [
+              10.6466,
+              7.3177
+            ],
+            [
+              10.6583,
+              7.3376
+            ],
+            [
+              10.6575,
+              7.3568
+            ],
+            [
+              10.644,
+              7.3753
+            ],
+            [
+              10.6245,
+              7.3933
+            ],
+            [
+              10.6089,
+              7.4116
+            ],
+            [
+              10.6052,
+              7.4307
+            ],
+            [
+              10.6146,
+              7.4505
+            ],
+            [
+              10.6314,
+              7.4708
+            ],
+            [
+              10.6459,
+              7.4909
+            ],
+            [
+              10.6495,
+              7.5104
+            ],
+            [
+              10.6397,
+              7.5291
+            ],
+            [
+              10.6211,
+              7.5472
+            ],
+            [
+              10.6032,
+              7.5653
+            ],
+            [
+              10.5951,
+              7.5841
+            ],
+            [
+              10.6005,
+              7.6037
+            ],
+            [
+              10.6159,
+              7.6239
+            ],
+            [
+              10.6323,
+              7.6441
+            ],
+            [
+              10.6401,
+              7.6639
+            ],
+            [
+              10.6344,
+              7.6828
+            ],
+            [
+              10.6178,
+              7.701
+            ],
+            [
+              10.5985,
+              7.7191
+            ],
+            [
+              10.5865,
+              7.7376
+            ],
+            [
+              10.5876,
+              7.7569
+            ],
+            [
+              10.6005,
+              7.777
+            ],
+            [
+              10.6177,
+              7.7973
+            ],
+            [
+              10.6291,
+              7.8173
+            ],
+            [
+              10.628,
+              7.8364
+            ],
+            [
+              10.6142,
+              7.8549
+            ],
+            [
+              10.5946,
+              7.8729
+            ],
+            [
+              10.5793,
+              7.8912
+            ],
+            [
+              10.5759,
+              7.9103
+            ],
+            [
+              10.5856,
+              7.9301
+            ],
+            [
+              10.6025,
+              7.9504
+            ],
+            [
+              10.6168,
+              7.9706
+            ],
+            [
+              10.6201,
+              7.99
+            ],
+            [
+              10.6099,
+              8.0087
+            ],
+            [
+              10.5912,
+              8.0268
+            ],
+            [
+              10.5792,
+              8.026
+            ],
+            [
+              10.598,
+              8.0079
+            ],
+            [
+              10.6081,
+              7.9893
+            ],
+            [
+              10.6048,
+              7.9698
+            ],
+            [
+              10.5906,
+              7.9497
+            ],
+            [
+              10.5736,
+              7.9294
+            ],
+            [
+              10.5639,
+              7.9096
+            ],
+            [
+              10.5673,
+              7.8905
+            ],
+            [
+              10.5827,
+              7.8722
+            ],
+            [
+              10.6022,
+              7.8541
+            ],
+            [
+              10.616,
+              7.8357
+            ],
+            [
+              10.6172,
+              7.8165
+            ],
+            [
+              10.6057,
+              7.7966
+            ],
+            [
+              10.5886,
+              7.7763
+            ],
+            [
+              10.5756,
+              7.7562
+            ],
+            [
+              10.5745,
+              7.7369
+            ],
+            [
+              10.5865,
+              7.7184
+            ],
+            [
+              10.6058,
+              7.7003
+            ],
+            [
+              10.6224,
+              7.6821
+            ],
+            [
+              10.6281,
+              7.6631
+            ],
+            [
+              10.6203,
+              7.6434
+            ],
+            [
+              10.6039,
+              7.6232
+            ],
+            [
+              10.5885,
+              7.603
+            ],
+            [
+              10.5831,
+              7.5834
+            ],
+            [
+              10.5912,
+              7.5646
+            ],
+            [
+              10.6091,
+              7.5464
+            ],
+            [
+              10.6277,
+              7.5283
+            ],
+            [
+              10.6375,
+              7.5097
+            ],
+            [
+              10.6339,
+              7.4902
+            ],
+            [
+              10.6194,
+              7.47
+            ],
+            [
+              10.6026,
+              7.4498
+            ],
+            [
+              10.5932,
+              7.4299
+            ],
+            [
+              10.597,
+              7.4109
+            ],
+            [
+              10.6125,
+              7.3926
+            ],
+            [
+              10.632,
+              7.3745
+            ],
+            [
+              10.6455,
+              7.3561
+            ],
+            [
+              10.6463,
+              7.3369
+            ],
+            [
+              10.6346,
+              7.3169
+            ],
+            [
+              10.6174,
+              7.2966
+            ],
+            [
+              10.6047,
+              7.2766
+            ],
+            [
+              10.604,
+              7.2573
+            ],
+            [
+              10.6163,
+              7.2388
+            ],
+            [
+              10.6357,
+              7.2207
+            ],
+            [
+              10.6521,
+              7.2024
+            ],
+            [
+              10.6574,
+              7.1835
+            ],
+            [
+              10.6493,
+              7.1638
+            ],
+            [
+              10.6328,
+              7.1435
+            ],
+            [
+              10.6176,
+              7.1233
+            ],
+            [
+              10.6125,
+              7.1037
+            ],
+            [
+              10.6209,
+              7.085
+            ]
+          ]
+        },
+        "transform": {
+          "position": [
+            0,
+            0.02,
+            0
+          ]
+        },
+        "type": "extrude",
+        "finish": "material-038"
+      },
+      {
+        "height": 2.7,
+        "outline": {
+          "closed": true,
+          "points": [
+            [
+              10.5606,
+              8.093
+            ],
+            [
+              10.5466,
+              8.1086
+            ],
+            [
+              10.5458,
+              8.1293
+            ],
+            [
+              10.5546,
+              8.1538
+            ],
+            [
+              10.5639,
+              8.1786
+            ],
+            [
+              10.5645,
+              8.1999
+            ],
+            [
+              10.552,
+              8.216
+            ],
+            [
+              10.5294,
+              8.2283
+            ],
+            [
+              10.5055,
+              8.24
+            ],
+            [
+              10.4896,
+              8.2549
+            ],
+            [
+              10.4869,
+              8.2748
+            ],
+            [
+              10.4947,
+              8.299
+            ],
+            [
+              10.5046,
+              8.3239
+            ],
+            [
+              10.507,
+              8.3459
+            ],
+            [
+              10.4965,
+              8.3629
+            ],
+            [
+              10.475,
+              8.3755
+            ],
+            [
+              10.4506,
+              8.3871
+            ],
+            [
+              10.433,
+              8.4013
+            ],
+            [
+              10.4282,
+              8.4205
+            ],
+            [
+              10.4348,
+              8.4441
+            ],
+            [
+              10.4451,
+              8.4692
+            ],
+            [
+              10.4492,
+              8.4919
+            ],
+            [
+              10.4407,
+              8.5096
+            ],
+            [
+              10.4205,
+              8.5228
+            ],
+            [
+              10.3959,
+              8.5342
+            ],
+            [
+              10.3767,
+              8.5478
+            ],
+            [
+              10.3698,
+              8.5662
+            ],
+            [
+              10.375,
+              8.5893
+            ],
+            [
+              10.3854,
+              8.6144
+            ],
+            [
+              10.391,
+              8.6377
+            ],
+            [
+              10.3846,
+              8.6562
+            ],
+            [
+              10.3659,
+              8.67
+            ],
+            [
+              10.3413,
+              8.6814
+            ],
+            [
+              10.3207,
+              8.6945
+            ],
+            [
+              10.3117,
+              8.712
+            ],
+            [
+              10.3154,
+              8.7345
+            ],
+            [
+              10.3256,
+              8.7596
+            ],
+            [
+              10.3325,
+              8.7834
+            ],
+            [
+              10.3282,
+              8.8027
+            ],
+            [
+              10.3111,
+              8.8171
+            ],
+            [
+              10.2868,
+              8.8287
+            ],
+            [
+              10.265,
+              8.8412
+            ],
+            [
+              10.254,
+              8.858
+            ],
+            [
+              10.2559,
+              8.8798
+            ],
+            [
+              10.2657,
+              8.9047
+            ],
+            [
+              10.2738,
+              8.9289
+            ],
+            [
+              10.2715,
+              8.9491
+            ],
+            [
+              10.2562,
+              8.9642
+            ],
+            [
+              10.2324,
+              8.976
+            ],
+            [
+              10.2095,
+              8.9881
+            ],
+            [
+              10.1965,
+              9.0041
+            ],
+            [
+              10.1967,
+              9.0252
+            ],
+            [
+              10.2058,
+              9.0498
+            ],
+            [
+              10.2148,
+              9.0744
+            ],
+            [
+              10.2145,
+              9.0954
+            ],
+            [
+              10.201,
+              9.1112
+            ],
+            [
+              10.178,
+              9.1232
+            ],
+            [
+              10.1543,
+              9.1351
+            ],
+            [
+              10.1394,
+              9.1503
+            ],
+            [
+              10.1376,
+              9.1707
+            ],
+            [
+              10.1459,
+              9.195
+            ],
+            [
+              10.1556,
+              9.2198
+            ],
+            [
+              10.1571,
+              9.2415
+            ],
+            [
+              10.1456,
+              9.2581
+            ],
+            [
+              10.1236,
+              9.2705
+            ],
+            [
+              10.0993,
+              9.2821
+            ],
+            [
+              10.0826,
+              9.2966
+            ],
+            [
+              10.0788,
+              9.3162
+            ],
+            [
+              10.086,
+              9.3401
+            ],
+            [
+              10.0962,
+              9.3651
+            ],
+            [
+              10.0994,
+              9.3875
+            ],
+            [
+              10.09,
+              9.4049
+            ],
+            [
+              10.0691,
+              9.4178
+            ],
+            [
+              10.0445,
+              9.4292
+            ],
+            [
+              10.0262,
+              9.4431
+            ],
+            [
+              10.0203,
+              9.4619
+            ],
+            [
+              10.0262,
+              9.4853
+            ],
+            [
+              10.0366,
+              9.5104
+            ],
+            [
+              10.0414,
+              9.5334
+            ],
+            [
+              10.034,
+              9.5515
+            ],
+            [
+              10.0229,
+              9.5472
+            ],
+            [
+              10.0303,
+              9.529
+            ],
+            [
+              10.0254,
+              9.506
+            ],
+            [
+              10.015,
+              9.4809
+            ],
+            [
+              10.0091,
+              9.4575
+            ],
+            [
+              10.015,
+              9.4387
+            ],
+            [
+              10.0334,
+              9.4249
+            ],
+            [
+              10.0579,
+              9.4134
+            ],
+            [
+              10.0788,
+              9.4005
+            ],
+            [
+              10.0883,
+              9.3831
+            ],
+            [
+              10.085,
+              9.3608
+            ],
+            [
+              10.0749,
+              9.3357
+            ],
+            [
+              10.0676,
+              9.3119
+            ],
+            [
+              10.0715,
+              9.2923
+            ],
+            [
+              10.0882,
+              9.2777
+            ],
+            [
+              10.1124,
+              9.2661
+            ],
+            [
+              10.1345,
+              9.2537
+            ],
+            [
+              10.146,
+              9.2371
+            ],
+            [
+              10.1444,
+              9.2155
+            ],
+            [
+              10.1347,
+              9.1906
+            ],
+            [
+              10.1264,
+              9.1663
+            ],
+            [
+              10.1282,
+              9.1459
+            ],
+            [
+              10.1432,
+              9.1307
+            ],
+            [
+              10.1668,
+              9.1189
+            ],
+            [
+              10.1899,
+              9.1068
+            ],
+            [
+              10.2033,
+              9.091
+            ],
+            [
+              10.2036,
+              9.0701
+            ],
+            [
+              10.1947,
+              9.0455
+            ],
+            [
+              10.1855,
+              9.0208
+            ],
+            [
+              10.1854,
+              8.9997
+            ],
+            [
+              10.1984,
+              8.9837
+            ],
+            [
+              10.2212,
+              8.9716
+            ],
+            [
+              10.245,
+              8.9598
+            ],
+            [
+              10.2604,
+              8.9448
+            ],
+            [
+              10.2626,
+              8.9246
+            ],
+            [
+              10.2546,
+              8.9004
+            ],
+            [
+              10.2448,
+              8.8755
+            ],
+            [
+              10.2428,
+              8.8536
+            ],
+            [
+              10.2538,
+              8.8369
+            ],
+            [
+              10.2756,
+              8.8243
+            ],
+            [
+              10.2999,
+              8.8128
+            ],
+            [
+              10.3171,
+              8.7984
+            ],
+            [
+              10.3214,
+              8.779
+            ],
+            [
+              10.3144,
+              8.7552
+            ],
+            [
+              10.3042,
+              8.7302
+            ],
+            [
+              10.3006,
+              8.7077
+            ],
+            [
+              10.3095,
+              8.6901
+            ],
+            [
+              10.3301,
+              8.6771
+            ],
+            [
+              10.3547,
+              8.6656
+            ],
+            [
+              10.3735,
+              8.6519
+            ],
+            [
+              10.3798,
+              8.6333
+            ],
+            [
+              10.3742,
+              8.61
+            ],
+            [
+              10.3639,
+              8.5849
+            ],
+            [
+              10.3586,
+              8.5618
+            ],
+            [
+              10.3655,
+              8.5434
+            ],
+            [
+              10.3847,
+              8.5299
+            ],
+            [
+              10.4093,
+              8.5184
+            ],
+            [
+              10.4295,
+              8.5053
+            ],
+            [
+              10.438,
+              8.4875
+            ],
+            [
+              10.4339,
+              8.4648
+            ],
+            [
+              10.4236,
+              8.4397
+            ],
+            [
+              10.417,
+              8.4161
+            ],
+            [
+              10.4218,
+              8.3969
+            ],
+            [
+              10.4394,
+              8.3827
+            ],
+            [
+              10.4638,
+              8.3712
+            ],
+            [
+              10.4853,
+              8.3585
+            ],
+            [
+              10.4958,
+              8.3416
+            ],
+            [
+              10.4934,
+              8.3195
+            ],
+            [
+              10.4835,
+              8.2946
+            ],
+            [
+              10.4757,
+              8.2705
+            ],
+            [
+              10.4785,
+              8.2505
+            ],
+            [
+              10.4943,
+              8.2356
+            ],
+            [
+              10.5183,
+              8.2239
+            ],
+            [
+              10.5408,
+              8.2117
+            ],
+            [
+              10.5533,
+              8.1955
+            ],
+            [
+              10.5527,
+              8.1742
+            ],
+            [
+              10.5434,
+              8.1495
+            ],
+            [
+              10.5346,
+              8.125
+            ],
+            [
+              10.5354,
+              8.1042
+            ],
+            [
+              10.5494,
+              8.0886
+            ]
+          ]
+        },
+        "transform": {
+          "position": [
+            0,
+            0.02,
+            0
+          ]
+        },
+        "type": "extrude",
+        "finish": "material-038"
+      },
+      {
+        "height": 2.7,
+        "outline": {
+          "closed": true,
+          "points": [
+            [
+              9.9847,
+              9.5689
+            ],
+            [
+              9.9718,
+              9.5852
+            ],
+            [
+              9.9722,
+              9.6059
+            ],
+            [
+              9.9823,
+              9.6296
+            ],
+            [
+              9.9932,
+              9.6536
+            ],
+            [
+              9.9954,
+              9.6748
+            ],
+            [
+              9.9843,
+              9.6918
+            ],
+            [
+              9.9628,
+              9.7054
+            ],
+            [
+              9.9396,
+              9.7185
+            ],
+            [
+              9.9244,
+              9.7341
+            ],
+            [
+              9.9222,
+              9.7539
+            ],
+            [
+              9.9311,
+              9.7773
+            ],
+            [
+              9.9427,
+              9.8015
+            ],
+            [
+              9.9471,
+              9.8234
+            ],
+            [
+              9.9386,
+              9.8412
+            ],
+            [
+              9.9185,
+              9.8553
+            ],
+            [
+              9.8949,
+              9.8682
+            ],
+            [
+              9.8775,
+              9.8831
+            ],
+            [
+              9.8727,
+              9.9021
+            ],
+            [
+              9.88,
+              9.925
+            ],
+            [
+              9.8918,
+              9.9493
+            ],
+            [
+              9.8983,
+              9.9718
+            ],
+            [
+              9.8924,
+              9.9905
+            ],
+            [
+              9.8741,
+              10.0051
+            ],
+            [
+              9.8503,
+              10.018
+            ],
+            [
+              9.8311,
+              10.0323
+            ],
+            [
+              9.8237,
+              10.0505
+            ],
+            [
+              9.829,
+              10.0727
+            ],
+            [
+              9.8408,
+              10.097
+            ],
+            [
+              9.849,
+              10.1201
+            ],
+            [
+              9.8457,
+              10.1396
+            ],
+            [
+              9.8295,
+              10.1549
+            ],
+            [
+              9.806,
+              10.1679
+            ],
+            [
+              9.7851,
+              10.1817
+            ],
+            [
+              9.7752,
+              10.199
+            ],
+            [
+              9.7784,
+              10.2205
+            ],
+            [
+              9.7896,
+              10.2446
+            ],
+            [
+              9.7992,
+              10.2682
+            ],
+            [
+              9.7985,
+              10.2885
+            ],
+            [
+              9.7845,
+              10.3045
+            ],
+            [
+              9.7618,
+              10.3177
+            ],
+            [
+              9.7396,
+              10.3311
+            ],
+            [
+              9.7271,
+              10.3476
+            ],
+            [
+              9.728,
+              10.3684
+            ],
+            [
+              9.7383,
+              10.3923
+            ],
+            [
+              9.7491,
+              10.4162
+            ],
+            [
+              9.7508,
+              10.4373
+            ],
+            [
+              9.7393,
+              10.4541
+            ],
+            [
+              9.7175,
+              10.4676
+            ],
+            [
+              9.6945,
+              10.4807
+            ],
+            [
+              9.6796,
+              10.4965
+            ],
+            [
+              9.678,
+              10.5165
+            ],
+            [
+              9.6871,
+              10.5399
+            ],
+            [
+              9.6986,
+              10.5641
+            ],
+            [
+              9.7026,
+              10.5859
+            ],
+            [
+              9.6936,
+              10.6035
+            ],
+            [
+              9.6733,
+              10.6175
+            ],
+            [
+              9.6496,
+              10.6304
+            ],
+            [
+              9.6326,
+              10.6455
+            ],
+            [
+              9.6284,
+              10.6646
+            ],
+            [
+              9.636,
+              10.6876
+            ],
+            [
+              9.6478,
+              10.7119
+            ],
+            [
+              9.6539,
+              10.7343
+            ],
+            [
+              9.6475,
+              10.7528
+            ],
+            [
+              9.6289,
+              10.7673
+            ],
+            [
+              9.6051,
+              10.7802
+            ],
+            [
+              9.5861,
+              10.7946
+            ],
+            [
+              9.5793,
+              10.813
+            ],
+            [
+              9.5678,
+              10.8093
+            ],
+            [
+              9.5747,
+              10.791
+            ],
+            [
+              9.5937,
+              10.7766
+            ],
+            [
+              9.6174,
+              10.7637
+            ],
+            [
+              9.6361,
+              10.7491
+            ],
+            [
+              9.6424,
+              10.7307
+            ],
+            [
+              9.6364,
+              10.7082
+            ],
+            [
+              9.6245,
+              10.6839
+            ],
+            [
+              9.617,
+              10.661
+            ],
+            [
+              9.6212,
+              10.6418
+            ],
+            [
+              9.6382,
+              10.6268
+            ],
+            [
+              9.6618,
+              10.6138
+            ],
+            [
+              9.6822,
+              10.5999
+            ],
+            [
+              9.6912,
+              10.5822
+            ],
+            [
+              9.6871,
+              10.5604
+            ],
+            [
+              9.6757,
+              10.5362
+            ],
+            [
+              9.6665,
+              10.5128
+            ],
+            [
+              9.6682,
+              10.4928
+            ],
+            [
+              9.683,
+              10.4771
+            ],
+            [
+              9.7061,
+              10.464
+            ],
+            [
+              9.7278,
+              10.4504
+            ],
+            [
+              9.7394,
+              10.4336
+            ],
+            [
+              9.7376,
+              10.4126
+            ],
+            [
+              9.7269,
+              10.3886
+            ],
+            [
+              9.7166,
+              10.3648
+            ],
+            [
+              9.7157,
+              10.344
+            ],
+            [
+              9.7282,
+              10.3275
+            ],
+            [
+              9.7503,
+              10.3141
+            ],
+            [
+              9.7731,
+              10.3009
+            ],
+            [
+              9.7871,
+              10.2848
+            ],
+            [
+              9.7878,
+              10.2646
+            ],
+            [
+              9.7782,
+              10.241
+            ],
+            [
+              9.7669,
+              10.2168
+            ],
+            [
+              9.7637,
+              10.1953
+            ],
+            [
+              9.7737,
+              10.178
+            ],
+            [
+              9.7946,
+              10.1642
+            ],
+            [
+              9.818,
+              10.1512
+            ],
+            [
+              9.8343,
+              10.1359
+            ],
+            [
+              9.8375,
+              10.1164
+            ],
+            [
+              9.8293,
+              10.0933
+            ],
+            [
+              9.8176,
+              10.069
+            ],
+            [
+              9.8123,
+              10.0468
+            ],
+            [
+              9.8196,
+              10.0287
+            ],
+            [
+              9.8389,
+              10.0143
+            ],
+            [
+              9.8627,
+              10.0014
+            ],
+            [
+              9.881,
+              9.9868
+            ],
+            [
+              9.8868,
+              9.9682
+            ],
+            [
+              9.8804,
+              9.9456
+            ],
+            [
+              9.8686,
+              9.9213
+            ],
+            [
+              9.8613,
+              9.8985
+            ],
+            [
+              9.866,
+              9.8795
+            ],
+            [
+              9.8834,
+              9.8645
+            ],
+            [
+              9.9071,
+              9.8516
+            ],
+            [
+              9.9271,
+              9.8375
+            ],
+            [
+              9.9357,
+              9.8198
+            ],
+            [
+              9.9312,
+              9.7978
+            ],
+            [
+              9.9197,
+              9.7736
+            ],
+            [
+              9.9108,
+              9.7503
+            ],
+            [
+              9.9129,
+              9.7304
+            ],
+            [
+              9.9282,
+              9.7148
+            ],
+            [
+              9.9514,
+              9.7018
+            ],
+            [
+              9.9729,
+              9.6881
+            ],
+            [
+              9.984,
+              9.6712
+            ],
+            [
+              9.9818,
+              9.65
+            ],
+            [
+              9.9709,
+              9.626
+            ],
+            [
+              9.9607,
+              9.6022
+            ],
+            [
+              9.9603,
+              9.5816
+            ],
+            [
+              9.9733,
+              9.5652
+            ]
+          ]
+        },
+        "transform": {
+          "position": [
+            0,
+            0.02,
+            0
+          ]
+        },
+        "type": "extrude",
+        "finish": "material-038"
+      },
+      {
+        "points": [
+          [
+            10.70841933439831,
+            0.006,
+            7.058288918228173
+          ],
+          [
+            10.646952692879603,
+            0.006,
+            8.062244063033738
+          ],
+          [
+            10.646952692879603,
+            2.756,
+            8.062244063033738
+          ],
+          [
+            10.70841933439831,
+            2.756,
+            7.058288918228173
+          ]
+        ],
+        "thickness": 0.018,
+        "type": "plate",
+        "finish": "material-039"
+      },
+      {
+        "points": [
+          [
+            10.640836862446651,
+            0.006,
+            8.089995036536811
+          ],
+          [
+            10.053098107381047,
+            0.006,
+            9.593347534381648
+          ],
+          [
+            10.053098107381047,
+            2.756,
+            9.593347534381648
+          ],
+          [
+            10.640836862446651,
+            2.756,
+            8.089995036536811
+          ]
+        ],
+        "thickness": 0.018,
+        "type": "plate",
+        "finish": "material-039"
+      },
+      {
+        "points": [
+          [
+            10.064633051648281,
+            0.006,
+            9.560902686729982
+          ],
+          [
+            9.64530035453287,
+            0.006,
+            10.867755072885778
+          ],
+          [
+            9.64530035453287,
+            2.756,
+            10.867755072885778
+          ],
+          [
+            10.064633051648281,
+            2.756,
+            9.560902686729982
+          ]
+        ],
+        "thickness": 0.018,
+        "type": "plate",
+        "finish": "material-039"
+      },
+      {
+        "height": 2.78,
+        "outline": {
+          "closed": true,
+          "points": [
+            [
+              9.48,
+              10.804
+            ],
+            [
+              9.523,
+              10.809
+            ],
+            [
+              9.498,
+              10.893
+            ],
+            [
+              9.451,
+              10.893
+            ]
+          ]
+        },
+        "type": "extrude",
+        "finish": "material-040"
+      }
+    ]
+  },
+  "shape-013": {
+    "type": "group",
+    "children": [
+      {
+        "sections": [
+          {
+            "outline": {
+              "closed": true,
+              "fillets": [
+                {
+                  "at": 0,
+                  "radius": 0.035
+                },
+                {
+                  "at": 1,
+                  "radius": 0.035
+                },
+                {
+                  "at": 2,
+                  "radius": 0.035
+                },
+                {
+                  "at": 3,
+                  "radius": 0.035
+                }
+              ],
+              "points": [
+                [
+                  9.03,
+                  12.58
+                ],
+                [
+                  9.19,
+                  12.58
+                ],
+                [
+                  9.19,
+                  12.92
+                ],
+                [
+                  9.03,
+                  12.92
+                ]
+              ]
+            },
+            "y": 0
+          },
+          {
+            "outline": {
+              "closed": true,
+              "fillets": [
+                {
+                  "at": 0,
+                  "radius": 0.03
+                },
+                {
+                  "at": 1,
+                  "radius": 0.03
+                },
+                {
+                  "at": 2,
+                  "radius": 0.03
+                },
+                {
+                  "at": 3,
+                  "radius": 0.03
+                }
+              ],
+              "points": [
+                [
+                  9.05,
+                  12.6
+                ],
+                [
+                  9.17,
+                  12.6
+                ],
+                [
+                  9.17,
+                  12.9
+                ],
+                [
+                  9.05,
+                  12.9
+                ]
+              ]
+            },
+            "y": 0.3
+          }
+        ],
+        "type": "loft",
+        "finish": "material-041"
+      },
+      {
+        "sections": [
+          {
+            "outline": {
+              "closed": true,
+              "fillets": [
+                {
+                  "at": 0,
+                  "radius": 0.035
+                },
+                {
+                  "at": 1,
+                  "radius": 0.035
+                },
+                {
+                  "at": 2,
+                  "radius": 0.035
+                },
+                {
+                  "at": 3,
+                  "radius": 0.035
+                }
+              ],
+              "points": [
+                [
+                  9.06,
+                  12.56
+                ],
+                [
+                  9.19,
+                  12.56
+                ],
+                [
+                  9.19,
+                  12.88
+                ],
+                [
+                  9.06,
+                  12.88
+                ]
+              ]
+            },
+            "y": 0.28
+          },
+          {
+            "outline": {
+              "closed": true,
+              "fillets": [
+                {
+                  "at": 0,
+                  "radius": 0.03
+                },
+                {
+                  "at": 1,
+                  "radius": 0.03
+                },
+                {
+                  "at": 2,
+                  "radius": 0.03
+                },
+                {
+                  "at": 3,
+                  "radius": 0.03
+                }
+              ],
+              "points": [
+                [
+                  9.09,
+                  12.59
+                ],
+                [
+                  9.16,
+                  12.59
+                ],
+                [
+                  9.16,
+                  12.85
+                ],
+                [
+                  9.09,
+                  12.85
+                ]
+              ]
+            },
+            "y": 0.7
+          }
+        ],
+        "type": "loft",
+        "finish": "material-042"
+      },
+      {
+        "sections": [
+          {
+            "outline": {
+              "closed": true,
+              "fillets": [
+                {
+                  "at": 0,
+                  "radius": 0.035
+                },
+                {
+                  "at": 1,
+                  "radius": 0.035
+                },
+                {
+                  "at": 2,
+                  "radius": 0.035
+                },
+                {
+                  "at": 3,
+                  "radius": 0.035
+                }
+              ],
+              "points": [
+                [
+                  9.2,
+                  12.6
+                ],
+                [
+                  9.31,
+                  12.6
+                ],
+                [
+                  9.31,
+                  13.2
+                ],
+                [
+                  9.2,
+                  13.2
+                ]
+              ]
+            },
+            "y": 0
+          },
+          {
+            "outline": {
+              "closed": true,
+              "fillets": [
+                {
+                  "at": 0,
+                  "radius": 0.03
+                },
+                {
+                  "at": 1,
+                  "radius": 0.03
+                },
+                {
+                  "at": 2,
+                  "radius": 0.03
+                },
+                {
+                  "at": 3,
+                  "radius": 0.03
+                }
+              ],
+              "points": [
+                [
+                  9.22,
+                  12.62
+                ],
+                [
+                  9.29,
+                  12.62
+                ],
+                [
+                  9.29,
+                  13.18
+                ],
+                [
+                  9.22,
+                  13.18
+                ]
+              ]
+            },
+            "y": 0.5
+          }
+        ],
+        "type": "loft",
+        "finish": "material-042"
+      }
+    ]
+  },
+  "shape-014": {
+    "fillet": 0.008,
+    "size": [
+      1.56,
+      4.053,
+      1.68
+    ],
+    "type": "box",
+    "finish": "material-043"
+  },
+  "shape-015": {
+    "type": "group",
+    "children": [
+      {
+        "height": 4.05,
+        "outline": {
+          "closed": true,
+          "fillets": [
+            {
+              "at": 1,
+              "radius": 0.04
+            }
+          ],
+          "points": [
+            [
+              9.595,
+              15.4
+            ],
+            [
+              9.595,
+              14.855
+            ],
+            [
+              9.76,
+              14.855
+            ],
+            [
+              9.76,
+              15.4
+            ]
+          ]
+        },
+        "type": "extrude",
+        "finish": "material-044"
+      },
+      {
+        "height": 0.4,
+        "radius": 0.06,
+        "transform": {
+          "position": [
+            9.575,
+            0.62,
+            15.02
+          ]
+        },
+        "type": "cylinder",
+        "finish": "material-045"
+      },
+      {
+        "height": 0.4,
+        "radius": 0.06,
+        "transform": {
+          "position": [
+            9.7,
+            0.58,
+            14.845
+          ]
+        },
+        "type": "cylinder",
+        "finish": "material-045"
+      }
+    ]
+  },
+  "shape-016": {
+    "type": "group",
+    "children": [
+      {
+        "height": 0.4,
+        "outline": {
+          "closed": true,
+          "points": [
+            [
+              9.76,
+              14.855
+            ],
+            [
+              9.92,
+              14.835
+            ],
+            [
+              10.05,
+              14.75
+            ],
+            [
+              10.15,
+              14.665
+            ],
+            [
+              10.205,
+              14.57
+            ],
+            [
+              10.245,
+              14.48
+            ],
+            [
+              10.3,
+              14.39
+            ],
+            [
+              10.355,
+              14.3
+            ],
+            [
+              10.42,
+              14.215
+            ],
+            [
+              10.5153,
+              14.2879
+            ],
+            [
+              10.454,
+              14.3679
+            ],
+            [
+              10.4024,
+              14.4526
+            ],
+            [
+              10.3511,
+              14.536
+            ],
+            [
+              10.3117,
+              14.6248
+            ],
+            [
+              10.2409,
+              14.7433
+            ],
+            [
+              10.1213,
+              14.8465
+            ],
+            [
+              9.9609,
+              14.9478
+            ],
+            [
+              9.7749,
+              14.9741
+            ]
+          ]
+        },
+        "type": "extrude",
+        "finish": "material-046"
+      },
+      {
+        "height": 3.65,
+        "outline": {
+          "closed": true,
+          "points": [
+            [
+              9.7606,
+              14.86
+            ],
+            [
+              9.9217,
+              14.8397
+            ],
+            [
+              10.053,
+              14.754
+            ],
+            [
+              10.1538,
+              14.6683
+            ],
+            [
+              10.2094,
+              14.5723
+            ],
+            [
+              10.2494,
+              14.4823
+            ],
+            [
+              10.3043,
+              14.3926
+            ],
+            [
+              10.3591,
+              14.3028
+            ],
+            [
+              10.424,
+              14.218
+            ],
+            [
+              10.4359,
+              14.2271
+            ],
+            [
+              10.3715,
+              14.3113
+            ],
+            [
+              10.3171,
+              14.4004
+            ],
+            [
+              10.2627,
+              14.4893
+            ],
+            [
+              10.2227,
+              14.5792
+            ],
+            [
+              10.1652,
+              14.6781
+            ],
+            [
+              10.0619,
+              14.7661
+            ],
+            [
+              9.9268,
+              14.8538
+            ],
+            [
+              9.7625,
+              14.8749
+            ]
+          ]
+        },
+        "transform": {
+          "position": [
+            0,
+            0.4,
+            0
+          ]
+        },
+        "type": "extrude",
+        "finish": "material-047"
+      }
+    ]
+  },
+  "shape-017": {
+    "type": "group",
+    "children": [
+      {
+        "fillet": 0.012,
+        "size": [
+          0.25,
+          0.038,
+          0.12
+        ],
+        "transform": {
+          "position": [
+            3.54,
+            0.772,
+            10.96
+          ],
+          "yaw": -7.6
+        },
+        "type": "box",
+        "finish": "material-048"
+      }
+    ]
+  },
+  "shape-018": {
+    "type": "group",
+    "children": [
+      {
+        "type": "group",
+        "children": [
+          {
+            "points": [
+              [
+                7.5914,
+                0.272,
+                3.80905
+              ],
+              [
+                7.57252,
+                0.272,
+                3.95689
+              ],
+              [
+                7.60045,
+                0.483,
+                3.7381
+              ],
+              [
+                7.57252,
+                0.483,
+                3.95689
+              ],
+              [
+                7.11397,
+                0.272,
+                3.7481
+              ],
+              [
+                7.19533,
+                0.272,
+                3.90874
+              ],
+              [
+                7.07493,
+                0.483,
+                3.67102
+              ],
+              [
+                7.19533,
+                0.483,
+                3.90874
+              ]
+            ],
+            "type": "hull",
+            "finish": "material-049"
+          },
+          {
+            "points": [
+              [
+                7.60045,
+                0.483,
+                3.7381
+              ],
+              [
+                7.57252,
+                0.483,
+                3.95689
+              ],
+              [
+                7.60064,
+                0.49,
+                3.73668
+              ],
+              [
+                7.57252,
+                0.49,
+                3.95689
+              ],
+              [
+                7.07493,
+                0.483,
+                3.67102
+              ],
+              [
+                7.19533,
+                0.483,
+                3.90874
+              ],
+              [
+                7.07415,
+                0.49,
+                3.66946
+              ],
+              [
+                7.19533,
+                0.49,
+                3.90874
+              ]
+            ],
+            "type": "hull",
+            "finish": "material-050"
+          },
+          {
+            "points": [
+              [
+                7.60064,
+                0.49,
+                3.73668
+              ],
+              [
+                7.57252,
+                0.49,
+                3.95689
+              ],
+              [
+                7.59013,
+                0.981,
+                3.81901
+              ],
+              [
+                7.57252,
+                0.981,
+                3.95689
+              ],
+              [
+                7.07415,
+                0.49,
+                3.66946
+              ],
+              [
+                7.19533,
+                0.49,
+                3.90874
+              ],
+              [
+                7.11945,
+                0.981,
+                3.75892
+              ],
+              [
+                7.19533,
+                0.981,
+                3.90874
+              ]
+            ],
+            "type": "hull",
+            "finish": "material-051"
+          },
+          {
+            "points": [
+              [
+                7.59013,
+                0.981,
+                3.81901
+              ],
+              [
+                7.57252,
+                0.981,
+                3.95689
+              ],
+              [
+                7.58962,
+                0.985,
+                3.82298
+              ],
+              [
+                7.57252,
+                0.985,
+                3.95689
+              ],
+              [
+                7.11945,
+                0.981,
+                3.75892
+              ],
+              [
+                7.19533,
+                0.981,
+                3.90874
+              ],
+              [
+                7.12164,
+                0.985,
+                3.76323
+              ],
+              [
+                7.19533,
+                0.985,
+                3.90874
+              ]
+            ],
+            "type": "hull",
+            "finish": "material-052"
+          },
+          {
+            "points": [
+              [
+                7.11397,
+                0.272,
+                3.7481
+              ],
+              [
+                7.19533,
+                0.272,
+                3.90874
+              ],
+              [
+                7.07493,
+                0.483,
+                3.67102
+              ],
+              [
+                7.19533,
+                0.483,
+                3.90874
+              ],
+              [
+                6.3156,
+                0.272,
+                5.17539
+              ],
+              [
+                6.44517,
+                0.272,
+                5.26187
+              ],
+              [
+                6.22234,
+                0.483,
+                5.11314
+              ],
+              [
+                6.44517,
+                0.483,
+                5.26187
+              ]
+            ],
+            "type": "hull",
+            "finish": "material-053"
+          },
+          {
+            "points": [
+              [
+                7.07493,
+                0.483,
+                3.67102
+              ],
+              [
+                7.19533,
+                0.483,
+                3.90874
+              ],
+              [
+                7.07415,
+                0.49,
+                3.66946
+              ],
+              [
+                7.19533,
+                0.49,
+                3.90874
+              ],
+              [
+                6.22234,
+                0.483,
+                5.11314
+              ],
+              [
+                6.44517,
+                0.483,
+                5.26187
+              ],
+              [
+                6.22046,
+                0.49,
+                5.11189
+              ],
+              [
+                6.44517,
+                0.49,
+                5.26187
+              ]
+            ],
+            "type": "hull",
+            "finish": "material-054"
+          },
+          {
+            "points": [
+              [
+                7.07415,
+                0.49,
+                3.66946
+              ],
+              [
+                7.19533,
+                0.49,
+                3.90874
+              ],
+              [
+                7.11945,
+                0.981,
+                3.75892
+              ],
+              [
+                7.19533,
+                0.981,
+                3.90874
+              ],
+              [
+                6.22046,
+                0.49,
+                5.11189
+              ],
+              [
+                6.44517,
+                0.49,
+                5.26187
+              ],
+              [
+                6.32917,
+                0.981,
+                5.18444
+              ],
+              [
+                6.44517,
+                0.981,
+                5.26187
+              ]
+            ],
+            "type": "hull",
+            "finish": "material-055"
+          },
+          {
+            "points": [
+              [
+                7.11945,
+                0.981,
+                3.75892
+              ],
+              [
+                7.19533,
+                0.981,
+                3.90874
+              ],
+              [
+                7.12164,
+                0.985,
+                3.76323
+              ],
+              [
+                7.19533,
+                0.985,
+                3.90874
+              ],
+              [
+                6.32917,
+                0.981,
+                5.18444
+              ],
+              [
+                6.44517,
+                0.981,
+                5.26187
+              ],
+              [
+                6.3325,
+                0.985,
+                5.18667
+              ],
+              [
+                6.44517,
+                0.985,
+                5.26187
+              ]
+            ],
+            "type": "hull",
+            "finish": "material-056"
+          },
+          {
+            "points": [
+              [
+                6.3156,
+                0.272,
+                5.17539
+              ],
+              [
+                6.44517,
+                0.272,
+                5.26187
+              ],
+              [
+                6.22234,
+                0.483,
+                5.11314
+              ],
+              [
+                6.44517,
+                0.483,
+                5.26187
+              ],
+              [
+                5.93362,
+                0.272,
+                5.64747
+              ],
+              [
+                6.09731,
+                0.272,
+                5.7002
+              ],
+              [
+                5.78213,
+                0.483,
+                5.59866
+              ],
+              [
+                6.09731,
+                0.483,
+                5.7002
+              ]
+            ],
+            "type": "hull",
+            "finish": "material-057"
+          },
+          {
+            "points": [
+              [
+                6.22234,
+                0.483,
+                5.11314
+              ],
+              [
+                6.44517,
+                0.483,
+                5.26187
+              ],
+              [
+                6.22046,
+                0.49,
+                5.11189
+              ],
+              [
+                6.44517,
+                0.49,
+                5.26187
+              ],
+              [
+                5.78213,
+                0.483,
+                5.59866
+              ],
+              [
+                6.09731,
+                0.483,
+                5.7002
+              ],
+              [
+                5.77908,
+                0.49,
+                5.59768
+              ],
+              [
+                6.09731,
+                0.49,
+                5.7002
+              ]
+            ],
+            "type": "hull",
+            "finish": "material-058"
+          },
+          {
+            "points": [
+              [
+                6.22046,
+                0.49,
+                5.11189
+              ],
+              [
+                6.44517,
+                0.49,
+                5.26187
+              ],
+              [
+                6.32917,
+                0.981,
+                5.18444
+              ],
+              [
+                6.44517,
+                0.981,
+                5.26187
+              ],
+              [
+                5.77908,
+                0.49,
+                5.59768
+              ],
+              [
+                6.09731,
+                0.49,
+                5.7002
+              ],
+              [
+                5.95598,
+                1.131,
+                5.65467
+              ],
+              [
+                6.09731,
+                1.131,
+                5.7002
+              ]
+            ],
+            "type": "hull",
+            "finish": "material-059"
+          },
+          {
+            "points": [
+              [
+                6.32917,
+                0.981,
+                5.18444
+              ],
+              [
+                6.44517,
+                0.981,
+                5.26187
+              ],
+              [
+                6.3325,
+                0.985,
+                5.18667
+              ],
+              [
+                6.44517,
+                0.985,
+                5.26187
+              ],
+              [
+                5.95598,
+                1.131,
+                5.65467
+              ],
+              [
+                6.09731,
+                1.131,
+                5.7002
+              ],
+              [
+                5.96005,
+                1.135,
+                5.65598
+              ],
+              [
+                6.09731,
+                1.135,
+                5.7002
+              ]
+            ],
+            "type": "hull",
+            "finish": "material-060"
+          },
+          {
+            "points": [
+              [
+                5.93362,
+                0.272,
+                5.64747
+              ],
+              [
+                6.09731,
+                0.272,
+                5.7002
+              ],
+              [
+                5.78213,
+                0.483,
+                5.59866
+              ],
+              [
+                6.09731,
+                0.483,
+                5.7002
+              ],
+              [
+                6.01506,
+                0.272,
+                7.35977
+              ],
+              [
+                6.16866,
+                0.272,
+                7.20035
+              ],
+              [
+                5.87291,
+                0.483,
+                7.50732
+              ],
+              [
+                6.16866,
+                0.483,
+                7.20035
+              ]
+            ],
+            "type": "hull",
+            "finish": "material-061"
+          },
+          {
+            "points": [
+              [
+                5.78213,
+                0.483,
+                5.59866
+              ],
+              [
+                6.09731,
+                0.483,
+                5.7002
+              ],
+              [
+                5.77908,
+                0.49,
+                5.59768
+              ],
+              [
+                6.09731,
+                0.49,
+                5.7002
+              ],
+              [
+                5.87291,
+                0.483,
+                7.50732
+              ],
+              [
+                6.16866,
+                0.483,
+                7.20035
+              ],
+              [
+                5.87004,
+                0.49,
+                7.51029
+              ],
+              [
+                6.16866,
+                0.49,
+                7.20035
+              ]
+            ],
+            "type": "hull",
+            "finish": "material-062"
+          },
+          {
+            "points": [
+              [
+                5.77908,
+                0.49,
+                5.59768
+              ],
+              [
+                6.09731,
+                0.49,
+                5.7002
+              ],
+              [
+                5.95598,
+                1.131,
+                5.65467
+              ],
+              [
+                6.09731,
+                1.131,
+                5.7002
+              ],
+              [
+                5.87004,
+                0.49,
+                7.51029
+              ],
+              [
+                6.16866,
+                0.49,
+                7.20035
+              ],
+              [
+                6.03605,
+                1.131,
+                7.33799
+              ],
+              [
+                6.16866,
+                1.131,
+                7.20035
+              ]
+            ],
+            "type": "hull",
+            "finish": "material-063"
+          },
+          {
+            "points": [
+              [
+                5.95598,
+                1.131,
+                5.65467
+              ],
+              [
+                6.09731,
+                1.131,
+                5.7002
+              ],
+              [
+                5.96005,
+                1.135,
+                5.65598
+              ],
+              [
+                6.09731,
+                1.135,
+                5.7002
+              ],
+              [
+                6.03605,
+                1.131,
+                7.33799
+              ],
+              [
+                6.16866,
+                1.131,
+                7.20035
+              ],
+              [
+                6.03986,
+                1.135,
+                7.33403
+              ],
+              [
+                6.16866,
+                1.135,
+                7.20035
+              ]
+            ],
+            "type": "hull",
+            "finish": "material-064"
+          },
+          {
+            "points": [
+              [
+                6.01506,
+                0.272,
+                7.35977
+              ],
+              [
+                6.16866,
+                0.272,
+                7.20035
+              ],
+              [
+                5.87291,
+                0.483,
+                7.50732
+              ],
+              [
+                6.16866,
+                0.483,
+                7.20035
+              ],
+              [
+                7.48976,
+                0.272,
+                7.375
+              ],
+              [
+                7.49142,
+                0.272,
+                7.21401
+              ],
+              [
+                7.48822,
+                0.483,
+                7.52399
+              ],
+              [
+                7.49142,
+                0.483,
+                7.21401
+              ]
+            ],
+            "type": "hull",
+            "finish": "material-065"
+          },
+          {
+            "points": [
+              [
+                5.87291,
+                0.483,
+                7.50732
+              ],
+              [
+                6.16866,
+                0.483,
+                7.20035
+              ],
+              [
+                5.87004,
+                0.49,
+                7.51029
+              ],
+              [
+                6.16866,
+                0.49,
+                7.20035
+              ],
+              [
+                7.48822,
+                0.483,
+                7.52399
+              ],
+              [
+                7.49142,
+                0.483,
+                7.21401
+              ],
+              [
+                7.48819,
+                0.49,
+                7.52699
+              ],
+              [
+                7.49142,
+                0.49,
+                7.21401
+              ]
+            ],
+            "type": "hull",
+            "finish": "material-066"
+          },
+          {
+            "points": [
+              [
+                5.87004,
+                0.49,
+                7.51029
+              ],
+              [
+                6.16866,
+                0.49,
+                7.20035
+              ],
+              [
+                6.03605,
+                1.131,
+                7.33799
+              ],
+              [
+                6.16866,
+                1.131,
+                7.20035
+              ],
+              [
+                7.48819,
+                0.49,
+                7.52699
+              ],
+              [
+                7.49142,
+                0.49,
+                7.21401
+              ],
+              [
+                7.48999,
+                1.131,
+                7.353
+              ],
+              [
+                7.49142,
+                1.131,
+                7.21401
+              ]
+            ],
+            "type": "hull",
+            "finish": "material-067"
+          },
+          {
+            "points": [
+              [
+                6.03605,
+                1.131,
+                7.33799
+              ],
+              [
+                6.16866,
+                1.131,
+                7.20035
+              ],
+              [
+                6.03986,
+                1.135,
+                7.33403
+              ],
+              [
+                6.16866,
+                1.135,
+                7.20035
+              ],
+              [
+                7.48999,
+                1.131,
+                7.353
+              ],
+              [
+                7.49142,
+                1.131,
+                7.21401
+              ],
+              [
+                7.49003,
+                1.135,
+                7.349
+              ],
+              [
+                7.49142,
+                1.135,
+                7.21401
+              ]
+            ],
+            "type": "hull",
+            "finish": "material-068"
+          }
+        ]
+      },
+      {
+        "height": 0.273,
+        "outline": {
+          "closed": true,
+          "points": [
+            [
+              7.57177,
+              3.96284
+            ],
+            [
+              7.19861,
+              3.9152
+            ],
+            [
+              6.45018,
+              5.26521
+            ],
+            [
+              6.10341,
+              5.70217
+            ],
+            [
+              6.17438,
+              7.19441
+            ],
+            [
+              7.49149,
+              7.20801
+            ],
+            [
+              7.49064,
+              7.29
+            ],
+            [
+              6.09615,
+              7.27561
+            ],
+            [
+              6.02004,
+              5.67531
+            ],
+            [
+              6.38174,
+              5.21954
+            ],
+            [
+              7.15384,
+              3.82682
+            ],
+            [
+              7.58215,
+              3.8815
+            ]
+          ]
+        },
+        "transform": {
+          "position": [
+            0,
+            0,
+            0
+          ]
+        },
+        "type": "extrude",
+        "finish": "material-069"
+      },
+      {
+        "height": 0.05,
+        "outline": {
+          "closed": true,
+          "points": [
+            [
+              7.44,
+              3.87
+            ],
+            [
+              7.57,
+              3.9
+            ],
+            [
+              7.6,
+              4.17
+            ],
+            [
+              7.42,
+              4.4
+            ],
+            [
+              7.32,
+              4.85
+            ],
+            [
+              7.12,
+              5.35
+            ],
+            [
+              6.98,
+              5.75
+            ],
+            [
+              6.93,
+              6.4
+            ],
+            [
+              6.96,
+              7.2321
+            ],
+            [
+              6.1497,
+              7.2321
+            ],
+            [
+              6.08,
+              5.711
+            ],
+            [
+              6.4398,
+              5.2873
+            ],
+            [
+              7.2,
+              3.92
+            ]
+          ]
+        },
+        "transform": {
+          "position": [
+            0,
+            0.775,
+            0
+          ]
+        },
+        "type": "extrude",
+        "finish": "material-070"
+      }
+    ]
+  },
+  "shape-019": {
+    "points": [
+      [
+        3.06,
+        0,
+        0.032
+      ],
+      [
+        3.62,
+        0,
+        0.144
+      ],
+      [
+        3.62,
+        2.75,
+        0.144
+      ],
+      [
+        3.06,
+        2.75,
+        0.032
+      ]
+    ],
+    "thickness": 0.06,
+    "type": "plate",
+    "finish": "material-071"
+  },
+  "shape-020": {
+    "height": 0.05,
+    "outline": {
+      "points": [
+        [
+          -5.55,
+          -6.9
+        ],
+        [
+          -5.05,
+          -6.9
+        ],
+        [
+          -4.85,
+          -7.6
+        ],
+        [
+          -3.65,
+          -7.6
+        ],
+        [
+          -3.25,
+          -6.9
+        ],
+        [
+          -2.75,
+          -6.9
+        ],
+        [
+          -2.75,
+          -7.3
+        ],
+        [
+          -2.35,
+          -7.3
+        ],
+        [
+          -2.15,
+          -6.6
+        ],
+        [
+          0.05,
+          -6.6
+        ],
+        [
+          0.05,
+          -6.4
+        ],
+        [
+          0.55,
+          -6.4
+        ],
+        [
+          0.75,
+          -6.8
+        ],
+        [
+          2.85,
+          -6.6
+        ],
+        [
+          3.85,
+          -6.9
+        ],
+        [
+          3.85,
+          -3.5
+        ],
+        [
+          2.35,
+          -1.2
+        ],
+        [
+          2.35,
+          -0.7
+        ],
+        [
+          2.95,
+          -0.7
+        ],
+        [
+          3.95,
+          -1.5
+        ],
+        [
+          4.25,
+          -1.5
+        ],
+        [
+          4.65,
+          -0.8
+        ],
+        [
+          4.65,
+          0.2
+        ],
+        [
+          5.15,
+          0.4
+        ],
+        [
+          4.85,
+          1.7
+        ],
+        [
+          4.45,
+          2.2
+        ],
+        [
+          3.95,
+          2.2
+        ],
+        [
+          3.65,
+          3.6
+        ],
+        [
+          5.55,
+          4.7
+        ],
+        [
+          5.45,
+          5.3
+        ],
+        [
+          4.75,
+          5.5
+        ],
+        [
+          3.85,
+          4.7
+        ],
+        [
+          3.35,
+          4.7
+        ],
+        [
+          3.55,
+          5.6
+        ],
+        [
+          4.55,
+          6.3
+        ],
+        [
+          4.25,
+          7.6
+        ],
+        [
+          -4.65,
+          7.6
+        ],
+        [
+          -4.65,
+          -4.8
+        ],
+        [
+          -4.95,
+          -5.3
+        ],
+        [
+          -5.55,
+          -5.5
+        ]
+      ]
+    },
+    "type": "extrude",
+    "finish": "material-072"
+  },
+  "shape-021": {
+    "type": "group",
+    "children": [
+      {
+        "fillet": 0.02,
+        "size": [
+          8.5357,
+          0.3875,
+          0.165
+        ],
+        "transform": {
+          "position": [
+            0.1765,
+            0,
+            -0.1015
+          ]
+        },
+        "type": "box",
+        "finish": "material-073"
+      },
+      {
+        "size": [
+          8.5357,
+          3.6395,
+          0.02
+        ],
+        "transform": {
+          "position": [
+            0.1765,
+            0.3875,
+            -0.2
+          ]
+        },
+        "type": "box",
+        "finish": "material-074"
+      },
+      {
+        "fillet": 0.002,
+        "size": [
+          0.078,
+          3.5365,
+          0.144
+        ],
+        "transform": {
+          "position": [
+            -4.05235,
+            0.4345,
+            -0.122
+          ]
+        },
+        "type": "box",
+        "finish": "material-075"
+      },
+      {
+        "fillet": 0.001,
+        "size": [
+          0.089,
+          3.5365,
+          0.017
+        ],
+        "transform": {
+          "position": [
+            -4.05235,
+            0.4345,
+            -0.191
+          ]
+        },
+        "type": "box",
+        "finish": "material-076"
+      },
+      {
+        "fillet": 0.002,
+        "size": [
+          0.078,
+          3.5365,
+          0.144
+        ],
+        "transform": {
+          "position": [
+            -2.6719,
+            0.4345,
+            -0.122
+          ]
+        },
+        "type": "box",
+        "finish": "material-077"
+      },
+      {
+        "fillet": 0.001,
+        "size": [
+          0.089,
+          3.5365,
+          0.017
+        ],
+        "transform": {
+          "position": [
+            -2.6719,
+            0.4345,
+            -0.191
+          ]
+        },
+        "type": "box",
+        "finish": "material-076"
+      },
+      {
+        "fillet": 0.002,
+        "size": [
+          0.078,
+          3.5365,
+          0.144
+        ],
+        "transform": {
+          "position": [
+            -1.2134,
+            0.4345,
+            -0.122
+          ]
+        },
+        "type": "box",
+        "finish": "material-078"
+      },
+      {
+        "fillet": 0.001,
+        "size": [
+          0.089,
+          3.5365,
+          0.017
+        ],
+        "transform": {
+          "position": [
+            -1.2134,
+            0.4345,
+            -0.191
+          ]
+        },
+        "type": "box",
+        "finish": "material-076"
+      },
+      {
+        "fillet": 0.002,
+        "size": [
+          0.078,
+          3.5365,
+          0.144
+        ],
+        "transform": {
+          "position": [
+            0.2451,
+            0.4345,
+            -0.122
+          ]
+        },
+        "type": "box",
+        "finish": "material-079"
+      },
+      {
+        "fillet": 0.001,
+        "size": [
+          0.089,
+          3.5365,
+          0.017
+        ],
+        "transform": {
+          "position": [
+            0.2451,
+            0.4345,
+            -0.191
+          ]
+        },
+        "type": "box",
+        "finish": "material-076"
+      },
+      {
+        "fillet": 0.002,
+        "size": [
+          0.078,
+          3.5365,
+          0.144
+        ],
+        "transform": {
+          "position": [
+            1.8056,
+            0.4345,
+            -0.122
+          ]
+        },
+        "type": "box",
+        "finish": "material-080"
+      },
+      {
+        "fillet": 0.001,
+        "size": [
+          0.089,
+          3.5365,
+          0.017
+        ],
+        "transform": {
+          "position": [
+            1.8056,
+            0.4345,
+            -0.191
+          ]
+        },
+        "type": "box",
+        "finish": "material-076"
+      },
+      {
+        "fillet": 0.002,
+        "size": [
+          0.078,
+          3.5365,
+          0.144
+        ],
+        "transform": {
+          "position": [
+            3.2731,
+            0.4345,
+            -0.122
+          ]
+        },
+        "type": "box",
+        "finish": "material-081"
+      },
+      {
+        "fillet": 0.001,
+        "size": [
+          0.089,
+          3.5365,
+          0.017
+        ],
+        "transform": {
+          "position": [
+            3.2731,
+            0.4345,
+            -0.191
+          ]
+        },
+        "type": "box",
+        "finish": "material-076"
+      },
+      {
+        "fillet": 0.002,
+        "size": [
+          0.078,
+          3.5365,
+          0.144
+        ],
+        "transform": {
+          "position": [
+            4.40535,
+            0.4345,
+            -0.122
+          ]
+        },
+        "type": "box",
+        "finish": "material-082"
+      },
+      {
+        "fillet": 0.001,
+        "size": [
+          0.089,
+          3.5365,
+          0.017
+        ],
+        "transform": {
+          "position": [
+            4.40535,
+            0.4345,
+            -0.191
+          ]
+        },
+        "type": "box",
+        "finish": "material-076"
+      },
+      {
+        "fillet": 0.002,
+        "size": [
+          8.5357,
+          0.047,
+          0.148
+        ],
+        "transform": {
+          "position": [
+            0.1765,
+            0.3875,
+            -0.137
+          ]
+        },
+        "type": "box",
+        "finish": "material-083"
+      },
+      {
+        "fillet": 0.002,
+        "size": [
+          8.5357,
+          0.056,
+          0.148
+        ],
+        "transform": {
+          "position": [
+            0.1765,
+            3.971,
+            -0.137
+          ]
+        },
+        "type": "box",
+        "finish": "material-084"
+      },
+      {
+        "fillet": 0.002,
+        "size": [
+          8.5357,
+          0.077,
+          0.117
+        ],
+        "transform": {
+          "position": [
+            0.1765,
+            0.91,
+            -0.279
+          ]
+        },
+        "type": "box",
+        "finish": "material-085"
+      },
+      {
+        "fillet": 0.002,
+        "size": [
+          8.5357,
+          0.077,
+          0.117
+        ],
+        "transform": {
+          "position": [
+            0.1765,
+            2.38,
+            -0.279
+          ]
+        },
+        "type": "box",
+        "finish": "material-085"
+      }
+    ]
+  },
+  "shape-022": {
+    "fillet": 0.004,
+    "size": [
+      0.19,
+      0.012,
+      0.2
+    ],
+    "type": "box",
+    "finish": "material-086"
+  },
+  "shape-023": {
+    "height": 2.806,
+    "outline": {
+      "closed": true,
+      "points": [
+        [
+          9.353,
+          10.885
+        ],
+        [
+          9.55,
+          10.885
+        ],
+        [
+          9.55,
+          11.385
+        ],
+        [
+          9.37,
+          11.385
+        ],
+        [
+          9.305,
+          11.31
+        ],
+        [
+          9.275,
+          11.2
+        ],
+        [
+          9.3,
+          11.06
+        ]
+      ]
+    },
+    "type": "extrude",
+    "finish": "material-087"
+  },
+  "shape-024": {
+    "height": 2.806,
+    "outline": {
+      "closed": true,
+      "points": [
+        [
+          9.03,
+          12.07
+        ],
+        [
+          9.17,
+          12.07
+        ],
+        [
+          9.17,
+          12.52
+        ],
+        [
+          9.02,
+          12.52
+        ],
+        [
+          8.98,
+          12.45
+        ],
+        [
+          8.97,
+          12.3
+        ],
+        [
+          8.99,
+          12.15
+        ]
+      ]
+    },
+    "type": "extrude",
+    "finish": "material-088"
+  },
+  "shape-025": {
+    "points": [
+      [
+        7.8,
+        -0.003,
+        6.49
+      ],
+      [
+        8.08,
+        -0.003,
+        6.49
+      ],
+      [
+        8.04,
+        -0.003,
+        6.62
+      ],
+      [
+        7.8,
+        -0.003,
+        6.62
+      ],
+      [
+        7.76,
+        0.4,
+        6.48
+      ],
+      [
+        8.12,
+        0.4,
+        6.48
+      ],
+      [
+        8.06,
+        0.4,
+        6.63
+      ],
+      [
+        7.76,
+        0.4,
+        6.63
+      ],
+      [
+        7.8,
+        0.772,
+        6.49
+      ],
+      [
+        8.1,
+        0.772,
+        6.49
+      ],
+      [
+        8.05,
+        0.772,
+        6.61
+      ],
+      [
+        7.8,
+        0.772,
+        6.61
+      ]
+    ],
+    "type": "hull",
+    "finish": "material-089"
+  },
+  "shape-026": {
+    "type": "group",
+    "children": [
+      {
+        "size": [
+          1.58,
+          2.806,
+          0.04
+        ],
+        "transform": {
+          "position": [
+            7.8997,
+            -0.003,
+            7.0151
+          ],
+          "yaw": -121.46
+        },
+        "type": "box",
+        "finish": "material-033"
+      },
+      {
+        "height": 2.806,
+        "outline": {
+          "closed": true,
+          "points": [
+            [
+              8.3513,
+              6.3652
+            ],
+            [
+              8.1405,
+              7.0335
+            ],
+            [
+              7.9072,
+              7.2424
+            ],
+            [
+              7.708,
+              7.4722
+            ],
+            [
+              7.5206,
+              7.721
+            ],
+            [
+              7.5053,
+              7.6999
+            ],
+            [
+              8.3299,
+              6.3522
+            ]
+          ]
+        },
+        "transform": {
+          "position": [
+            0,
+            -0.003,
+            0
+          ]
+        },
+        "type": "extrude",
+        "finish": "material-090"
+      }
+    ]
+  },
+  "shape-027": {
+    "type": "group",
+    "children": [
+      {
+        "height": 0.03,
+        "outline": {
+          "closed": true,
+          "points": [
+            [
+              7.03,
+              6.51
+            ],
+            [
+              7.74,
+              6.51
+            ],
+            [
+              7.74,
+              6.635
+            ],
+            [
+              8.083,
+              6.635
+            ],
+            [
+              7.7435,
+              7.19
+            ],
+            [
+              7.03,
+              7.19
+            ]
+          ]
+        },
+        "transform": {
+          "position": [
+            0,
+            0.746,
+            0
+          ]
+        },
+        "type": "extrude",
+        "finish": "material-091"
+      },
+      {
+        "size": [
+          0.67,
+          0.196,
+          0.02
+        ],
+        "transform": {
+          "position": [
+            7.365,
+            0.55,
+            6.52
+          ]
+        },
+        "type": "box",
+        "finish": "material-092"
+      },
+      {
+        "size": [
+          0.7972,
+          0.749,
+          0.02
+        ],
+        "transform": {
+          "position": [
+            7.9632,
+            -0.003,
+            6.85
+          ],
+          "yaw": -121.46
+        },
+        "type": "box",
+        "finish": "material-092"
+      }
+    ]
+  },
+  "shape-028": {
+    "type": "group",
+    "children": [
+      {
+        "size": [
+          6.55,
+          2.809,
+          0.075
+        ],
+        "transform": {
+          "position": [
+            6.3,
+            -0.004,
+            0.895
+          ]
+        },
+        "type": "box",
+        "finish": "material-093"
+      },
+      {
+        "size": [
+          0.071,
+          2.809,
+          0.27
+        ],
+        "transform": {
+          "position": [
+            3.061,
+            -0.004,
+            1.025
+          ]
+        },
+        "type": "box",
+        "finish": "material-094"
+      },
+      {
+        "size": [
+          6.55,
+          0.03,
+          0.98
+        ],
+        "transform": {
+          "position": [
+            6.3,
+            2.747,
+            1.32
+          ]
+        },
+        "type": "box",
+        "finish": "material-095"
+      },
+      {
+        "size": [
+          6.55,
+          0.06,
+          0.02
+        ],
+        "transform": {
+          "position": [
+            6.3,
+            -0.002,
+            0.94
+          ]
+        },
+        "type": "box",
+        "finish": "material-096"
+      }
+    ]
+  },
+  "shape-029": {
+    "type": "group",
+    "children": [
+      {
+        "fillet": 0.006,
+        "height": 0.022,
+        "outline": {
+          "arcs": [
+            {
+              "bulge": 1,
+              "from": 1
+            },
+            {
+              "bulge": 1,
+              "from": 3
+            }
+          ],
+          "closed": true,
+          "points": [
+            [
+              2.765,
+              10.685
+            ],
+            [
+              5.755,
+              10.67
+            ],
+            [
+              5.755,
+              11.66
+            ],
+            [
+              2.765,
+              11.545
+            ]
+          ]
+        },
+        "transform": {
+          "position": [
+            0,
+            0.75,
+            0
+          ]
+        },
+        "type": "extrude",
+        "finish": "material-097"
+      },
+      {
+        "sections": [
+          {
+            "outline": {
+              "arcs": [
+                {
+                  "bulge": 1,
+                  "from": 1
+                },
+                {
+                  "bulge": 1,
+                  "from": 3
+                }
+              ],
+              "closed": true,
+              "points": [
+                [
+                  2.765,
+                  10.745
+                ],
+                [
+                  5.755,
+                  10.73
+                ],
+                [
+                  5.755,
+                  11.6
+                ],
+                [
+                  2.765,
+                  11.485
+                ]
+              ]
+            },
+            "y": 0
+          },
+          {
+            "outline": {
+              "arcs": [
+                {
+                  "bulge": 1,
+                  "from": 1
+                },
+                {
+                  "bulge": 1,
+                  "from": 3
+                }
+              ],
+              "closed": true,
+              "points": [
+                [
+                  2.765,
+                  10.685
+                ],
+                [
+                  5.755,
+                  10.67
+                ],
+                [
+                  5.755,
+                  11.66
+                ],
+                [
+                  2.765,
+                  11.545
+                ]
+              ]
+            },
+            "y": 0.062
+          }
+        ],
+        "transform": {
+          "position": [
+            0,
+            0.69,
+            0
+          ]
+        },
+        "type": "loft",
+        "finish": "material-098"
+      },
+      {
+        "height": 0.69,
+        "outline": {
+          "closed": true,
+          "fillets": [
+            {
+              "at": 0,
+              "radius": 0.1
+            },
+            {
+              "at": 1,
+              "radius": 0.1
+            },
+            {
+              "at": 2,
+              "radius": 0.1
+            },
+            {
+              "at": 3,
+              "radius": 0.1
+            }
+          ],
+          "points": [
+            [
+              2.575,
+              10.965
+            ],
+            [
+              3.085,
+              10.965
+            ],
+            [
+              3.085,
+              11.215
+            ],
+            [
+              2.575,
+              11.215
+            ]
+          ]
+        },
+        "type": "extrude",
+        "finish": "material-099"
+      },
+      {
+        "height": 0.69,
+        "outline": {
+          "closed": true,
+          "fillets": [
+            {
+              "at": 0,
+              "radius": 0.1
+            },
+            {
+              "at": 1,
+              "radius": 0.1
+            },
+            {
+              "at": 2,
+              "radius": 0.1
+            },
+            {
+              "at": 3,
+              "radius": 0.1
+            }
+          ],
+          "points": [
+            [
+              5.505,
+              11
+            ],
+            [
+              6.015,
+              11
+            ],
+            [
+              6.015,
+              11.25
+            ],
+            [
+              5.505,
+              11.25
+            ]
+          ]
+        },
+        "type": "extrude",
+        "finish": "material-099"
+      }
+    ]
+  },
+  "shape-030": {
+    "type": "group",
+    "children": [
+      {
+        "profile": [
+          [
+            0,
+            0.3
+          ],
+          [
+            0.318,
+            0.3
+          ],
+          [
+            0.326,
+            0.315
+          ],
+          [
+            0.334,
+            0.345
+          ],
+          [
+            0.336,
+            0.362
+          ],
+          [
+            0.33,
+            0.372
+          ],
+          [
+            0,
+            0.372
+          ]
+        ],
+        "segments": 48,
+        "transform": {
+          "position": [
+            3.415,
+            0,
+            14.49
+          ]
+        },
+        "type": "lathe",
+        "finish": "material-100"
+      },
+      {
+        "profile": [
+          [
+            0,
+            0
+          ],
+          [
+            0.152,
+            0
+          ],
+          [
+            0.153,
+            0.025
+          ],
+          [
+            0.145,
+            0.06
+          ],
+          [
+            0.139,
+            0.09
+          ],
+          [
+            0.139,
+            0.3
+          ],
+          [
+            0,
+            0.3
+          ]
+        ],
+        "segments": 40,
+        "transform": {
+          "position": [
+            3.415,
+            0,
+            14.42
+          ]
+        },
+        "type": "lathe",
+        "finish": "material-099"
+      }
+    ]
+  },
+  "shape-031": {
+    "type": "group",
+    "children": [
+      {
+        "type": "group",
+        "children": [
+          {
+            "size": [
+              2.4689,
+              2.8059,
+              0.01
+            ],
+            "transform": {
+              "position": [
+                -0.7645,
+                0,
+                -0.005
+              ]
+            },
+            "type": "box"
+          },
+          {
+            "size": [
+              0.002,
+              0.002,
+              0.002
+            ],
+            "transform": {
+              "position": [
+                -1.998,
+                1.4,
+                -0.006
+              ]
+            },
+            "type": "box"
+          },
+          {
+            "size": [
+              0.002,
+              0.002,
+              0.002
+            ],
+            "transform": {
+              "position": [
+                1.998,
+                1.4,
+                -0.006
+              ]
+            },
+            "type": "box"
+          }
+        ],
+        "finish": "material-101"
+      },
+      {
+        "size": [
+          2.4689,
+          2.8059,
+          0.09
+        ],
+        "transform": {
+          "position": [
+            -0.7645,
+            0,
+            -0.055
+          ]
+        },
+        "type": "box",
+        "finish": "material-090"
+      },
+      {
+        "size": [
+          2.4689,
+          0.183,
+          0.027
+        ],
+        "transform": {
+          "position": [
+            -0.7645,
+            2.56,
+            0.004
+          ]
+        },
+        "type": "box",
+        "finish": "material-102"
+      }
+    ]
+  },
+  "shape-032": {
+    "type": "group",
+    "children": [
+      {
+        "type": "group",
+        "children": [
+          {
+            "size": [
+              12.2431,
+              2.8059,
+              0.01
+            ],
+            "transform": {
+              "position": [
+                -0.0469,
+                0,
+                -0.005
+              ]
+            },
+            "type": "box"
+          },
+          {
+            "size": [
+              0.002,
+              0.002,
+              0.002
+            ],
+            "transform": {
+              "position": [
+                -6.4206,
+                1.4,
+                -0.006
+              ]
+            },
+            "type": "box"
+          },
+          {
+            "size": [
+              0.002,
+              0.002,
+              0.002
+            ],
+            "transform": {
+              "position": [
+                6.4206,
+                1.4,
+                -0.006
+              ]
+            },
+            "type": "box"
+          }
+        ],
+        "finish": "material-103"
+      },
+      {
+        "size": [
+          12.2431,
+          2.8059,
+          0.09
+        ],
+        "transform": {
+          "position": [
+            -0.0469,
+            0,
+            -0.055
+          ]
+        },
+        "type": "box",
+        "finish": "material-104"
+      },
+      {
+        "size": [
+          7.2306466428419895,
+          1.2471,
+          0.05
+        ],
+        "transform": {
+          "position": [
+            -2.553126678579005,
+            2.8059,
+            -0.025
+          ]
+        },
+        "type": "box",
+        "finish": "material-105"
+      },
+      {
+        "points": [
+          [
+            -1.8813281133322404,
+            0.31785587035119633,
+            0.0012
+          ],
+          [
+            3.257833061381124,
+            0.31785587035119633,
+            0.0012
+          ],
+          [
+            3.257833061381124,
+            2.627791204024106,
+            0.0012
+          ],
+          [
+            -1.8813281133322404,
+            2.627791204024106,
+            0.0012
+          ]
+        ],
+        "thickness": 0.0006,
+        "type": "plate",
+        "finish": "material-106"
+      }
+    ]
+  },
+  "shape-033": {
+    "type": "group",
+    "children": [
+      {
+        "size": [
+          1.1,
+          2.8059,
+          0.01
+        ],
+        "transform": {
+          "position": [
+            0,
+            0,
+            -0.005
+          ]
+        },
+        "type": "box",
+        "finish": "material-107"
+      },
+      {
+        "size": [
+          1.1,
+          2.8059,
+          0.09
+        ],
+        "transform": {
+          "position": [
+            0,
+            0,
+            -0.055
+          ]
+        },
+        "type": "box",
+        "finish": "material-108"
+      }
+    ]
+  },
+  "shape-034": {
+    "type": "group",
+    "children": [
+      {
+        "size": [
+          3.9958,
+          2.8059,
+          0.01
+        ],
+        "transform": {
+          "position": [
+            0,
+            0,
+            -0.005
+          ]
+        },
+        "type": "box",
+        "finish": "material-109"
+      },
+      {
+        "size": [
+          3.9958,
+          2.8059,
+          0.09
+        ],
+        "transform": {
+          "position": [
+            0,
+            0,
+            -0.055
+          ]
+        },
+        "type": "box",
+        "finish": "material-110"
+      },
+      {
+        "size": [
+          3.9958,
+          0.183,
+          0.027
+        ],
+        "transform": {
+          "position": [
+            0,
+            2.56,
+            0.004
+          ]
+        },
+        "type": "box",
+        "finish": "material-102"
+      }
+    ]
+  },
+  "shape-035": {
+    "type": "group",
+    "children": [
+      {
+        "points": [
+          [
+            -5.152992339261141,
+            -2.7238582471810093,
+            0
+          ],
+          [
+            5.152992339261141,
+            -2.7238582471810093,
+            0
+          ],
+          [
+            5.152992339261141,
+            2.7238582471810093,
+            0
+          ],
+          [
+            -5.152992339261141,
+            2.7238582471810093,
+            0
+          ]
+        ],
+        "thickness": 0.002,
+        "type": "plate",
+        "finish": "material-113"
+      },
+      {
+        "points": [
+          [
+            -5.152992339261141,
+            -2.7028582471810094,
+            0.011
+          ],
+          [
+            5.152992339261141,
+            -2.7028582471810094,
+            0.011
+          ],
+          [
+            5.152992339261141,
+            -2.6938582471810095,
+            0.011
+          ],
+          [
+            -5.152992339261141,
+            -2.6938582471810095,
+            0.011
+          ]
+        ],
+        "thickness": 0.002,
+        "type": "plate",
+        "finish": "material-114"
+      },
+      {
+        "points": [
+          [
+            -5.152992339261141,
+            -2.5799783268546,
+            0.011
+          ],
+          [
+            5.152992339261141,
+            -2.5799783268546,
+            0.011
+          ],
+          [
+            5.152992339261141,
+            -2.5709783268546,
+            0.011
+          ],
+          [
+            -5.152992339261141,
+            -2.5709783268546,
+            0.011
+          ]
+        ],
+        "thickness": 0.002,
+        "type": "plate",
+        "finish": "material-114"
+      },
+      {
+        "points": [
+          [
+            -5.152992339261141,
+            -2.4570984065281904,
+            0.011
+          ],
+          [
+            5.152992339261141,
+            -2.4570984065281904,
+            0.011
+          ],
+          [
+            5.152992339261141,
+            -2.4480984065281906,
+            0.011
+          ],
+          [
+            -5.152992339261141,
+            -2.4480984065281906,
+            0.011
+          ]
+        ],
+        "thickness": 0.002,
+        "type": "plate",
+        "finish": "material-114"
+      },
+      {
+        "points": [
+          [
+            -5.152992339261141,
+            -2.334218486201781,
+            0.011
+          ],
+          [
+            5.152992339261141,
+            -2.334218486201781,
+            0.011
+          ],
+          [
+            5.152992339261141,
+            -2.325218486201781,
+            0.011
+          ],
+          [
+            -5.152992339261141,
+            -2.325218486201781,
+            0.011
+          ]
+        ],
+        "thickness": 0.002,
+        "type": "plate",
+        "finish": "material-114"
+      },
+      {
+        "points": [
+          [
+            -5.152992339261141,
+            -2.2113385658753715,
+            0.011
+          ],
+          [
+            5.152992339261141,
+            -2.2113385658753715,
+            0.011
+          ],
+          [
+            5.152992339261141,
+            -2.2023385658753716,
+            0.011
+          ],
+          [
+            -5.152992339261141,
+            -2.2023385658753716,
+            0.011
+          ]
+        ],
+        "thickness": 0.002,
+        "type": "plate",
+        "finish": "material-114"
+      },
+      {
+        "points": [
+          [
+            -5.152992339261141,
+            -2.088458645548962,
+            0.011
+          ],
+          [
+            5.152992339261141,
+            -2.088458645548962,
+            0.011
+          ],
+          [
+            5.152992339261141,
+            -2.079458645548962,
+            0.011
+          ],
+          [
+            -5.152992339261141,
+            -2.079458645548962,
+            0.011
+          ]
+        ],
+        "thickness": 0.002,
+        "type": "plate",
+        "finish": "material-114"
+      },
+      {
+        "points": [
+          [
+            -5.152992339261141,
+            -1.9655787252225525,
+            0.011
+          ],
+          [
+            5.152992339261141,
+            -1.9655787252225525,
+            0.011
+          ],
+          [
+            5.152992339261141,
+            -1.9565787252225524,
+            0.011
+          ],
+          [
+            -5.152992339261141,
+            -1.9565787252225524,
+            0.011
+          ]
+        ],
+        "thickness": 0.002,
+        "type": "plate",
+        "finish": "material-114"
+      },
+      {
+        "points": [
+          [
+            -5.152992339261141,
+            -1.8426988048961424,
+            0.011
+          ],
+          [
+            5.152992339261141,
+            -1.8426988048961424,
+            0.011
+          ],
+          [
+            5.152992339261141,
+            -1.833698804896143,
+            0.011
+          ],
+          [
+            -5.152992339261141,
+            -1.833698804896143,
+            0.011
+          ]
+        ],
+        "thickness": 0.002,
+        "type": "plate",
+        "finish": "material-114"
+      },
+      {
+        "points": [
+          [
+            -5.152992339261141,
+            -1.719818884569733,
+            0.011
+          ],
+          [
+            5.152992339261141,
+            -1.719818884569733,
+            0.011
+          ],
+          [
+            5.152992339261141,
+            -1.7108188845697332,
+            0.011
+          ],
+          [
+            -5.152992339261141,
+            -1.7108188845697332,
+            0.011
+          ]
+        ],
+        "thickness": 0.002,
+        "type": "plate",
+        "finish": "material-114"
+      },
+      {
+        "points": [
+          [
+            -5.152992339261141,
+            -1.5969389642433236,
+            0.011
+          ],
+          [
+            5.152992339261141,
+            -1.5969389642433236,
+            0.011
+          ],
+          [
+            5.152992339261141,
+            -1.5879389642433237,
+            0.011
+          ],
+          [
+            -5.152992339261141,
+            -1.5879389642433237,
+            0.011
+          ]
+        ],
+        "thickness": 0.002,
+        "type": "plate",
+        "finish": "material-114"
+      },
+      {
+        "points": [
+          [
+            -5.152992339261141,
+            -1.474059043916914,
+            0.011
+          ],
+          [
+            5.152992339261141,
+            -1.474059043916914,
+            0.011
+          ],
+          [
+            5.152992339261141,
+            -1.4650590439169142,
+            0.011
+          ],
+          [
+            -5.152992339261141,
+            -1.4650590439169142,
+            0.011
+          ]
+        ],
+        "thickness": 0.002,
+        "type": "plate",
+        "finish": "material-114"
+      },
+      {
+        "points": [
+          [
+            -5.152992339261141,
+            -1.3511791235905046,
+            0.011
+          ],
+          [
+            5.152992339261141,
+            -1.3511791235905046,
+            0.011
+          ],
+          [
+            5.152992339261141,
+            -1.3421791235905047,
+            0.011
+          ],
+          [
+            -5.152992339261141,
+            -1.3421791235905047,
+            0.011
+          ]
+        ],
+        "thickness": 0.002,
+        "type": "plate",
+        "finish": "material-114"
+      },
+      {
+        "points": [
+          [
+            -5.152992339261141,
+            -1.2282992032640951,
+            0.011
+          ],
+          [
+            5.152992339261141,
+            -1.2282992032640951,
+            0.011
+          ],
+          [
+            5.152992339261141,
+            -1.2192992032640952,
+            0.011
+          ],
+          [
+            -5.152992339261141,
+            -1.2192992032640952,
+            0.011
+          ]
+        ],
+        "thickness": 0.002,
+        "type": "plate",
+        "finish": "material-114"
+      },
+      {
+        "points": [
+          [
+            -5.152992339261141,
+            -1.1054192829376857,
+            0.011
+          ],
+          [
+            5.152992339261141,
+            -1.1054192829376857,
+            0.011
+          ],
+          [
+            5.152992339261141,
+            -1.0964192829376858,
+            0.011
+          ],
+          [
+            -5.152992339261141,
+            -1.0964192829376858,
+            0.011
+          ]
+        ],
+        "thickness": 0.002,
+        "type": "plate",
+        "finish": "material-114"
+      },
+      {
+        "points": [
+          [
+            -5.152992339261141,
+            -0.982539362611276,
+            0.011
+          ],
+          [
+            5.152992339261141,
+            -0.982539362611276,
+            0.011
+          ],
+          [
+            5.152992339261141,
+            -0.973539362611276,
+            0.011
+          ],
+          [
+            -5.152992339261141,
+            -0.973539362611276,
+            0.011
+          ]
+        ],
+        "thickness": 0.002,
+        "type": "plate",
+        "finish": "material-114"
+      },
+      {
+        "points": [
+          [
+            -5.152992339261141,
+            -0.8596594422848665,
+            0.011
+          ],
+          [
+            5.152992339261141,
+            -0.8596594422848665,
+            0.011
+          ],
+          [
+            5.152992339261141,
+            -0.8506594422848665,
+            0.011
+          ],
+          [
+            -5.152992339261141,
+            -0.8506594422848665,
+            0.011
+          ]
+        ],
+        "thickness": 0.002,
+        "type": "plate",
+        "finish": "material-114"
+      },
+      {
+        "points": [
+          [
+            -5.152992339261141,
+            -0.736779521958457,
+            0.011
+          ],
+          [
+            5.152992339261141,
+            -0.736779521958457,
+            0.011
+          ],
+          [
+            5.152992339261141,
+            -0.727779521958457,
+            0.011
+          ],
+          [
+            -5.152992339261141,
+            -0.727779521958457,
+            0.011
+          ]
+        ],
+        "thickness": 0.002,
+        "type": "plate",
+        "finish": "material-114"
+      },
+      {
+        "points": [
+          [
+            -5.152992339261141,
+            -0.6138996016320473,
+            0.011
+          ],
+          [
+            5.152992339261141,
+            -0.6138996016320473,
+            0.011
+          ],
+          [
+            5.152992339261141,
+            -0.6048996016320473,
+            0.011
+          ],
+          [
+            -5.152992339261141,
+            -0.6048996016320473,
+            0.011
+          ]
+        ],
+        "thickness": 0.002,
+        "type": "plate",
+        "finish": "material-114"
+      },
+      {
+        "points": [
+          [
+            -5.152992339261141,
+            -0.4910196813056378,
+            0.011
+          ],
+          [
+            5.152992339261141,
+            -0.4910196813056378,
+            0.011
+          ],
+          [
+            5.152992339261141,
+            -0.48201968130563777,
+            0.011
+          ],
+          [
+            -5.152992339261141,
+            -0.48201968130563777,
+            0.011
+          ]
+        ],
+        "thickness": 0.002,
+        "type": "plate",
+        "finish": "material-114"
+      },
+      {
+        "points": [
+          [
+            -5.152992339261141,
+            -0.3681397609792283,
+            0.011
+          ],
+          [
+            5.152992339261141,
+            -0.3681397609792283,
+            0.011
+          ],
+          [
+            5.152992339261141,
+            -0.3591397609792283,
+            0.011
+          ],
+          [
+            -5.152992339261141,
+            -0.3591397609792283,
+            0.011
+          ]
+        ],
+        "thickness": 0.002,
+        "type": "plate",
+        "finish": "material-114"
+      },
+      {
+        "points": [
+          [
+            -5.152992339261141,
+            -0.2452598406528188,
+            0.011
+          ],
+          [
+            5.152992339261141,
+            -0.2452598406528188,
+            0.011
+          ],
+          [
+            5.152992339261141,
+            -0.2362598406528188,
+            0.011
+          ],
+          [
+            -5.152992339261141,
+            -0.2362598406528188,
+            0.011
+          ]
+        ],
+        "thickness": 0.002,
+        "type": "plate",
+        "finish": "material-114"
+      },
+      {
+        "points": [
+          [
+            -5.152992339261141,
+            -0.12237992032640932,
+            0.011
+          ],
+          [
+            5.152992339261141,
+            -0.12237992032640932,
+            0.011
+          ],
+          [
+            5.152992339261141,
+            -0.11337992032640933,
+            0.011
+          ],
+          [
+            -5.152992339261141,
+            -0.11337992032640933,
+            0.011
+          ]
+        ],
+        "thickness": 0.002,
+        "type": "plate",
+        "finish": "material-114"
+      },
+      {
+        "points": [
+          [
+            -5.152992339261141,
+            0.000500000000000167,
+            0.011
+          ],
+          [
+            5.152992339261141,
+            0.000500000000000167,
+            0.011
+          ],
+          [
+            5.152992339261141,
+            0.009500000000000166,
+            0.011
+          ],
+          [
+            -5.152992339261141,
+            0.009500000000000166,
+            0.011
+          ]
+        ],
+        "thickness": 0.002,
+        "type": "plate",
+        "finish": "material-114"
+      },
+      {
+        "points": [
+          [
+            -5.152992339261141,
+            0.12337992032640964,
+            0.011
+          ],
+          [
+            5.152992339261141,
+            0.12337992032640964,
+            0.011
+          ],
+          [
+            5.152992339261141,
+            0.13237992032640966,
+            0.011
+          ],
+          [
+            -5.152992339261141,
+            0.13237992032640966,
+            0.011
+          ]
+        ],
+        "thickness": 0.002,
+        "type": "plate",
+        "finish": "material-114"
+      },
+      {
+        "points": [
+          [
+            -5.152992339261141,
+            0.2462598406528191,
+            0.011
+          ],
+          [
+            5.152992339261141,
+            0.2462598406528191,
+            0.011
+          ],
+          [
+            5.152992339261141,
+            0.25525984065281915,
+            0.011
+          ],
+          [
+            -5.152992339261141,
+            0.25525984065281915,
+            0.011
+          ]
+        ],
+        "thickness": 0.002,
+        "type": "plate",
+        "finish": "material-114"
+      },
+      {
+        "points": [
+          [
+            -5.152992339261141,
+            0.3691397609792286,
+            0.011
+          ],
+          [
+            5.152992339261141,
+            0.3691397609792286,
+            0.011
+          ],
+          [
+            5.152992339261141,
+            0.37813976097922863,
+            0.011
+          ],
+          [
+            -5.152992339261141,
+            0.37813976097922863,
+            0.011
+          ]
+        ],
+        "thickness": 0.002,
+        "type": "plate",
+        "finish": "material-114"
+      },
+      {
+        "points": [
+          [
+            -5.152992339261141,
+            0.4920196813056381,
+            0.011
+          ],
+          [
+            5.152992339261141,
+            0.4920196813056381,
+            0.011
+          ],
+          [
+            5.152992339261141,
+            0.5010196813056381,
+            0.011
+          ],
+          [
+            -5.152992339261141,
+            0.5010196813056381,
+            0.011
+          ]
+        ],
+        "thickness": 0.002,
+        "type": "plate",
+        "finish": "material-114"
+      },
+      {
+        "points": [
+          [
+            -5.152992339261141,
+            0.614899601632048,
+            0.011
+          ],
+          [
+            5.152992339261141,
+            0.614899601632048,
+            0.011
+          ],
+          [
+            5.152992339261141,
+            0.623899601632048,
+            0.011
+          ],
+          [
+            -5.152992339261141,
+            0.623899601632048,
+            0.011
+          ]
+        ],
+        "thickness": 0.002,
+        "type": "plate",
+        "finish": "material-114"
+      },
+      {
+        "points": [
+          [
+            -5.152992339261141,
+            0.7377795219584575,
+            0.011
+          ],
+          [
+            5.152992339261141,
+            0.7377795219584575,
+            0.011
+          ],
+          [
+            5.152992339261141,
+            0.7467795219584575,
+            0.011
+          ],
+          [
+            -5.152992339261141,
+            0.7467795219584575,
+            0.011
+          ]
+        ],
+        "thickness": 0.002,
+        "type": "plate",
+        "finish": "material-114"
+      },
+      {
+        "points": [
+          [
+            -5.152992339261141,
+            0.860659442284867,
+            0.011
+          ],
+          [
+            5.152992339261141,
+            0.860659442284867,
+            0.011
+          ],
+          [
+            5.152992339261141,
+            0.869659442284867,
+            0.011
+          ],
+          [
+            -5.152992339261141,
+            0.869659442284867,
+            0.011
+          ]
+        ],
+        "thickness": 0.002,
+        "type": "plate",
+        "finish": "material-114"
+      },
+      {
+        "points": [
+          [
+            -5.152992339261141,
+            0.9835393626112764,
+            0.011
+          ],
+          [
+            5.152992339261141,
+            0.9835393626112764,
+            0.011
+          ],
+          [
+            5.152992339261141,
+            0.9925393626112764,
+            0.011
+          ],
+          [
+            -5.152992339261141,
+            0.9925393626112764,
+            0.011
+          ]
+        ],
+        "thickness": 0.002,
+        "type": "plate",
+        "finish": "material-114"
+      },
+      {
+        "points": [
+          [
+            -5.152992339261141,
+            1.106419282937686,
+            0.011
+          ],
+          [
+            5.152992339261141,
+            1.106419282937686,
+            0.011
+          ],
+          [
+            5.152992339261141,
+            1.115419282937686,
+            0.011
+          ],
+          [
+            -5.152992339261141,
+            1.115419282937686,
+            0.011
+          ]
+        ],
+        "thickness": 0.002,
+        "type": "plate",
+        "finish": "material-114"
+      },
+      {
+        "points": [
+          [
+            -5.152992339261141,
+            1.2292992032640957,
+            0.011
+          ],
+          [
+            5.152992339261141,
+            1.2292992032640957,
+            0.011
+          ],
+          [
+            5.152992339261141,
+            1.2382992032640954,
+            0.011
+          ],
+          [
+            -5.152992339261141,
+            1.2382992032640954,
+            0.011
+          ]
+        ],
+        "thickness": 0.002,
+        "type": "plate",
+        "finish": "material-114"
+      },
+      {
+        "points": [
+          [
+            -5.152992339261141,
+            1.352179123590505,
+            0.011
+          ],
+          [
+            5.152992339261141,
+            1.352179123590505,
+            0.011
+          ],
+          [
+            5.152992339261141,
+            1.3611791235905049,
+            0.011
+          ],
+          [
+            -5.152992339261141,
+            1.3611791235905049,
+            0.011
+          ]
+        ],
+        "thickness": 0.002,
+        "type": "plate",
+        "finish": "material-114"
+      },
+      {
+        "points": [
+          [
+            -5.152992339261141,
+            1.475059043916915,
+            0.011
+          ],
+          [
+            5.152992339261141,
+            1.475059043916915,
+            0.011
+          ],
+          [
+            5.152992339261141,
+            1.4840590439169148,
+            0.011
+          ],
+          [
+            -5.152992339261141,
+            1.4840590439169148,
+            0.011
+          ]
+        ],
+        "thickness": 0.002,
+        "type": "plate",
+        "finish": "material-114"
+      },
+      {
+        "points": [
+          [
+            -5.152992339261141,
+            1.597938964243324,
+            0.011
+          ],
+          [
+            5.152992339261141,
+            1.597938964243324,
+            0.011
+          ],
+          [
+            5.152992339261141,
+            1.6069389642433238,
+            0.011
+          ],
+          [
+            -5.152992339261141,
+            1.6069389642433238,
+            0.011
+          ]
+        ],
+        "thickness": 0.002,
+        "type": "plate",
+        "finish": "material-114"
+      },
+      {
+        "points": [
+          [
+            -5.152992339261141,
+            1.720818884569734,
+            0.011
+          ],
+          [
+            5.152992339261141,
+            1.720818884569734,
+            0.011
+          ],
+          [
+            5.152992339261141,
+            1.7298188845697338,
+            0.011
+          ],
+          [
+            -5.152992339261141,
+            1.7298188845697338,
+            0.011
+          ]
+        ],
+        "thickness": 0.002,
+        "type": "plate",
+        "finish": "material-114"
+      },
+      {
+        "points": [
+          [
+            -5.152992339261141,
+            1.843698804896143,
+            0.011
+          ],
+          [
+            5.152992339261141,
+            1.843698804896143,
+            0.011
+          ],
+          [
+            5.152992339261141,
+            1.8526988048961428,
+            0.011
+          ],
+          [
+            -5.152992339261141,
+            1.8526988048961428,
+            0.011
+          ]
+        ],
+        "thickness": 0.002,
+        "type": "plate",
+        "finish": "material-114"
+      },
+      {
+        "points": [
+          [
+            -5.152992339261141,
+            1.9665787252225528,
+            0.011
+          ],
+          [
+            5.152992339261141,
+            1.9665787252225528,
+            0.011
+          ],
+          [
+            5.152992339261141,
+            1.9755787252225527,
+            0.011
+          ],
+          [
+            -5.152992339261141,
+            1.9755787252225527,
+            0.011
+          ]
+        ],
+        "thickness": 0.002,
+        "type": "plate",
+        "finish": "material-114"
+      },
+      {
+        "points": [
+          [
+            -5.152992339261141,
+            2.089458645548962,
+            0.011
+          ],
+          [
+            5.152992339261141,
+            2.089458645548962,
+            0.011
+          ],
+          [
+            5.152992339261141,
+            2.0984586455489618,
+            0.011
+          ],
+          [
+            -5.152992339261141,
+            2.0984586455489618,
+            0.011
+          ]
+        ],
+        "thickness": 0.002,
+        "type": "plate",
+        "finish": "material-114"
+      },
+      {
+        "points": [
+          [
+            -5.152992339261141,
+            2.212338565875372,
+            0.011
+          ],
+          [
+            5.152992339261141,
+            2.212338565875372,
+            0.011
+          ],
+          [
+            5.152992339261141,
+            2.2213385658753717,
+            0.011
+          ],
+          [
+            -5.152992339261141,
+            2.2213385658753717,
+            0.011
+          ]
+        ],
+        "thickness": 0.002,
+        "type": "plate",
+        "finish": "material-114"
+      },
+      {
+        "points": [
+          [
+            -5.152992339261141,
+            2.335218486201781,
+            0.011
+          ],
+          [
+            5.152992339261141,
+            2.335218486201781,
+            0.011
+          ],
+          [
+            5.152992339261141,
+            2.3442184862017807,
+            0.011
+          ],
+          [
+            -5.152992339261141,
+            2.3442184862017807,
+            0.011
+          ]
+        ],
+        "thickness": 0.002,
+        "type": "plate",
+        "finish": "material-114"
+      },
+      {
+        "points": [
+          [
+            -5.152992339261141,
+            2.458098406528191,
+            0.011
+          ],
+          [
+            5.152992339261141,
+            2.458098406528191,
+            0.011
+          ],
+          [
+            5.152992339261141,
+            2.4670984065281907,
+            0.011
+          ],
+          [
+            -5.152992339261141,
+            2.4670984065281907,
+            0.011
+          ]
+        ],
+        "thickness": 0.002,
+        "type": "plate",
+        "finish": "material-114"
+      },
+      {
+        "points": [
+          [
+            -5.152992339261141,
+            2.5809783268546007,
+            0.011
+          ],
+          [
+            5.152992339261141,
+            2.5809783268546007,
+            0.011
+          ],
+          [
+            5.152992339261141,
+            2.5899783268546006,
+            0.011
+          ],
+          [
+            -5.152992339261141,
+            2.5899783268546006,
+            0.011
+          ]
+        ],
+        "thickness": 0.002,
+        "type": "plate",
+        "finish": "material-114"
+      },
+      {
+        "points": [
+          [
+            -5.152992339261141,
+            2.7038582471810093,
+            0.011
+          ],
+          [
+            5.152992339261141,
+            2.7038582471810093,
+            0.011
+          ],
+          [
+            5.152992339261141,
+            2.712858247181009,
+            0.011
+          ],
+          [
+            -5.152992339261141,
+            2.712858247181009,
+            0.011
+          ]
+        ],
+        "thickness": 0.002,
+        "type": "plate",
+        "finish": "material-114"
+      },
+      {
+        "points": [
+          [
+            -5.267992339261141,
+            -2.8318582471810094,
+            0.015
+          ],
+          [
+            -4.917992339261142,
+            -2.8318582471810094,
+            0.015
+          ],
+          [
+            -4.917992339261142,
+            -2.8058582471810096,
+            0.015
+          ],
+          [
+            -5.267992339261141,
+            -2.8058582471810096,
+            0.015
+          ]
+        ],
+        "thickness": 0.002,
+        "type": "plate",
+        "finish": "material-115"
+      },
+      {
+        "points": [
+          [
+            -5.280992339261141,
+            -2.8188582471810095,
+            0.016
+          ],
+          [
+            -5.2549923392611415,
+            -2.8188582471810095,
+            0.016
+          ],
+          [
+            -5.2549923392611415,
+            -2.6488582471810096,
+            0.016
+          ],
+          [
+            -5.280992339261141,
+            -2.6488582471810096,
+            0.016
+          ]
+        ],
+        "thickness": 0.002,
+        "type": "plate",
+        "finish": "material-115"
+      },
+      {
+        "points": [
+          [
+            -5.267992339261141,
+            2.8058582471810096,
+            0.015
+          ],
+          [
+            -4.917992339261142,
+            2.8058582471810096,
+            0.015
+          ],
+          [
+            -4.917992339261142,
+            2.8318582471810094,
+            0.015
+          ],
+          [
+            -5.267992339261141,
+            2.8318582471810094,
+            0.015
+          ]
+        ],
+        "thickness": 0.002,
+        "type": "plate",
+        "finish": "material-116"
+      },
+      {
+        "points": [
+          [
+            -5.280992339261141,
+            2.6488582471810096,
+            0.016
+          ],
+          [
+            -5.2549923392611415,
+            2.6488582471810096,
+            0.016
+          ],
+          [
+            -5.2549923392611415,
+            2.8188582471810095,
+            0.016
+          ],
+          [
+            -5.280992339261141,
+            2.8188582471810095,
+            0.016
+          ]
+        ],
+        "thickness": 0.002,
+        "type": "plate",
+        "finish": "material-116"
+      },
+      {
+        "points": [
+          [
+            4.917992339261142,
+            -2.8318582471810094,
+            0.015
+          ],
+          [
+            5.267992339261141,
+            -2.8318582471810094,
+            0.015
+          ],
+          [
+            5.267992339261141,
+            -2.8058582471810096,
+            0.015
+          ],
+          [
+            4.917992339261142,
+            -2.8058582471810096,
+            0.015
+          ]
+        ],
+        "thickness": 0.002,
+        "type": "plate",
+        "finish": "material-116"
+      },
+      {
+        "points": [
+          [
+            5.2549923392611415,
+            -2.8188582471810095,
+            0.016
+          ],
+          [
+            5.280992339261141,
+            -2.8188582471810095,
+            0.016
+          ],
+          [
+            5.280992339261141,
+            -2.6488582471810096,
+            0.016
+          ],
+          [
+            5.2549923392611415,
+            -2.6488582471810096,
+            0.016
+          ]
+        ],
+        "thickness": 0.002,
+        "type": "plate",
+        "finish": "material-116"
+      },
+      {
+        "points": [
+          [
+            4.917992339261142,
+            2.8058582471810096,
+            0.015
+          ],
+          [
+            5.267992339261141,
+            2.8058582471810096,
+            0.015
+          ],
+          [
+            5.267992339261141,
+            2.8318582471810094,
+            0.015
+          ],
+          [
+            4.917992339261142,
+            2.8318582471810094,
+            0.015
+          ]
+        ],
+        "thickness": 0.002,
+        "type": "plate",
+        "finish": "material-115"
+      },
+      {
+        "points": [
+          [
+            5.2549923392611415,
+            2.6488582471810096,
+            0.016
+          ],
+          [
+            5.280992339261141,
+            2.6488582471810096,
+            0.016
+          ],
+          [
+            5.280992339261141,
+            2.8188582471810095,
+            0.016
+          ],
+          [
+            5.2549923392611415,
+            2.8188582471810095,
+            0.016
+          ]
+        ],
+        "thickness": 0.002,
+        "type": "plate",
+        "finish": "material-115"
+      },
+      {
+        "points": [
+          [
+            -2.1642567824896792,
+            -3.2838582471810094,
+            -0.03
+          ],
+          [
+            -4.74075295212025,
+            -2.7238582471810093,
+            -0.03
+          ],
+          [
+            -1.0305984678522282,
+            -2.7238582471810093,
+            -0.03
+          ]
+        ],
+        "thickness": 0.002,
+        "type": "plate",
+        "finish": "material-117"
+      },
+      {
+        "points": [
+          [
+            2.1642567824896792,
+            -3.2838582471810094,
+            -0.03
+          ],
+          [
+            4.74075295212025,
+            -2.7238582471810093,
+            -0.03
+          ],
+          [
+            1.0305984678522282,
+            -2.7238582471810093,
+            -0.03
+          ]
+        ],
+        "thickness": 0.002,
+        "type": "plate",
+        "finish": "material-117"
+      },
+      {
+        "points": [
+          [
+            -5.152992339261141,
+            -2.7918582471810094,
+            0.013
+          ],
+          [
+            -5.037992339261141,
+            -2.7918582471810094,
+            0.013
+          ],
+          [
+            -5.037992339261141,
+            -2.7688582471810093,
+            0.013
+          ],
+          [
+            -5.152992339261141,
+            -2.7688582471810093,
+            0.013
+          ]
+        ],
+        "thickness": 0.002,
+        "type": "plate",
+        "finish": "material-118"
+      },
+      {
+        "points": [
+          [
+            -4.9729923392611415,
+            -2.7918582471810094,
+            0.013
+          ],
+          [
+            -4.857992339261141,
+            -2.7918582471810094,
+            0.013
+          ],
+          [
+            -4.857992339261141,
+            -2.7688582471810093,
+            0.013
+          ],
+          [
+            -4.9729923392611415,
+            -2.7688582471810093,
+            0.013
+          ]
+        ],
+        "thickness": 0.002,
+        "type": "plate",
+        "finish": "material-118"
+      },
+      {
+        "points": [
+          [
+            -4.792992339261141,
+            -2.7918582471810094,
+            0.013
+          ],
+          [
+            -4.677992339261141,
+            -2.7918582471810094,
+            0.013
+          ],
+          [
+            -4.677992339261141,
+            -2.7688582471810093,
+            0.013
+          ],
+          [
+            -4.792992339261141,
+            -2.7688582471810093,
+            0.013
+          ]
+        ],
+        "thickness": 0.002,
+        "type": "plate",
+        "finish": "material-118"
+      },
+      {
+        "points": [
+          [
+            -4.612992339261141,
+            -2.7918582471810094,
+            0.013
+          ],
+          [
+            -4.497992339261141,
+            -2.7918582471810094,
+            0.013
+          ],
+          [
+            -4.497992339261141,
+            -2.7688582471810093,
+            0.013
+          ],
+          [
+            -4.612992339261141,
+            -2.7688582471810093,
+            0.013
+          ]
+        ],
+        "thickness": 0.002,
+        "type": "plate",
+        "finish": "material-118"
+      },
+      {
+        "points": [
+          [
+            -4.4329923392611414,
+            -2.7918582471810094,
+            0.013
+          ],
+          [
+            -4.317992339261141,
+            -2.7918582471810094,
+            0.013
+          ],
+          [
+            -4.317992339261141,
+            -2.7688582471810093,
+            0.013
+          ],
+          [
+            -4.4329923392611414,
+            -2.7688582471810093,
+            0.013
+          ]
+        ],
+        "thickness": 0.002,
+        "type": "plate",
+        "finish": "material-118"
+      },
+      {
+        "points": [
+          [
+            -4.252992339261141,
+            -2.7918582471810094,
+            0.013
+          ],
+          [
+            -4.137992339261141,
+            -2.7918582471810094,
+            0.013
+          ],
+          [
+            -4.137992339261141,
+            -2.7688582471810093,
+            0.013
+          ],
+          [
+            -4.252992339261141,
+            -2.7688582471810093,
+            0.013
+          ]
+        ],
+        "thickness": 0.002,
+        "type": "plate",
+        "finish": "material-118"
+      },
+      {
+        "points": [
+          [
+            -4.072992339261141,
+            -2.7918582471810094,
+            0.013
+          ],
+          [
+            -3.957992339261141,
+            -2.7918582471810094,
+            0.013
+          ],
+          [
+            -3.957992339261141,
+            -2.7688582471810093,
+            0.013
+          ],
+          [
+            -4.072992339261141,
+            -2.7688582471810093,
+            0.013
+          ]
+        ],
+        "thickness": 0.002,
+        "type": "plate",
+        "finish": "material-118"
+      },
+      {
+        "points": [
+          [
+            -3.8929923392611414,
+            -2.7918582471810094,
+            0.013
+          ],
+          [
+            -3.777992339261141,
+            -2.7918582471810094,
+            0.013
+          ],
+          [
+            -3.777992339261141,
+            -2.7688582471810093,
+            0.013
+          ],
+          [
+            -3.8929923392611414,
+            -2.7688582471810093,
+            0.013
+          ]
+        ],
+        "thickness": 0.002,
+        "type": "plate",
+        "finish": "material-118"
+      },
+      {
+        "points": [
+          [
+            -3.7129923392611417,
+            -2.7918582471810094,
+            0.013
+          ],
+          [
+            -3.597992339261141,
+            -2.7918582471810094,
+            0.013
+          ],
+          [
+            -3.597992339261141,
+            -2.7688582471810093,
+            0.013
+          ],
+          [
+            -3.7129923392611417,
+            -2.7688582471810093,
+            0.013
+          ]
+        ],
+        "thickness": 0.002,
+        "type": "plate",
+        "finish": "material-118"
+      }
+    ]
+  }
+}

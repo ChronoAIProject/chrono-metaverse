@@ -28,6 +28,7 @@ export {
 } from './core/ops.js';
 export {
   entityRecordHash,
+  verifyEntityRecordHash,
   anchorRecordHash,
   validateEntityBody,
   validateAnchorBody,

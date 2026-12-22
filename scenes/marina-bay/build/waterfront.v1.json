@@ -1,0 +1,109 @@
+{
+  "version": 1,
+  "site": {
+    "quay": {
+      "id": "bay.fullerton-quay",
+      "label": "浮尔顿滨水步道 · 石岸与栏杆",
+      "source": "https://www.openstreetmap.org/way/687912605",
+      "granite": {
+        "color": "a9eed290adc4315dae58b3e727158a2aee4ec239ca0f911f47484b0d966ac0f8",
+        "normal": "2b6c98c430486c2e433e647e5ac7dc8ef0f47e407890d74153958a72538397fd",
+        "roughness": "684d6cef3eafb58f0d3414495b47ae3fdbfa209d9170676840c63c9de8b0bed2"
+      },
+      "pavingStations": [7.05, 12.2, 17.3, 22.45, 27.8, 32.95, 38.1, 43.45, 48.6, 54, 59.05, 64.5, 69.6, 74.75, 80.05],
+      "start": [256.29647, -60.0222, 452.8215],
+      "end": [271.55711, -60.0371, 617.26994]
+    },
+    "placement": {
+      "yaw": -6.545413288235196,
+      "translation": [4.042260893679291, 0, 1.6059662806073796]
+    },
+    "finishes": {
+      "concrete": {
+        "color": "3843dab525940e9007a38634ffa94108e0d95bcdd18b87a5395e21c0595eb45d",
+        "normal": "012f35b3233c401b26c2d7ba5553d7ed6ba311cb5c8e2cbd2a76c0b0ec295979",
+        "roughness": "cb5416d9928f8405ea6cee9611c4de7bfc8da868e2a385c97e15d81533c3faef"
+      },
+      "steel": {
+        "color": "eada6f383ba8605eb68a828ecf6fbff90718614fe5d449914d3df5eba81e36cc",
+        "normal": "6d4793a4650706441a33acac58345bbfa60e784f88d4fd5f04a9ca7a71049b79",
+        "roughness": "2439993d7701a0456345452f88ef30d71168df42adfac1459242c24f91aef91a"
+      }
+    },
+    "credit": "© OpenStreetMap contributors · ODbL",
+    "band": {
+      "label": "浮尔顿滨水步道 · 双色横向石带",
+      "props": {
+        "正射影像": "Map Data © Singapore Land Authority / OneMap · OrthoJPG z20",
+        "实景参考": "https://commons.wikimedia.org/wiki/File:Singapore_-_panoramio_(109).jpg",
+        "铺装依据": "深灰带中心沿 OneMap 影像配准估读。宽度、窄红棕边与色泽来自 2014 年照片估值。"
+      }
+    },
+    "field": {
+      "label": "浮尔顿滨水步道 · 错缝花岗岩"
+    },
+    "rail": {
+      "label": "浮尔顿滨水步道 · 六道金属栏杆",
+      "props": {
+        "实景参考": "https://commons.wikimedia.org/wiki/File:Singapore_-_panoramio_(109).jpg",
+        "栏杆依据": "2014 年临水立面可辨一道扶手、五道下横杆。按广场嵌石配准估读柱距约 1.8 米。杆径、高度、两端收口与现状均为估值。"
+      }
+    }
+  },
+  "stone": {
+    "spacing": 2.5,
+    "deck": { "width": 3.04, "height": 0.45, "x": 1.98, "y": -0.18 },
+    "wall": { "width": 0.46, "height": 1.1, "x": 0.2, "y": -0.6 },
+    "facing": { "width": 0.52, "height": 0.28, "x": 0.19, "y": 0.22, "joint": 0.016 },
+    "cap": { "width": 0.63, "height": 0.16, "x": 0.2, "y": 0.5, "joint": 0.012, "chamfer": 0.016 }
+  },
+  "paving": {
+    "rows": 5,
+    "firstX": 0.78,
+    "rowPitch": 0.6,
+    "y": 0.17,
+    "width": 0.594,
+    "thickness": 0.115,
+    "joint": 0.006,
+    "chamfer": 0.003,
+    "rowCuts": [[0, 0.5, 1], [0, 0.25, 0.75, 1]],
+    "redWidth": 0.32,
+    "darkWidth": 1.16,
+    "fieldLength": 1.9
+  },
+  "rail": {
+    "spacing": 1.8,
+    "x": 0.21,
+    "segments": 10,
+    "foot": { "radius": 0.071, "height": 0.025, "y": 0.66 },
+    "post": { "radius": 0.031, "height": 0.98, "y": 0.68 },
+    "bars": [
+      { "y": 0.82, "radius": 0.016 },
+      { "y": 0.99, "radius": 0.016 },
+      { "y": 1.15, "radius": 0.016 },
+      { "y": 1.32, "radius": 0.016 },
+      { "y": 1.49, "radius": 0.016 },
+      { "y": 1.66, "radius": 0.035 }
+    ]
+  },
+  "materials": {
+    "uv": "box",
+    "shading": "albedo",
+    "steel": { "tint": "#aab5b7", "tile": 0.85, "roughness": 0.62, "metalness": 0.55 },
+    "deck": { "tint": "#888880", "tile": 2.2, "roughness": 0.91 },
+    "wall": { "tint": "#626867", "tile": 2.2, "roughness": 0.88 },
+    "granite": {
+      "normalScale": 0.36,
+      "roughness": 0.93,
+      "tile": 0.52,
+      "offsetStep": [0.073, 0.137],
+      "rotation": 17,
+      "rotationStep": 53,
+      "pavingTints": ["#b5b2a8", "#b9b6ac", "#b7b4a9", "#b2b0a7"],
+      "facing": { "tint": "#a6a095", "variant": 1 },
+      "cap": { "tint": "#c9c3b3", "variant": 2 },
+      "redBand": { "tint": "#956e70", "variant": 2 },
+      "darkBand": { "tint": "#737376", "variant": 1 }
+    }
+  }
+}

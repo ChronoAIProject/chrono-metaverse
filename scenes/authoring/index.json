@@ -1,0 +1,51 @@
+{
+  "version": 1,
+  "spaceId": "chronoai-lobby",
+  "seq": 349,
+  "at": "2026-12-13T13:19:25.940Z",
+  "world": "world.json",
+  "anchors": "anchors.json",
+  "geometry": "geometry.json",
+  "models": "models.json",
+  "materials": "materials.json",
+  "programs": "programs.json",
+  "groups": [
+    "instances.json",
+    "templates.json",
+    "landscape.json",
+    "environment.json",
+    "structures.json",
+    "objects.json",
+    "interior.json"
+  ],
+  "externalAnchors": {
+    "rb.cabinet-01": "cabinet-01",
+    "rb.cabinet-02": "cabinet-02",
+    "rb.cabinet-03": "cabinet-03",
+    "rb.cabinet-04": "cabinet-04",
+    "rb.cabinet-05": "cabinet-05",
+    "rb.cabinet-06": "cabinet-06",
+    "rb.chair-02": "chair-02",
+    "rb.chair-03": "chair-03",
+    "rb.chair-04": "chair-04",
+    "rb.chair-05": "chair-05",
+    "rb.chair-06": "chair-06",
+    "rb.chair-07": "chair-07",
+    "rb.chair-08": "chair-08",
+    "rb.chair-09": "chair-09",
+    "rb.chair-10": "chair-10",
+    "rb.chair-11": "chair-11",
+    "rb.chair-12": "chair-12",
+    "rb.clutter-01": "clutter-01",
+    "rb.clutter-04": "clutter-04",
+    "rb.clutter-05": "clutter-05",
+    "rb.clutter-08": "clutter-08",
+    "rb.meeting-notebook": "meeting-notebook"
+  },
+  "legacy": {
+    "bay.04bef3bb-3e9b-40da-9b03-5d18389ef8eb": "c50ce007bbaf23ae601dad22e9bfe31da1f0bab578f5a22a1431f60fc83e6be1",
+    "bay.34d976f9-3b66-452c-a286-4025ec565240": "a66f6a055ff5bc3dd7563101d4b3f53ffdb071539b530744af43282bba7c9a31",
+    "bay.5b0efee0-096c-465b-9cc5-f8fee4bd4007": "9be08600d413fb2884aeb37d81e7b0c1ebc3683c3a4b167452f19a198d0973d4",
+    "bay.esplanade-middle-crowns": "37dc84703afd9a28981f89e976e1702f6eec92a35254cfea83d25ed48c5556f9"
+  }
+}
