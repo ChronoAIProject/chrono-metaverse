@@ -55,6 +55,8 @@ export interface MemberSurfaces {
   readonly waterBodyColor?: MapConfig['waterBodyColor'];
   readonly waterReflectanceStation?: MapConfig['waterReflectanceStation'];
   readonly rippleShelter?: MapConfig['rippleShelter'];
+  /** 城市外景共享立面材质版本。仅对显式启用的日间城市环境生效。 */
+  readonly cityFinishes?: 1;
 }
 
 /** 环境独立于内容网格，天空没有有限半径，也不参与主体剖切、取景和点选。 */
@@ -170,6 +172,7 @@ export class EnvironmentView {
     this.isCurrent = isCurrent;
     let selected: {
       environment: Environment;
+      cityFinishes?: 1;
       terrain?: ReturnType<typeof reliefForMap>;
       layer?: CloudLayer;
       spaceId: string;
@@ -193,6 +196,7 @@ export class EnvironmentView {
           }
           selected = {
             environment,
+            cityFinishes: daylightCity && entity.props?.cityFinishes === 1 ? 1 : undefined,
             terrain,
             layer,
             spaceId: member.spaceId,
@@ -257,7 +261,8 @@ export class EnvironmentView {
           );
           if (
             !hologram &&
-            (selected.terrain ||
+            (selected.cityFinishes ||
+              selected.terrain ||
               this.map.groundAtmosphere ||
               this.map.offshore ||
               environment.map.turfColorSurvey ||
@@ -279,6 +284,7 @@ export class EnvironmentView {
               paverFaceDampness: environment.map.paverFaceDampness,
               groundSkyOcclusion: environment.map.groundSkyOcclusion,
               rippleShelter: environment.map.rippleShelter,
+              cityFinishes: selected.cityFinishes,
             };
           }
           this.map.group.rotation.y = THREE.MathUtils.degToRad(placement.rotation);

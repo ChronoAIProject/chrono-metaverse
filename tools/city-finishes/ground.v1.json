@@ -1,0 +1,235 @@
+{
+  "version": 1,
+  "finishes": {
+    "asphalt": {"tint": [0.98, 0.955, 0.935], "relief": 1.45, "roughness": 0.82},
+    "marking": {"tint": [1, 0.99, 0.98], "relief": 0.95, "roughness": 0.7},
+    "stone": {"tint": [0.99, 0.963, 0.935], "relief": 1.24, "roughness": 0.76},
+    "inlay": {"tint": [0.98, 0.98, 0.99], "relief": 0.48, "roughness": 0.64},
+    "kerb": {"tint": [0.94, 0.925, 0.905], "relief": 1.12, "roughness": 0.84},
+    "concrete": {"tint": [0.97, 0.966, 0.957], "relief": 1.17, "roughness": 0.81},
+    "soil": {"tint": [0.89, 0.858, 0.79], "relief": 1.21, "roughness": 0.93},
+    "gravel": {"tint": [0.971, 0.95, 0.918], "relief": 0.88, "roughness": 0.87},
+    "wood": {"tint": [1, 0.952, 0.892], "relief": 1.12, "roughness": 0.68},
+    "grass": {"tint": [0.895, 0.978, 0.838], "relief": 1.12, "roughness": 0.9},
+    "metal": {"tint": [0.944, 0.956, 0.967], "relief": 0.82, "roughness": 0.53}
+  },
+  "models": {
+    "bay.artscience-promenade": {
+      "Museum promenade painted aluminium": "metal",
+      "Museum promenade granite": "stone"
+    },
+    "bay.bayfront-bridge": {
+      "Bayfront asphalt": "asphalt",
+      "Bridge footway aggregate": "stone",
+      "Deck and pier concrete": "concrete",
+      "Walkway kerbs and median": "kerb",
+      "Bridge rails and lighting": "metal",
+      "Lane markings": "marking"
+    },
+    "bay.beach-road-carriageways": {
+      "Beach Road asphalt": "asphalt",
+      "Beach Road worn lane markings": "marking"
+    },
+    "bay.benjamin-sheares-bridge": {
+      "Bayfront asphalt": "asphalt",
+      "Deck and pier concrete": "concrete",
+      "Lane markings": "marking"
+    },
+    "bay.connaught-access-lanes": {
+      "Access lane asphalt": "asphalt",
+      "Access lane soil and aggregate": "soil"
+    },
+    "bay.connaught-lawn-edge": {
+      "Connaught worn grass and stone edge": "grass",
+      "Connaught root soil": "soil"
+    },
+    "bay.conservatory-planted-shore": {
+      "Conservatory planted shore": "grass",
+      "Conservatory planted shore fringe": "grass"
+    },
+    "bay.conservatory-waterfront-groundcover": {
+      "Conservatory bank turf": "grass",
+      "Conservatory bank turf edge": "grass"
+    },
+    "bay.conservatory-waterfront-path": {
+      "Conservatory waterfront asphalt": "asphalt"
+    },
+    "bay.dragonfly-bridge": {
+      "Dragonfly Bridge transverse decking": "wood",
+      "Garden approaches": "stone",
+      "Weathered bridge edge": "kerb",
+      "Muted purple painted steel": "metal",
+      "Bridge support concrete": "concrete"
+    },
+    "bay.east-reservoir-bank": {
+      "Bay East reservoir stone and grass": "grass"
+    },
+    "bay.empress-lawn-obelisk-court": {
+      "Dalhousie court granite": "stone",
+      "Empress Lawn turf": "grass"
+    },
+    "bay.esplanade-east-quay": {
+      "Esplanade promenade paving": "stone",
+      "Esplanade quay stone": "stone",
+      "Esplanade quay rails": "metal",
+      "Esplanade landing deck": "wood"
+    },
+    "bay.esplanade-park-river-court": {
+      "Esplanade Park river court stone": "stone",
+      "Queen Elizabeth river terrace granite": "stone"
+    },
+    "bay.esplanade-west-promenade-edge": {
+      "South bay granite": "stone"
+    },
+    "bay.fullerton-carriageways": {
+      "Asphalt": "pilot",
+      "Lane paint": "pilot",
+      "Bus lane paint": "pilot",
+      "Fullerton verge grass": "pilot",
+      "Weathered kerb": "kerb"
+    },
+    "bay.fullerton-dining-terraces": {
+      "Deck boards": "wood",
+      "Grey aluminium": "metal",
+      "Outdoor timber": "wood",
+      "Painted steel": "metal",
+      "Sheltered teak tabletops": "wood"
+    },
+    "bay.fullerton-entrance-approach": {
+      "Fullerton plaza stone and inlays": "stone"
+    },
+    "bay.fullerton-entrance-lamps": {
+      "Promenade painted aluminium": "metal"
+    },
+    "bay.fullerton-entrance-passage": {
+      "Shaded entrance stone and glazing": "inlay"
+    },
+    "bay.fullerton-middle-terraces": {
+      "Deck boards": "wood",
+      "Grey aluminium": "metal",
+      "Outdoor timber": "wood",
+      "Painted steel": "metal"
+    },
+    "bay.fullerton-pavilion-pontoon": {
+      "Weathered landing boards": "wood",
+      "Pontoon edging and painted guides": "metal"
+    },
+    "bay.fullerton-road-sidewalk": {
+      "Coursed granite": "stone",
+      "Kerbstone": "kerb",
+      "Tree beds": "soil"
+    },
+    "bay.fullerton-seawall": {
+      "Fullerton diagonal embankment masonry": "stone",
+      "Pavilion quay dressed granite": "stone"
+    },
+    "bay.fullerton-seawall-fittings": {
+      "Quay fitting rim": "metal",
+      "Quay fitting face": "metal"
+    },
+    "bay.gallery-landing": {
+      "Landing wearing course": "wood",
+      "Exposed deck edge": "concrete",
+      "Deck soffit and piles": "concrete",
+      "Waterfront handrails": "metal"
+    },
+    "bay.helix-bridge": {
+      "Asphalt wearing course": "asphalt",
+      "Duplex stainless steel": "metal",
+      "Deck edge and crossbeams": "metal",
+      "Pier concrete": "concrete"
+    },
+    "bay.jubilee-bridge": {
+      "Jubilee deck aggregate": "stone",
+      "Jubilee variable-depth concrete girder": "concrete",
+      "Jubilee stainless steel rails": "metal"
+    },
+    "bay.kampong-glam-lanes": {
+      "Cast concrete lanes": "concrete",
+      "Bussorah paving stones": "stone"
+    },
+    "bay.marina-centre-carriageways": {
+      "Marina Centre asphalt": "asphalt",
+      "Marina Centre road paint": "marking",
+      "Marina Centre granite paving": "stone",
+      "Marina Centre planted verges": "grass",
+      "Flyover parapets, box girders and piers": "concrete"
+    },
+    "bay.marina-centre-worksite": {
+      "Graded soil": "soil",
+      "Compacted gravel": "gravel"
+    },
+    "bay.marina-promenade-park-ground": {
+      "Marina Promenade ground cover": "grass",
+      "Marina Promenade concrete": "concrete",
+      "Marina Promenade compacted gravel": "gravel"
+    },
+    "bay.merlion-lookout": {
+      "Landing wearing course": "stone",
+      "Exposed deck edge": "concrete",
+      "Deck soffit and piles": "concrete",
+      "Waterfront handrails": "metal"
+    },
+    "bay.merlion-park-steps": {
+      "Merlion Park granite": "stone",
+      "Merlion Park landing": "stone",
+      "Merlion Park dressed granite risers": "stone"
+    },
+    "bay.ns-square-waterfront": {
+      "Surveyed NS Square worksite ground": "concrete",
+      "Weathered waterfront piles": "metal",
+      "Capping beam and edge walk": "concrete",
+      "Temporary waterside railing": "metal",
+      "Stacked steel and shuttering": "metal",
+      "Stacked precast units": "concrete"
+    },
+    "bay.padang-playing-fields": {
+      "Padang playing turf": "grass",
+      "Padang crossing": "stone"
+    },
+    "bay.promontory-lawns": {
+      "Promontory lawn": "grass"
+    },
+    "bay.queen-elizabeth-park-path": {
+      "Queen Elizabeth Walk park paving": "stone"
+    },
+    "bay.queen-elizabeth-walk-paving": {
+      "Queen Elizabeth Walk paving stones": "stone"
+    },
+    "bay.raffles-statue-fountain": {
+      "Empress Place fountain court sandstone": "stone"
+    },
+    "bay.reservoir-outlet-walk": {
+      "Reservoir walkway": "concrete"
+    },
+    "bay.sands-skypark-poolside": {
+      "Poolside timber boards": "wood",
+      "Lounger frames": "metal"
+    },
+    "bay.south-bay-landing": {
+      "Landing wearing course": "stone",
+      "Exposed deck edge": "concrete",
+      "Deck soffit and piles": "concrete"
+    },
+    "bay.south-bay-promenade-edge": {
+      "South bay granite": "stone"
+    },
+    "bay.south-service-court": {
+      "South court concrete": "concrete",
+      "South court asphalt": "asphalt",
+      "South court faded guides": "marking"
+    },
+    "bay.straits-boulevard": {
+      "Straits Boulevard asphalt": "asphalt",
+      "Straits Boulevard lane paint": "marking",
+      "Straits Boulevard footway": "stone",
+      "Compacted gravel": "gravel",
+      "Graded soil": "soil"
+    },
+    "bay.west-bay-boat-landing": {
+      "Landing wearing course": "wood",
+      "Exposed deck edge": "concrete",
+      "Deck soffit and piles": "concrete"
+    }
+  }
+}

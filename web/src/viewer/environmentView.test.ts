@@ -239,6 +239,16 @@ it('地图与天空在样式色往返时复用环境资源，移除图层后完�
   view.setContent(content([withMap]));
   expect(scene.background).toBe(sky);
   expect(scene.getObjectByName('geographic-map')).toBe(map);
+  const city = content([{ ...withMap, props: { ...withMap.props, cityFinishes: 1 } }]);
+  view.setContent(city, undefined, undefined, true);
+  expect(view.surfaces?.cityFinishes).toBe(1);
+  expect(view.surfaces?.spaceId).toBe('test');
+  view.setContent(city);
+  expect(view.surfaces?.cityFinishes).toBeUndefined();
+  view.setContent(city, undefined, undefined, true);
+  expect(view.surfaces?.cityFinishes).toBe(1);
+  view.setContent(content([withMap]), undefined, undefined, true);
+  expect(view.surfaces?.cityFinishes).toBeUndefined();
   view.setContent(content([]), '#0c192c');
   expect((scene.background as THREE.Color).getHexString()).toBe('0c192c');
   expect(view.hasMap).toBe(false);

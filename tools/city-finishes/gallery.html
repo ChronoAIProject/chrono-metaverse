@@ -1,0 +1,209 @@
+<!doctype html>
+<html lang="zh-CN">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>滨海湾街景 · 城市材质对照</title>
+<style>
+:root{color-scheme:dark;--tree:#122523;--fog:#eaf2ed;--dim:#abc1b9;--line:#37504c;--mark:#ffce66;--shade:#091a19}
+*{box-sizing:border-box}
+body{margin:0;color:var(--fog);background:var(--tree);font:15px/1.55 'PingFang SC','Noto Sans SC',system-ui,sans-serif}
+main{width:min(94%,max(940px,calc((100vh - 218px)*1.777)),1420px);margin:auto;padding:22px 0 42px}
+header,.row,.tabs,.options,.downloads,.picker,nav{display:flex;align-items:center;gap:14px;flex-wrap:wrap}
+header,.row,.picker{justify-content:space-between}
+header{margin-bottom:18px}
+h1{font:600 clamp(23px,2.5vw,31px)/1.15 'Songti SC','Noto Serif SC',serif;margin:0;letter-spacing:.05em}
+h2{font-size:18px;margin:0}
+p{margin:0;color:var(--dim)}
+a,button{color:inherit;font:inherit}
+a{text-underline-offset:4px;text-decoration-color:#79978f}
+a:hover,button:hover{color:var(--mark)}
+button{border:0;padding:8px 12px;cursor:pointer;background:transparent;border-radius:5px}
+button:focus-visible,a:focus-visible,summary:focus-visible{outline:3px solid var(--mark);outline-offset:2px}
+nav{gap:3px;font-size:14px;background:var(--shade);padding:3px;border-radius:7px}
+nav button[aria-pressed=true]{background:var(--fog);color:var(--tree);font-weight:550}
+#stage{position:relative;isolation:isolate;background:var(--shade);aspect-ratio:16/9;width:100%;border-radius:7px;overflow:hidden;--split:44%}
+#stage img,#stage video{position:absolute;width:100%;height:100%;inset:0}
+#trial{clip-path:inset(0 0 0 var(--split))}
+#handle{position:absolute;left:var(--split);height:100%;margin-left:-1px;background:white;width:2px;box-shadow:0 0 4px #0008}
+#handle:after{content:'‹ ›';position:absolute;top:50%;left:50%;transform:translate(-50%,-50%);width:39px;height:39px;padding-bottom:2px;display:grid;place-items:center;background:white;color:var(--tree);font:bold 24px/1 system-ui;border-radius:50%;box-shadow:0 2px 12px #0007}
+#stage span{position:absolute;top:14px;left:14px;background:#071817d9;border-radius:4px;padding:5px 11px;font-size:13px}
+#stage #right{left:auto;right:14px;color:var(--mark)}
+#stage:focus-within{outline:2px solid var(--mark)}
+#split{position:absolute;inset:0;width:100%;height:100%;margin:0;opacity:0;cursor:ew-resize;touch-action:pan-y}
+#message{position:absolute;top:50%;left:50%;transform:translate(-50%,-50%);background:var(--tree);padding:8px 14px}
+.row{padding:12px 0;font-size:13px;gap:6px}
+.picker{border-top:1px solid var(--line);padding:8px 0 10px}
+.tabs{gap:4px}
+.tabs button[aria-pressed=true]{color:var(--mark);box-shadow:inset 0 -2px var(--mark);border-radius:0}
+#shots{display:grid;grid-template-columns:repeat(6,minmax(0,1fr));gap:9px}
+#shots button{position:relative;overflow:hidden;padding:0;background:var(--shade);text-align:left;border:2px solid transparent}
+#shots img{display:block;width:100%;aspect-ratio:2.1;object-fit:cover;opacity:.72}
+#shots span{position:absolute;inset:auto 0 0;padding:20px 9px 6px;font-size:13px;background:linear-gradient(transparent,#061310ee)}
+#shots button[aria-pressed=true]{color:var(--mark);border-color:var(--mark)}
+#shots button:hover img,#shots button[aria-pressed=true] img{opacity:1}
+#note{margin:10px 0 22px;min-height:24px}
+section{border-top:1px solid var(--line);padding:18px 0}
+.downloads{margin:14px 0;gap:10px}
+.downloads a{padding:10px 15px;background:#28423e;border-radius:6px;text-decoration:none}
+small{color:var(--dim);margin-left:8px}
+section p,.credits{font-size:13px;line-height:1.8;max-width:84em}
+.credits{border-top:1px solid var(--line);padding-top:16px;font-size:12px;color:var(--dim)}
+strong{color:var(--mark)}
+[hidden]{display:none!important}
+@media(max-width:810px){
+main{width:94%;padding-top:17px}
+header{gap:12px;margin-bottom:12px}
+nav{width:100%;justify-content:space-between;font-size:13px}
+nav button{flex:1;white-space:nowrap;padding:8px 3px}
+#shots{grid-template-columns:repeat(3,minmax(0,1fr));gap:5px}
+#shots img{aspect-ratio:1.6}
+#shots span{padding:16px 5px 4px;font-size:12px}
+#stage span{top:6px;left:6px;font-size:10px;padding:3px 6px}
+#stage #right{right:6px}
+#handle:after{width:29px;height:29px;font-size:19px}
+.picker{gap:4px}
+.tabs{justify-content:space-between;width:100%;font-size:14px}
+.row,.options{font-size:12px}
+.downloads{display:grid}
+.downloads a{display:flex;justify-content:space-between}
+}
+</style></head>
+<body><main>
+<header><h1>滨海湾街景</h1><nav aria-label="对照方式">
+<button data-mode="base">对照第 349 版</button>
+<button data-mode="combined" hidden>对照上次试铺</button>
+<button data-mode="movie">播放路线</button>
+</nav></header>
+<div id="stage">
+<div id="compare">
+<img id="original" alt="对照画面"><img id="trial" alt="本次升级后的同机位画面">
+<div id="handle"></div><span id="left"></span><span id="right">本次升级</span>
+<input type="range" min="0" max="100" value="44" id="split" aria-label="左侧画面所占百分比">
+</div>
+<video hidden id="film" controls muted playsinline preload="none" aria-label="滨海湾四段实景漫游"></video>
+<div id="message" role="status">正在载入画面</div>
+</div>
+<div class="row">
+<p id="hint">拖动白线对照细节，双击回到中间</p>
+<div class="options" id="links"><a href="" id="before" target="_blank">左侧原图</a><a href="" id="after" target="_blank">升级原图</a></div>
+<div class="options" id="films" hidden><a href="base.mp4" id="old">看第 349 版</a><a href="upgraded.mp4" id="new">看升级版</a><a href="upgraded.mp4" download>下载视频</a></div>
+</div>
+<div class="picker"><h2 id="caption" aria-live="polite"></h2><div class="tabs" id="tabs" aria-label="区域"></div></div>
+<div id="shots" aria-label="机位"></div>
+<p id="note"></p>
+<section><h2>用 Blender 编辑</h2>
+<div class="downloads">
+<a href="Street.blend" download>浮尔顿街段 ↓ <small>4.6 MB</small></a>
+<a href="City.blend" download>119 个外景模型 ↓ <small>184 MB</small></a>
+<a href="Materials.blend" download>371 个材质 ↓ <small>104 MB</small></a>
+</div>
+<p>工程按地块坐标摆放，已内嵌贴图。用 Blender 4.5 或更新版本打开。独立材质库可通过「文件 → 追加 → Material」选取。流式楼群、天空、水面和风场由网页绘制，未写入模型工程。</p>
+<p><a href="vegetation/comparison.png" target="_blank">叶片与树皮贴图</a>　<a href="ground/ground-samples.jpg" target="_blank">地面材质样张</a>　<a href="street.glb" download>浮尔顿车道 GLB</a>　<a href="Marina-Bay.zip" download>模型和回滚清单 ZIP · 215 MB</a></p>
+</section>
+<footer class="credits">
+<strong>本地预览，尚未发布</strong>　所有静帧来自同一套项目相机，1280 × 720。视频沿四段路线逐帧采集。部分 OneMap 影像缺失，使用存档航片回退。行道树形、路缘宽度和远楼窗格有估算成分。<br>
+王棕素材改编自 0 A.D. / Wildfire Games，调色并调整反光，遵循 <a href="https://creativecommons.org/licenses/by-sa/3.0/">CC BY-SA 3.0</a>。逐项来源见工程文本「来源与许可.json」。<br>
+影像来自 <a href="https://www.arcgis.com/home/item.html?id=992178c4e2cb416384dfb6339de5ac7a">Esri World Imagery (Wayback 2023-06-29)</a> · Esri, Maxar, Earthstar Geographics, GIS User Community　/　
+<a href="https://www.arcgis.com/home/item.html?id=ab399b847323487dba26809bf11ea91a">Esri World Imagery (Clarity)</a> · Esri, Vantor, Earthstar Geographics, IGN, GIS User Community<br>
+Map Data © 2026 SLA / <a href="https://www.onemap.gov.sg/termsofuse">OneMap</a> · <a href="https://openfreemap.org/">OpenFreeMap</a> · OpenMapTiles · <a href="https://www.openstreetmap.org/copyright">© OpenStreetMap contributors</a> · Contains modified Copernicus Sentinel data (2026) · Poly Haven / ambientCG (CC0)
+</footer></main>
+<script>
+const groups={
+ 街道:{
+ avenue:['浮尔顿路树列','看行道树的透光、右侧树干和树影下的标线。背光墙面仍受原照片清晰度限制。'],
+ terrace:['美芝路','对照道路两侧的阔叶树、楼体阴影和街角窗格。'],
+ leaves:['树梢逆光','观察天空前的叶缘与枝杈，树冠仍由原有网格和叶片贴图组成。'],
+ arcade:['树荫下','看树皮起伏、草地与人行道交界。'],
+ crossing:['车道俯视','检查标线、绿岛、路缘和旧铺装如何衔接。'],
+ pave:['沥青近景','比较太阳斜射下的路面颗粒、轮迹和标线。']},
+ 滨水:{
+ shrubs:['岸边灌木','近处保留原花槽和土壤，比较灌木、树皮和反光的栏杆。'],
+ quay:['滨水步道','看拼接石板、树影和金属栏杆。'],
+ understory:['树干与花槽','观察近处树皮，贴近树叶时仍能看到原图分辨率的限制。'],
+ palms:['金沙棕榈','沿用王棕的轮廓与原法线，比较叶片亮面与地面。'],
+ balcony:['浮尔顿俯瞰','看沥青、石质路缘和绿岛。模型范围外仍有模糊的航片。'],
+ front:['滨海湾全景','从水上看建筑层次、场馆和街树。']},
+ 远楼:{
+ neighbours:['远处楼群','比较楼底明暗、屋顶轮廓与楼间道路。'],
+ district:['城区远眺','观察远楼层次、绿地边界与沿河路网。'],
+ roof:['屋顶与街区','对照墙角、顶层收边和屋面。屋顶设备仅作示意。'],
+ west:['西侧天际线','左边是流式楼群，右前方是独立楼体。两者的表面分开处理。'],
+ boulevard:['街道尽头','从街面看远处楼群与近处树影。'],
+ east:['东岸全景','比较河对岸建筑的轮廓、屋顶与窗墙明暗。']},
+ 城区:{
+ canopy:['美芝路树冠','比较林荫里的光照过渡，树形未逐棵重建。'],
+ park:['园林近景','观察阔叶、灌木和草坪的层次。'],
+ treeline:['港口林带','观察远景绿化与码头，低精度地块仍能看到影像边缘。'],
+ harbour:['南部滨海','对照大面积地面的道路、树丛和地块轮廓。'],
+ street:['南部街面','这片区域主要由航片覆盖，近看仍缺少实体铺装。'],
+ south:['海岸地块','检查海岸线、航片和低矮楼体。']}
+};
+const $=id=>document.getElementById(id), all=Object.assign({},...Object.values(groups)),p=new URLSearchParams(location.search);
+const modes=[...document.querySelectorAll('[data-mode]')];
+let shot=Object.hasOwn(all,p.get('shot'))?p.get('shot'):'avenue',mode='base',serial=0;
+const previous=/*PREVIOUS*/false;
+modes[1].hidden=!previous;
+if(modes.some(m=>!m.hidden&&m.dataset.mode===p.get('mode')))mode=p.get('mode');
+function slide(x){
+ $('split').value=x;
+ $('stage').style.setProperty('--split',x+'%');
+ $('left').hidden=+x<20;$('right').hidden=+x>82;
+}
+$('split').oninput=e=>slide(e.target.value);
+$('split').ondblclick=()=>slide(50);
+const film=$('film');
+function play(src){
+ const t=film.currentTime||0;
+ film.src=src;
+ film.currentTime=t>=11.9?0:t;
+ film.play().catch(()=>{});
+ $('hint').textContent=(src==='base.mp4'?'第 349 版':'本次升级')+' · 浮尔顿路、滨水步道、美芝路、远楼';
+}
+$('old').onclick=e=>{e.preventDefault();play('base.mp4')};
+$('new').onclick=e=>{e.preventDefault();play('upgraded.mp4')};
+function pick(key){
+ shot=key;
+ if(mode==='movie')mode='base';
+ show();
+}
+function selectors(){
+ $('tabs').replaceChildren();$('shots').replaceChildren();
+ for(const [title,list] of Object.entries(groups)){
+  const tab=document.createElement('button');
+  tab.textContent=title;tab.setAttribute('aria-pressed',String(!!list[shot]));
+  tab.onclick=()=>pick(Object.keys(list)[0]);$('tabs').append(tab);
+  if(!list[shot])continue;
+  for(const [k,[label]] of Object.entries(list)){
+   const btn=document.createElement('button');btn.dataset.shot=k;
+   btn.innerHTML='<img alt="" src="thumb-'+k+'.jpg"><span>'+label+'</span>';
+   btn.setAttribute('aria-pressed',String(k===shot));btn.onclick=()=>pick(k);$('shots').append(btn);
+  }
+ }
+}
+async function show(){
+ const id=++serial, movie=mode==='movie';
+ film.hidden=!movie;
+ $('compare').hidden=$('links').hidden=movie;
+ $('films').hidden=!movie;
+ for(const b of modes)b.setAttribute('aria-pressed',String(b.dataset.mode===mode));
+ history.replaceState(null,'','?shot='+shot+'&mode='+mode);
+ selectors();
+ $('caption').textContent=movie?'选择静帧':all[shot][0];
+ $('note').textContent=movie?'点选任一机位，返回同视角对照。':all[shot][1];
+ if(movie){$('message').hidden=true;play('upgraded.mp4');return}
+ film.pause();
+ $('hint').textContent='拖动白线对照细节，双击回到中间';
+ const a=mode+'-'+shot+'.png',b='upgraded-'+shot+'.png';
+ $('message').hidden=false;$('message').textContent='正在载入画面';
+ try{
+  await Promise.all([a,b].map(src=>{const img=new Image();img.src=src;return img.decode()}));
+  if(id!==serial)return;
+  $('original').src=$('before').href=a;$('trial').src=$('after').href=b;
+  $('left').textContent=mode==='base'?'第 349 版':'上次试铺';
+  $('message').hidden=true;
+ }catch{if(id===serial)$('message').textContent='画面不可用，请重新选择机位'}
+}
+for(const button of modes)button.onclick=()=>{mode=button.dataset.mode;show()};
+slide(44);show();
+</script></body></html>

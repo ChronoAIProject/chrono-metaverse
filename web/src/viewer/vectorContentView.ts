@@ -6,6 +6,7 @@ import { applyGroundSkyOcclusion, groundSurfaceMaterial } from './groundSurface'
 import { mapWaterMaterial } from './mapWater';
 import { groundAir } from './mapGround';
 import { urbanFacade } from './mapFacade';
+import { attachCityLayout } from './cityLayout';
 import { sampleDistrictReflection } from './districtReflection';
 import { hologramMaterial } from './hologram';
 import * as THREE from 'three';
@@ -168,8 +169,9 @@ export class VectorContentItem {
       const district =
         atlas && reflections ? new THREE.Vector4(0, 0, 0, 0) : this.tileParent?.districtReflection;
       this.districtReflection = district;
-      urbanFacade(this.exteriorMaterial, reflections, district);
-      urbanFacade(this.material, reflections, district);
+      const cityFinishes = !hologram && surfaces?.cityFinishes === 1;
+      urbanFacade(this.exteriorMaterial, reflections, district, cityFinishes);
+      urbanFacade(this.material, reflections, district, cityFinishes);
       surfaces?.cloud?.apply(this.material);
       surfaces?.cloud?.apply(this.exteriorMaterial);
       if (atlas && reflections && loadTexture) {
@@ -571,6 +573,7 @@ export class VectorContentItem {
       !!this.exteriorMaterial,
     );
     signal.throwIfAborted();
+    if (this.exteriorMaterial?.defines?.CITY_FINISHES) attachCityLayout(geometry);
     const size =
       Object.values(geometry.attributes).reduce((n, a) => n + a.array.byteLength, 0) +
       (geometry.index?.array.byteLength ?? 0) +

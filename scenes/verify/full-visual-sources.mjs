@@ -83,8 +83,11 @@ async function download(url, provider) {
   }
 }
 
-export async function externalCache(record, distant = false) {
-  const cache = join(audit, distant ? 'full-visual-distant-tiles' : 'full-visual-tiles');
+export async function externalCache(
+  record,
+  distant = false,
+  cache = join(audit, distant ? 'full-visual-distant-tiles' : 'full-visual-tiles'),
+) {
   await mkdir(cache, { recursive: true });
   const indexPath = join(cache, 'index.json');
   const entries = JSON.parse(
