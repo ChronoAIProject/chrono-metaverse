@@ -11,10 +11,12 @@
 ## 目录
 
 ```
-api/          接口服务：Rust 工作区（axum + mongodb + utoipa）
+app.config.json  chrono-app-template 的站点名称、权限命名空间、布局和主题
+api/          接口服务：Rust 工作区（Summer + Axum + MongoDB + utoipa）
   crates/metaverse-core   区块编码、内容哈希、回放、操作、形状词表（纯计算）
   crates/metaverse-api    公开读、写、管理接口；NyxID 身份令牌校验与组织角色查询
 web/          查看器与 Nyx 助手工作台：React + Vite + three.js，nginx 托管
+desktop/      Chrono Studio 本地工作室，离线打开 GLB，用本机 Blender 渲染并保存工程
 recon/        本地重建工具：Python（扫描对齐、网页用模型、结构和物体、AI 物件集、重建工作台 metaverse-recon）
 sdk/typescript  metaverse 命令行与建造脚本工具包
 infra/
@@ -26,7 +28,24 @@ spikes/       第 0 阶段验证代码与结果
 .github/      持续集成（ci.yml）与镜像构建（publish.yml）
 ```
 
+## 本地 Blender 渲染
+
+用 Chrono Studio 打开自带的「松影会客厅」、导入 GLB，或从 staging 下载公开空间。取景后点「渲染当前镜头」，本机 Blender Cycles 会输出 PNG 和可继续编辑的 `scene.blend`。普通预览和桌面渲染都能在没有独立显卡的 Apple 芯片 Mac 上完成。
+
+![松影会客厅，使用本机 Blender Cycles 渲染的 4K 成片缩略图](desktop/studio-render.jpg)
+
+| 想做什么 | 从哪里开始 | 输出 |
+| --- | --- | --- |
+| 自己选机位，继续在 Blender 中编辑 | [安装和使用 Chrono Studio](desktop/README.md) | 16:9，最高 3840 × 2160，PNG 和 Blender 工程 |
+| 不打开应用，批量拍摄在线空间 | [命令行试拍、离线复拍和批量出图](tools/cinema/README.md) | 21:9，默认 3360 × 1440，PNG 和机位记录，可选 Metal |
+
+导入时记录空间版本。保存到本机后可以断网渲染，灯光和材质调整留在本地。两种流程都无需部署渲染服务器，也不会自动改写网页。
+
 ## 快速开始（本地全套）
+
+首次体验可在仓库根目录运行 `mise run app-dev demo`，打开 [本地前厅](http://127.0.0.1:5173/s/chronoai-lobby)。此模式在本机 MongoDB 导入仓库的第 4 版演示包，首页直接显示“打开演示前厅”。首次需要联网下载约 40 MB。普通开发模式仍保留原有分享权限和空库行为。[真实数据验收](infra/dev/README.md#本地前厅)
+
+应用沿用 [chrono-app-template 的宿主架构](docs/design/chrono-app-template.md)。[验收标准](spec/catalog.zh.md) 覆盖配置、代理身份、工作台、数据恢复和回退。使用 mise 时，首次检出先阅读并信任本仓的 `mise.toml`，运行 `mise run app-dev` 启动，`mise run app-dev check` 验收，`mise run app-dev down` 停止。也可直接使用下面的脚本。
 
 需要 Node 22、Rust（`rustup`，版本由 `api/rust-toolchain.toml` 固定）、Python 3.13（推荐 [uv](https://docs.astral.sh/uv/)）和一个 MongoDB 副本集（没有的话脚本会提示怎么装）。
 

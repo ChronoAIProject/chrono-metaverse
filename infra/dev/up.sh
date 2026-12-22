@@ -6,7 +6,8 @@
 # 没有处理服务（docs/design/server-slim.md）：上传核对、包展开由接口服务的后台执行器做；重建在本地用
 # recon/ 的 metaverse-recon 做，产出重建包，再用命令行 metaverse bundle push 上传发布（重建身份 rita）。
 #
-# 用法：infra/dev/up.sh [--no-web] [--demo-seed[=<种子.json>]]
+# 用法：infra/dev/up.sh [--no-web] [--demo-lobby | --demo-seed[=<种子.json>]]
+# --demo-lobby：在本机库导入公开演示前厅，验收成功后启用首页入口。
 # 停止：infra/dev/down.sh
 # 日志和进程号：infra/dev/.run/
 #
@@ -37,11 +38,13 @@ database=${METAVERSE_DEV_DATABASE:-chrono_metaverse_dev}
 mongo_port=${METAVERSE_DEV_MONGO_PORT:-27017}
 
 with_web=1
+demo_space=""
 seed_file=${METAVERSE_DEV_DEMO_SEED:-}
 for arg in "$@"; do
   case "$arg" in
     --no-worker) echo "[up] 处理服务已下线，--no-worker 不再需要（忽略）" >&2 ;;
     --no-web) with_web=0 ;;
+    --demo-lobby) demo_space=chronoai-lobby ;;
     --demo-seed) seed_file="$repo/infra/chrono-cd/demo-seed.json" ;;
     --demo-seed=*) seed_file=${arg#--demo-seed=} ;;
     -h | --help)
@@ -79,25 +82,18 @@ set -m
 start() {
   local name=$1
   shift
+  : >"$run/$name.log"
   nohup "$@" >"$run/$name.log" 2>&1 &
   echo $! >"$run/$name.pid"
 }
 
-# 等某个地址返回 2xx；进程提前退出就打印日志并失败。
+# 订阅本次进程的就绪消息，随后只请求一次探针。
 wait_http() {
   local name=$1 url=$2 seconds=$3
-  for _ in $(seq 1 "$seconds"); do
-    if curl -fsS -o /dev/null "$url" 2>/dev/null; then
-      return 0
-    fi
-    if ! alive "$name"; then
-      tail -n 40 "$run/$name.log" >&2 || true
-      die "$name 启动失败（日志：$run/$name.log）"
-    fi
-    sleep 1
-  done
-  tail -n 40 "$run/$name.log" >&2 || true
-  die "$name 在 $seconds 秒内没有就绪（${url}，日志：$run/$name.log）"
+  if ! node "$repo/infra/dev/ready.mjs" "$name" "$run/$name.log" "$seconds" ||
+    ! curl --max-time 10 -fsS -o /dev/null "$url"; then
+    die "$name 启动失败（${url}，日志：$run/$name.log）"
+  fi
 }
 
 need node "需要 Node 22（https://nodejs.org）"
@@ -122,7 +118,7 @@ replica_set_name() {
 mongo_uri=""
 if [[ -n "${METAVERSE_MONGODB_URI:-}" ]]; then
   mongo_uri=$METAVERSE_MONGODB_URI
-  say "使用 METAVERSE_MONGODB_URI：$mongo_uri"
+  say "使用 METAVERSE_MONGODB_URI 指定的副本集"
 else
   for port in 27017 27018; do
     if port_busy "$port"; then
@@ -162,6 +158,10 @@ fi
 # ---------------------------------------------------------------------------
 # 模拟 NyxID
 # ---------------------------------------------------------------------------
+if [[ -n "$demo_space" ]]; then
+  [[ -z "$seed_file" ]] || die "演示前厅不能与自定义种子同时启用"
+  [[ "$mongo_uri" =~ ^mongodb://127\.0\.0\.1:[0-9]+/([?]replicaSet=[A-Za-z0-9_-]+)?$ ]] || die "演示前厅只支持本机副本集"
+fi
 for port in "$mock_port" "$api_port"; do
   port_busy "$port" && die "端口 $port 已被占用（用 MOCK_NYXID_PORT / METAVERSE_API_PORT 换一个）"
 done
@@ -176,7 +176,10 @@ wait_http mock-nyxid "$nyx/healthz" 15
 seed_json=""
 seed_token=""
 seed_space=""
-if [[ -n "$seed_file" ]]; then
+if [[ -n "$demo_space" ]]; then
+  seed_json=$(node "$repo/infra/dev/demo-seed.mjs" local-lobby)
+  say "正在导入本机演示前厅"
+elif [[ -n "$seed_file" ]]; then
   [[ -f "$seed_file" ]] || die "种子配置不存在：$seed_file"
   owner_args=()
   if [[ -n "${METAVERSE_DEV_DEMO_SEED_OWNER:-}" ]]; then
@@ -201,8 +204,7 @@ fi
 # ---------------------------------------------------------------------------
 say "编译接口服务（第一次要几分钟）"
 (cd "$repo/api" && cargo build --locked -p metaverse-api)
-target=${CARGO_TARGET_DIR:-$repo/api/target}
-[[ "$target" = /* ]] || target="$repo/api/$target"
+target=$(cd "$repo/api" && cargo metadata --no-deps --locked --format-version 1 | node -p "JSON.parse(require('node:fs').readFileSync(0)).target_directory")
 api="http://127.0.0.1:$api_port"
 say "启动接口服务：${api}（库 ${database}）"
 MONGODB_URI="$mongo_uri" \
@@ -226,6 +228,10 @@ MONGODB_URI="$mongo_uri" \
   RUST_LOG="${RUST_LOG:-info}" \
   start api "$target/debug/metaverse-api"
 wait_http api "$api/api/healthz" 120
+if [[ -n "$demo_space" ]]; then
+  node "$repo/infra/dev/ready.mjs" lobby "$run/api.log" 240 || die "演示前厅导入未完成，请检查 $run/api.log"
+  node "$repo/infra/dev/demo-seed.mjs" verify-lobby "$api_port"
+fi
 
 # ---------------------------------------------------------------------------
 # 网站开发服务器
@@ -238,7 +244,7 @@ if [[ $with_web -eq 1 ]]; then
   fi
   say "启动网站开发服务器：http://127.0.0.1:$web_port"
   # 不进子 shell（子 shell 里没有作业控制，进程组就分不开）；npm 会在 web/ 目录里跑脚本。
-  METAVERSE_API_URL="$api" start web npm --prefix "$repo/web" run dev -- --host 127.0.0.1 --port "$web_port" --strictPort
+  METAVERSE_DEV_DEMO_SPACE="$demo_space" METAVERSE_API_URL="$api" start web npm --prefix "$repo/web" run dev -- --host 127.0.0.1 --port "$web_port" --strictPort
   wait_http web "http://127.0.0.1:$web_port/" 60
 fi
 
@@ -250,6 +256,9 @@ cat <<EOF
   接口服务     $api/api/healthz
 EOF
 [[ $with_web -eq 1 ]] && echo "  网站         http://127.0.0.1:$web_port/"
+if [[ $with_web -eq 1 && -n "$demo_space" ]]; then
+  echo "  演示前厅     http://127.0.0.1:$web_port/s/$demo_space"
+fi
 echo "  本地重建工具 recon/.venv/bin/metaverse-recon（没有就 cd recon && uv sync --frozen）"
 if [[ -n "$seed_space" ]]; then
   cat <<EOF

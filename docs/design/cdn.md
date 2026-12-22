@@ -1,6 +1,6 @@
-# staging 数据库模型与贴图的 CDN 交付
+# staging 与 production 共享模型和贴图 CDN
 
-[父任务 #680](https://github.com/ChronoAIProject/chrono-metaverse/issues/680) 以 staging 的 MongoDB 为准。演示站只用来核对平台能力。页面、构建产物和原始素材目录不参与迁移。
+[首次迁移 #680](https://github.com/ChronoAIProject/chrono-metaverse/issues/680) 来自 staging。两个环境各自盘点 MongoDB 中已发布的资源，共用 `chrono-metaverse` 应用的对象存储和索引。移除该插件会同时影响两站。页面、构建产物和原始素材目录不参与迁移。
 
 ## 一、数据边界和容量（#681）
 
@@ -24,8 +24,9 @@
 ```bash
 mkdir -p infra/chrono-cd/dist
 nyxid proxy request chrono-cd 'api/v1/projects/metaverse/apps/chrono-metaverse/logs?service=metaverse-cdn-inventory&tail=3000&org_id=52aa284c-b5b2-49bd-9d12-79f24772dbd7' --output json > infra/chrono-cd/dist/inventory.json
-node infra/chrono-cd/cdn-upload.mjs
-node infra/chrono-cd/cdn-upload.mjs --publish
+nyxid proxy request chrono-cd 'api/v1/projects/metaverse/apps/chrono-metaverse-prod/logs?service=metaverse-prod-cdn-inventory&tail=3000&org_id=52aa284c-b5b2-49bd-9d12-79f24772dbd7' --output json > infra/chrono-cd/dist/inventory.production.json
+node infra/chrono-cd/cdn-upload.mjs both
+node infra/chrono-cd/cdn-upload.mjs both --publish
 ```
 
 3. 工具按 6 路并发取回和校验文件。通过 NyxID 核对应用、插件基址及配额。分页列出已有对象，逐个比较长度、MD5、类型、缓存。最多一次签发 100 份上传链接，平台限额每应用每分钟 600 份。写入使用创建前置条件，签名只在内存里使用。中断后复用同一清单重跑，已有同名冲突会停止发布。
@@ -33,7 +34,9 @@ node infra/chrono-cd/cdn-upload.mjs --publish
 
 ## 三、读取和降级（#683）
 
-只有 staging 默认接口的已发布资源请求启用 CDN。页面首次使用时载入索引，键为 `SHA256("cdn:" + hash)`，值为允许的扩展名。这样索引不会直接列出全部资源地址。地址的构造不接受来自索引的域名、路径或参数。不携带分享令牌、组合编号、会话、来源页或预览凭据。索引失败或哈希未收录时走原接口。内容下载有 30 秒超时，校验通过才交给解码器。下载失败或校验不通过时用原有权限回源。
+正式环境盘点服务名为 `metaverse-prod-cdn-inventory`，绑定正式库。增量同步用 `both` 合并两份清单，按哈希去重，长度冲突则中止。也可以只准备一份清单，指定 `production` 或 `staging`（默认）。发布时核对现有索引摘要，只追加新条目，保留另一环境的独有文件。两次同步应串行执行。
+
+两个环境的默认接口均对已发布资源启用 CDN。页面首次使用时载入索引，键为 `SHA256("cdn:" + hash)`，值为允许的扩展名。地址的构造不接受来自索引的域名、路径或参数。不携带分享令牌、组合编号、会话、来源页或预览凭据。索引失败或哈希未收录时走当前环境原接口。内容下载有 30 秒超时，校验通过才交给解码器。下载失败或校验不通过时用原有权限回源。
 
 ## 四、验收和回滚（#684、#686）
 

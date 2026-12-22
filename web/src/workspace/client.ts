@@ -45,6 +45,32 @@ export type Catalog = {
   next: string | null;
   organizations: { id: string; name: string; role: string }[];
 };
+
+export class CatalogAccessError extends Error {
+  constructor(readonly reason: 'reconnect' | 'forbidden') {
+    super(reason);
+  }
+}
+
+function validCatalog(value: Catalog | null): value is Catalog {
+  return (
+    Array.isArray(value?.items) &&
+    value.items.every(
+      (space) =>
+        typeof space?.id === 'string' &&
+        typeof space.name === 'string' &&
+        (space.owner?.kind === 'person' || space.owner?.kind === 'org') &&
+        typeof space.owner.id === 'string' &&
+        (space.access === 'read' || space.access === 'manage'),
+    ) &&
+    Array.isArray(value.organizations) &&
+    value.organizations.every(
+      (org) => typeof org?.id === 'string' && typeof org.name === 'string',
+    ) &&
+    (value.next === null || (typeof value.next === 'string' && value.next.length > 0))
+  );
+}
+
 export async function readCatalog(
   session: Session,
   after?: string,
@@ -59,11 +85,12 @@ export async function readCatalog(
     headers: { 'Content-Type': 'application/json', 'x-csrf-token': session.csrfToken ?? '' },
     body: JSON.stringify(after ? { after } : {}),
   });
-  if (!r.ok) {
-    const v = (await r.json()) as { code?: string; detail?: string };
-    throw new Error(v.detail ?? '暂时无法读取空间列表。');
-  }
-  return (await r.json()) as Catalog;
+  if (r.status === 401) throw new CatalogAccessError('reconnect');
+  if (r.status === 403) throw new CatalogAccessError('forbidden');
+  if (!r.ok) throw new Error('暂时无法读取空间列表。');
+  const page = (await r.json()) as Catalog | null;
+  if (!validCatalog(page)) throw new Error('空间列表格式不正确。');
+  return page;
 }
 
 export async function requestSpaceShare(

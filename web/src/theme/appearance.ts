@@ -23,6 +23,15 @@ export type Appearance = 'light' | 'dark' | 'system';
 
 const STORAGE_KEY = 'metaverse:appearance';
 let transientAppearance: Appearance | undefined;
+let defaultAppearance: Appearance = 'dark';
+
+/** 站点只给出初始明暗，不能覆盖浏览器保存的选择。 */
+export function setDefaultAppearance(value: 'light' | 'dark'): void {
+  if (value === defaultAppearance) return;
+  defaultAppearance = value;
+  applyAppearance(storedAppearance());
+  window.dispatchEvent(new Event('metaverse:appearance'));
+}
 
 /** Whether a stored value is one we understand. */
 function isAppearance(value: unknown): value is Appearance {
@@ -56,7 +65,7 @@ function writeAppearance(appearance: Appearance): void {
  */
 export function storedAppearance(): Appearance {
   // 与 CMA 相同：第一次访问默认深色（3D 场景在深色背景上更清楚），可以切换成浅色或跟随系统。
-  return transientAppearance ?? readAppearance() ?? 'dark';
+  return transientAppearance ?? readAppearance() ?? defaultAppearance;
 }
 
 /**

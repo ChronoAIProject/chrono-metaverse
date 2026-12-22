@@ -1,4 +1,5 @@
 import { useEffect, useMemo, useRef, useState } from 'react';
+import { useSpaceTitle } from '../appConfig';
 import type { ViewerCommand } from '../workspace/viewerActions';
 import type { PublicClient } from '../core/api/client';
 import { toMillis } from '../core/events';
@@ -166,9 +167,7 @@ export function SpacePage({
     explicitStyle ??
     (activeSpaceStyle ? (activeSpaceStyle.rebuiltStyle ?? 'shapes') : fallbackStyle);
 
-  useEffect(() => {
-    if (name) document.title = `${previewToken ? '草稿预览 · ' : ''}${name} · chrono-metaverse`;
-  }, [name, previewToken]);
+  useSpaceTitle(name && previewToken ? `草稿预览 · ${name}` : name);
 
   const camera = useMemo(() => {
     if (viewerCommand?.id !== appliedCommandId) return undefined;

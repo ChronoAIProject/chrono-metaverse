@@ -17,6 +17,8 @@
   border-bottom: 1px solid var(--dsw-alias-border-l1);
 }
 .connect__brand {
+  overflow-wrap: anywhere;
+  text-align: center;
   font-weight: 650;
   color: var(--dsw-alias-label-primary);
   text-decoration: none;
@@ -24,6 +26,7 @@
   font-size: 17px;
 }
 .connect__text-link {
+  flex-shrink: 0;
   color: var(--dsw-alias-label-secondary);
   text-underline-offset: 4px;
   font-size: 13px;

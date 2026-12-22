@@ -23,14 +23,15 @@
 }
 .workspace__brand {
   flex-shrink: 0;
+  max-width: 24%;
+  overflow: hidden;
+  text-overflow: ellipsis;
+  white-space: nowrap;
   font-size: 16px;
   font-weight: 650;
   letter-spacing: -0.025em;
   text-decoration: none;
   color: var(--dsw-alias-label-primary);
-}
-.workspace__brand-short {
-  display: none;
 }
 .workspace__account-nav {
   margin-left: auto;
@@ -101,6 +102,17 @@
 .workspace__ui button:disabled {
   opacity: 0.45;
   cursor: default;
+}
+.workspace__catalog-action {
+  display: inline-flex;
+  justify-content: center;
+  align-items: center;
+  gap: 8px;
+  min-height: 40px;
+}
+.workspace__catalog-action[aria-disabled='true'] {
+  cursor: progress;
+  color: var(--dsw-alias-label-secondary);
 }
 .workspace__ui .workspace__icon-button {
   padding: 0;
@@ -296,10 +308,11 @@
   display: flex;
   flex-direction: column;
   align-items: center;
-  justify-content: center;
+  justify-content: safe center;
   gap: 16px;
   padding: 24px;
   text-align: center;
+  overflow: auto;
   color: var(--dsw-alias-label-secondary);
 }
 .workspace__empty > span {
@@ -307,7 +320,7 @@
   color: var(--dsw-alias-state-business-primary);
 }
 .workspace__empty h1 {
-  font-size: clamp(24px, 3vw, 36px);
+  font-size: 24px;
   color: var(--dsw-alias-label-primary);
 }
 .workspace__empty p {
@@ -357,11 +370,6 @@
   display: grid;
   gap: 24px;
 }
-.workspace__welcome > span {
-  font: 10px var(--ds-font-family-code);
-  letter-spacing: 0.12em;
-  color: var(--dsw-alias-state-business-primary);
-}
 .workspace__welcome h1 {
   font-size: clamp(28px, 4vw, 40px);
 }
@@ -383,18 +391,26 @@
   white-space: nowrap;
 }
 @media (max-width: 760px) {
+  .workspace__catalog-action {
+    min-height: 44px;
+  }
   .workspace__header {
     padding: 0 12px;
     gap: 8px;
   }
-  .workspace__brand-full {
-    display: none;
-  }
-  .workspace__brand-short {
-    display: inline;
-  }
   .workspace__brand {
-    font-size: 15px;
+    font-size: 14px;
+    max-width: 18%;
+  }
+  .workspace__brand:not(:has(~ .workspace__menus)) {
+    max-width: 70%;
+  }
+  .workspace__ui .workspace__space-trigger {
+    gap: 4px;
+    padding: 6px;
+  }
+  .workspace__ui .workspace__share-trigger {
+    padding: 6px;
   }
   .workspace__menus {
     flex: 1;
@@ -531,4 +547,14 @@
 }
 .workspace__menus:has(.workspace__library) {
   z-index: 2;
+}
+
+@media (max-width: 390px) {
+  .workspace__header {
+    padding: 0 6px;
+    gap: 5px;
+  }
+  .workspace__brand:has(~ .workspace__assistant) {
+    max-width: 12%;
+  }
 }

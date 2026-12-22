@@ -414,6 +414,68 @@ fn space_body(id: &str, owner_kind: &str, owner_id: &str) -> Value {
 // ---------------------------------------------------------------------------
 
 #[tokio::test]
+async fn template_catalog_and_proxy_identity_respect_existing_boundaries() {
+    let Some(app) = TestApp::start().await else {
+        return;
+    };
+    let config = app.send(Method::GET, "/api/app", &[], None).await;
+    assert_eq!(config.status, StatusCode::OK);
+    let mut published: Value =
+        serde_json::from_str(include_str!("../../../../app.config.json")).unwrap();
+    published["assistant"] = json!(true);
+    assert_eq!(config.body, published);
+    assert_eq!(config.headers[header::CACHE_CONTROL], "no-store");
+
+    let catalog = app
+        .send(Method::GET, "/api/nyxid/openapi.json", &[], None)
+        .await;
+    let paths = &catalog.body["paths"];
+    assert_eq!(paths["/api/app"]["get"]["operationId"], "getAppConfig");
+    let me = &paths["/api/v1/me"]["get"];
+    assert_eq!(me["operationId"], "getMyIdentity");
+    assert_eq!(me["security"], json!([{"nyxid_identity": []}]));
+    assert!(paths.get("/api/v1/admin/spaces").is_none());
+    for suffix in ["", "?spaceId=front-hall"] {
+        let legacy = app
+            .send(
+                Method::GET,
+                &format!("/api/openapi.json{suffix}"),
+                &[],
+                None,
+            )
+            .await;
+        assert_eq!(legacy.status, StatusCode::OK);
+        assert!(legacy.body["paths"].get("/api/v1/me").is_none());
+        if !suffix.is_empty() {
+            let scoped = app
+                .send(
+                    Method::GET,
+                    &format!("/api/nyxid/openapi.json{suffix}"),
+                    &[],
+                    None,
+                )
+                .await;
+            assert_eq!(scoped.body, legacy.body);
+        }
+    }
+    let path = "/api/v1/me";
+    assert_eq!(
+        app.send(Method::GET, path, &[], None).await.status,
+        StatusCode::UNAUTHORIZED
+    );
+    let token = identity("alice");
+    let headers = [("x-nyxid-identity-token", token.as_str())];
+    let reply = app.send(Method::GET, path, &headers, None).await;
+    assert_eq!(reply.status, StatusCode::OK);
+    assert_eq!(reply.headers[header::CACHE_CONTROL], "no-store");
+    assert_eq!(reply.body, json!({"subject":"alice", "serviceId":SERVICE}));
+    assert_eq!(
+        app.send(Method::GET, path, &headers, None).await.status,
+        StatusCode::UNAUTHORIZED
+    );
+}
+
+#[tokio::test]
 async fn identity_failures_are_401() {
     let Some(app) = TestApp::start().await else {
         return;

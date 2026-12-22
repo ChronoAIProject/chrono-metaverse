@@ -1,4 +1,4 @@
-// 从 staging 已发布引用恢复清单，用原公开读接口二次确认可见性。
+// 两个环境只共享已发布资源。每份清单使用对应环境的匿名读接口。
 import { createHash } from 'node:crypto';
 import { existsSync, mkdirSync, readFileSync, writeFileSync } from 'node:fs';
 import { join } from 'node:path';
@@ -42,7 +42,13 @@ export function describe(local, path, bytes, content_type, cache_control = immut
   return { local, file, sha256: digest(bytes) };
 }
 
-export async function asset([hash, size], dir, request = fetch) {
+const origins = {
+  staging: 'https://chrono-metaverse-chronoai.apps.nyxid.ai',
+  production: 'https://chrono-metaverse-prod-chronoai.apps.nyxid.ai',
+};
+
+export async function asset([hash, size], dir, request = fetch, environment = 'staging') {
+  if (!Object.hasOwn(origins, environment)) throw new Error('未知环境');
   const local = join(dir, hash);
   const types = { 'model/gltf-binary': 'glb', 'image/jpeg': 'jpg', 'image/png': 'png', 'image/webp': 'webp' };
   let data, type;
@@ -50,7 +56,7 @@ export async function asset([hash, size], dir, request = fetch) {
     data = readFileSync(local);
     type = readFileSync(local + '.mime', 'utf8');
   } else {
-    const response = await request('https://chrono-metaverse-chronoai.apps.nyxid.ai/api/public/assets/' + hash + '.bin', {
+    const response = await request(origins[environment] + '/api/public/assets/' + hash + '.bin', {
       signal: AbortSignal.timeout(90_000), redirect: 'error', credentials: 'omit',
     });
     if (response.status !== 200) throw new Error('原站资源读取失败 HTTP ' + response.status);
@@ -65,13 +71,24 @@ export async function asset([hash, size], dir, request = fetch) {
   return entry;
 }
 
-export async function scenes() {
-  const logs = JSON.parse(readFileSync(join(cache, 'inventory.json'), 'utf8')).pods[0].logs;
-  const rows = inventory(logs);
-  const dir = join(cache, 'staging');
-  mkdirSync(dir, { recursive: true, mode: 0o700 });
+export async function scenes(environment = 'staging', root = cache, request = fetch) {
+  const sources = environment === 'both' ? Object.keys(origins) : [environment];
+  const rows = new Map();
+  for (const source of sources) {
+    if (!Object.hasOwn(origins, source)) throw new Error('未知环境');
+    const name = source === 'staging' ? 'inventory.json' : 'inventory.production.json';
+    const logs = JSON.parse(readFileSync(join(root, name), 'utf8')).pods[0].logs;
+    for (const [hash, size] of inventory(logs)) {
+      const previous = rows.get(hash);
+      if (previous && previous.size !== size) throw new Error('同一哈希的资源长度冲突');
+      if (!previous) rows.set(hash, { size, source });
+    }
+    mkdirSync(join(root, source), { recursive: true, mode: 0o700 });
+  }
   const files = [];
-  await parallel(rows, async (row) => files.push(await asset(row, dir)));
+  await parallel([...rows], async ([hash, { size, source }]) => {
+    files.push(await asset([hash, size], join(root, source), request, source));
+  });
   files.sort((a, b) => a.sha256 < b.sha256 ? -1 : 1);
   return files;
 }

@@ -1,0 +1,7 @@
+[tasks.app-dev]
+description = "启动本地 Metaverse，demo 导入前厅，check 验收 API，down 停止"
+run = 'bash infra/dev/app-dev.sh'
+
+[tasks.app-verify]
+description = "用模板验证器检查运行时配置判断"
+run = 'mise x http:verus@0.2026.12.06.d8ac11a -- verus --crate-type=lib --no-cheating api/crates/metaverse-api/src/config_policy.rs'

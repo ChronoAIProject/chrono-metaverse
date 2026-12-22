@@ -1,4 +1,5 @@
 import type { SpaceEvent } from '../core/api/types';
+import defaults from '../../../app.config.json';
 import { densityBuckets, effectiveEvents, stateAt, toMillis, valueAtPath } from '../core/events';
 import {
   emitFixture,
@@ -204,6 +205,14 @@ export function fixtureReply(
   if (!path.startsWith('/api/')) return undefined;
   if (method !== 'GET' && method !== 'HEAD') {
     return problem(501, 'fixture_read_only', `夹具模式只读，不接受 ${method} ${path}`);
+  }
+  if (path === '/api/app') {
+    const { name, permissionNamespace, layout, theme } = defaults;
+    return json(
+      200,
+      { name, permissionNamespace, layout, theme, assistant: true },
+      { 'cache-control': 'no-store' },
+    );
   }
   if (!path.startsWith('/api/public/')) {
     return problem(404, 'fixture_missing', `夹具模式没有 ${path}`);

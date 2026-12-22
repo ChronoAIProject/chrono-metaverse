@@ -1,4 +1,4 @@
-import { fireEvent, render, screen, waitFor } from '@testing-library/react';
+import { act, fireEvent, render, screen, waitFor } from '@testing-library/react';
 import { afterEach, expect, it, vi } from 'vitest';
 import userEvent from '@testing-library/user-event';
 import { App } from '../App';
@@ -67,6 +67,7 @@ it.each(['成员样式', '全局样式'] as const)(
       'fetch',
       vi.fn<typeof fetch>(async (input) => {
         const url = String(input);
+        if (url === '/api/app') return fixtureFetch(input);
         if (url.endsWith('/session'))
           return Response.json({
             enabled: true,
@@ -124,6 +125,8 @@ it.each(['成员样式', '全局样式'] as const)(
       }),
     );
     await waitFor(() => expect(window.location.pathname).toBe('/s/demo-street'));
+    // 地址先于场景路由更新，等按需加载结束再检查镜头交接。
+    await act(async () => vi.dynamicImportSettled());
     await waitFor(() => expect(camera).toHaveBeenCalledOnce());
     expect(camera.mock.calls[0]).toBeDefined();
     const members = s.views[0]!.last().members;

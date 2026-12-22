@@ -3,6 +3,32 @@ use zeroize::{Zeroize, Zeroizing};
 
 use super::{seconds, OAuthError, OAuthService, Tokens};
 
+/// 仅记录固定的阶段名和诊断字段。请求、响应及原始错误可能包含凭据。
+async fn send(
+    stage: &'static str,
+    request: reqwest::RequestBuilder,
+) -> Result<reqwest::Response, OAuthError> {
+    let start = std::time::Instant::now();
+    let response = request.send().await.map_err(|error| {
+        tracing::warn!(
+            stage,
+            timeout = error.is_timeout(),
+            elapsed_ms = start.elapsed().as_millis() as u64,
+            "NyxID 请求失败"
+        );
+        OAuthError::Unavailable
+    })?;
+    if !response.status().is_success() {
+        tracing::warn!(
+            stage,
+            status = response.status().as_u16(),
+            elapsed_ms = start.elapsed().as_millis() as u64,
+            "NyxID 返回错误状态"
+        );
+    }
+    Ok(response)
+}
+
 #[derive(Serialize)]
 pub(super) struct OrganizationSummary {
     pub(super) id: String,
@@ -48,13 +74,13 @@ impl OAuthService {
         &self,
         token: &str,
     ) -> Result<Vec<OrganizationSummary>, OAuthError> {
-        let response = self
-            .http
-            .get(self.endpoint("/api/v1/orgs"))
-            .bearer_auth(token)
-            .send()
-            .await
-            .map_err(|_| OAuthError::Unavailable)?;
+        let response = send(
+            "organizations",
+            self.http
+                .get(self.endpoint("/api/v1/orgs"))
+                .bearer_auth(token),
+        )
+        .await?;
         if matches!(response.status().as_u16(), 401 | 403) {
             return Err(OAuthError::Reconnect);
         }
@@ -101,13 +127,16 @@ impl OAuthService {
         fields: &[(&str, &str)],
         previous: Option<&Tokens>,
     ) -> Result<Tokens, OAuthError> {
-        let response = self
-            .http
-            .post(self.endpoint("/oauth/token"))
-            .form(fields)
-            .send()
-            .await
-            .map_err(|_| OAuthError::Unavailable)?;
+        let stage = if previous.is_some() {
+            "refresh"
+        } else {
+            "exchange"
+        };
+        let response = send(
+            stage,
+            self.http.post(self.endpoint("/oauth/token")).form(fields),
+        )
+        .await?;
         if !response.status().is_success() {
             let status = response.status();
             let body = bytes(response).await?;
@@ -192,13 +221,13 @@ impl OAuthService {
     }
 
     pub(super) async fn subject(&self, token: &str) -> Result<String, OAuthError> {
-        let response = self
-            .http
-            .get(self.endpoint("/oauth/userinfo"))
-            .bearer_auth(token)
-            .send()
-            .await
-            .map_err(|_| OAuthError::Unavailable)?;
+        let response = send(
+            "userinfo",
+            self.http
+                .get(self.endpoint("/oauth/userinfo"))
+                .bearer_auth(token),
+        )
+        .await?;
         if matches!(response.status().as_u16(), 401 | 403) {
             return Err(OAuthError::Reconnect);
         }

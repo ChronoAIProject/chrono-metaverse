@@ -1,4 +1,5 @@
 import { useCallback, useEffect, useMemo, useRef, useState } from 'react';
+import { useSpaceTitle } from '../appConfig';
 import { consumePendingViewerCommand, type ViewerCommand } from '../workspace/viewerActions';
 import type { PublicClient } from '../core/api/client';
 import type { CommitSummary, UniverseMember, UniverseView } from '../core/api/types';
@@ -179,6 +180,7 @@ export function UniversePage({
   // 原始视图里扫描天花板的高度（查看器生成完场景后报告）。
   const [scanCeiling, setScanCeiling] = useState<number | null>(null);
   const [view, setView] = useState<UniverseView | null>(null);
+  useSpaceTitle(view?.name);
   const [error, setError] = useState<RuntimeError | null>(null);
   const [attempt, setAttempt] = useState(0);
   const [scans, setScans] = useState<ReadonlyMap<string, ArrayBuffer>>(new Map());

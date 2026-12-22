@@ -1,12 +1,27 @@
-import { useEffect, useMemo, useRef, useState } from 'react';
-import { readCatalog, viewerLink, type Catalog, type Session } from './client';
+import {
+  lazy,
+  Suspense,
+  useCallback,
+  useContext,
+  useEffect,
+  useMemo,
+  useRef,
+  useState,
+} from 'react';
+import { RefreshCw } from 'lucide-react';
+import { AppConfigContext } from '../appConfig';
+import { CatalogAccessError, readCatalog, viewerLink, type Catalog, type Session } from './client';
 import { createPublicClient } from '../core/api/client';
-import { SpacePage } from '../space/SpacePage';
 import './WorkspacePage.css';
 import { ViewerToolsContext, ViewerToolBinding } from './viewerTools';
-import { NyxAgentPanel } from './NyxAgentPanel';
 import { ShareSpace } from './ShareSpace';
 import { setPendingViewerCommand, type ViewerCommand } from './viewerActions';
+
+const SpacePage = lazy(async () => ({ default: (await import('../space/SpacePage')).SpacePage }));
+const NyxAgentPanel = lazy(async () => ({
+  default: (await import('./NyxAgentPanel')).NyxAgentPanel,
+}));
+
 export function WorkspacePage({ request = fetch }: { readonly request?: typeof fetch }) {
   const [sdkViewer] = useState(() => new ViewerToolBinding());
   return (
@@ -16,21 +31,38 @@ export function WorkspacePage({ request = fetch }: { readonly request?: typeof f
   );
 }
 
+type CatalogState = {
+  status: 'loading' | 'ready' | 'unavailable' | 'reconnect' | 'forbidden';
+  catalog: Catalog | null;
+};
+
+const catalogNotices = {
+  loading: { title: '正在读取空间…', detail: '正在获取个人和组织空间。' },
+  unavailable: { title: '暂时无法加载空间列表', detail: '请检查网络或稍后重试，无需退出登录。' },
+  reconnect: { title: '需要重新连接 NyxID', detail: '重新授权后即可返回工作台查看空间。' },
+  forbidden: { title: '无法访问空间列表', detail: '请核对当前账号和组织权限。' },
+  empty: { title: '还没有可访问的空间', detail: '获得空间访问权限后，请刷新空间列表。' },
+};
+
 function Workspace({ request }: { readonly request: typeof fetch }) {
-  const [session, setSession] = useState<Session | null>(null);
+  const { name, assistant } = useContext(AppConfigContext);
+  const [connection, setConnection] = useState<{ session: Session; request: typeof fetch }>();
+  const session = connection?.request === request ? connection.session : null;
   const [spaceId, setSpaceId] = useState('');
-  const [catalog, setCatalog] = useState<Catalog | null>(null);
+  const [{ catalog, status }, setCatalog] = useState<CatalogState>({
+    status: 'loading',
+    catalog: null,
+  });
+  const pendingCatalog = useRef<AbortController | null>(null);
   const selected = catalog?.items.find((space) => space.id === spaceId);
   const [disabled, setBusy] = useState(false);
   const [preview, setPreview] = useState('');
   const [error, setError] = useState('');
   const [reload, setReload] = useState(0);
-  const [catalogError, setCatalogError] = useState('');
-  const [catalogReload, setCatalogReload] = useState(0);
-  const [catalogBusy, setCatalogBusy] = useState(false);
   const [menu, setMenu] = useState<'spaces' | 'view' | null>(null);
   const menuRef = useRef<HTMLDivElement>(null);
   const spaceButton = useRef<HTMLButtonElement>(null);
+  const searchInput = useRef<HTMLInputElement>(null);
   const [targetId, setTargetId] = useState('');
   const [search, setSearch] = useState('');
   const [ownerFilter, setOwnerFilter] = useState('all');
@@ -42,10 +74,55 @@ function Workspace({ request }: { readonly request: typeof fetch }) {
   const inlinePreviewToken = preview.startsWith('/preview#t=')
     ? new URL(preview, window.location.origin).hash.slice(3)
     : undefined;
+  const loadCatalog = useCallback(
+    (current: Session, previous: Catalog | null = null) => {
+      pendingCatalog.current?.abort();
+      const controller = new AbortController();
+      pendingCatalog.current = controller;
+      const { signal } = controller;
+      setCatalog({ status: 'loading', catalog: previous });
+      // 跨副本刷新最多等待 26 秒，身份和组织核验各 12 秒，另留网络余量。
+      const timeout = setTimeout(() => {
+        controller.abort();
+        setCatalog({ status: 'unavailable', catalog: previous });
+      }, 55_000);
+      signal.addEventListener('abort', () => clearTimeout(timeout), { once: true });
+      void readCatalog(current, previous?.next ?? undefined, signal, request)
+        .then((page) => {
+          if (signal.aborted) return;
+          const items = previous
+            ? [
+                ...previous.items,
+                ...page.items.filter((s) => !previous.items.some((o) => o.id === s.id)),
+              ]
+            : page.items;
+          setCatalog({ status: 'ready', catalog: { ...page, items } });
+          setOwnerFilter((owner) =>
+            owner === 'person' || page.organizations.some((org) => org.id === owner)
+              ? owner
+              : 'all',
+          );
+        })
+        .catch((error: unknown) => {
+          if (signal.aborted) return;
+          if (error instanceof CatalogAccessError) {
+            setCatalog({ status: error.reason, catalog: null });
+            setSearch('');
+            setOwnerFilter('all');
+          } else {
+            setCatalog({ status: 'unavailable', catalog: previous });
+          }
+        })
+        .finally(() => clearTimeout(timeout));
+    },
+    [request],
+  );
   useEffect(() => {
     const c = new AbortController();
-    const timeout = setTimeout(() => c.abort(), 15_000);
-    let active = true;
+    const timeout = setTimeout(() => {
+      c.abort();
+      setError('无法读取连接状态，请重试。');
+    }, 15_000);
     void request('/api/auth/nyxid/session', {
       credentials: 'same-origin',
       cache: 'no-store',
@@ -56,86 +133,36 @@ function Workspace({ request }: { readonly request: typeof fetch }) {
         return (await r.json()) as Session;
       })
       .then((s) => {
-        if (!active) return;
+        if (c.signal.aborted) return;
         if (
           typeof s.enabled !== 'boolean' ||
           typeof s.connected !== 'boolean' ||
-          (s.connected && (!s.subject || !s.csrfToken))
+          (s.connected &&
+            (typeof s.subject !== 'string' ||
+              !s.subject ||
+              typeof s.csrfToken !== 'string' ||
+              !s.csrfToken))
         )
           throw new Error();
-        setSession(s);
-        setCatalog(null);
+        setConnection({ session: s, request });
+        setOwnerFilter('all');
+        setSearch('');
+        if (s.connected) loadCatalog(s);
         const space = new URLSearchParams(location.search).get('space') ?? '';
         setSpaceId(/^[a-z0-9][a-z0-9-]{0,79}$/.test(space) ? space : '');
         setMenu(null);
         setError('');
       })
       .catch(() => {
-        if (active) setError('无法读取连接状态，请重试。');
+        if (!c.signal.aborted) setError('无法读取连接状态，请重试。');
       })
       .finally(() => clearTimeout(timeout));
     return () => {
-      active = false;
       c.abort();
+      pendingCatalog.current?.abort();
       clearTimeout(timeout);
     };
-  }, [request, reload]);
-  useEffect(() => {
-    if (!browserCsrf) return;
-    const c = new AbortController();
-    const timeout = setTimeout(() => c.abort(), 15000);
-    let active = true;
-    void readCatalog(
-      { enabled: true, connected: true, csrfToken: browserCsrf },
-      undefined,
-      c.signal,
-      request,
-    )
-      .then((v) => {
-        if (active) {
-          setCatalog(v);
-          setCatalogError('');
-        }
-      })
-      .catch((e) => {
-        if (active) setCatalogError(e instanceof Error ? e.message : '无法读取空间列表。');
-      })
-      .finally(() => {
-        clearTimeout(timeout);
-        if (active) setCatalogBusy(false);
-      });
-    return () => {
-      active = false;
-      c.abort();
-      clearTimeout(timeout);
-    };
-  }, [browserCsrf, request, catalogReload]);
-  async function moreSpaces() {
-    if (!session || !catalog?.next || catalogBusy) return;
-    setCatalogBusy(true);
-    const c = new AbortController();
-    const timeout = setTimeout(() => c.abort(), 15000);
-    try {
-      const page = await readCatalog(session, catalog.next, c.signal, request);
-      setCatalog((old) =>
-        old
-          ? {
-              ...page,
-              items: [
-                ...old.items,
-                ...page.items.filter((s) => !old.items.some((o) => o.id === s.id)),
-              ],
-            }
-          : page,
-      );
-      setCatalogError('');
-    } catch (e) {
-      setCatalogError(e instanceof Error ? e.message : '无法读取空间列表。');
-    } finally {
-      clearTimeout(timeout);
-      setCatalogBusy(false);
-    }
-  }
+  }, [request, reload, loadCatalog]);
   function openSpace(id: string) {
     if (!session?.subject || !/^[a-z0-9][a-z0-9-]{0,79}$/.test(id)) return;
     setSpaceId(id);
@@ -194,6 +221,34 @@ function Workspace({ request }: { readonly request: typeof fetch }) {
           (ownerFilter === 'person' ? s.owner.kind === 'person' : s.owner.id === ownerFilter)) &&
         `${s.name} ${s.id}`.toLowerCase().includes(search.toLowerCase()),
     ) ?? [];
+  const notice = catalog?.items.length
+    ? null
+    : catalogNotices[status === 'ready' ? 'empty' : status];
+  const restricted = status === 'reconnect' || status === 'forbidden';
+  const loading = status === 'loading' && !catalog;
+  const retry = status === 'unavailable' && !catalog;
+  const viewing = Boolean(spaceId || preview);
+  const catalogAction = restricted ? (
+    <a
+      className="workspace__button workspace__catalog-action"
+      href={status === 'reconnect' ? '/api/auth/nyxid/login?workspace=1' : '/connect'}
+    >
+      {status === 'reconnect' ? '重新连接 NyxID' : '核对账号与组织'}
+    </a>
+  ) : (
+    <button
+      className={
+        retry ? 'workspace__catalog-action' : 'workspace__catalog-action workspace__secondary'
+      }
+      aria-disabled={loading}
+      onClick={() => {
+        if (session && !loading) loadCatalog(session);
+      }}
+    >
+      <RefreshCw size={14} aria-hidden="true" />
+      {loading ? '正在加载…' : retry ? '重试加载空间' : '刷新空间'}
+    </button>
+  );
   const browserClient = useMemo(
     () =>
       browserCsrf
@@ -222,11 +277,8 @@ function Workspace({ request }: { readonly request: typeof fetch }) {
   return (
     <main className="workspace">
       <header className="workspace__header workspace__ui">
-        <a href="/" className="workspace__brand" aria-label="chrono-metaverse 首页">
-          <span className="workspace__brand-full">chrono-metaverse</span>
-          <span className="workspace__brand-short" aria-hidden="true">
-            chrono
-          </span>
+        <a href="/" className="workspace__brand" aria-label={`${name} 首页`} title={name}>
+          {name}
         </a>
         {session?.connected && (
           <div className="workspace__menus" ref={menuRef}>
@@ -235,11 +287,17 @@ function Workspace({ request }: { readonly request: typeof fetch }) {
               className="workspace__space-trigger workspace__secondary"
               aria-label="选择空间"
               aria-expanded={menu !== null}
-              aria-controls="workspace-spaces"
+              aria-controls={menu ? 'workspace-spaces' : undefined}
+              aria-describedby={viewing ? 'workspace-space-label' : undefined}
               onClick={() => setMenu(menu === null ? 'spaces' : null)}
             >
               <span aria-hidden="true">▦</span>
-              <span>{selected?.name || spaceId || '选择空间'}</span>
+              <span
+                id="workspace-space-label"
+                aria-live={viewing && menu !== 'spaces' ? 'polite' : 'off'}
+              >
+                {(viewing && notice?.title) || selected?.name || spaceId || '选择空间'}
+              </span>
               <span aria-hidden="true">⌄</span>
             </button>
             {menu !== null && (
@@ -276,97 +334,130 @@ function Workspace({ request }: { readonly request: typeof fetch }) {
                 {error && <p role="alert">{error}</p>}
                 {menu === 'spaces' && (
                   <div className="workspace__menu-content" aria-label="已有空间">
-                    <button
-                      className="workspace__secondary"
-                      disabled={catalogBusy}
-                      onClick={() => setCatalogReload((v) => v + 1)}
+                    <p
+                      className={notice ? undefined : 'workspace__sr-only'}
+                      role={restricted || retry ? 'alert' : 'status'}
                     >
-                      刷新空间
-                    </button>
-                    <label>
-                      搜索空间
-                      <input
-                        type="search"
-                        value={search}
-                        onChange={(e) => setSearch(e.target.value)}
-                        placeholder="名称或编号"
-                      />
-                    </label>
-                    <label>
-                      空间归属
-                      <select value={ownerFilter} onChange={(e) => setOwnerFilter(e.target.value)}>
-                        <option value="all">全部空间</option>
-                        <option value="person">我的个人空间</option>
-                        {catalog?.organizations.map((o) => (
-                          <option key={o.id} value={o.id}>
-                            {o.name}
-                          </option>
-                        ))}
-                      </select>
-                    </label>
-                    {catalogError && <p role="alert">{catalogError}</p>}
-                    {!catalog && !catalogError && <p role="status">正在读取空间…</p>}
-                    <ul className="workspace__spaces">
-                      {visibleSpaces.map((space) => (
-                        <li key={space.id}>
-                          <button
-                            className="workspace__space-card"
-                            aria-pressed={spaceId === space.id}
-                            disabled={disabled}
-                            onClick={() => openSpace(space.id)}
-                          >
-                            <strong>{space.name}</strong>
-                            <span>
-                              {space.owner.kind === 'person'
-                                ? '个人空间'
-                                : (catalog?.organizations.find((o) => o.id === space.owner.id)
-                                    ?.name ?? '组织空间')}{' '}
-                              · {space.access === 'read' ? '只读' : '可调整'}
-                            </span>
-                            <small>{space.id}</small>
-                          </button>
-                        </li>
-                      ))}
-                    </ul>
-                    {catalog && visibleSpaces.length === 0 && (
-                      <p className="workspace__muted">
-                        {search || ownerFilter !== 'all'
-                          ? '当前筛选下没有空间。'
-                          : '还没有可访问的空间。'}
-                      </p>
-                    )}
-                    {catalog?.next && (
-                      <button
-                        className="workspace__secondary"
-                        disabled={catalogBusy}
-                        onClick={() => void moreSpaces()}
-                      >
-                        加载更多空间
-                      </button>
-                    )}
-
-                    <details className="workspace__open-space">
-                      <summary>按编号打开已有空间</summary>
-                      <form
-                        onSubmit={(e) => {
-                          e.preventDefault();
-                          openSpace(targetId);
-                        }}
-                      >
+                      {notice ? (
+                        <>
+                          <strong>{notice.title}</strong>
+                          <br />
+                          <span className="workspace__muted">{notice.detail}</span>
+                        </>
+                      ) : status === 'loading' ? (
+                        '正在加载更多空间…'
+                      ) : (
+                        `显示 ${visibleSpaces.length} 个空间`
+                      )}
+                    </p>
+                    {catalogAction}
+                    {catalog && !notice && (
+                      <>
                         <label>
-                          目标空间编号
+                          搜索空间
                           <input
-                            value={targetId}
-                            onChange={(e) => setTargetId(e.target.value)}
-                            required
-                            maxLength={80}
-                            pattern="[a-z0-9][a-z0-9-]*"
-                            placeholder="例如 sample-space"
+                            ref={searchInput}
+                            type="search"
+                            value={search}
+                            onChange={(e) => setSearch(e.target.value)}
+                            placeholder="名称或编号"
                           />
                         </label>
-                        <button disabled={disabled || !targetId}>打开空间</button>
-                      </form>
-                    </details>
+                        <label>
+                          空间归属
+                          <select
+                            value={ownerFilter}
+                            onChange={(e) => setOwnerFilter(e.target.value)}
+                          >
+                            <option value="all">全部空间</option>
+                            <option value="person">我的个人空间</option>
+                            {catalog.organizations.map((o) => (
+                              <option key={o.id} value={o.id}>
+                                {o.name}
+                              </option>
+                            ))}
+                          </select>
+                        </label>
+                        <ul className="workspace__spaces">
+                          {visibleSpaces.map((space) => (
+                            <li key={space.id}>
+                              <button
+                                className="workspace__space-card"
+                                aria-pressed={spaceId === space.id}
+                                disabled={disabled}
+                                onClick={() => openSpace(space.id)}
+                              >
+                                <strong>{space.name}</strong>
+                                <span>
+                                  {space.owner.kind === 'person'
+                                    ? '个人空间'
+                                    : (catalog.organizations.find((o) => o.id === space.owner.id)
+                                        ?.name ?? '组织空间')}{' '}
+                                  · {space.access === 'read' ? '只读' : '可调整'}
+                                </span>
+                                <small>{space.id}</small>
+                              </button>
+                            </li>
+                          ))}
+                        </ul>
+                        {visibleSpaces.length === 0 && (
+                          <>
+                            <p className="workspace__muted">当前筛选下没有空间。</p>
+                            <button
+                              className="workspace__secondary"
+                              onClick={() => {
+                                setSearch('');
+                                setOwnerFilter('all');
+                                searchInput.current?.focus();
+                              }}
+                            >
+                              清除筛选
+                            </button>
+                          </>
+                        )}
+                        {status === 'unavailable' && (
+                          <p role="alert">暂时无法加载更多空间，请重试。</p>
+                        )}
+                        {catalog.next && (
+                          <button
+                            className="workspace__secondary"
+                            disabled={status === 'loading'}
+                            onClick={() => loadCatalog(session, catalog)}
+                          >
+                            {status === 'loading'
+                              ? '正在加载更多空间…'
+                              : status === 'unavailable'
+                                ? '重试加载更多空间'
+                                : '加载更多空间'}
+                          </button>
+                        )}
+                      </>
+                    )}
+
+                    {!restricted && (
+                      <details className="workspace__open-space">
+                        <summary>按编号打开已有空间</summary>
+                        <form
+                          onSubmit={(e) => {
+                            e.preventDefault();
+                            openSpace(targetId);
+                          }}
+                        >
+                          <label>
+                            目标空间编号
+                            <input
+                              value={targetId}
+                              onChange={(e) => setTargetId(e.target.value)}
+                              required
+                              maxLength={80}
+                              pattern="[a-z0-9][a-z0-9-]*"
+                              placeholder="例如 sample-space"
+                            />
+                          </label>
+                          <button disabled={disabled || !targetId}>打开空间</button>
+                        </form>
+                      </details>
+                    )}
                   </div>
                 )}
                 {menu === 'view' && (
@@ -432,20 +523,22 @@ function Workspace({ request }: { readonly request: typeof fetch }) {
               request={request}
             />
           )}
-        {session?.connected && selected && (
-          <NyxAgentPanel
-            key={JSON.stringify([session.subject, selected.id, selected.owner.id])}
-            session={session}
-            space={selected}
-            onBusy={setBusy}
-            viewerContext={{
-              spaces: (catalog?.items ?? []).map(({ id, name }) => ({ id, name })),
-              ...(inlinePreviewToken ? { preview } : {}),
-            }}
-            onViewerCommand={applyViewerCommand}
-            viewerFeedback={viewerFeedback}
-            onPreview={setPreview}
-          />
+        {assistant && session?.connected && selected && (
+          <Suspense fallback={null}>
+            <NyxAgentPanel
+              key={JSON.stringify([session.subject, selected.id, selected.owner.id])}
+              session={session}
+              space={selected}
+              onBusy={setBusy}
+              viewerContext={{
+                spaces: (catalog?.items ?? []).map(({ id, name }) => ({ id, name })),
+                ...(inlinePreviewToken ? { preview } : {}),
+              }}
+              onViewerCommand={applyViewerCommand}
+              viewerFeedback={viewerFeedback}
+              onPreview={setPreview}
+            />
+          </Suspense>
         )}
         <nav className="workspace__account-nav">
           <a href="/connect">账号与组织</a>
@@ -453,20 +546,27 @@ function Workspace({ request }: { readonly request: typeof fetch }) {
       </header>
       {!session && (
         <section className="workspace__panel workspace__ui">
-          <p>正在读取连接状态…</p>
-          {error && (
+          {error ? (
             <>
               <p role="alert">{error}</p>
-              <button onClick={() => setReload((v) => v + 1)}>重新读取</button>
+              <button
+                onClick={() => {
+                  setError('');
+                  setReload((v) => v + 1);
+                }}
+              >
+                重新读取
+              </button>
             </>
+          ) : (
+            <p role="status">正在读取连接状态…</p>
           )}
         </section>
       )}
       {session && !session.connected && (
         <section className="workspace__welcome workspace__ui">
-          <span>YOUR SPACES, ONE CONVERSATION</span>
-          <h1>打开空间，聊着就能改</h1>
-          <p>在查看器中选择物件，通过 Nyx 助手调整空间。</p>
+          <h1>我的空间</h1>
+          <p>连接后可访问个人和组织空间。{assistant && '选择物件后，可通过 Nyx 助手调整空间。'}</p>
           <a className="workspace__button" href="/connect">
             连接 NyxID，查看我的空间
           </a>
@@ -485,29 +585,45 @@ function Workspace({ request }: { readonly request: typeof fetch }) {
                   sandbox="allow-scripts allow-same-origin allow-pointer-lock"
                 />
               ) : spaceId && browserClient ? (
-                <SpacePage
-                  key={session.subject}
-                  spaceId={spaceId}
-                  client={browserClient}
-                  hasShareToken
-                  embedded
-                  previewToken={inlinePreviewToken}
-                  viewerCommand={viewerCommand}
-                  onCameraResult={(success) =>
-                    setViewerFeedback(
-                      success
-                        ? { notice: '已调整镜头。' }
-                        : { error: '当前视图中没有找到可聚焦的物件，请先切换视图或核对物件。' },
-                    )
-                  }
-                />
+                <Suspense fallback={<p role="status">正在打开空间…</p>}>
+                  <SpacePage
+                    key={session.subject}
+                    spaceId={spaceId}
+                    client={browserClient}
+                    hasShareToken
+                    embedded
+                    previewToken={inlinePreviewToken}
+                    viewerCommand={viewerCommand}
+                    onCameraResult={(success) =>
+                      setViewerFeedback(
+                        success
+                          ? { notice: '已调整镜头。' }
+                          : { error: '当前视图中没有找到可聚焦的物件，请先切换视图或核对物件。' },
+                      )
+                    }
+                  />
+                </Suspense>
               ) : (
-                <div className="workspace__empty">
+                <div className="workspace__empty" inert={menu !== null}>
                   <span aria-hidden="true">◇</span>
-                  <h1>让你的空间占满眼前</h1>
-                  <p>选择一个可访问的空间。</p>
+                  <h1>{notice?.title ?? '让你的空间占满眼前'}</h1>
+                  <p role={restricted || retry ? 'alert' : 'status'}>
+                    {notice && <span className="workspace__sr-only">{notice.title}。</span>}
+                    {notice?.detail ?? '选择一个可访问的空间。'}
+                  </p>
                   <div className="workspace__ui workspace__actions">
-                    <button onClick={() => setMenu('spaces')}>选择已有空间</button>
+                    {notice ? (
+                      catalogAction
+                    ) : (
+                      <button
+                        onClick={() => {
+                          setMenu('spaces');
+                          spaceButton.current?.focus();
+                        }}
+                      >
+                        选择已有空间
+                      </button>
+                    )}
                   </div>
                 </div>
               )}

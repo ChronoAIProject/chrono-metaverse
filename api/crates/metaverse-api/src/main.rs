@@ -1,18 +1,10 @@
-//! chrono-metaverse 接口服务入口（参照 CMA `main.rs`）。
+//! Summer 装配共享应用和路由，Tokio 负责监听、就绪与退出。
 
 use metaverse_api::{app, config::Config, runner, AppState};
-
-const DEFAULT_LOG_FILTER: &str = "info";
+use summer::plugin::{ComponentRegistry, MutableComponentRegistry};
+use summer_web::WebConfigurator;
 
 fn main() {
-    tracing_subscriber::fmt()
-        // 与 CMA 相同：容器日志不带颜色控制符。
-        .with_ansi(false)
-        .with_env_filter(
-            tracing_subscriber::EnvFilter::try_from_env("RUST_LOG")
-                .unwrap_or_else(|_| tracing_subscriber::EnvFilter::new(DEFAULT_LOG_FILTER)),
-        )
-        .init();
     // 运行时至少 2 个工作线程（docs/design/server-slim.md 4.2）：`cpu_limit = 1` 时默认只有 1 个，
     // 后台核对的计算（虽然都在阻塞线程池里）和请求就会挤在同一个线程上。
     let workers = std::thread::available_parallelism()
@@ -26,12 +18,12 @@ fn main() {
     {
         Ok(runtime) => runtime,
         Err(error) => {
-            tracing::error!(error = %error, "建不了异步运行时");
+            eprintln!("建不了异步运行时：{error}");
             std::process::exit(1);
         }
     };
     if let Err(error) = runtime.block_on(serve()) {
-        tracing::error!(error = %error, "接口服务退出");
+        eprintln!("接口服务退出：{error}");
         std::process::exit(1);
     }
 }
@@ -40,6 +32,19 @@ async fn serve() -> Result<(), String> {
     // 鉴权配置缺失时直接启动失败。
     let config = Config::from_env().map_err(|error| format!("配置不可用：{error}"))?;
     let state = AppState::from_config(&config).await?;
+    let runtime = summer::App::new()
+        .use_config_str("[logger]\nformat = \"json\"\ntime_style = \"system\"")
+        .add_component(state.clone())
+        .add_router(app(state))
+        .add_plugin(summer_web::WebPlugin)
+        .build()
+        .await
+        .map_err(|error| format!("应用装配失败：{error}"))?;
+    let routes = summer_web::finalize_router(&runtime, "");
+    let state = runtime.get_expect_component::<AppState>();
+    let listener = tokio::net::TcpListener::bind(config.bind)
+        .await
+        .map_err(|error| format!("无法监听 {}：{error}", config.bind))?;
     // 先监听再建索引：建好之前 /api/healthz 返回 503，平台不会把流量导过来。
     let preparation = state.spawn_preparation();
     // 后台执行器、定期清理、后台迁移：索引建好之后开始。
@@ -49,9 +54,6 @@ async fn serve() -> Result<(), String> {
         tracing::info!(space = %seed.space_id, revision = seed.revision, "已配置部署配置种子，索引建好后执行");
         metaverse_api::demo_seed::spawn(state.clone(), seed, preparation);
     }
-    let listener = tokio::net::TcpListener::bind(config.bind)
-        .await
-        .map_err(|error| format!("无法监听 {}：{error}", config.bind))?;
     tracing::info!(
         bind = %config.bind,
         public_base_url = %config.public_base_url,
@@ -63,7 +65,7 @@ async fn serve() -> Result<(), String> {
     // 带上连接地址：公开接口默认按连接地址限流（设计 8.2）。
     let served = axum::serve(
         listener,
-        app(state).into_make_service_with_connect_info::<std::net::SocketAddr>(),
+        routes.into_make_service_with_connect_info::<std::net::SocketAddr>(),
     )
     .with_graceful_shutdown({
         // 收到停止信号时同时通知后台循环：不再领取新任务，和处理中的请求一起收尾。

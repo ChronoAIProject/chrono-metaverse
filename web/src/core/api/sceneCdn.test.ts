@@ -4,6 +4,7 @@ import { sha256HexOfText } from '../hash';
 import { createPublicClient } from './client';
 
 const staging = 'https://chrono-metaverse-chronoai.apps.nyxid.ai';
+const production = 'https://chrono-metaverse-prod-chronoai.apps.nyxid.ai';
 const base = 'https://cdn.unidrop.io/chronoai/chrono-metaverse/scene/';
 const model = sha256HexOfText('model');
 const texture = sha256HexOfText('texture');
@@ -24,7 +25,8 @@ afterEach(() => {
   vi.useRealTimers();
 });
 
-it('公开模型和贴图按清单直接读取，CDN 不收到分享令牌、组合信息及会话凭证', async () => {
+it.each([staging, production])('%s 共享模型和贴图，不向 CDN 发送凭据', async (origin) => {
+  vi.stubGlobal('location', { origin });
   const fetch = vi
     .fn<typeof globalThis.fetch>()
     .mockResolvedValueOnce(index())
@@ -63,16 +65,15 @@ it('公开模型和贴图按清单直接读取，CDN 不收到分享令牌、组
   }
 });
 
-it.each([
-  'https://chrono-metaverse-prod-chronoai.apps.nyxid.ai',
-  'http://localhost:5173',
-  staging + '.example',
-])('%s 不启用测试环境 CDN', async (origin) => {
-  vi.stubGlobal('location', { origin });
-  const fetch = vi.fn<typeof globalThis.fetch>(async () => new Response('origin'));
-  await createPublicClient({ fetch }).asset(model);
-  expect(fetch.mock.calls.map(([url]) => url)).toEqual([`/api/public/assets/${model}.bin`]);
-});
+it.each([production + '.example', 'http://localhost:5173', staging + '.example'])(
+  '%s 不启用共享 CDN',
+  async (origin) => {
+    vi.stubGlobal('location', { origin });
+    const fetch = vi.fn<typeof globalThis.fetch>(async () => new Response('origin'));
+    await createPublicClient({ fetch }).asset(model);
+    expect(fetch.mock.calls.map(([url]) => url)).toEqual([`/api/public/assets/${model}.bin`]);
+  },
+);
 
 it('未知哈希和非法扩展名只读索引，不探测 CDN 上的文件', async () => {
   const fetch = vi

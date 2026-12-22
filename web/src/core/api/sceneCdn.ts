@@ -1,11 +1,19 @@
 import { sha256HexOfText } from '../hash';
 import { matchesAssetHash } from './assetCache';
 
-const STAGING = 'https://chrono-metaverse-chronoai.apps.nyxid.ai';
+export const STAGING = 'https://chrono-metaverse-chronoai.apps.nyxid.ai';
+const PRODUCTION = 'https://chrono-metaverse-prod-chronoai.apps.nyxid.ai';
 const CDN = 'https://cdn.unidrop.io/chronoai/chrono-metaverse/scene/';
 
 type Index = Record<string, unknown>;
 const indexes = new WeakMap<typeof fetch, Promise<Index | null>>();
+const stagingReaders = new WeakSet<typeof fetch>();
+
+/** 桌面窗口没有 staging 网页来源。只对显式绑定 staging 的匿名读取函数启用同一份清单。 */
+export function stagingReader(reader: typeof fetch): typeof fetch {
+  stagingReaders.add(reader);
+  return reader;
+}
 
 /** 独立构造请求，避免附带分享令牌、组合编号或浏览器会话。超时涵盖响应体读取。 */
 async function download<T>(
@@ -44,7 +52,8 @@ export async function sceneCdnBlob(
   hash: string,
   read: (response: Response) => Promise<Blob>,
 ): Promise<Blob | null> {
-  if (globalThis.location?.origin !== STAGING) return null;
+  const origin = globalThis.location?.origin;
+  if (origin !== STAGING && origin !== PRODUCTION && !stagingReaders.has(fetcher)) return null;
   // 同一页面的各空间共用一次索引请求。失败时也保留结果，避免每个模型都重试。
   let pending = indexes.get(fetcher);
   if (!pending) {
