@@ -60,7 +60,9 @@ export function importScene(source, dir) {
     if (props) {
       instance.props = Object.create(null);
       for (const [key, value] of Object.entries(props)) {
-        if (
+        if (key === 'link' && typeof value === 'string') {
+          instance.props.linkRef = 'api:link:' + id;
+        } else if (
           [
             'environment',
             'externalContent',
@@ -75,7 +77,10 @@ export function importScene(source, dir) {
             'defaultCutaway',
           ].includes(key)
         ) {
-          (programs[id] ??= {})[key] = value;
+          (programs[id] ??= {})[key] =
+            key === 'liveScreen' && value?.url
+              ? { ...value, sourceRef: 'api:liveScreen:' + id, url: undefined }
+              : value;
         } else instance.props[key] = value;
       }
     }

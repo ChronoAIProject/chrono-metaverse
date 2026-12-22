@@ -6230,9 +6230,9 @@
     },
     {
       "path": "scenes/marina-bay/build/exterior.test.mjs",
-      "sha256": "cb61c4dc351707f6e511d364d25e39c35b2a0ef178305e62e2ff7e68e97bda2f",
+      "sha256": "63fffb6ee87cb095a5f1d3895ae85d9545a13ba9a192b2337aa7902378983d79",
       "category": "审计",
-      "purpose": "验证正式建造和显式清单采纳均不依赖旧模块、全量档案和地块首次建造保留看台、办公室及跨界楼体",
+      "purpose": "验证正式建造和显式清单采纳均不依赖旧模块、首次建造外景不改写已有节目与前台链接",
       "disposition": "保留",
       "reason": "保留原验收入口，静态包不执行测试",
       "replacement": "独立测试或预览环境",
@@ -6250,12 +6250,16 @@
       "commands": [],
       "requirements": [],
       "sourcePaths": [],
-      "sourceUrls": [],
+      "sourceUrls": [
+        "https://example.org/current.m3u8",
+        "https://example.org/frontdesk"
+      ],
       "entityIds": [
         "basket-01-mat",
         "bay.environment",
         "bay.marina-south-public-trees.0.0",
         "bay.tower1-above-office",
+        "frontdesk-board",
         "landscape.contact-0-0",
         "rb.cabinet-01",
         "tide-arena.dome"
@@ -6448,7 +6452,7 @@
     },
     {
       "path": "scenes/marina-bay/build/main.ts",
-      "sha256": "1c9d654953d9fcea8039191ea7b929281bd149f857410435938419258a214cbd",
+      "sha256": "4abffb7a375ed8c50b14aec3e4488e3c891006ac1e92f59f5c4a07b29900520c",
       "category": "构建入口",
       "purpose": "编译外景并按作者编辑意图规划操作，提供历史清单对照入口",
       "disposition": "保留",
@@ -6685,7 +6689,7 @@
     },
     {
       "path": "scenes/recipes/edit-package.mjs",
-      "sha256": "26d3948fb4488917ee61a0c469a80c12c73d33dd37d73b4bf52cb5b26e6fea03",
+      "sha256": "e82411b69a82097415dca2abb53d82fd6e110dafb73d854a74c90f49d4a8dac0",
       "category": "构建入口",
       "purpose": "对照两份作者目录，按权限和 SDK 操作计算完整场景增量",
       "disposition": "保留",
@@ -6707,7 +6711,7 @@
     },
     {
       "path": "scenes/recipes/import-scene.mjs",
-      "sha256": "3fcff1cada4e46020dabcba172eff85dd8f7fcb7e899289596d69d6dfdbaf23d",
+      "sha256": "e6ed40a969fde4b7ab8571b62a767f4b2d13ae8c616c61d354c67272d58e283e",
       "category": "构建入口",
       "purpose": "从选定的已发布版本提取独立作者目录和历史摘要",
       "disposition": "保留",
@@ -6775,7 +6779,7 @@
     },
     {
       "path": "scenes/recipes/scene.d.mts",
-      "sha256": "bf684dd4a2476b7f550f231e077685a55fe6d6bae5bbe6c643f7eb54cec58710",
+      "sha256": "f098f08f7fadde47b5654699d31bee35223a1f588642516f297dfc33972f762e",
       "category": "构建入口",
       "purpose": "声明独立场景编译器的类型契约",
       "disposition": "保留",
@@ -6793,7 +6797,7 @@
     },
     {
       "path": "scenes/recipes/scene.mjs",
-      "sha256": "d3b7d629a349695210168d5100fd2f4c394304b6f228a571d018042ced6b31fa",
+      "sha256": "3397d41cb677f735c58656a2eff7753e0371014c3d2d082368e68b02b045eb67",
       "category": "构建入口",
       "purpose": "独立编译作者目录，校验模型、模板、巡演与锚点引用",
       "disposition": "保留",
@@ -6814,9 +6818,9 @@
     },
     {
       "path": "scenes/recipes/scene.test.mjs",
-      "sha256": "bf7586a9745e59a73d459c1e0411c6df6c0a0e0821aec5e6ae1df8be4ba88d3f",
+      "sha256": "ca62f631def88e5266bba82c32671f2dc245e3b453a8f3deee3a29f890806e1f",
       "category": "审计",
-      "purpose": "验证空目录编译与导入往返不依赖基线文件、SDK 命令行构建、操作归档和反向构建在隔离空间完整往返",
+      "purpose": "验证空目录编译与导入往返不依赖基线文件、空间提供节目和跳转地址，换源、停播、重导入和空间隔离",
       "disposition": "保留",
       "reason": "保留原验收入口，静态包不执行测试",
       "replacement": "独立测试或预览环境",
@@ -6836,16 +6840,24 @@
       "commands": [],
       "requirements": [],
       "sourcePaths": [],
-      "sourceUrls": [],
+      "sourceUrls": [
+        "https://example.org/a.m3u8",
+        "https://example.org/b.m3u8",
+        "https://example.org/checkout",
+        "https://example.org/new",
+        "https://example.org/test"
+      ],
       "entityIds": [
         "basket-01-mat",
         "basket-slot-mat",
         "bay.environment",
         "bay.fullerton-quay.rail.1",
+        "frontdesk-board",
+        "rb.cabinet-01",
         "tide-arena.mirror"
       ],
       "hashes": [
-        "7aeac432fdd4d0b04eabf07a4127bce26754dc18609dfc8861be78b4e4b0dae7"
+        "38acce7a9552d6605bd0c19cc4d5534f1627baa0f147abd530c0dcfa7c29657f"
       ]
     },
     {
@@ -7026,30 +7038,30 @@
     {
       "id": "frontdesk-board",
       "kind": "link",
-      "url": "https://t.me/chronoai_frontdesk_bot",
-      "domain": "t.me",
-      "boundary": "仅保留跳转地址"
+      "sourceRef": "api:link:frontdesk-board",
+      "domain": "space-api",
+      "boundary": "空间 API 提供跳转地址，作者目录仅保留引用"
     },
     {
       "id": "frontdesk-qr",
       "kind": "link",
-      "url": "https://t.me/chronoai_frontdesk_bot",
-      "domain": "t.me",
-      "boundary": "仅保留跳转地址"
+      "sourceRef": "api:link:frontdesk-qr",
+      "domain": "space-api",
+      "boundary": "空间 API 提供跳转地址，作者目录仅保留引用"
     },
     {
       "id": "rb.cabinet-01",
       "kind": "liveScreen",
-      "url": "https://www.youtube.com/live/Jm8wRjD3xVA",
-      "domain": "www.youtube.com",
-      "boundary": "仅保留播放配置，未录制直播"
+      "sourceRef": "api:liveScreen:rb.cabinet-01",
+      "domain": "space-api",
+      "boundary": "空间 API 提供播放地址，作者目录仅保留引用"
     },
     {
       "id": "tide-arena.mirror",
       "kind": "liveScreen",
-      "url": "https://www.youtube.com/watch?v=jzzb9Ao2h4c",
-      "domain": "www.youtube.com",
-      "boundary": "仅保留播放配置，未录制直播"
+      "sourceRef": "api:liveScreen:tide-arena.mirror",
+      "domain": "space-api",
+      "boundary": "空间 API 提供播放地址，作者目录仅保留引用"
     }
   ],
   "assets": [
@@ -25712,7 +25724,7 @@
   "candidate": {
     "index": "scenes/authoring/index.json",
     "compiler": "scenes/recipes/scene.mjs",
-    "sha256": "e2663ddf1d7797f4fd61045ebb2c134a1584cd453061506b0c04ff1ff54a9ede",
+    "sha256": "fe5529bc50538b47a031dfb5659e271951d3f5ac5ab78efe4a0934ec09a9dcb4",
     "entityCount": 765
   },
   "sourceCatalog": [
@@ -25925,8 +25937,7 @@
     {
       "path": "scenes/authoring/objects.json",
       "urls": [
-        "https://polyhaven.com/a/standing_chalkboard_01",
-        "https://t.me/chronoai_frontdesk_bot"
+        "https://polyhaven.com/a/standing_chalkboard_01"
       ]
     },
     {
@@ -25953,16 +25964,13 @@
         "https://www.onemap.gov.sg/termsofuse",
         "https://www.onemap.gov.sg/web-assets/images/logo/om_logo_round@2x.png",
         "https://www.openmaptiles.org/",
-        "https://www.openstreetmap.org/copyright",
-        "https://www.youtube.com/live/Jm8wRjD3xVA",
-        "https://www.youtube.com/watch?v=jzzb9Ao2h4c"
+        "https://www.openstreetmap.org/copyright"
       ]
     },
     {
       "path": "scenes/authoring/structures.json",
       "urls": [
         "https://commons.wikimedia.org/wiki/File:Singapore_-_panoramio_(109).jpg",
-        "https://t.me/chronoai_frontdesk_bot",
         "https://www.openstreetmap.org/way/687912605"
       ]
     },

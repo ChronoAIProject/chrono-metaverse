@@ -5102,7 +5102,7 @@
       "plate": [
         0
       ],
-      "url": "https://www.youtube.com/live/Jm8wRjD3xVA"
+      "sourceRef": "api:liveScreen:rb.cabinet-01"
     }
   },
   "rb.counter-01": {
@@ -5927,7 +5927,7 @@
       "plate": [
         0
       ],
-      "url": "https://www.youtube.com/watch?v=jzzb9Ao2h4c"
+      "sourceRef": "api:liveScreen:tide-arena.mirror"
     }
   },
   "tide-arena.west": {

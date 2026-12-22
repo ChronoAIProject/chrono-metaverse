@@ -12,7 +12,8 @@ import {
 import { join, resolve } from 'node:path';
 import { fileURLToPath, pathToFileURL } from 'node:url';
 import { execFileSync } from 'node:child_process';
-import { compileScene } from '../recipes/scene.mjs';
+import { compileScene, runtimeFromSnapshot } from '../recipes/scene.mjs';
+import { contentHash } from '../../sdk/typescript/dist/index.js';
 import { collectReferences, verifyBaseline } from './baseline.mjs';
 import { transfer, manifestHash } from './portable.mjs';
 
@@ -158,11 +159,19 @@ async function main(args) {
     throw Error('仅支持 --prepare、--render 或不传参数核验证据');
   const prepare = args.length > 0;
   rmSync(join(dir, 'delivery.json'), { force: true });
-  const start = performance.now();
-  const compiled = compileScene(join(root, 'scenes/authoring/index.json'));
-  const compileMs = performance.now() - start;
   const baseline = await verifyBaseline();
+  const runtime = runtimeFromSnapshot(baseline);
+  const start = performance.now();
+  const compiled = compileScene(join(root, 'scenes/authoring/index.json'), {
+    runtime,
+  });
+  const compileMs = performance.now() - start;
   assert.deepEqual(compiled, baseline, '独立构建与已发布记录有差异');
+  assert.equal(
+    contentHash(compiled),
+    '7aeac432fdd4d0b04eabf07a4127bce26754dc18609dfc8861be78b4e4b0dae7',
+    '完整场景摘要不符',
+  );
   const manifest = JSON.parse(read('manifest.json'));
   assert.deepEqual(
     collectReferences(compiled)

@@ -29,13 +29,13 @@ Heca 固定团队中，来源专家维护脚本和运行资产清单，看台与
 
 ## 独立编译与编辑
 
-在仓库根目录使用 Node 22.18 或以上版本。依赖就绪后，以下编译路径只读 [作者目录](../../scenes/authoring/index.json) 和已构建的 SDK。输出放在独立目录。第二份候选将记录和调色板重新绑定到新的空间编号，保留来源版本信息用于对照。
+在仓库根目录使用 Node 22.18 或以上版本。独立模板只读[作者目录](../../scenes/authoring/index.json)和已构建的 SDK。第一条编译命令另从已核验的第 349 版空间快照取得两条节目来源及两条跳转地址。第二条生成新空间的未绑定模板，保留引用，不能用作已绑定的发布候选。实际编辑从目标 SDK 工作区读取当前值，切换节目或停止播放无需重新部署。操作入口见[空间业务配置审计](../SCENE_CONFIGURATION_AUDIT.md)。
 
 ```sh
 npm ci --prefix sdk/typescript --no-audit --no-fund
 npm run build --prefix sdk/typescript
 mkdir -p .scene-audit
-node scenes/recipes/scene.mjs scenes/authoring/index.json .scene-audit/full-candidate.json
+SCENE_RUNTIME=.scene-audit/base.json node scenes/recipes/scene.mjs scenes/authoring/index.json .scene-audit/full-candidate.json
 node scenes/recipes/scene.mjs scenes/authoring/index.json .scene-audit/other.json other-space
 ```
 
@@ -44,11 +44,11 @@ node scenes/recipes/scene.mjs scenes/authoring/index.json .scene-audit/other.jso
 | 空间、区域、样式、组合、扫描与区块 | world.json | 校验调色板摘要，保留服务端空间关系 |
 | 锚点和座位 | anchors.json | 1132 个公开锚点，含 1108 个座位。另有 22 条物件引用无法从公开投影取得锚点，入口逐条保留对应关系 |
 | 几何、材质和模型 | geometry.json、materials.json、models.json | 35 个根形状、120 个材质、497 个实体模型摘要，另有 2 个扫描模型 |
-| 机位、环境和媒体 | programs.json | 按实体编号挂接，校验巡演机位、设备和引用 |
+| 机位、环境和媒体 | programs.json | 按实体编号挂接，校验巡演机位、设备和引用。节目 URL 和 Telegram 等跳转地址只留 `api:*` 引用，由目标空间 API 注入 |
 | 实例和模板 | instances.json、templates.json | 18 个实例、1 个模板 |
 | 其他实体分组 | landscape.json、structures.json、environment.json、objects.json、interior.json | 分别有 473、205、8、1、59 条。分组用于编辑，实际权限由服务端图层、区域和地块确定 |
 
-编译器保留服务端 4 条历史数值摘要，仍对完整实体校验。JSON 属性顺序与原文不同，比较采用解析后深相等、所有记录原摘要、资源内容摘要和基准原文 SHA-256 四项。仅需要采纳另一版已核准快照时，使用 `node scenes/recipes/import-scene.mjs 已验证的快照.json 新作者目录`，再进行独立往返比较。禁止直接修改旧的回放档案。
+编译器保留服务端 4 条历史数值摘要，仍对完整实体校验。节目地址和跳转地址属于运行时业务数据。作者目录只保存 `api:liveScreen:<entityId>` 与 `api:link:<entityId>` 引用，不能内嵌实际 URL。使用 `runtimeFromSnapshot` 将目标空间 API 返回的地址注入编译结果时，只允许覆盖对应业务字段。JSON 属性顺序与原文不同，比较采用解析后深相等、所有记录原摘要、资源内容摘要和基准原文 SHA-256 四项。仅需要采纳另一版已核准快照时，使用 `node scenes/recipes/import-scene.mjs 已验证的快照.json 新作者目录`，再进行独立往返比较。禁止直接修改旧的回放档案。
 
 局部修改先复制作者目录到新的工作目录，更新引用目标和参数。共享材质会影响所有使用者，单独修改一个实例时为它分配独立材质或几何引用。涉及尺寸的编辑需要同步检查包围盒。要批量调整步道，使用[外景入口](../../scenes/marina-bay/README.md)生成局部变更。看台按[重建说明](../../scenes/tide-arena/README.md)生成候选。不能将两套描述各自的修改自动合并到同一目标。
 

@@ -10,4 +10,15 @@ export interface CompiledScene {
   plots: Plot[];
 }
 
-export function compileScene(entry: URL | string, options?: { spaceId?: string }): CompiledScene;
+interface RuntimeSources {
+  spaceId: string;
+  sources: ReadonlyMap<string, { kind?: unknown; url?: unknown; link?: unknown }>;
+}
+export function runtimeFromSnapshot(snapshot: {
+  spaceId: string;
+  entities: readonly ({ id: string; body: EntityBody } | EntityBody)[];
+}): RuntimeSources;
+export function compileScene(
+  entry: URL | string,
+  options?: { spaceId?: string; runtime?: RuntimeSources },
+): CompiledScene;

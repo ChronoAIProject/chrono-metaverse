@@ -1,13 +1,14 @@
 import { resolve } from 'node:path';
 import { isDeepStrictEqual } from 'node:util';
-import { compileScene } from './scene.mjs';
+import { compileScene, runtimeFromSnapshot } from './scene.mjs';
 import { operations, planChanges } from './changes.ts';
 import { AllowedArea, WorkingState, parseOps } from '../../sdk/typescript/dist/index.js';
 
 /** 使用现有 SDK 地块与实体区授权。没有拆分跨区域操作或改变历史记录的捷径。 */
 export function buildPackageEdit(base, kit, beforePath, afterPath) {
-  const previous = compileScene(beforePath),
-    desired = compileScene(afterPath);
+  const runtime = runtimeFromSnapshot(base);
+  const previous = compileScene(beforePath, { runtime }),
+    desired = compileScene(afterPath, { runtime });
   if (previous.spaceId !== base.spaceId || desired.spaceId !== base.spaceId)
     throw new Error('描述与目标空间不同');
   if (previous.seq > base.seq || desired.seq !== previous.seq)

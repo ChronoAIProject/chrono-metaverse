@@ -29,8 +29,12 @@ function externalSources({ id, body }, out) {
       out.push({ id, kind, index, url: source.urlTemplate ?? source.url, logo: source.logo });
     }
   }
-  if (props.liveScreen?.url) out.push({ id, kind: 'liveScreen', url: props.liveScreen.url });
+  if (props.liveScreen?.url)
+    out.push({ id, kind: 'liveScreen', url: props.liveScreen.url });
+  else if (props.liveScreen?.sourceRef)
+    out.push({ id, kind: 'liveScreen', sourceRef: props.liveScreen.sourceRef });
   if (typeof props.link === 'string') out.push({ id, kind: 'link', url: props.link });
+  else if (props.linkRef) out.push({ id, kind: 'link', sourceRef: props.linkRef });
 }
 
 export function collectReferences(snapshot) {

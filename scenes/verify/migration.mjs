@@ -8,14 +8,17 @@ import { compileRecipe } from '../recipes/compile.ts';
 import { rollback, operations } from '../recipes/changes.ts';
 import { archive, restore } from '../recipes/recovery.mjs';
 import { verifyBaseline } from './baseline.mjs';
-import { compileScene } from '../recipes/scene.mjs';
+import { compileScene, runtimeFromSnapshot } from '../recipes/scene.mjs';
 
 const file = (name) => new URL(name, import.meta.url);
 const json = (name) => JSON.parse(readFileSync(file(name), 'utf8'));
 const load = (name) => json('../marina-bay/build/' + name + '.v1.json');
 const source = '../../.scene-audit/base.json';
-const snap = compileScene(file('../authoring/index.json'));
-assert.deepEqual(snap, await verifyBaseline());
+const published = await verifyBaseline();
+const snap = compileScene(file('../authoring/index.json'), {
+  runtime: runtimeFromSnapshot(published),
+});
+assert.deepEqual(snap, published);
 assert.equal(snap.seq, 349);
 assert.equal(snap.spaceId, 'chronoai-lobby');
 assert.equal(snap.entities.length, 765);

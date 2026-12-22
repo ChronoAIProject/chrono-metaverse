@@ -44,6 +44,21 @@ test('正式建造和显式清单采纳均不依赖旧模块', async () => {
   }
 });
 
+test('首次建造外景不改写已有节目与前台链接', () => {
+  const hosts = structuredClone(base.entities.filter(e => !ext.includes(e) || e.entityId === tower));
+  const cabinet = hosts.find(e => e.entityId === 'rb.cabinet-01');
+  const board = hosts.find(e => e.entityId === 'frontdesk-board');
+  cabinet.props.liveScreen = { kind: 'hls', plate: [0], url: 'https://example.org/current.m3u8' };
+  delete board.props.linkRef;
+  board.props.link = 'https://example.org/frontdesk';
+  const saved = structuredClone([cabinet, board]);
+  const result = build({ ...base, entities: hosts }, kit);
+  assert.equal(result.ops.length, 671);
+  const state = makeState(hosts);
+  state.applySequence(kit.parseOps(result.ops), scope);
+  assert.deepEqual(saved.map(e => state.entities.get(e.entityId)), saved);
+});
+
 test('全量档案和地块首次建造保留看台、办公室及跨界楼体', t => {
   assert.equal(ext.length, 672);
   const empty = build({ ...base, entities: [] }, kit);

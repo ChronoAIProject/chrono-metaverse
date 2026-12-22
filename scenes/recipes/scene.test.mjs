@@ -13,7 +13,7 @@ import {
 import { join, resolve } from 'node:path';
 import { fileURLToPath } from 'node:url';
 import { execFileSync } from 'node:child_process';
-import { compileScene } from './scene.mjs';
+import { compileScene, runtimeFromSnapshot } from './scene.mjs';
 import { importScene } from './import-scene.mjs';
 import { entityRecordHash, contentHash } from '../../sdk/typescript/dist/index.js';
 import { planChanges, rollback } from './changes.ts';
@@ -41,10 +41,10 @@ function fixture(t) {
   return { dir, modify, build: () => compileScene(join(dir, 'index.json')) };
 }
 test('空目录编译与导入往返不依赖基线文件', (t) => {
-  // 固定源自正式公开快照的规范 JSON 摘要，独立于作者数据和原文属性顺序。
+  // 固定无业务地址的模板摘要。含业务地址的历史记录由交付测试另行核对。
   assert.equal(
     contentHash(original),
-    '7aeac432fdd4d0b04eabf07a4127bce26754dc18609dfc8861be78b4e4b0dae7',
+    '38acce7a9552d6605bd0c19cc4d5534f1627baa0f147abd530c0dcfa7c29657f',
   );
   assert.equal(original.entities.length, 765);
   assert.equal(original.anchors.length, 1132);
@@ -68,7 +68,7 @@ test('空目录编译与导入往返不依赖基线文件', (t) => {
       join(path, 'index.json'),
       output,
     ],
-    { cwd: dir },
+    { cwd: dir, env: { ...process.env, SCENE_RUNTIME: '' } },
   );
   assert.deepEqual(JSON.parse(readFileSync(output, 'utf8')), original);
   assert.throws(() => importScene(original, path), /EEXIST/);
@@ -91,6 +91,70 @@ test('空目录编译与导入往返不依赖基线文件', (t) => {
       ),
     /重复物件/,
   );
+});
+test('空间提供节目和跳转地址，换源、停播、重导入和空间隔离', (t) => {
+  const media = 'rb.cabinet-01',
+    board = 'frontdesk-board';
+  const props = (scene, id) => scene.entities.find((x) => x.id === id).body.props;
+  const input = {
+    spaceId: original.spaceId,
+    entities: [
+      {
+        entityId: media,
+        props: {
+          liveScreen: { kind: 'hls', url: 'https://example.org/a.m3u8', plate: [9] },
+          group: '不可覆盖',
+        },
+      },
+      { entityId: board, props: { link: 'https://example.org/checkout' } },
+    ],
+  };
+  const runtime = runtimeFromSnapshot(input);
+  const scene = compileScene(entry, { runtime });
+  assert.deepEqual(props(scene, media).liveScreen, {
+    kind: 'hls',
+    url: 'https://example.org/a.m3u8',
+    plate: [0],
+  });
+  assert.equal(props(scene, media).group, props(original, media).group);
+  assert.equal(props(scene, board).link, 'https://example.org/checkout');
+  assert.equal(props(scene, 'tide-arena.mirror').liveScreen.url, undefined);
+  const next = structuredClone(input);
+  next.entities[0].props.liveScreen.url = 'https://example.org/b.m3u8';
+  delete next.entities[1].props.link;
+  const changed = compileScene(entry, { runtime: runtimeFromSnapshot(next) });
+  assert.equal(props(changed, media).liveScreen.url, 'https://example.org/b.m3u8');
+  assert(!Object.hasOwn(props(changed, board), 'link'));
+  assert.throws(() => compileScene(entry, { spaceId: 'other-space', runtime }), /空间/);
+  assert.throws(
+    () => runtimeFromSnapshot({ ...input, entities: [...input.entities, ...input.entities] }),
+    /重复/,
+  );
+  const out = join(folder(t), 'import');
+  importScene(scene, out);
+  for (const name of readdirSync(out))
+    assert(!readFileSync(join(out, name), 'utf8').includes('example.org'));
+  assert.deepEqual(compileScene(join(out, 'index.json'), { runtime }), scene);
+});
+test('作者数据不能内嵌节目地址或引用另一实体，编辑保留目标空间最新跳转', (t) => {
+  const { dir, modify, build } = fixture(t);
+  const base = {
+    ...original,
+    entities: structuredClone(bodies(original)),
+    palette: original.palette.blocks,
+    target: { scope: 'physical' },
+  };
+  const board = base.entities.find((e) => e.entityId === 'frontdesk-board');
+  delete board.props.linkRef;
+  board.props.link = 'https://example.org/new';
+  modify('objects', (v) => (v['frontdesk-board'].label = '新告示'));
+  const { ops } = buildPackageEdit(base, kit, entry, join(dir, 'index.json'));
+  assert.equal(ops.length, 1);
+  assert.deepEqual(ops[0].entity, { ...board, label: '新告示' });
+  modify('programs', (v) => (v['tide-arena.mirror'].liveScreen.sourceRef = 'api:liveScreen:other'));
+  assert.throws(build, /直播引用/);
+  modify('programs', (v) => (v['tide-arena.mirror'].liveScreen.url = 'https://example.org/test'));
+  assert.throws(build, /空间 API/);
 });
 
 test('SDK 命令行构建、操作归档和反向构建在隔离空间完整往返', (t) => {

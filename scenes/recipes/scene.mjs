@@ -38,6 +38,58 @@ function unique(rows, key) {
   return ids;
 }
 
+/** 只提取同一空间的业务地址，不能以运行数据覆盖几何、面板路径、机位或其他属性。 */
+export function runtimeFromSnapshot({ spaceId, entities }) {
+  const sources = new Map();
+  for (const record of entities) {
+    const body = record.body ?? record;
+    const id = body.entityId;
+    requireValue(
+      id && (!record.body || record.id === id) && !sources.has(id),
+      '运行数据编号不符或重复',
+    );
+    const { liveScreen, link } = body.props ?? {};
+    sources.set(id, { kind: liveScreen?.kind, url: liveScreen?.url, link });
+  }
+  return { spaceId, sources };
+}
+
+function bindSources(id, props, runtime) {
+  if (!props) return;
+  const source = runtime?.sources.get(id);
+  const screen = props.liveScreen;
+  requireValue(
+    !Object.hasOwn(props, 'link') && (!screen || !Object.hasOwn(screen, 'url')),
+    '业务地址应由空间 API 提供 ' + id,
+  );
+  if (screen && Object.hasOwn(screen, 'sourceRef')) {
+    requireValue(screen.sourceRef === 'api:liveScreen:' + id, '直播引用无效 ' + id);
+    if (runtime) {
+      delete screen.sourceRef;
+      if (source?.url) {
+        requireValue(
+          typeof source.url === 'string' && ['youtube', 'hls'].includes(source.kind),
+          '直播来源无效 ' + id,
+        );
+        screen.kind = source.kind;
+        screen.url = source.url;
+      } else delete screen.kind;
+    }
+  }
+  if (Object.hasOwn(props, 'linkRef')) {
+    requireValue(props.linkRef === 'api:link:' + id, '跳转引用无效 ' + id);
+    if (runtime) {
+      requireValue(source?.link == null || typeof source.link === 'string', '跳转来源无效 ' + id);
+      return Object.fromEntries(
+        Object.entries(props).flatMap(([key, value]) =>
+          key === 'linkRef' ? (source?.link ? [['link', source.link]] : []) : [[key, value]],
+        ),
+      );
+    }
+  }
+  return props;
+}
+
 function validateLinks(scene, externalAnchors) {
   const regions = unique(scene.regions, 'id');
   const anchors = unique(scene.anchors, 'anchorId');
@@ -122,7 +174,7 @@ function validateLinks(scene, externalAnchors) {
 }
 
 /** 编译只依赖作者的版本化数据目录和 SDK，不接受快照作为回退输入。 */
-export function compileScene(entry, { spaceId } = {}) {
+export function compileScene(entry, { spaceId, runtime } = {}) {
   const path = entry instanceof URL ? fileURLToPath(entry) : resolve(entry);
   const index = readObject(path);
   requireValue(
@@ -150,6 +202,7 @@ export function compileScene(entry, { spaceId } = {}) {
     '入口版本或分组错误',
   );
   const target = spaceId ?? index.spaceId;
+  requireValue(!runtime || runtime.spaceId === target, '运行来源与目标空间不同');
   requireValue(typeof target === 'string' && /^[a-z0-9][a-z0-9-]{0,79}$/.test(target), '空间编号');
   requireValue(
     Number.isSafeInteger(index.seq) && index.seq > 0 && Number.isFinite(Date.parse(index.at)),
@@ -229,6 +282,7 @@ export function compileScene(entry, { spaceId } = {}) {
         body.props = { ...body.props, ...control };
         delete programs[id];
       }
+      if (body.props) body.props = bindSources(id, body.props, runtime);
       const historical = index.legacy?.[id];
       const hash =
         historical && verifyEntityRecordHash(target, body, historical)
@@ -255,7 +309,10 @@ if (process.argv[1] && pathToFileURL(resolve(process.argv[1])).href === import.m
   const [index, output, spaceId] = process.argv.slice(2);
   if (!index || !output) throw Error('需要场景入口和输出路径');
   if (dirname(resolve(index)) === dirname(resolve(output))) throw Error('禁止覆盖作者数据目录');
-  const result = compileScene(index, { spaceId });
+  const runtime = process.env.SCENE_RUNTIME
+    ? runtimeFromSnapshot(readObject(process.env.SCENE_RUNTIME))
+    : undefined;
+  const result = compileScene(index, { spaceId, runtime });
   const temp = output + '.' + process.pid + '.tmp';
   writeFileSync(temp, JSON.stringify(result), { flag: 'wx' });
   renameSync(temp, output);

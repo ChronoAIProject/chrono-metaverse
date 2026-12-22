@@ -205,9 +205,14 @@ if (process.argv[1] === fileURLToPath(import.meta.url)) {
   let result;
   if (command === "export") {
     requireValid(!values.target && !values.package, "export 使用 --out");
-    const { compileScene } = await import("../recipes/scene.mjs");
+    const { compileScene, runtimeFromSnapshot } =
+      await import("../recipes/scene.mjs");
+    const snapshot = JSON.parse(
+      await readFile(join(project, snapshotPath), "utf8"),
+    );
     const candidate = compileScene(
       join(project, "scenes/authoring/index.json"),
+      { runtime: runtimeFromSnapshot(snapshot) },
     );
     result = await transfer({
       source: project,

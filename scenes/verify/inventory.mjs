@@ -243,7 +243,7 @@ function runtimeSources(external, snapshot) {
         ? props.environment.map.sources
         : props.externalContent?.sources;
     const source = sources?.[item.index];
-    const domain = new URL(item.url).hostname;
+    const domain = item.url ? new URL(item.url).hostname : "space-api";
     const revision =
       domain === "raw.githubusercontent.com"
         ? new URL(item.url).pathname.split("/")[3]
@@ -255,8 +255,8 @@ function runtimeSources(external, snapshot) {
       : {
           map: "地图服务，瓦片和服务可用性未冻结",
           content: "流式索引和子资源未冻结",
-          liveScreen: "仅保留播放配置，未录制直播",
-          link: "仅保留跳转地址",
+          liveScreen: "空间 API 提供播放地址，作者目录仅保留引用",
+          link: "空间 API 提供跳转地址，作者目录仅保留引用",
         }[item.kind];
     return {
       ...item,

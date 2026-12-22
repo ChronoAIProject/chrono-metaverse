@@ -99,6 +99,13 @@ test("动态来源按实际配置分类，瓦片模板保留，版权链接与�
   assert.equal(records.filter((r) => r.kind === "content").length, 5);
   assert.equal(records.filter((r) => r.kind === "liveScreen").length, 2);
   assert.equal(records.filter((r) => r.kind === "link").length, 2);
+  for (const item of records.filter((r) =>
+    ["liveScreen", "link"].includes(r.kind),
+  )) {
+    assert.equal(item.sourceRef, "api:" + item.kind + ":" + item.id);
+    assert.equal(item.domain, "space-api");
+    assert(!Object.hasOwn(item, "url"));
+  }
   assert.ok(records.some((r) => r.boundary.includes("可变分支")));
   assert.ok(
     records.every(
