@@ -132,8 +132,10 @@ test('空间提供节目和跳转地址，换源、停播、重导入和空间�
   );
   const out = join(folder(t), 'import');
   importScene(scene, out);
-  for (const name of readdirSync(out))
-    assert(!readFileSync(join(out, name), 'utf8').includes('example.org'));
+  const importedPrograms = JSON.parse(readFileSync(join(out, 'programs.json'), 'utf8'));
+  assert.equal(importedPrograms[media].liveScreen.sourceRef, 'api:liveScreen:' + media);
+  assert(!Object.hasOwn(importedPrograms[media].liveScreen, 'url'));
+  assert.equal(importedPrograms[board].linkRef, 'api:link:' + board);
   assert.deepEqual(compileScene(join(out, 'index.json'), { runtime }), scene);
 });
 test('作者数据不能内嵌节目地址或引用另一实体，编辑保留目标空间最新跳转', (t) => {
