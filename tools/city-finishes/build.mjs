@@ -27,9 +27,9 @@ async function save(file, value) {
   return sha(raw);
 }
 
-export async function validateAsset(file, expected, entity) {
+export async function validateAsset(file, expected, entity, directory = dir) {
   const path = await realpath(resolve(repo, file));
-  assert.ok(path.startsWith(dir + sep) && path.endsWith('.glb'), file);
+  assert.ok(path.startsWith(directory + sep) && path.endsWith('.glb'), file);
   const bytes = await readFile(path);
   assert.equal(sha(bytes), expected, file);
   const src = await fileSource(path);

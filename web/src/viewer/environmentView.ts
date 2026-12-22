@@ -57,6 +57,7 @@ export interface MemberSurfaces {
   readonly rippleShelter?: MapConfig['rippleShelter'];
   /** 城市外景共享立面材质版本。仅对显式启用的日间城市环境生效。 */
   readonly cityFinishes?: 1;
+  readonly streetDetail?: 1;
 }
 
 /** 环境独立于内容网格，天空没有有限半径，也不参与主体剖切、取景和点选。 */
@@ -173,6 +174,7 @@ export class EnvironmentView {
     let selected: {
       environment: Environment;
       cityFinishes?: 1;
+      streetDetail?: 1;
       terrain?: ReturnType<typeof reliefForMap>;
       layer?: CloudLayer;
       spaceId: string;
@@ -196,6 +198,10 @@ export class EnvironmentView {
           }
           selected = {
             environment,
+            streetDetail:
+              daylightCity && entity.props?.cityFinishes === 1 && entity.props.streetDetail === 1
+                ? 1
+                : undefined,
             cityFinishes: daylightCity && entity.props?.cityFinishes === 1 ? 1 : undefined,
             terrain,
             layer,
@@ -285,6 +291,7 @@ export class EnvironmentView {
               groundSkyOcclusion: environment.map.groundSkyOcclusion,
               rippleShelter: environment.map.rippleShelter,
               cityFinishes: selected.cityFinishes,
+              streetDetail: selected.streetDetail,
             };
           }
           this.map.group.rotation.y = THREE.MathUtils.degToRad(placement.rotation);

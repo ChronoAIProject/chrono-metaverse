@@ -1,8 +1,10 @@
 import { expect, it, vi } from 'vitest';
+import * as THREE from 'three';
 import { IDENTITY_PLACEMENT } from '../core/scene';
 import { vectorTileFixture } from '../test/vectorTile';
 import { GeoReference, tileCoordinates } from './geography';
 import { attachCityLayout } from './cityLayout';
+import { urbanFacade } from './mapFacade';
 import { VectorContentItem } from './vectorContentView';
 import { vectorGeometry } from './vectorGeometry';
 
@@ -71,37 +73,86 @@ it('共享屋面、内庭和另一栋楼分别分区，楼高不截断，顶点�
 });
 
 it.each([
-  [undefined, false, false],
-  [1, false, true],
-  [1, true, false],
-] as const)('环境版本 %s，全息 %s 时检查近远材质和原有分支', (cityFinishes, hologram, enabled) => {
-  const item = new VectorContentItem(
-    {
-      format: 'mvt',
-      version: 1,
-      sources: [
-        {
-          url: 'https://tiles.example.org/index.json',
-          attribution: '地图',
-          page: 'https://tiles.example.org/',
-        },
-      ],
-      reference,
-      extrusion,
-    },
-    { entityId: 'district', layer: 'ext', kind: 'structure' },
-    IDENTITY_PLACEMENT,
-    document.createElement('div'),
-    undefined,
-    hologram,
-    undefined,
-    { spaceId: 'sample', cityFinishes },
+  [undefined, undefined, false, false, false],
+  [undefined, 1, false, false, false],
+  [1, undefined, false, true, false],
+  [1, 1, false, true, true],
+  [1, 1, true, false, false],
+] as const)(
+  '城市 %s，街景 %s，全息 %s 的近远材质',
+  (cityFinishes, streetDetail, hologram, enabled, street) => {
+    const item = new VectorContentItem(
+      {
+        format: 'mvt',
+        version: 1,
+        sources: [
+          {
+            url: 'https://tiles.example.org/index.json',
+            attribution: '地图',
+            page: 'https://tiles.example.org/',
+          },
+        ],
+        reference,
+        extrusion,
+      },
+      { entityId: 'district', layer: 'ext', kind: 'structure' },
+      IDENTITY_PLACEMENT,
+      document.createElement('div'),
+      undefined,
+      hologram,
+      undefined,
+      { spaceId: 'sample', cityFinishes, streetDetail },
+    );
+    try {
+      expect(item['material'].defines?.CITY_FINISHES === 1).toBe(enabled);
+      expect(item['exteriorMaterial']?.defines?.CITY_FINISHES === 1).toBe(enabled);
+      expect(item['material'].defines?.STREET_DETAIL === 1).toBe(street);
+      expect(item['exteriorMaterial']?.defines?.STREET_DETAIL === 1).toBe(street);
+      expect(!!item['exteriorMaterial']).toBe(!hologram);
+    } finally {
+      item.dispose();
+    }
+  },
+);
+
+function compileFacade(city: boolean, street?: boolean) {
+  const material = new THREE.MeshLambertMaterial();
+  urbanFacade(material, undefined, undefined, city, street);
+  const shader = { ...THREE.ShaderLib.lambert, uniforms: {} };
+  material.onBeforeCompile(
+    shader as Parameters<typeof material.onBeforeCompile>[0],
+    {} as THREE.WebGLRenderer,
   );
-  try {
-    expect(item['material'].defines?.CITY_FINISHES === 1).toBe(enabled);
-    expect(item['exteriorMaterial']?.defines?.CITY_FINISHES === 1).toBe(enabled);
-    expect(!!item['exteriorMaterial']).toBe(!hologram);
-  } finally {
-    item.dispose();
+  material.dispose();
+  return {
+    vertex: shader.vertexShader,
+    fragment: shader.fragmentShader,
+    defines: material.defines,
+  };
+}
+
+it('街景依赖城市材质，未启用时保留两代原着色器', () => {
+  expect(compileFacade(false, true)).toEqual(compileFacade(false));
+  expect(compileFacade(true, false)).toEqual(compileFacade(true));
+  for (const city of [false, true]) {
+    const { fragment } = compileFacade(city);
+    expect(fragment).not.toContain('buildingVariation');
+    expect(fragment).toContain('airRay *= 1.65;');
+    expect(fragment).toContain(
+      'buildingFinish(vec3(cityPosition.x,cityFacade.x,cityPosition.z),tangent,style)',
+    );
   }
+});
+
+it('窗墙变化按楼体种子与实际层高计算，复用现有着色器采样和顶点布局', () => {
+  const original = compileFacade(true);
+  const street = compileFacade(true, true);
+  expect(street.vertex).toBe(original.vertex);
+  expect(street.fragment).toContain('uint buildingKey = suiteHash(');
+  expect(street.fragment).toContain('finishSpan[layer].y*facadeScale.y');
+  expect(street.fragment).toContain('roomGrid[layer-12].y');
+  expect(street.fragment).toContain('shade*tower*broad*trimWeight');
+  expect(street.fragment).toContain('smoothstep(420.,1900.,eyeRange)');
+  const samples = /\b(?:texture\w*|buildingFinish|buildingRoof|surfaceField)\s*\(/g;
+  expect(street.fragment.match(samples)).toEqual(original.fragment.match(samples));
 });

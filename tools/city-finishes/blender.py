@@ -8,13 +8,15 @@ import hashlib
 import json
 import math
 import struct
+import sys
 from pathlib import Path
 
 import bpy
 from mathutils import Quaternion, Vector
 
 ROOT = Path(__file__).resolve().parents[2]
-OUT = ROOT / ".scene-audit/upgrade"
+STREET = "--street" in sys.argv
+OUT = ROOT / ".scene-audit" / ("street" if STREET else "upgrade")
 
 
 def checked(path, expected):
@@ -99,9 +101,10 @@ def add(name, body, record, path):
             mat.use_backface_culling = False
         mat.asset_mark()
         mat.asset_data.description = body.get("label", name)
-        mat.asset_data.tags.new(
-            "树木与绿化" if "foliageMaterials" in body["props"] else "地面与街具"
-        )
+        tag = "树木与绿化" if "foliageMaterials" in body["props"] else "地面与街具"
+        if "街侧开间" in body["props"]:
+            tag = "沿街立面"
+        mat.asset_data.tags.new(tag)
         mat["实体"] = name
         mat["模型"] = record["hash"]
         if not mat.use_nodes:
@@ -187,10 +190,10 @@ def main():
     bpy.context.preferences.filepaths.save_version = 0
     notes = {}
     totals = {}
-    for title, batch in [
-        ("Street", street),
-        ("City", sorted(set(records) - set(street))),
-    ]:
+    batches = [("Street", street), ("City", sorted(set(records) - set(street)))]
+    if STREET:
+        batches = [("Street", sorted(records))]
+    for title, batch in batches:
         for key in batch:
             record = records[key]
             notes[key] = add(
@@ -206,7 +209,10 @@ def main():
     )
     totals["Materials"] = 0
     results = {name: audit(name, count) for name, count in totals.items()}
-    if results["Materials"]["materials"] != results["City"]["materials"]:
+    if (
+        results["Materials"]["materials"]
+        != results["Street" if STREET else "City"]["materials"]
+    ):
         raise ValueError("材质库未收全")
     output = {
         "version": bpy.app.version_string,

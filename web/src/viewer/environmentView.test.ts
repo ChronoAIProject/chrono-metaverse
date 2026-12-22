@@ -239,10 +239,27 @@ it('地图与天空在样式色往返时复用环境资源，移除图层后完�
   view.setContent(content([withMap]));
   expect(scene.background).toBe(sky);
   expect(scene.getObjectByName('geographic-map')).toBe(map);
-  const city = content([{ ...withMap, props: { ...withMap.props, cityFinishes: 1 } }]);
+  const preview = (flags: { streetDetail?: number; cityFinishes?: number }) =>
+    content([{ ...withMap, props: { ...withMap.props, ...flags } }]);
+  const detailed = preview({ cityFinishes: 1, streetDetail: 1 });
+  for (const flags of [
+    { streetDetail: 1 },
+    { streetDetail: 1, cityFinishes: 2 },
+    { streetDetail: 2, cityFinishes: 1 },
+  ]) {
+    view.setContent(preview(flags), undefined, undefined, true);
+    expect(view.surfaces?.streetDetail).toBeUndefined();
+  }
+  view.setContent(detailed, undefined, undefined, true);
+  expect(view.surfaces?.streetDetail).toBe(1);
+  view.setContent(detailed);
+  expect(view.surfaces?.streetDetail).toBeUndefined();
+  view.setContent(detailed, undefined, undefined, true);
+  const city = preview({ cityFinishes: 1 });
   view.setContent(city, undefined, undefined, true);
   expect(view.surfaces?.cityFinishes).toBe(1);
   expect(view.surfaces?.spaceId).toBe('test');
+  expect(view.surfaces?.streetDetail).toBeUndefined();
   view.setContent(city);
   expect(view.surfaces?.cityFinishes).toBeUndefined();
   view.setContent(city, undefined, undefined, true);

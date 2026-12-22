@@ -1,5 +1,5 @@
 // 使用整景验收的 SceneView、资源加载器与时钟。浏览器只访问本地拦截器。
-import { readFile, writeFile, mkdtemp, rm } from 'node:fs/promises';
+import { readFile, writeFile, mkdtemp, rename, rm } from 'node:fs/promises';
 import { createRequire } from 'node:module';
 import { join } from 'node:path';
 import { execFileSync } from 'node:child_process';
@@ -15,33 +15,44 @@ import {
 import { verifyBaseline } from '../../scenes/verify/baseline.mjs';
 import { verifyEntityRecordHash } from '../../sdk/typescript/dist/index.js';
 
-const dir = join(audit, 'upgrade'),
+import { probeViews } from './street/probes.mjs';
+const street = process.argv.includes('--street');
+const dir = join(audit, street ? 'street' : 'upgrade'),
+  configDir = street ? join(import.meta.dirname, 'street') : import.meta.dirname,
   require = createRequire(join(root, 'web/package.json'));
 const { build } = require('vite'),
   { chromium } = require('playwright');
 const get = async (path) => JSON.parse(await readFile(path));
-const sets = await get(join(import.meta.dirname, 'views.json'));
-const routes = await get(join(import.meta.dirname, 'routes.json'));
+let sets = await get(join(configDir, 'views.json'));
+const routes = await get(join(configDir, 'routes.json'));
 const name = process.argv[2];
 const options = process.argv.slice(3);
 assert(['base', 'upgraded'].includes(name));
 const mobile = options.includes('--mobile');
-const modes = options.filter((o) => ['--movie', '--perf', '--fault', '--controls'].includes(o));
+const modes = options.filter((o) =>
+  ['--movie', '--perf', '--fault', '--controls', '--probes'].includes(o),
+);
 assert(modes.length <= 1);
 const mode = modes[0]?.slice(2) ?? 'frames';
 if (mobile) assert(['perf', 'fault', 'controls'].includes(mode));
 const base = await verifyBaseline();
 const assets = await assetsOf(await get(join(audit, 'manifest.json')));
-const summary = await get(join(dir, 'summary.json'));
-const bytes = await readFile(join(dir, 'candidate.json'));
+const baseline = street && name === 'base';
+const input = baseline ? join(audit, 'upgrade') : dir;
+const summary = await get(join(input, 'summary.json'));
+const bytes = await readFile(join(input, 'candidate.json'));
 assert.equal(sha(bytes), summary.candidate);
-const snap = name === 'base' ? base : JSON.parse(bytes);
-const paths = await get(join(dir, 'files.json'));
+const snap = name === 'base' && !street ? base : JSON.parse(bytes);
+if (mode === 'probes') {
+  assert(baseline);
+  sets = probeViews(snap, await get(join(configDir, 'front.v1.json')));
+}
+const paths = await get(join(input, 'files.json'));
 for (const { body, hash } of snap.entities) {
   assert.ok(verifyEntityRecordHash(snap.spaceId, body, hash), body.entityId);
   if (body.assetHash && !assets.has(body.assetHash)) {
     const path = join(root, paths[body.assetHash]);
-    assert(path.startsWith(dir + '/'));
+    assert(path.startsWith(dir + '/') || path.startsWith(join(audit, 'upgrade') + '/'));
     const data = await readFile(path);
     assert.equal(sha(data), body.assetHash);
     assets.set(body.assetHash, data);
@@ -51,6 +62,11 @@ const cache = await externalCache(options.includes('--record'), false, join(dir,
 const src = join(root, 'scenes/verify/full-visual-browser.mjs');
 const extra = `
 window.view=async function(key,pair){
+  if(key.startsWith('probe')){
+    viewer.camera.fov=96;
+    viewer.camera.updateProjectionMatrix();
+    time=2000;
+  }
   shots[key]=pair;
   const r=await stage(key);
   await nextFrame();draw();draw();
@@ -71,11 +87,14 @@ window.view=async function(key,pair){
 };
 // 材质恢复后立即在同一渲染时钟重绘。以分组的实际入镜面积验证可见变化。
 window.controls=()=>{
-  const groups={canopy:new Set(),road:new Set(),facade:new Set()};
+  const groups={canopy:new Set(),road:new Set(),facade:new Set(),front:new Set()};
   viewer.content.traverseVisible(node=>{
     const props=node.userData.entities?.[0]?.entity?.props;
     if(props?.foliageMaterials)groups.canopy.add(node);
     if(props?.marginSource)groups.road.add(node);
+    if(props?.['街侧开间'])node.traverseVisible(o=>{
+      if(o.isMesh && [o.material].flat().some(m=>m.name==='Street glazing'))groups.front.add(o)
+    });
   });
   for(const item of viewer.externalContent.items){
     if(item.credit.dataset.format!=='mvt')continue;
@@ -138,7 +157,12 @@ const temp = mode === 'movie' ? await mkdtemp(join(dir, 'route-')) : null;
 const decode = (url) => Buffer.from(url.split(',')[1], 'base64');
 try {
   const page = await browser.newPage({
-    viewport: mobile ? { width: 390, height: 844 } : { width: 1280, height: 720 },
+    viewport:
+      mode === 'probes'
+        ? { width: 512, height: 512 }
+        : mobile
+          ? { width: 390, height: 844 }
+          : { width: 1280, height: 720 },
     isMobile: mobile,
     hasTouch: mobile,
     deviceScaleFactor: 1,
@@ -200,7 +224,7 @@ try {
   const init = await page.evaluate((s) => window.audit.init(s), snap);
   let count = 0;
   for (const [key, pair] of Object.entries(sets)) {
-    if (mode !== 'frames' && !(key in routes)) continue;
+    if (mode !== 'frames' && mode !== 'probes' && !(key in routes)) continue;
     const { png, ...meta } = await page.evaluate(([k, p]) => window.view(k, p), [key, pair]);
     assert.equal(meta.glError, 0);
     assert.equal(meta.map.mapReady, 'true', key);
@@ -211,7 +235,7 @@ try {
       meta.eye.every((v, j) => Math.abs(v - pair[0][j]) < 1e-8),
       key,
     );
-    if (name === 'upgraded') {
+    if (name === 'upgraded' || street) {
       assert(meta.leaves > 0 && meta.photos > 0);
       assert.equal(meta.ao.length, 24);
     } else assert.equal(meta.leaves + meta.photos, 0);
@@ -223,7 +247,8 @@ try {
       for (const test of Object.values(controls)) assert.equal(test.restored.changed, 0, key);
       frames[key].controls = controls;
     }
-    if (mode === 'frames') await writeFile(join(dir, name + '-' + key + '.png'), image);
+    if (mode === 'frames' || mode === 'probes')
+      await writeFile(join(dir, name + '-' + key + '.png'), image);
     if (mode === 'perf')
       frames[key].motion = await page.evaluate((p) => window.measureRoute(p), pair);
     if (temp) {
@@ -236,7 +261,9 @@ try {
     console.log(key, meta.map.mapFailed, meta.calls, meta.triangles);
   }
   if (mode === 'controls') {
-    for (const group of ['canopy', 'road', 'facade'])
+    for (const group of street
+      ? ['canopy', 'road', 'facade', 'front']
+      : ['canopy', 'road', 'facade'])
       assert(
         Object.values(frames).some((f) => f.controls[group].hidden.strong > 100),
         group,
@@ -247,7 +274,7 @@ try {
   if (mode === 'fault') assert(injected > 0);
   const index = await cache.finish();
   const report = {
-    source: name === 'base' ? summary.source : summary.candidate,
+    source: name === 'base' && !street ? summary.source : summary.candidate,
     mode,
     init,
     stats,
@@ -259,9 +286,12 @@ try {
     assets: used.size,
     errors: [...new Set(errors)],
   };
-  await json(join(dir, name + (mobile ? '-mobile-' : '-') + mode + '.json'), report);
+  const filename = join(dir, name + (mobile ? '-mobile-' : '-') + mode + '.json');
+  if (report.errors.length) await json(filename, report);
   assert.deepEqual(report.errors, []);
-  if (temp)
+  if (temp) {
+    const output = join(dir, name + '.mp4');
+    const encoded = join(temp, 'movie.mp4');
     execFileSync('ffmpeg', [
       '-loglevel',
       'error',
@@ -278,8 +308,12 @@ try {
       'yuv420p',
       '-movflags',
       '+faststart',
-      join(dir, name + '.mp4'),
+      encoded,
     ]);
+    if (street) report.movie = { frames: count, fps: 24, sha256: sha(await readFile(encoded)) };
+    await rename(encoded, output);
+  }
+  await json(filename, report);
   console.log(name, mode, used.size, report.failures, injected, count, index);
 } finally {
   await browser.close();

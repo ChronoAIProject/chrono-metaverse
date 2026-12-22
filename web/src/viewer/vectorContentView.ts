@@ -170,8 +170,9 @@ export class VectorContentItem {
         atlas && reflections ? new THREE.Vector4(0, 0, 0, 0) : this.tileParent?.districtReflection;
       this.districtReflection = district;
       const cityFinishes = !hologram && surfaces?.cityFinishes === 1;
-      urbanFacade(this.exteriorMaterial, reflections, district, cityFinishes);
-      urbanFacade(this.material, reflections, district, cityFinishes);
+      const streetDetail = surfaces?.streetDetail === 1 && cityFinishes;
+      urbanFacade(this.exteriorMaterial, reflections, district, cityFinishes, streetDetail);
+      urbanFacade(this.material, reflections, district, cityFinishes, streetDetail);
       surfaces?.cloud?.apply(this.material);
       surfaces?.cloud?.apply(this.exteriorMaterial);
       if (atlas && reflections && loadTexture) {

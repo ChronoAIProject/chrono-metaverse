@@ -1,0 +1,436 @@
+<!doctype html>
+<html lang="zh-CN">
+  <meta charset="utf-8" />
+  <meta name="viewport" content="width=device-width,initial-scale=1" />
+  <link rel="icon" href="data:," />
+  <title>浮尔顿路 · 街景对照</title>
+  <style>
+    :root {
+      color-scheme: light;
+      --ink: #123840;
+      --harbour: #07545c;
+      --foam: #eef5f4;
+      --brass: #f6d788;
+      --caption: #41636a;
+    }
+    * {
+      box-sizing: border-box;
+    }
+    body {
+      margin: 0 auto;
+      color: var(--ink);
+      background: var(--foam);
+      max-width: 1440px;
+      font:
+        15px/1.6 system-ui,
+        'PingFang SC',
+        sans-serif;
+      padding: 0 4vw;
+    }
+    h1 {
+      font-size: clamp(22px, 3vw, 34px);
+      letter-spacing: 0.02em;
+      line-height: 1.2;
+      margin: 0;
+    }
+    header,
+    .actions,
+    .switch,
+    nav,
+    .tools,
+    section {
+      display: flex;
+      align-items: center;
+      gap: 14px;
+    }
+    header,
+    .tools,
+    section {
+      justify-content: space-between;
+    }
+    header {
+      margin: 24px 0 18px;
+    }
+    h1 small {
+      font-size: 14px;
+      letter-spacing: 0;
+      font-weight: 500;
+      margin-left: 16px;
+      color: var(--caption);
+    }
+    button,
+    a,
+    input {
+      font: inherit;
+      color: inherit;
+      cursor: pointer;
+      touch-action: manipulation;
+    }
+    button {
+      border: 0;
+      background: none;
+      padding: 0;
+    }
+    a {
+      text-decoration-thickness: 1px;
+      text-underline-offset: 0.3em;
+    }
+    header a {
+      text-decoration: none;
+    }
+    #walk {
+      color: white;
+      background: var(--harbour);
+      padding: 11px 19px;
+      border-radius: 8px;
+      font-weight: 600;
+      display: flex;
+      align-items: center;
+      gap: 9px;
+    }
+    #walk:hover {
+      background: #10444e;
+    }
+    svg {
+      display: block;
+    }
+    #compare {
+      position: relative;
+      aspect-ratio: 16/9;
+      overflow: hidden;
+      background: var(--ink);
+      --line: 39%;
+      border-radius: 12px;
+      isolation: isolate;
+    }
+    #compare img,
+    .tag,
+    #divider,
+    #slider {
+      position: absolute;
+      user-select: none;
+      pointer-events: none;
+    }
+    #compare img,
+    #slider {
+      width: 100%;
+      height: 100%;
+      inset: 0;
+      display: block;
+    }
+    #before {
+      clip-path: inset(0 calc(100% - var(--line)) 0 0);
+    }
+    #slider {
+      opacity: 0;
+      pointer-events: auto;
+      cursor: ew-resize;
+      appearance: none;
+      margin: 0;
+      touch-action: pan-y;
+    }
+    #slider::-webkit-slider-thumb {
+      appearance: none;
+      width: 1px;
+      height: 1px;
+    }
+    #slider::-moz-range-thumb {
+      appearance: none;
+      width: 1px;
+      height: 1px;
+    }
+    #divider {
+      left: var(--line);
+      top: 0;
+      bottom: 0;
+      width: 2px;
+      background: #fff;
+      transform: translateX(-1px);
+      box-shadow: 0 0 7px #0007;
+    }
+    #divider b {
+      position: absolute;
+      display: grid;
+      place-items: center;
+      background: white;
+      color: #0e3e42;
+      width: 42px;
+      height: 42px;
+      border-radius: 50%;
+      box-shadow: 0 1px 9px #142f3640;
+      top: 50%;
+      left: 50%;
+      transform: translate(-50%, -50%);
+    }
+    #compare:focus-within #divider b {
+      outline: 3px solid var(--brass);
+    }
+    .tag {
+      top: 16px;
+      color: white;
+      background: #103439e8;
+      font-size: 14px;
+      padding: 5px 12px;
+      border-radius: 6px;
+    }
+    #old {
+      left: 16px;
+    }
+    #new {
+      right: 16px;
+      color: var(--brass);
+    }
+    #loading {
+      position: absolute;
+      inset: 0;
+      background: #123840be;
+      color: white;
+      text-align: center;
+      align-content: center;
+    }
+    .tools {
+      margin: 12px 0;
+    }
+    #title {
+      font-weight: 700;
+      font-size: 19px;
+    }
+    .switch {
+      gap: 2px;
+      background: #dae8e8;
+      border-radius: 7px;
+      padding: 3px;
+    }
+    .switch button {
+      padding: 6px 15px;
+      font-size: 14px;
+      border-radius: 5px;
+    }
+    .switch [aria-pressed='true'] {
+      background: white;
+      font-weight: 600;
+      box-shadow: 0 2px 5px #233a4212;
+    }
+    nav {
+      align-items: flex-start;
+      gap: 10px;
+      overflow: auto;
+      scrollbar-width: thin;
+      padding: 4px 3px 10px;
+    }
+    nav button {
+      min-width: 93px;
+      flex: 1;
+      line-height: 1.4;
+      color: var(--caption);
+      font-size: 14px;
+    }
+    nav img {
+      display: block;
+      width: 100%;
+      aspect-ratio: 16/9;
+      border-radius: 6px;
+      margin-bottom: 8px;
+    }
+    nav button[aria-pressed='true'] {
+      font-weight: 700;
+      color: var(--harbour);
+    }
+    nav button[aria-pressed='true'] img {
+      outline: 3px solid var(--harbour);
+      outline-offset: 1px;
+    }
+    section {
+      align-items: baseline;
+      flex-wrap: wrap;
+      margin: 14px 0;
+    }
+    .actions {
+      flex-wrap: wrap;
+    }
+    section p {
+      max-width: 65ch;
+      margin: 0;
+      font-size: 14px;
+    }
+    footer {
+      border-top: 1px solid #bdcece;
+      color: var(--caption);
+      margin: 21px 0;
+      padding: 18px 0;
+      font-size: 12px;
+      line-height: 1.9;
+    }
+    @media (max-width: 740px) {
+      header {
+        margin: 16px 0;
+      }
+      h1 small {
+        display: block;
+        margin: 5px 0 0;
+        font-size: 12px;
+      }
+      #walk {
+        padding: 10px 13px;
+        font-size: 14px;
+      }
+      #compare {
+        margin: 0 -4vw;
+        border-radius: 0;
+      }
+      #old {
+        left: 8px;
+      }
+      #new {
+        right: 8px;
+      }
+      .tag {
+        top: 8px;
+        padding: 2px 7px;
+        font-size: 12px;
+      }
+      #divider b {
+        width: 34px;
+        height: 34px;
+      }
+      .switch button {
+        padding: 5px 12px;
+        font-size: 13px;
+      }
+      #title {
+        font-size: 17px;
+      }
+      nav {
+        gap: 8px;
+        display: grid;
+        grid-template-columns: repeat(3, 1fr);
+      }
+      nav button {
+        min-width: 0;
+        font-size: 13px;
+      }
+      section {
+        font-size: 14px;
+      }
+    }
+  </style>
+  <header>
+    <h1>浮尔顿路<small>滨海湾街景对照</small></h1>
+    <a href="walk/" id="walk"
+      ><svg
+        width="18"
+        height="18"
+        viewBox="0 0 24 24"
+        fill="none"
+        stroke="currentColor"
+        stroke-width="1.8"
+        stroke-linejoin="round"
+      >
+        <path d="M3 10L21 3l-7 18-2-9Z" /></svg
+      >进入 3D 漫游</a
+    >
+  </header>
+  <main>
+    <div id="compare">
+      <img id="after" alt="本轮街景" />
+      <img id="before" alt="上版街景" />
+      <span id="old" class="tag">上版</span><span id="new" class="tag">本轮</span>
+      <div id="divider">
+        <b
+          ><svg
+            width="24"
+            height="24"
+            viewBox="0 0 24 24"
+            fill="none"
+            stroke="currentColor"
+            stroke-width="2"
+          >
+            <path d="M9 7l-5 5 5 5m6-10 5 5-5 5" /></svg
+        ></b>
+      </div>
+      <input id="slider" aria-label="拖动比较两版" type="range" min="0" max="100" value="39" />
+      <div id="loading" role="status">载入画面中…</div>
+    </div>
+    <div class="tools">
+      <span id="title" aria-live="polite"></span>
+      <div class="switch">
+        <button data-split="100">上版</button><button data-split="39">拖动对照</button
+        ><button data-split="0">本轮</button>
+      </div>
+    </div>
+    <nav aria-label="机位"></nav>
+    <section>
+      <div class="actions">
+        <a href="upgraded.mp4">看本轮录像</a><a href="base.mp4">看上版录像</a
+        ><a download href="Street.blend">街段工程</a><a download href="Materials.blend">材质库</a>
+      </div>
+      <a download href="Fullerton.zip">下载网页模型包</a>
+    </section>
+    <section>
+      <p>
+        原模型提供了约 143 米的街侧轮廓。窗格、入口和花槽是设计估算，玻璃反射来自本地街景。Blender
+        加工了近景边缘、树叶和路缘，远楼由网页实时绘制。
+      </p>
+    </section>
+  </main>
+  <footer id="credits">
+    <a href="../upgrade/">打开上轮预览</a>　仅本地预览，未发布。部分 OneMap
+    影像缺失，使用缓存航片回退。<br />
+    <!-- credits -->
+  </footer>
+  <script>
+    const labels = /* labels */ {};
+    const $ = (id) => document.getElementById(id),
+      slider = $('slider'),
+      keys = Object.keys(labels);
+    function slide(x) {
+      slider.value = x;
+      $('compare').style.setProperty('--line', x + '%');
+      $('old').hidden = x < 13;
+      $('new').hidden = x > 87;
+      $('divider').hidden = x === 0 || x === 100;
+      for (const button of document.querySelectorAll('[data-split]')) {
+        button.setAttribute(
+          'aria-pressed',
+          String(Number(button.dataset.split) === (x > 0 && x < 100 ? 39 : x)),
+        );
+      }
+    }
+    slider.oninput = () => slide(+slider.value);
+    for (const button of document.querySelectorAll('[data-split]'))
+      button.onclick = () => slide(+button.dataset.split);
+    let id = 0;
+    async function select(key) {
+      const token = ++id;
+      const load = $('loading');
+      load.hidden = false;
+      load.textContent = '载入画面中…';
+      $('before').src = 'base-' + key + '.png';
+      $('after').src = 'upgraded-' + key + '.png';
+      try {
+        await Promise.all([$('before').decode(), $('after').decode()]);
+      } catch {
+        if (id === token) load.textContent = '图片未能加载，请重新选择机位。';
+        return;
+      }
+      if (id !== token) return;
+      $('title').textContent = labels[key];
+      $('walk').href = 'walk/#' + key;
+      for (const button of document.querySelectorAll('[data-shot]'))
+        button.setAttribute('aria-pressed', String(button.dataset.shot === key));
+      load.hidden = true;
+    }
+    for (const key of keys) {
+      const button = document.createElement('button');
+      button.dataset.shot = key;
+      const img = new Image();
+      img.src = 'thumb-' + key + '.jpg';
+      img.alt = '';
+      button.append(img, labels[key]);
+      button.onclick = () => select(key);
+      document.querySelector('nav').append(button);
+    }
+    slide(39);
+    select(keys.includes(location.hash.slice(1)) ? location.hash.slice(1) : keys[0]);
+  </script>
+</html>
