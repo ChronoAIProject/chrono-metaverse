@@ -1,0 +1,178 @@
+{
+  "version": 1,
+  "baseline": "e02485e382d1273f90c28710b8b48b661d7d255ca59333a481bee2a5ead8df8f",
+  "targets": {
+    "bay.fullerton-carriageways": {
+      "source": "680a4f0a5c4352626ecdf428b44125a58ff44449235c41e2f8deb5351a1f0b9e",
+      "materials": [
+        {
+          "name": "Asphalt",
+          "gain": [
+            1.08,
+            1.07,
+            1.06
+          ],
+          "offset": [
+            12,
+            11,
+            10
+          ],
+          "factor": [
+            0.98,
+            0.965,
+            0.94,
+            1
+          ],
+          "normalScale": 1.34
+        },
+        {
+          "name": "Fullerton verge grass",
+          "gain": [
+            0.93,
+            0.89,
+            0.83
+          ],
+          "offset": [
+            34,
+            37,
+            42
+          ],
+          "factor": [
+            0.89,
+            0.96,
+            0.78,
+            1
+          ],
+          "normalScale": 0.56
+        },
+        {
+          "name": "Weathered kerb",
+          "factor": [
+            0.227,
+            0.209,
+            0.178,
+            1
+          ],
+          "normalScale": 0.82
+        },
+        {
+          "name": "Granite margin",
+          "gain": [
+            1.13,
+            1.15,
+            1.18
+          ],
+          "offset": [
+            12,
+            15,
+            19
+          ],
+          "normalScale": 0.92
+        }
+      ]
+    },
+    "bay.fullerton-road-sidewalk": {
+      "source": "b88b5dd7498e85a8ae9902b265d78e2b7dc16e21f2986edcdef8685b6be049de",
+      "materials": [
+        {
+          "name": "Coursed granite",
+          "gain": [
+            1.18,
+            1.2,
+            1.23
+          ],
+          "offset": [
+            26,
+            30,
+            37
+          ],
+          "factor": [
+            0.99,
+            0.976,
+            0.94,
+            1
+          ],
+          "normalScale": 0.92,
+          "aoStrength": 0.38
+        },
+        {
+          "name": "Kerbstone",
+          "factor": [
+            0.276,
+            0.262,
+            0.24,
+            1
+          ],
+          "normalScale": 0.87,
+          "aoStrength": 0.57
+        }
+      ]
+    }
+  },
+  "contact": {
+    "seed": 739,
+    "atlas": [
+      384,
+      2048
+    ],
+    "padding": 1,
+    "softness": 0.22,
+    "edgeDarkening": 0.48,
+    "variation": 0.23,
+    "bedBuffer": 0.42,
+    "leafCount": 360,
+    "length": [
+      0.092,
+      0.173
+    ],
+    "width": [
+      0.034,
+      0.071
+    ],
+    "rise": [
+      0.007,
+      0.013
+    ],
+    "inset": [
+      0.095,
+      0.49
+    ],
+    "palette": [
+      [
+        0.86,
+        0.54,
+        0.225
+      ],
+      [
+        0.78,
+        0.44,
+        0.19
+      ],
+      [
+        0.64,
+        0.58,
+        0.285
+      ],
+      [
+        0.5,
+        0.37,
+        0.19
+      ]
+    ]
+  },
+  "maxAddedTriangles": 1600,
+  "maxBytesIncrease": 327680,
+  "blender": {
+    "tipCurl": 0.007,
+    "ribDip": 0.00058,
+    "twist": 0.0012,
+    "seamHalfWidth": 0.021,
+    "seamDepth": 0.0042,
+    "seamShade": 0.28,
+    "tilesPerScan": 2,
+    "kerbScanMeters": {
+      "Weathered kerb": 2.08,
+      "Kerbstone": 2.0
+    }
+  }
+}

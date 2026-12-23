@@ -1,0 +1,11 @@
+{
+  "version": 1,
+  "regionId": "marina-bay-exterior",
+  "prefixes": ["bay.", "landscape."],
+  "protectedIds": ["bay.tower1-above-office"],
+  "message": "从版本化场景建立滨海湾外景",
+  "waterfrontAlignment": {
+    "relativeEpsilon": 1,
+    "shapePaths": ["transform.position", "transform.scale", "children.*.material.offset"]
+  }
+}

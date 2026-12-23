@@ -1,0 +1,1141 @@
+{
+  "material-001": {
+    "color": [
+      243,
+      239,
+      230
+    ],
+    "opacity": 0.55,
+    "roughness": 0.9
+  },
+  "material-002": {
+    "shading": "albedo"
+  },
+  "material-003": {
+    "shading": "albedo",
+    "tint": [
+      224,
+      224,
+      224
+    ]
+  },
+  "material-004": {
+    "shading": "baked"
+  },
+  "material-005": {
+    "shading": "albedo",
+    "tint": [
+      176,
+      176,
+      176
+    ]
+  },
+  "material-006": {
+    "normalMap": "012f35b3233c401b26c2d7ba5553d7ed6ba311cb5c8e2cbd2a76c0b0ec295979",
+    "roughness": 0.91,
+    "roughnessMap": "cb5416d9928f8405ea6cee9611c4de7bfc8da868e2a385c97e15d81533c3faef",
+    "shading": "albedo",
+    "texture": "3843dab525940e9007a38634ffa94108e0d95bcdd18b87a5395e21c0595eb45d",
+    "tile": [
+      2.2,
+      2.2
+    ],
+    "tint": [
+      136,
+      136,
+      128
+    ],
+    "uv": "box"
+  },
+  "material-007": {
+    "normalMap": "2b6c98c430486c2e433e647e5ac7dc8ef0f47e407890d74153958a72538397fd",
+    "normalScale": 0.36,
+    "offset": [
+      0,
+      0
+    ],
+    "rotate": 17,
+    "roughness": 0.93,
+    "roughnessMap": "684d6cef3eafb58f0d3414495b47ae3fdbfa209d9170676840c63c9de8b0bed2",
+    "shading": "albedo",
+    "texture": "a9eed290adc4315dae58b3e727158a2aee4ec239ca0f911f47484b0d966ac0f8",
+    "tile": [
+      0.52,
+      0.52
+    ],
+    "tint": [
+      181,
+      178,
+      168
+    ],
+    "uv": "box"
+  },
+  "material-008": {
+    "normalMap": "2b6c98c430486c2e433e647e5ac7dc8ef0f47e407890d74153958a72538397fd",
+    "normalScale": 0.36,
+    "offset": [
+      0.073,
+      0.137
+    ],
+    "rotate": 70,
+    "roughness": 0.93,
+    "roughnessMap": "684d6cef3eafb58f0d3414495b47ae3fdbfa209d9170676840c63c9de8b0bed2",
+    "shading": "albedo",
+    "texture": "a9eed290adc4315dae58b3e727158a2aee4ec239ca0f911f47484b0d966ac0f8",
+    "tile": [
+      0.52,
+      0.52
+    ],
+    "tint": [
+      185,
+      182,
+      172
+    ],
+    "uv": "box"
+  },
+  "material-009": {
+    "normalMap": "2b6c98c430486c2e433e647e5ac7dc8ef0f47e407890d74153958a72538397fd",
+    "normalScale": 0.36,
+    "offset": [
+      0.146,
+      0.274
+    ],
+    "rotate": 123,
+    "roughness": 0.93,
+    "roughnessMap": "684d6cef3eafb58f0d3414495b47ae3fdbfa209d9170676840c63c9de8b0bed2",
+    "shading": "albedo",
+    "texture": "a9eed290adc4315dae58b3e727158a2aee4ec239ca0f911f47484b0d966ac0f8",
+    "tile": [
+      0.52,
+      0.52
+    ],
+    "tint": [
+      183,
+      180,
+      169
+    ],
+    "uv": "box"
+  },
+  "material-010": {
+    "normalMap": "2b6c98c430486c2e433e647e5ac7dc8ef0f47e407890d74153958a72538397fd",
+    "normalScale": 0.36,
+    "offset": [
+      0.21899999999999997,
+      0.411
+    ],
+    "rotate": 176,
+    "roughness": 0.93,
+    "roughnessMap": "684d6cef3eafb58f0d3414495b47ae3fdbfa209d9170676840c63c9de8b0bed2",
+    "shading": "albedo",
+    "texture": "a9eed290adc4315dae58b3e727158a2aee4ec239ca0f911f47484b0d966ac0f8",
+    "tile": [
+      0.52,
+      0.52
+    ],
+    "tint": [
+      178,
+      176,
+      167
+    ],
+    "uv": "box"
+  },
+  "material-011": {
+    "normalMap": "012f35b3233c401b26c2d7ba5553d7ed6ba311cb5c8e2cbd2a76c0b0ec295979",
+    "roughness": 0.88,
+    "roughnessMap": "cb5416d9928f8405ea6cee9611c4de7bfc8da868e2a385c97e15d81533c3faef",
+    "shading": "albedo",
+    "texture": "3843dab525940e9007a38634ffa94108e0d95bcdd18b87a5395e21c0595eb45d",
+    "tile": [
+      2.2,
+      2.2
+    ],
+    "tint": [
+      98,
+      104,
+      103
+    ],
+    "uv": "box"
+  },
+  "material-012": {
+    "normalMap": "2b6c98c430486c2e433e647e5ac7dc8ef0f47e407890d74153958a72538397fd",
+    "normalScale": 0.36,
+    "offset": [
+      0.073,
+      0.137
+    ],
+    "rotate": 70,
+    "roughness": 0.93,
+    "roughnessMap": "684d6cef3eafb58f0d3414495b47ae3fdbfa209d9170676840c63c9de8b0bed2",
+    "shading": "albedo",
+    "texture": "a9eed290adc4315dae58b3e727158a2aee4ec239ca0f911f47484b0d966ac0f8",
+    "tile": [
+      0.52,
+      0.52
+    ],
+    "tint": [
+      166,
+      160,
+      149
+    ],
+    "uv": "box"
+  },
+  "material-013": {
+    "normalMap": "2b6c98c430486c2e433e647e5ac7dc8ef0f47e407890d74153958a72538397fd",
+    "normalScale": 0.36,
+    "offset": [
+      0.146,
+      0.274
+    ],
+    "rotate": 123,
+    "roughness": 0.93,
+    "roughnessMap": "684d6cef3eafb58f0d3414495b47ae3fdbfa209d9170676840c63c9de8b0bed2",
+    "shading": "albedo",
+    "texture": "a9eed290adc4315dae58b3e727158a2aee4ec239ca0f911f47484b0d966ac0f8",
+    "tile": [
+      0.52,
+      0.52
+    ],
+    "tint": [
+      201,
+      195,
+      179
+    ],
+    "uv": "box"
+  },
+  "material-014": {
+    "normalMap": "2b6c98c430486c2e433e647e5ac7dc8ef0f47e407890d74153958a72538397fd",
+    "normalScale": 0.36,
+    "offset": [
+      0.146,
+      0.274
+    ],
+    "rotate": 123,
+    "roughness": 0.93,
+    "roughnessMap": "684d6cef3eafb58f0d3414495b47ae3fdbfa209d9170676840c63c9de8b0bed2",
+    "shading": "albedo",
+    "texture": "a9eed290adc4315dae58b3e727158a2aee4ec239ca0f911f47484b0d966ac0f8",
+    "tile": [
+      0.52,
+      0.52
+    ],
+    "tint": [
+      149,
+      110,
+      112
+    ],
+    "uv": "box"
+  },
+  "material-015": {
+    "normalMap": "2b6c98c430486c2e433e647e5ac7dc8ef0f47e407890d74153958a72538397fd",
+    "normalScale": 0.36,
+    "offset": [
+      0.073,
+      0.137
+    ],
+    "rotate": 70,
+    "roughness": 0.93,
+    "roughnessMap": "684d6cef3eafb58f0d3414495b47ae3fdbfa209d9170676840c63c9de8b0bed2",
+    "shading": "albedo",
+    "texture": "a9eed290adc4315dae58b3e727158a2aee4ec239ca0f911f47484b0d966ac0f8",
+    "tile": [
+      0.52,
+      0.52
+    ],
+    "tint": [
+      115,
+      115,
+      118
+    ],
+    "uv": "box"
+  },
+  "material-016": {
+    "metalness": 0.55,
+    "normalMap": "6d4793a4650706441a33acac58345bbfa60e784f88d4fd5f04a9ca7a71049b79",
+    "roughness": 0.62,
+    "roughnessMap": "2439993d7701a0456345452f88ef30d71168df42adfac1459242c24f91aef91a",
+    "shading": "albedo",
+    "texture": "eada6f383ba8605eb68a828ecf6fbff90718614fe5d449914d3df5eba81e36cc",
+    "tile": [
+      0.85,
+      0.85
+    ],
+    "tint": [
+      170,
+      181,
+      183
+    ],
+    "uv": "box"
+  },
+  "material-017": {
+    "shading": "albedo",
+    "texture": "601d3ccccf827ec42f04e6e9da6c55a1ab25a9946788e25c55143438d915c705",
+    "unlit": true,
+    "uv": "mesh"
+  },
+  "material-018": {
+    "texture": "bfa3b543b736cf2b1b68b3138d53a47ea8d4c61bd91a9ce1770bb06275008f88",
+    "unlit": true,
+    "uv": "planar"
+  },
+  "material-019": {
+    "color": [
+      18,
+      20,
+      26
+    ]
+  },
+  "material-020": {
+    "color": [
+      29,
+      35,
+      42
+    ]
+  },
+  "material-021": {
+    "color": [
+      20,
+      27,
+      31
+    ]
+  },
+  "material-022": {
+    "color": [
+      22,
+      20,
+      35
+    ]
+  },
+  "material-023": {
+    "color": [
+      24,
+      20,
+      28
+    ]
+  },
+  "material-024": {
+    "color": [
+      65,
+      67,
+      64
+    ],
+    "metalness": 0.14,
+    "roughness": 0.245,
+    "shading": "albedo"
+  },
+  "material-025": {
+    "color": [
+      169,
+      165,
+      156
+    ],
+    "metalness": 0.78,
+    "roughness": 0.53,
+    "roughnessMap": "0466e35793f6d0a07383c9e9012528eaf5f6561fd5eabc88f35937b5fe4ab6d6",
+    "shading": "albedo",
+    "uv": "box"
+  },
+  "material-026": {
+    "texture": "1a2ac2420bcf5dbd641fa105d1a087cb1e83b64e3483e896bc597f338c228ed3",
+    "unlit": true,
+    "uv": "box"
+  },
+  "material-027": {
+    "metalness": 0.18,
+    "opacity": 0.97,
+    "roughness": 0.105,
+    "shading": "albedo",
+    "texture": "c5c515413c8dcc6338ed6b09cbfc201fbbac51e2600bac838995847b87fb21f4",
+    "uv": "box"
+  },
+  "material-028": {
+    "color": [
+      59,
+      61,
+      58
+    ],
+    "metalness": 0.44,
+    "roughness": 0.36,
+    "shading": "albedo"
+  },
+  "material-029": {
+    "metalness": 0,
+    "opacity": 0.85,
+    "roughness": 0.64,
+    "shading": "albedo",
+    "texture": "518357c9c2533ae94e33a0cb77ec2acda73bfc3d27036882a6fcff4a1fbcbad7",
+    "uv": "planar"
+  },
+  "material-030": {
+    "metalness": 0.18,
+    "opacity": 0.97,
+    "roughness": 0.105,
+    "shading": "albedo",
+    "texture": "f8aec3b7ac26d1eec1c1c9686139b9f03d056221c860c93efc407af17b7a3710",
+    "uv": "box"
+  },
+  "material-031": {
+    "color": [
+      54,
+      78,
+      70
+    ],
+    "metalness": 0,
+    "opacity": 0.51,
+    "roughness": 0.22,
+    "shading": "albedo"
+  },
+  "material-032": {
+    "color": [
+      69,
+      71,
+      66
+    ],
+    "metalness": 0.34,
+    "opacity": 0.97,
+    "roughness": 0.105,
+    "shading": "albedo"
+  },
+  "material-033": {
+    "metalness": 0,
+    "roughness": 0.47,
+    "roughnessMap": "2d0b26a1618571355659e23ad0700e102bfa8973e0d7cd1ef78a1d15ee266474",
+    "shading": "albedo",
+    "texture": "d951d19a8c3898acde7bbd77da48a428b42bd313d34dd98f5747210b804f545e",
+    "uv": "planar"
+  },
+  "material-034": {
+    "color": [
+      26,
+      26,
+      32
+    ]
+  },
+  "material-035": {
+    "color": [
+      214,
+      214,
+      208
+    ]
+  },
+  "material-036": {
+    "color": [
+      207,
+      221,
+      214
+    ],
+    "metalness": 0.12,
+    "opacity": 0.29,
+    "roughness": 0.14,
+    "shading": "albedo"
+  },
+  "material-037": {
+    "color": [
+      111,
+      115,
+      110
+    ],
+    "metalness": 0.6,
+    "roughness": 0.4,
+    "shading": "albedo"
+  },
+  "material-038": {
+    "metalness": 0,
+    "normalMap": "c18b300b5adb52d2593060ae322a5b367611defdf8085d6462d3e2c35319b960",
+    "normalScale": 0.56,
+    "roughness": 0.95,
+    "shading": "albedo",
+    "texture": "4b28a7e3864730ac78a501562c511c30e807a161162ccd1afd09866345fba5f2",
+    "tile": [
+      0.66,
+      0.66
+    ],
+    "uv": "box"
+  },
+  "material-039": {
+    "color": [
+      47,
+      49,
+      44
+    ],
+    "roughness": 0.94
+  },
+  "material-040": {
+    "color": [
+      91,
+      94,
+      90
+    ],
+    "metalness": 0.46,
+    "roughness": 0.53,
+    "shading": "albedo"
+  },
+  "material-041": {
+    "color": [
+      176,
+      166,
+      132
+    ]
+  },
+  "material-042": {
+    "color": [
+      84,
+      88,
+      90
+    ]
+  },
+  "material-043": {
+    "metalness": 0,
+    "normalMap": "a8456a9b40a668063bdf64f504a75a8513161fb9f5b2b6b738f13652be642d5a",
+    "normalScale": 0.09,
+    "roughness": 0.22,
+    "roughnessMap": "2395a894d647fb5d5e8dc34d338ed5b01ff5236c8c8a2a1aa8d51143a41d895f",
+    "shading": "albedo",
+    "texture": "47d6f1eb11dd21c73096af594abf47928360669115e70b4e393fc117e71e77f4",
+    "tile": [
+      1.65,
+      1.65
+    ],
+    "uv": "box"
+  },
+  "material-044": {
+    "color": [
+      196,
+      191,
+      183
+    ]
+  },
+  "material-045": {
+    "color": [
+      178,
+      38,
+      32
+    ]
+  },
+  "material-046": {
+    "color": [
+      190,
+      178,
+      156
+    ]
+  },
+  "material-047": {
+    "color": [
+      172,
+      192,
+      206
+    ],
+    "opacity": 0.45
+  },
+  "material-048": {
+    "metalness": 0,
+    "roughness": 0.9,
+    "roughnessMap": "05b09374a5054676b761a90b82157d6f2b512890f2d86fcd1c6b3513ed823fe5",
+    "shading": "albedo",
+    "texture": "e2f440932ba58cdfaf048030db9ef6d5961250cf693a6cc6b7fb27e5fa443e12",
+    "uv": "box"
+  },
+  "material-049": {
+    "metalness": 0,
+    "roughness": 0.255,
+    "roughnessMap": "98d4966fcd61bb1ec9c2b11ac6df33ae4eb5cf2dd2be17ebaf57ba788bb6bd22",
+    "shading": "albedo",
+    "texture": "1d122193c17d8c236ffa58c83b7c93e70fbbc1ce6d3a0b494de06b0bcaa8dee8",
+    "uv": "box"
+  },
+  "material-050": {
+    "metalness": 0,
+    "roughness": 0.255,
+    "roughnessMap": "aa1a79c56454660fad8982457751e5162ee20c2cd7bdce2874d781a86ebc01ba",
+    "shading": "albedo",
+    "texture": "8528db4117544bb176e09974b3ada0e27b124bc27ccb0c80509bdd298e6dd5bb",
+    "uv": "box"
+  },
+  "material-051": {
+    "metalness": 0,
+    "roughness": 0.255,
+    "roughnessMap": "aa1a79c56454660fad8982457751e5162ee20c2cd7bdce2874d781a86ebc01ba",
+    "shading": "albedo",
+    "texture": "6fdadb0d5e630a8f4d67017925456d3edc490cbc075797064358a2339923aa9a",
+    "uv": "box"
+  },
+  "material-052": {
+    "metalness": 0,
+    "roughness": 0.255,
+    "roughnessMap": "aa1a79c56454660fad8982457751e5162ee20c2cd7bdce2874d781a86ebc01ba",
+    "shading": "albedo",
+    "texture": "19248f72e0b84a62057cc6c5679f310a495017f41a2bbf0678442817a89de13b",
+    "uv": "box"
+  },
+  "material-053": {
+    "metalness": 0,
+    "roughness": 0.255,
+    "roughnessMap": "98d4966fcd61bb1ec9c2b11ac6df33ae4eb5cf2dd2be17ebaf57ba788bb6bd22",
+    "shading": "albedo",
+    "texture": "7cb2f0da3fc9c9e14dadd5b877d7fd01c584ad79ff3b216ab9ef46b3bdae9f2d",
+    "uv": "box"
+  },
+  "material-054": {
+    "metalness": 0,
+    "roughness": 0.255,
+    "roughnessMap": "aa1a79c56454660fad8982457751e5162ee20c2cd7bdce2874d781a86ebc01ba",
+    "shading": "albedo",
+    "texture": "8582f80e06ffa7bb0cb1ced76852b173b0b182ef91b8a7c70a020ac13ae0d490",
+    "uv": "box"
+  },
+  "material-055": {
+    "metalness": 0,
+    "roughness": 0.255,
+    "roughnessMap": "aa1a79c56454660fad8982457751e5162ee20c2cd7bdce2874d781a86ebc01ba",
+    "shading": "albedo",
+    "texture": "53fa1f106439cc47803614787ecd211c893cef0c8ed6c8a5736b5314fe049bff",
+    "uv": "box"
+  },
+  "material-056": {
+    "metalness": 0,
+    "roughness": 0.255,
+    "roughnessMap": "aa1a79c56454660fad8982457751e5162ee20c2cd7bdce2874d781a86ebc01ba",
+    "shading": "albedo",
+    "texture": "8f81415f782460c107ac79573e385fba9d0ec265fa165f79db64a625391a7d08",
+    "uv": "box"
+  },
+  "material-057": {
+    "metalness": 0,
+    "roughness": 0.255,
+    "roughnessMap": "98d4966fcd61bb1ec9c2b11ac6df33ae4eb5cf2dd2be17ebaf57ba788bb6bd22",
+    "shading": "albedo",
+    "texture": "1263d3c26ad0901874b75078ce16af7cf9b9b8c09167e3de44f7b2c36a97c54f",
+    "uv": "box"
+  },
+  "material-058": {
+    "metalness": 0,
+    "roughness": 0.255,
+    "roughnessMap": "aa1a79c56454660fad8982457751e5162ee20c2cd7bdce2874d781a86ebc01ba",
+    "shading": "albedo",
+    "texture": "b8a400d61d936ad60f05a41f7fe59c01b2756a287ec5573f8a633d7ab5e7b87e",
+    "uv": "box"
+  },
+  "material-059": {
+    "metalness": 0,
+    "roughness": 0.255,
+    "roughnessMap": "aa1a79c56454660fad8982457751e5162ee20c2cd7bdce2874d781a86ebc01ba",
+    "shading": "albedo",
+    "texture": "0540bf1271f7b63720288e5b68f214b9203ecf6be6487a2a5f80258dcf3022ff",
+    "uv": "box"
+  },
+  "material-060": {
+    "metalness": 0,
+    "roughness": 0.255,
+    "roughnessMap": "aa1a79c56454660fad8982457751e5162ee20c2cd7bdce2874d781a86ebc01ba",
+    "shading": "albedo",
+    "texture": "67cea18d98cf1a9c2f3adac3152ea5321746ad87d801e3ed27088b67532b4633",
+    "uv": "box"
+  },
+  "material-061": {
+    "metalness": 0,
+    "roughness": 0.255,
+    "roughnessMap": "98d4966fcd61bb1ec9c2b11ac6df33ae4eb5cf2dd2be17ebaf57ba788bb6bd22",
+    "shading": "albedo",
+    "texture": "2858b944515e11d0d6a0d552b146d8a1a8188a5d765fc7096888a6feaebfee76",
+    "uv": "box"
+  },
+  "material-062": {
+    "metalness": 0,
+    "roughness": 0.255,
+    "roughnessMap": "eb72fe2dcda549fede3a2984fa0e16fe5eafeb8270567d27ba03f597e30803ce",
+    "shading": "albedo",
+    "texture": "005b57787b430c15ccf5088bdaff0c4cf3698319210bc5c3716d32d8666aba65",
+    "uv": "box"
+  },
+  "material-063": {
+    "metalness": 0,
+    "roughness": 0.255,
+    "roughnessMap": "eb72fe2dcda549fede3a2984fa0e16fe5eafeb8270567d27ba03f597e30803ce",
+    "shading": "albedo",
+    "texture": "34434e0558143ce3789a22e67a836bf770ac976844ead939c79f99b56979b75d",
+    "uv": "box"
+  },
+  "material-064": {
+    "metalness": 0,
+    "roughness": 0.255,
+    "roughnessMap": "eb72fe2dcda549fede3a2984fa0e16fe5eafeb8270567d27ba03f597e30803ce",
+    "shading": "albedo",
+    "texture": "3f08c8c2c412d2f37b8bf336592e91b612d48274229c4180a5d15d467cd6ed78",
+    "uv": "box"
+  },
+  "material-065": {
+    "metalness": 0,
+    "roughness": 0.255,
+    "roughnessMap": "54565b1fdeea692fea8bfae4538126737c0db31d81c01b9d34b8a51653b03555",
+    "shading": "albedo",
+    "texture": "62d5da491a3bfec086110e89ff5981c2106bf481764dffc4c7210f9f5ce472df",
+    "uv": "box"
+  },
+  "material-066": {
+    "metalness": 0,
+    "roughness": 0.255,
+    "roughnessMap": "d6bbc22f5ca2e8180265285f98211eb194a35aff719f502427f8ea915da3bb46",
+    "shading": "albedo",
+    "texture": "940bd388d4d29802c62113c02904b963a59d0a816cc52f2c1771516d433609b7",
+    "uv": "box"
+  },
+  "material-067": {
+    "metalness": 0,
+    "roughness": 0.255,
+    "roughnessMap": "d6bbc22f5ca2e8180265285f98211eb194a35aff719f502427f8ea915da3bb46",
+    "shading": "albedo",
+    "texture": "f87f9187c520b0f9686d4ede9661fe2b3da70aeb7e9d0fea09aa858c446e4389",
+    "uv": "box"
+  },
+  "material-068": {
+    "metalness": 0,
+    "roughness": 0.255,
+    "roughnessMap": "d6bbc22f5ca2e8180265285f98211eb194a35aff719f502427f8ea915da3bb46",
+    "shading": "albedo",
+    "texture": "7d2a8030c55c498fe3986f9720b8c57f7d2d57ed6f947871b85f81b210d23c1d",
+    "uv": "box"
+  },
+  "material-069": {
+    "metalness": 0.015,
+    "roughness": 0.43,
+    "roughnessMap": "5ff9f11bacfdd3cef8e954a58c1e8461891bd8383c0fdb7ff312f4c06ffebf41",
+    "shading": "albedo",
+    "texture": "4ff24fe8a23a702e11c13068051e42aae34ee03924ff138bb5a1ac8371bf1305",
+    "uv": "box"
+  },
+  "material-070": {
+    "metalness": 0,
+    "roughness": 0.29,
+    "roughnessMap": "fc502179d9aef20c0625d73626065852bded9e5840ea28bf9db2afedbb96ec6e",
+    "shading": "albedo",
+    "texture": "0ab55be20fd086c6ec032282b211656c4ae65188e5df40ce7f3b67968e26524d",
+    "tile": [
+      0.66,
+      0.66
+    ],
+    "uv": "box"
+  },
+  "material-071": {
+    "metalness": 0,
+    "roughness": 0.47,
+    "roughnessMap": "cfbcf06ed517b99c52cc5ed0de79a34ac4bf2b424080d40119aaec66255c6b54",
+    "shading": "albedo",
+    "texture": "aade675e7a31789ab428eead5d9825fecc005068e76e35838e097e5882bfe509",
+    "uv": "planar"
+  },
+  "material-072": {
+    "metalness": 0,
+    "normalMap": "97001c92d337166c157cf3a6caa657f8ca6b7f791ec62744b03682258f25d363",
+    "roughness": 0.148,
+    "roughnessMap": "4c86bab8de9107c8b1cd3d7a6017eb26f3df7172f3014a6f3f0ffbd574a17210",
+    "shading": "albedo",
+    "texture": "eeab9ab4bcea78727cd7d88985748b40230493039c206f67155388522107dd75",
+    "uv": "planar"
+  },
+  "material-073": {
+    "color": [
+      120,
+      126,
+      124
+    ],
+    "roughness": 0.42
+  },
+  "material-074": {
+    "color": [
+      177,
+      196,
+      199
+    ],
+    "opacity": 0.105,
+    "roughness": 0.12
+  },
+  "material-075": {
+    "metalness": 0.08,
+    "roughness": 0.48,
+    "shading": "albedo",
+    "texture": "8ef0f37ff9e9c41e11685ef7449249b8aa99192c349cc59a9046b3799a7ecd66",
+    "uv": "box"
+  },
+  "material-076": {
+    "color": [
+      55,
+      61,
+      62
+    ],
+    "metalness": 0.01,
+    "roughness": 0.79,
+    "shading": "albedo"
+  },
+  "material-077": {
+    "metalness": 0.08,
+    "roughness": 0.48,
+    "shading": "albedo",
+    "texture": "04c25b6f435539564105ea610f807d4a6143b06eebf1e827fb99f74b1b9a33d7",
+    "uv": "box"
+  },
+  "material-078": {
+    "metalness": 0.08,
+    "roughness": 0.48,
+    "shading": "albedo",
+    "texture": "f0d4598ba0d00d0fdae6265dec6687ce5c0b70d0024f93cce70dabb1e8e65b08",
+    "uv": "box"
+  },
+  "material-079": {
+    "metalness": 0.08,
+    "roughness": 0.48,
+    "shading": "albedo",
+    "texture": "ab2beba36b315f9fc917e37f3d2e39ea16554893615a2e7069a709b87bd7aa7c",
+    "uv": "box"
+  },
+  "material-080": {
+    "metalness": 0.08,
+    "roughness": 0.48,
+    "shading": "albedo",
+    "texture": "d76b20c01ab70b2936327e8ab1e229e15273db6973add9c6437a634cdfda9e2a",
+    "uv": "box"
+  },
+  "material-081": {
+    "metalness": 0.08,
+    "roughness": 0.48,
+    "shading": "albedo",
+    "texture": "d8619f09e1ddddbb073a996f93ab9ab28fad6a53fd32cc4055fe47b5cfc7152f",
+    "uv": "box"
+  },
+  "material-082": {
+    "metalness": 0.08,
+    "roughness": 0.48,
+    "shading": "albedo",
+    "texture": "3aa3808e1a5944db39484011f0db6ed48ca9b7fda5feaf27ad806e5c96f19aac",
+    "uv": "box"
+  },
+  "material-083": {
+    "color": [
+      176,
+      183,
+      186
+    ],
+    "metalness": 0.08,
+    "roughness": 0.48,
+    "shading": "albedo"
+  },
+  "material-084": {
+    "metalness": 0.08,
+    "roughness": 0.48,
+    "shading": "albedo",
+    "texture": "c31424b2971d0db155b9210514f5507133bf2029d0d68047f6c33875c2c0356c",
+    "uv": "box"
+  },
+  "material-085": {
+    "color": [
+      85,
+      101,
+      112
+    ],
+    "metalness": 0.28,
+    "roughness": 0.56,
+    "shading": "albedo"
+  },
+  "material-086": {
+    "color": [
+      121,
+      128,
+      138
+    ]
+  },
+  "material-087": {
+    "metalness": 0,
+    "roughness": 0.72,
+    "shading": "albedo",
+    "texture": "2e9e20a3217a506bf03a953b5736a6fa144fa35a4190a6e117af24638112d9d5",
+    "tile": [
+      1.08,
+      1.08
+    ],
+    "uv": "box"
+  },
+  "material-088": {
+    "metalness": 0,
+    "roughness": 0.4,
+    "roughnessMap": "1a3cd9d783a995dad042c5c5845086583a59acb482dad0807e998359844c2f49",
+    "shading": "albedo",
+    "texture": "16c349bc7ea357f5b69331e76b859ee14f82a2bbb6a826cb87b092bc01a7be02",
+    "tile": [
+      0.66,
+      0.66
+    ],
+    "uv": "box"
+  },
+  "material-089": {
+    "metalness": 0,
+    "roughness": 0.9,
+    "roughnessMap": "05b09374a5054676b761a90b82157d6f2b512890f2d86fcd1c6b3513ed823fe5",
+    "shading": "albedo",
+    "texture": "2ef217a2d57b3ee2c4be82c6fedf4b7596fad4f6189b007c463890c305506659",
+    "uv": "box"
+  },
+  "material-090": {
+    "color": [
+      73,
+      70,
+      64
+    ]
+  },
+  "material-091": {
+    "color": [
+      42,
+      37,
+      32
+    ]
+  },
+  "material-092": {
+    "color": [
+      38,
+      35,
+      32
+    ]
+  },
+  "material-093": {
+    "metalness": 0,
+    "roughness": 0.6,
+    "roughnessMap": "ecca3e1722c35b0cc62f22fbfa1d1916121c4038018bf5c05c41d03677e5a1c5",
+    "shading": "albedo",
+    "texture": "f865501adaec1f4dfa5114b2ec432232b93b352ce05df5bb5a0506b95e3be5a9",
+    "uv": "planar"
+  },
+  "material-094": {
+    "color": [
+      105,
+      78,
+      54
+    ],
+    "metalness": 0,
+    "roughness": 0.61,
+    "shading": "albedo"
+  },
+  "material-095": {
+    "color": [
+      189,
+      184,
+      178
+    ],
+    "metalness": 0,
+    "roughness": 0.87,
+    "shading": "albedo"
+  },
+  "material-096": {
+    "color": [
+      68,
+      56,
+      47
+    ],
+    "metalness": 0,
+    "roughness": 0.57,
+    "shading": "albedo"
+  },
+  "material-097": {
+    "metalness": 0,
+    "normalMap": "8fcc76833e7a9aea5194999bb9a202cf4e2d43f013b1d567735e15e5eb682608",
+    "normalScale": 0.17,
+    "roughness": 0.27,
+    "roughnessMap": "0b4afbca8647f0e20451e457e26cb3916d61ae5eb04d620d15d18fafd5498b0f",
+    "shading": "albedo",
+    "texture": "a6a98eb4431f11dacb6f568697fdbceb193fbc61f8b4b394824273a83413d9dc",
+    "uv": "planar"
+  },
+  "material-098": {
+    "metalness": 0,
+    "normalMap": "457d1984db51a812d5c7855de9e60b061f31e4c74cf254a4ff2f1ef437792a14",
+    "normalScale": 0.17,
+    "roughness": 0.36,
+    "roughnessMap": "270e628c96e7ed4186c25069bad727aef4545f055f09ee92ef80b7ba3b17264c",
+    "shading": "albedo",
+    "texture": "b8ae39501ce2739cf6aa8b953dad3284ac702b8c38f7e5b3b0d94c1020727b26",
+    "tile": [
+      2.17,
+      1.36
+    ],
+    "uv": "box"
+  },
+  "material-099": {
+    "metalness": 0,
+    "roughness": 0.49,
+    "roughnessMap": "2d0b26a1618571355659e23ad0700e102bfa8973e0d7cd1ef78a1d15ee266474",
+    "shading": "albedo",
+    "texture": "d951d19a8c3898acde7bbd77da48a428b42bd313d34dd98f5747210b804f545e",
+    "tile": [
+      0.78,
+      1.65
+    ],
+    "uv": "box"
+  },
+  "material-100": {
+    "metalness": 0,
+    "normalMap": "df5ef7316bdcfd71d8baa2a75a9f32624850d33f420d0485c9ea06b19846bbd1",
+    "normalScale": 0.23,
+    "roughness": 0.29,
+    "roughnessMap": "8e9ea847738ff7f683718feb3fa16a75e6109a171082ad502523c30cc574247f",
+    "shading": "albedo",
+    "texture": "34a45faeba1b7869730ee93ea423ac94af71c55b8d28e060fe6ce2ac091e5fbd",
+    "tile": [
+      0.71,
+      0.71
+    ],
+    "uv": "box"
+  },
+  "material-101": {
+    "metalness": 0,
+    "roughness": 0.38,
+    "roughnessMap": "59929abf8470e02f322b6162723ec48fefc1a23997bd416c5d879e46c8818f99",
+    "shading": "albedo",
+    "texture": "ecd360a5f01aecbce2b162c936e8661b9eefeb17679ad6b8ebf2a93159b1c848",
+    "uv": "planar"
+  },
+  "material-102": {
+    "metalness": 0,
+    "roughness": 0.56,
+    "shading": "albedo",
+    "texture": "40c839b79ba7441587e415621302c42bc3aa1773b59c57f6a20b758859041741",
+    "uv": "planar"
+  },
+  "material-103": {
+    "metalness": 0,
+    "normalMap": "666c28f461836753458842145a9c8754f18d476f96be19e93f6bdfbe500d86e6",
+    "normalScale": 0.42,
+    "roughness": 0.545,
+    "roughnessMap": "80722c710137bbaf5ac1906945be394d6e24fb82c1d84093c621b1e38ee020d4",
+    "shading": "albedo",
+    "texture": "18fd6f69cd5f091c5803daf96f0a3fa8248d022dfb56957a396552a7cfc4af2e",
+    "uv": "planar"
+  },
+  "material-104": {
+    "color": [
+      127,
+      86,
+      40
+    ]
+  },
+  "material-105": {
+    "metalness": 0,
+    "normalMap": "e402336f05ba39b88489e0b7c6bc2b9c26a77f4c3d8cdba1e9b981208f6773e8",
+    "normalScale": 0.42,
+    "roughness": 0.545,
+    "roughnessMap": "12d083af6f1343909c1716e35c80a93980dc8e2fb6d4ba7b8c2e64cce043b2a9",
+    "shading": "albedo",
+    "texture": "dc737b029d4d223525806ed8cd28a49dcf14f6d6dd7444b4ba9e539111d8e7cc",
+    "uv": "planar"
+  },
+  "material-106": {
+    "opacity": 0.999,
+    "texture": "211cfe9eed92aaccfcda582dfa1cf8e4b34a3577d7cc54e3bc2feeeecd6c74f1",
+    "unlit": true,
+    "uv": "planar"
+  },
+  "material-107": {
+    "metalness": 0,
+    "roughness": 0.49,
+    "roughnessMap": "cfbcf06ed517b99c52cc5ed0de79a34ac4bf2b424080d40119aaec66255c6b54",
+    "shading": "albedo",
+    "texture": "d951d19a8c3898acde7bbd77da48a428b42bd313d34dd98f5747210b804f545e",
+    "uv": "planar"
+  },
+  "material-108": {
+    "color": [
+      72,
+      52,
+      49
+    ]
+  },
+  "material-109": {
+    "metalness": 0,
+    "roughness": 0.6,
+    "roughnessMap": "cf73a2ef8cab77473da8199912bd169dfc6149d12a710249ab516626446b6619",
+    "shading": "albedo",
+    "texture": "d2ac9fbc5055f995f156775dabbb8e27df2188212f0e1bc9adf71ebb5c501968",
+    "uv": "planar"
+  },
+  "material-110": {
+    "color": [
+      124,
+      122,
+      129
+    ]
+  },
+  "material-111": {
+    "opacity": 0.57,
+    "shading": "albedo",
+    "tint": [
+      42,
+      59,
+      81
+    ]
+  },
+  "material-112": {
+    "shading": "albedo",
+    "unlit": true
+  },
+  "material-113": {
+    "opacity": 0.68,
+    "texture": "9895f2b3f282ab37b17b64b86c0df6910b25fcb017193119e7b58bd282c522ad",
+    "unlit": true,
+    "uv": "planar"
+  },
+  "material-114": {
+    "color": [
+      13,
+      61,
+      86
+    ],
+    "opacity": 0.31,
+    "unlit": true
+  },
+  "material-115": {
+    "color": [
+      156,
+      249,
+      255
+    ],
+    "unlit": true
+  },
+  "material-116": {
+    "color": [
+      216,
+      157,
+      247
+    ],
+    "unlit": true
+  },
+  "material-117": {
+    "color": [
+      82,
+      205,
+      239
+    ],
+    "opacity": 0.11,
+    "unlit": true
+  },
+  "material-118": {
+    "color": [
+      111,
+      236,
+      250
+    ],
+    "unlit": true
+  },
+  "material-119": {
+    "opacity": 0.086,
+    "shading": "albedo",
+    "tint": [
+      142,
+      221,
+      246
+    ]
+  },
+  "material-120": {
+    "opacity": 0.36,
+    "shading": "albedo",
+    "tint": [
+      142,
+      221,
+      246
+    ]
+  }
+}

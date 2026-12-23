@@ -1,0 +1,444 @@
+{
+  "paletteHash": "550cae30b02ec8f24185ae6a1bbd67a5be3ac5955bf649f5dfbe72999c801348",
+  "palette": {
+    "hash": "550cae30b02ec8f24185ae6a1bbd67a5be3ac5955bf649f5dfbe72999c801348",
+    "blocks": [
+      {
+        "color": [
+          128,
+          128,
+          128
+        ],
+        "id": 2,
+        "kind": "solid",
+        "name": "stone",
+        "tags": [
+          "builtin"
+        ]
+      },
+      {
+        "color": [
+          180,
+          180,
+          176
+        ],
+        "id": 3,
+        "kind": "solid",
+        "name": "concrete",
+        "tags": [
+          "builtin"
+        ]
+      },
+      {
+        "color": [
+          168,
+          74,
+          52
+        ],
+        "id": 4,
+        "kind": "solid",
+        "name": "brick",
+        "tags": [
+          "builtin"
+        ]
+      },
+      {
+        "color": [
+          150,
+          111,
+          51
+        ],
+        "id": 5,
+        "kind": "solid",
+        "name": "wood",
+        "tags": [
+          "builtin"
+        ]
+      },
+      {
+        "color": [
+          92,
+          64,
+          36
+        ],
+        "id": 6,
+        "kind": "solid",
+        "name": "wood-dark",
+        "tags": [
+          "builtin"
+        ]
+      },
+      {
+        "color": [
+          236,
+          234,
+          228
+        ],
+        "id": 7,
+        "kind": "solid",
+        "name": "plaster-white",
+        "tags": [
+          "builtin"
+        ]
+      },
+      {
+        "color": [
+          242,
+          242,
+          238
+        ],
+        "id": 8,
+        "kind": "solid",
+        "name": "tile-white",
+        "tags": [
+          "builtin"
+        ]
+      },
+      {
+        "color": [
+          224,
+          222,
+          216
+        ],
+        "id": 9,
+        "kind": "solid",
+        "name": "marble",
+        "tags": [
+          "builtin"
+        ]
+      },
+      {
+        "color": [
+          170,
+          174,
+          180
+        ],
+        "id": 10,
+        "kind": "solid",
+        "name": "metal",
+        "tags": [
+          "builtin"
+        ]
+      },
+      {
+        "color": [
+          60,
+          62,
+          66
+        ],
+        "id": 11,
+        "kind": "solid",
+        "name": "metal-dark",
+        "tags": [
+          "builtin"
+        ]
+      },
+      {
+        "color": [
+          200,
+          228,
+          240
+        ],
+        "id": 12,
+        "kind": "glass",
+        "name": "glass",
+        "tags": [
+          "builtin"
+        ]
+      },
+      {
+        "color": [
+          90,
+          110,
+          120
+        ],
+        "id": 13,
+        "kind": "glass",
+        "name": "glass-tinted",
+        "tags": [
+          "builtin"
+        ]
+      },
+      {
+        "color": [
+          170,
+          40,
+          44
+        ],
+        "id": 14,
+        "kind": "solid",
+        "name": "fabric-red",
+        "tags": [
+          "builtin"
+        ]
+      },
+      {
+        "color": [
+          40,
+          70,
+          150
+        ],
+        "id": 15,
+        "kind": "solid",
+        "name": "fabric-blue",
+        "tags": [
+          "builtin"
+        ]
+      },
+      {
+        "color": [
+          96,
+          160,
+          64
+        ],
+        "id": 16,
+        "kind": "solid",
+        "name": "grass",
+        "tags": [
+          "builtin"
+        ]
+      },
+      {
+        "color": [
+          110,
+          80,
+          50
+        ],
+        "id": 17,
+        "kind": "solid",
+        "name": "soil",
+        "tags": [
+          "builtin"
+        ]
+      },
+      {
+        "color": [
+          220,
+          200,
+          150
+        ],
+        "id": 18,
+        "kind": "solid",
+        "name": "sand",
+        "tags": [
+          "builtin"
+        ]
+      },
+      {
+        "color": [
+          60,
+          120,
+          200
+        ],
+        "id": 19,
+        "kind": "liquid",
+        "name": "water",
+        "tags": [
+          "builtin"
+        ]
+      },
+      {
+        "color": [
+          60,
+          130,
+          50
+        ],
+        "id": 20,
+        "kind": "foliage",
+        "name": "leaves",
+        "tags": [
+          "builtin"
+        ]
+      },
+      {
+        "color": [
+          255,
+          244,
+          214
+        ],
+        "id": 21,
+        "kind": "emissive",
+        "name": "light",
+        "tags": [
+          "builtin"
+        ]
+      }
+    ]
+  },
+  "chunks": [],
+  "regions": [
+    {
+      "id": "office",
+      "kind": "physical",
+      "label": "ChronoAI 前厅 · MBFC Tower 1 十四层",
+      "boxes": [
+        [
+          -2,
+          -2,
+          -2,
+          232,
+          100,
+          312
+        ]
+      ]
+    },
+    {
+      "id": "marina-bay-exterior",
+      "kind": "virtual",
+      "label": "滨海湾窗外场景 · OneMap 官方模型",
+      "boxes": [
+        [
+          -46000,
+          -13122,
+          -36000,
+          -2,
+          44800,
+          56000
+        ],
+        [
+          232,
+          -13122,
+          -36000,
+          46000,
+          44800,
+          56000
+        ],
+        [
+          -2,
+          -13122,
+          -36000,
+          232,
+          -2,
+          56000
+        ],
+        [
+          -2,
+          100,
+          -36000,
+          232,
+          44800,
+          56000
+        ],
+        [
+          -2,
+          -2,
+          -36000,
+          232,
+          100,
+          -2
+        ],
+        [
+          -2,
+          -2,
+          312,
+          232,
+          100,
+          56000
+        ]
+      ]
+    }
+  ],
+  "plots": [
+    {
+      "id": "marina-bay-exterior",
+      "regionId": "marina-bay-exterior",
+      "label": "滨海湾外景",
+      "boxes": [
+        [
+          -46000,
+          -13122,
+          -36000,
+          -2,
+          44800,
+          56000
+        ],
+        [
+          232,
+          -13122,
+          -36000,
+          46000,
+          44800,
+          56000
+        ],
+        [
+          -2,
+          -13122,
+          -36000,
+          232,
+          -2,
+          56000
+        ],
+        [
+          -2,
+          100,
+          -36000,
+          232,
+          44800,
+          56000
+        ],
+        [
+          -2,
+          -2,
+          -36000,
+          232,
+          100,
+          -2
+        ],
+        [
+          -2,
+          -2,
+          312,
+          232,
+          100,
+          56000
+        ]
+      ]
+    }
+  ],
+  "styles": [
+    {
+      "id": "cinema",
+      "name": "暮光",
+      "description": "室内灯光与暮色反射",
+      "swatch": "#c89764",
+      "mode": "optimized",
+      "lighting": "daylight",
+      "look": {
+        "tint": [
+          187,
+          193,
+          202
+        ]
+      }
+    }
+  ],
+  "defaultStyleId": "cinema",
+  "scan": {
+    "webModelHashes": [
+      "a2b389b0ef94c892b16bb12d725e1c77d65c88e82aacc453fa80644f8df17f0e",
+      "6f02b2de58ba4330015860eb35e53db4c769733e6792d07caea32e15018cb4c7"
+    ],
+    "transform": [
+      0.478335778,
+      0.00067745,
+      -0.878176762,
+      0,
+      0.00098056,
+      0.999998667,
+      0.001305529,
+      0,
+      0.878176475,
+      -0.001485586,
+      0.478334476,
+      0,
+      5.423893782,
+      -0.057991389,
+      9.112091174,
+      1
+    ]
+  },
+  "composition": {
+    "members": [],
+    "links": []
+  }
+}

@@ -1,0 +1,20 @@
+{
+  "basket-01-mat": {"bounds":{"max":[1.9625,0.007,5.0125],"min":[1.3375,0.001,4.3875]},"kind":"object","label":"花篮位 01","layer":"ext","geometry":"shape-001","pose":{"position":[1.65,0.001,4.7]},"props":{}},
+  "basket-02-mat": {"bounds":{"max":[1.9625,0.007,5.7125],"min":[1.3375,0.001,5.0875]},"kind":"object","label":"花篮位 02","layer":"ext","geometry":"shape-001","pose":{"position":[1.65,0.001,5.4]},"props":{}},
+  "basket-03-mat": {"bounds":{"max":[1.9625,0.007,6.4125],"min":[1.3375,0.001,5.7875]},"kind":"object","label":"花篮位 03","layer":"ext","geometry":"shape-001","pose":{"position":[1.65,0.001,6.1]},"props":{}},
+  "basket-04-mat": {"bounds":{"max":[1.9625,0.007,7.1125],"min":[1.3375,0.001,6.4875]},"kind":"object","label":"花篮位 04","layer":"ext","geometry":"shape-001","pose":{"position":[1.65,0.001,6.8]},"props":{}},
+  "basket-05-mat": {"bounds":{"max":[1.9625,0.007,7.8125],"min":[1.3375,0.001,7.1875]},"kind":"object","label":"花篮位 05","layer":"ext","geometry":"shape-001","pose":{"position":[1.65,0.001,7.5]},"props":{}},
+  "basket-06-mat": {"bounds":{"max":[1.9625,0.007,8.5125],"min":[1.3375,0.001,7.8875]},"kind":"object","label":"花篮位 06","layer":"ext","geometry":"shape-001","pose":{"position":[1.65,0.001,8.2]},"props":{}},
+  "basket-07-mat": {"bounds":{"max":[1.9625,0.007,9.2125],"min":[1.3375,0.001,8.5875]},"kind":"object","label":"花篮位 07","layer":"ext","geometry":"shape-001","pose":{"position":[1.65,0.001,8.9]},"props":{}},
+  "basket-08-mat": {"bounds":{"max":[1.9625,0.007,9.9125],"min":[1.3375,0.001,9.2875]},"kind":"object","label":"花篮位 08","layer":"ext","geometry":"shape-001","pose":{"position":[1.65,0.001,9.6]},"props":{}},
+  "basket-09-mat": {"bounds":{"max":[1.9625,0.007,10.6125],"min":[1.3375,0.001,9.9875]},"kind":"object","label":"花篮位 09","layer":"ext","geometry":"shape-001","pose":{"position":[1.65,0.001,10.3]},"props":{}},
+  "basket-10-mat": {"bounds":{"max":[2.7625,0.007,5.0125],"min":[2.1375,0.001,4.3875]},"kind":"object","label":"花篮位 10","layer":"ext","geometry":"shape-001","pose":{"position":[2.45,0.001,4.7]},"props":{}},
+  "basket-11-mat": {"bounds":{"max":[2.7625,0.007,5.7125],"min":[2.1375,0.001,5.0875]},"kind":"object","label":"花篮位 11","layer":"ext","geometry":"shape-001","pose":{"position":[2.45,0.001,5.4]},"props":{}},
+  "basket-12-mat": {"bounds":{"max":[2.7625,0.007,6.4125],"min":[2.1375,0.001,5.7875]},"kind":"object","label":"花篮位 12","layer":"ext","geometry":"shape-001","pose":{"position":[2.45,0.001,6.1]},"props":{}},
+  "basket-13-mat": {"bounds":{"max":[2.7625,0.007,7.1125],"min":[2.1375,0.001,6.4875]},"kind":"object","label":"花篮位 13","layer":"ext","geometry":"shape-001","pose":{"position":[2.45,0.001,6.8]},"props":{}},
+  "basket-14-mat": {"bounds":{"max":[2.7625,0.007,7.8125],"min":[2.1375,0.001,7.1875]},"kind":"object","label":"花篮位 14","layer":"ext","geometry":"shape-001","pose":{"position":[2.45,0.001,7.5]},"props":{}},
+  "basket-15-mat": {"bounds":{"max":[2.7625,0.007,8.5125],"min":[2.1375,0.001,7.8875]},"kind":"object","label":"花篮位 15","layer":"ext","geometry":"shape-001","pose":{"position":[2.45,0.001,8.2]},"props":{}},
+  "basket-16-mat": {"bounds":{"max":[2.7625,0.007,9.2125],"min":[2.1375,0.001,8.5875]},"kind":"object","label":"花篮位 16","layer":"ext","geometry":"shape-001","pose":{"position":[2.45,0.001,8.9]},"props":{}},
+  "basket-17-mat": {"bounds":{"max":[2.7625,0.007,9.9125],"min":[2.1375,0.001,9.2875]},"kind":"object","label":"花篮位 17","layer":"ext","geometry":"shape-001","pose":{"position":[2.45,0.001,9.6]},"props":{}},
+  "basket-18-mat": {"bounds":{"max":[2.7625,0.007,10.6125],"min":[2.1375,0.001,9.9875]},"kind":"object","label":"花篮位 18","layer":"ext","geometry":"shape-001","pose":{"position":[2.45,0.001,10.3]},"props":{}}
+}

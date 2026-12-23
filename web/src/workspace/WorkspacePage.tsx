@@ -1,13 +1,27 @@
-import { useCallback, useEffect, useMemo, useRef, useState } from 'react';
+import {
+  lazy,
+  Suspense,
+  useCallback,
+  useContext,
+  useEffect,
+  useMemo,
+  useRef,
+  useState,
+} from 'react';
 import { RefreshCw } from 'lucide-react';
+import { AppConfigContext } from '../appConfig';
 import { CatalogAccessError, readCatalog, viewerLink, type Catalog, type Session } from './client';
 import { createPublicClient } from '../core/api/client';
-import { SpacePage } from '../space/SpacePage';
 import './WorkspacePage.css';
 import { ViewerToolsContext, ViewerToolBinding } from './viewerTools';
-import { NyxAgentPanel } from './NyxAgentPanel';
 import { ShareSpace } from './ShareSpace';
 import { setPendingViewerCommand, type ViewerCommand } from './viewerActions';
+
+const SpacePage = lazy(async () => ({ default: (await import('../space/SpacePage')).SpacePage }));
+const NyxAgentPanel = lazy(async () => ({
+  default: (await import('./NyxAgentPanel')).NyxAgentPanel,
+}));
+
 export function WorkspacePage({ request = fetch }: { readonly request?: typeof fetch }) {
   const [sdkViewer] = useState(() => new ViewerToolBinding());
   return (
@@ -31,6 +45,7 @@ const catalogNotices = {
 };
 
 function Workspace({ request }: { readonly request: typeof fetch }) {
+  const { name, assistant } = useContext(AppConfigContext);
   const [connection, setConnection] = useState<{ session: Session; request: typeof fetch }>();
   const session = connection?.request === request ? connection.session : null;
   const [spaceId, setSpaceId] = useState('');
@@ -262,11 +277,8 @@ function Workspace({ request }: { readonly request: typeof fetch }) {
   return (
     <main className="workspace">
       <header className="workspace__header workspace__ui">
-        <a href="/" className="workspace__brand" aria-label="chrono-metaverse 首页">
-          <span className="workspace__brand-full">chrono-metaverse</span>
-          <span className="workspace__brand-short" aria-hidden="true">
-            chrono
-          </span>
+        <a href="/" className="workspace__brand" aria-label={`${name} 首页`} title={name}>
+          {name}
         </a>
         {session?.connected && (
           <div className="workspace__menus" ref={menuRef}>
@@ -511,20 +523,22 @@ function Workspace({ request }: { readonly request: typeof fetch }) {
               request={request}
             />
           )}
-        {session?.connected && selected && (
-          <NyxAgentPanel
-            key={JSON.stringify([session.subject, selected.id, selected.owner.id])}
-            session={session}
-            space={selected}
-            onBusy={setBusy}
-            viewerContext={{
-              spaces: (catalog?.items ?? []).map(({ id, name }) => ({ id, name })),
-              ...(inlinePreviewToken ? { preview } : {}),
-            }}
-            onViewerCommand={applyViewerCommand}
-            viewerFeedback={viewerFeedback}
-            onPreview={setPreview}
-          />
+        {assistant && session?.connected && selected && (
+          <Suspense fallback={null}>
+            <NyxAgentPanel
+              key={JSON.stringify([session.subject, selected.id, selected.owner.id])}
+              session={session}
+              space={selected}
+              onBusy={setBusy}
+              viewerContext={{
+                spaces: (catalog?.items ?? []).map(({ id, name }) => ({ id, name })),
+                ...(inlinePreviewToken ? { preview } : {}),
+              }}
+              onViewerCommand={applyViewerCommand}
+              viewerFeedback={viewerFeedback}
+              onPreview={setPreview}
+            />
+          </Suspense>
         )}
         <nav className="workspace__account-nav">
           <a href="/connect">账号与组织</a>
@@ -551,9 +565,8 @@ function Workspace({ request }: { readonly request: typeof fetch }) {
       )}
       {session && !session.connected && (
         <section className="workspace__welcome workspace__ui">
-          <span>YOUR SPACES, ONE CONVERSATION</span>
-          <h1>打开空间，聊着就能改</h1>
-          <p>在查看器中选择物件，通过 Nyx 助手调整空间。</p>
+          <h1>我的空间</h1>
+          <p>连接后可访问个人和组织空间。{assistant && '选择物件后，可通过 Nyx 助手调整空间。'}</p>
           <a className="workspace__button" href="/connect">
             连接 NyxID，查看我的空间
           </a>
@@ -572,22 +585,24 @@ function Workspace({ request }: { readonly request: typeof fetch }) {
                   sandbox="allow-scripts allow-same-origin allow-pointer-lock"
                 />
               ) : spaceId && browserClient ? (
-                <SpacePage
-                  key={session.subject}
-                  spaceId={spaceId}
-                  client={browserClient}
-                  hasShareToken
-                  embedded
-                  previewToken={inlinePreviewToken}
-                  viewerCommand={viewerCommand}
-                  onCameraResult={(success) =>
-                    setViewerFeedback(
-                      success
-                        ? { notice: '已调整镜头。' }
-                        : { error: '当前视图中没有找到可聚焦的物件，请先切换视图或核对物件。' },
-                    )
-                  }
-                />
+                <Suspense fallback={<p role="status">正在打开空间…</p>}>
+                  <SpacePage
+                    key={session.subject}
+                    spaceId={spaceId}
+                    client={browserClient}
+                    hasShareToken
+                    embedded
+                    previewToken={inlinePreviewToken}
+                    viewerCommand={viewerCommand}
+                    onCameraResult={(success) =>
+                      setViewerFeedback(
+                        success
+                          ? { notice: '已调整镜头。' }
+                          : { error: '当前视图中没有找到可聚焦的物件，请先切换视图或核对物件。' },
+                      )
+                    }
+                  />
+                </Suspense>
               ) : (
                 <div className="workspace__empty" inert={menu !== null}>
                   <span aria-hidden="true">◇</span>

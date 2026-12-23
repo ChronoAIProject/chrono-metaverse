@@ -1,4 +1,5 @@
-import { act, render, screen, cleanup, within } from '@testing-library/react';
+import { act, render, screen, cleanup, within, waitFor } from '@testing-library/react';
+import { AppConfigContext, defaultConfig } from '../appConfig';
 import userEvent from '@testing-library/user-event';
 import { afterEach, expect, it, vi } from 'vitest';
 vi.mock('../space/SpacePage', () => ({
@@ -137,7 +138,7 @@ it.each([
     const trigger = await screen.findByRole('button', { name: '选择空间' });
     await userEvent.click(trigger);
     await userEvent.click(await screen.findByRole('button', { name: /内部空间/ }));
-    const viewer = screen.getByTestId('private-viewer');
+    const viewer = await screen.findByTestId('private-viewer');
     await userEvent.click(trigger);
     await userEvent.click(screen.getByRole('button', { name: '加载更多空间' }));
     expect(await screen.findByRole('link', { name: action })).toHaveAttribute('href', href);
@@ -198,15 +199,29 @@ it('超时后停止等待且不轮询，忽略迟到响应，卸载时取消重�
   expect(fetcher.mock.calls[2]?.[1]?.signal?.aborted).toBe(true);
 });
 it('从目录打开空间，使用 SDK 挂件并按归属筛选空间', async () => {
-  const { container } = render(<WorkspacePage request={request} />);
+  const { container } = render(
+    <AppConfigContext.Provider value={{ ...defaultConfig, assistant: true }}>
+      <WorkspacePage request={request} />
+    </AppConfigContext.Provider>,
+  );
   await userEvent.click(await screen.findByRole('button', { name: '选择空间' }));
   await userEvent.click(await screen.findByRole('button', { name: /我的前厅/ }));
-  expect(screen.getByTestId('private-viewer')).toHaveTextContent('my-lobby');
-  expect(container.querySelector('nyx-assistant')?.getAttribute('data-session')).toBe('my-lobby');
+  expect(await screen.findByTestId('private-viewer')).toHaveTextContent('my-lobby');
+  await waitFor(() =>
+    expect(container.querySelector('nyx-assistant')?.getAttribute('data-session')).toBe('my-lobby'),
+  );
   await userEvent.click(screen.getByRole('button', { name: '选择空间' }));
   await userEvent.selectOptions(screen.getByLabelText('空间归属'), 'person');
   expect(screen.queryByRole('button', { name: /我的前厅/ })).toBeNull();
   expect(screen.getByRole('button', { name: /我的花园/ })).toBeVisible();
+});
+it('默认配置关闭助手，允许登录用户查看和分享空间', async () => {
+  window.history.replaceState(null, '', '/workspace?space=my-lobby');
+  const { container } = render(<WorkspacePage request={request} />);
+  expect(await screen.findByTestId('private-viewer')).toHaveTextContent('my-lobby');
+  await screen.findByText('我的前厅', { selector: '.workspace__space-trigger span' });
+  expect(container.querySelector('nyx-assistant')).toBeNull();
+  expect(screen.getByRole('button', { name: /分享/ })).toBeVisible();
 });
 it('只允许本站的查看器链接并从回复中提取草稿', () => {
   for (const url of [

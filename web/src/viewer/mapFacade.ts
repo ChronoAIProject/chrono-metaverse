@@ -348,6 +348,44 @@ const facadeFiltering = /* glsl */ `
   }
 `;
 
+// 已有 variant 在叠层和跨瓦片楼面之间连续。分开取窗跨、层高、玻璃镀膜和反照率，
+// 让同一张窗墙贴图的不同楼体保持米制尺度，底层商铺仍使用原有门高。
+const streetModules = /* glsl */ `
+        uint buildingKey = suiteHash(ivec2(13,7),uint(variant*1024.));
+        vec4 buildingVariation = vec4(uvec4(buildingKey, buildingKey>>8u,
+                                          buildingKey>>16u, buildingKey>>24u) & uvec4(255u)) / 255.;
+        vec2 facadeScale = style < 3. ? mix(vec2(.90,.945),vec2(1.10,1.055),buildingVariation.xy)
+                                      : vec2(1.);
+        module *= facadeScale;`;
+
+const streetPanels = /* glsl */ `
+          // 深进深的裙楼和塔楼采用不同的板材；楼高与临街宽度共同限制裙楼范围。
+          float tower = smoothstep(22.,68.,facadeLayout.z);
+          float broad = smoothstep(9.,28.,facadeLayout.y);
+          float unpainted = 1.-cityPaint.a;
+          vec3 coated = mix(vec3(.80,.96,1.10),vec3(1.08,1.05,.89),buildingVariation.z);
+          vec3 cladding = mix(vec3(.91,.98,1.04),vec3(1.12,1.01,.87),buildingVariation.x);
+          vec3 finishTint = mix(cladding,coated,panes)*mix(.80,1.13,buildingVariation.w);
+          reveal *= mix(vec3(1.),finishTint,unpainted);
+
+          // 由窗墙图集的整层周期定位遮阳带，避免细线在远处跳动。
+          if (style < 3.) {
+            int layer = wallLayers[int(style)*16 + int(variant*1024.)%16];
+            float sheetHeight = finishSpan[layer].y*facadeScale.y;
+            float floors = layer >= 12 ? roomGrid[layer-12].y : 0.;
+            if (floors < 1.) floors = max(1.,floor(sheetHeight/module.y+.5));
+            float podiumTop = (2.+floor(buildingVariation.y*2.99))*sheetHeight/floors;
+            float podium = tower*broad*(1.-smoothstep(podiumTop-1.,podiumTop+1.,altitude));
+            reveal *= mix(vec3(1.),vec3(.78,.74,.69),podium*resolve);
+            float shade = 1.-smoothstep(.1,.65+lineAA,abs(altitude-podiumTop));
+            reveal *= 1.-.32*shade*tower*broad*trimWeight;
+          }
+          // 距离越远，玻璃与实墙的亮度差逐渐减弱，避免高反差的重复小窗格。
+          float farWall = smoothstep(420.,1900.,eyeRange);
+          float exposure = mix(.86,1.04,citySkyVisibility);
+          reveal *= exposure*mix(1.,1.12,panes*farWall);
+          reveal = mix(reveal,vec3(dot(reveal,vec3(.2126,.7152,.0722))),.22*farWall);`;
+
 /** 同一瓦片的楼房共用材质，远处小于一个像素的窗框过渡到立面的平均色。 */
 export function urbanFacade(
   material: THREE.MeshLambertMaterial,
@@ -358,7 +396,12 @@ export function urbanFacade(
     rows: number;
   },
   district?: THREE.Vector4,
+  cityFinishes = false,
+  streetDetail = false,
 ) {
+  const street = cityFinishes && streetDetail;
+  if (street) material.defines = { ...material.defines, STREET_DETAIL: 1 };
+  if (cityFinishes) material.defines = { ...material.defines, CITY_FINISHES: 1 };
   if (district) material.defines = { ...material.defines, DISTRICT_GROUND_REFLECTION: 1 };
   if (reflections) {
     material.defines = { ...material.defines, LOCAL_FACADE_REFLECTIONS: 1 };
@@ -375,9 +418,11 @@ export function urbanFacade(
         facadeReflectionLayout: { value: new THREE.Vector2(reflections.scale, reflections.rows) },
       });
     const varying =
+      '#ifdef CITY_FINISHES\nvarying vec4 facadeLayout;\n#endif\n' +
       '#ifdef LOCAL_FACADE_REFLECTIONS\nvarying vec2 probeRowLevel;\nvarying vec3 probeDirection;\n#endif\n' +
       'varying float citySkyVisibility;\nvarying vec3 cityPosition;\nvarying vec3 cityNormal;\nvarying vec2 cityFacade;\nvarying vec4 cityPaint;\n';
     shader.vertexShader =
+      '#ifdef CITY_FINISHES\nattribute vec4 sectorLayout;\n#endif\n' +
       '#ifdef LOCAL_FACADE_REFLECTIONS\nattribute vec2 facadeProbe;\n#endif\n' +
       '#include <colorspace_pars_fragment>\nattribute vec4 facadePaint; attribute float facadeSky;\n' +
       varying +
@@ -389,6 +434,16 @@ export function urbanFacade(
           // Planar faces interpolate the unnormalized incident ray in the registered map frame.
           vec3 r = reflect(mvPosition.xyz, normalize(normalMatrix * normal));
           probeDirection = transpose(mat3(modelViewMatrix)) * r;
+        #endif
+        #ifdef CITY_FINISHES
+          if (sectorLayout.w > 0.) {
+            facadeLayout.zw = sectorLayout.zw * .5;
+            facadeLayout.xy = (sectorLayout.xy / 127.5 - 1.) * facadeLayout.zw;
+          } else {
+            float rightEdge = step(128.,sectorLayout.x);
+            float height = (sectorLayout.z * 128. + sectorLayout.x - rightEdge * 128.) / 16.;
+            facadeLayout = vec4(rightEdge * sectorLayout.y,sectorLayout.y,height,0.);
+          }
         #endif
         citySkyVisibility = facadeSky;
         cityPosition = position;
@@ -419,7 +474,7 @@ export function urbanFacade(
         float wall = 1.0 - smoothstep(0.35,0.8,abs(cityNormal.y));
         vec2 tangent = normalize(vec2(cityNormal.z + 0.0001, -cityNormal.x));
         vec2 module = vec2(mix(2.6,4.6,variant) * mix(1.0,0.60,curtain),
-                           mix(3.0,3.6,variant) + 0.48 * curtain);
+                           mix(3.0,3.6,variant) + 0.48 * curtain);${street ? streetModules : ''}
         vec2 coverage = mix(vec2(0.50+0.18*variant,0.56),vec2(0.94,0.62),ribbon);
         coverage = mix(coverage,vec2(0.93,0.86),curtain);
         vec2 grid = vec2(dot(cityPosition.xz, tangent),cityFacade.x) / module;
@@ -432,7 +487,7 @@ export function urbanFacade(
         vec3 frame = mix(masonry,mix(glass,masonry,0.25),curtain);
         diffuseColor.rgb = mix(masonry*.88, mix(frame,glass,panes), wall);
         if (buildingFinishesReady && wall > 0.0) {
-          vec4 finish = buildingFinish(vec3(cityPosition.x,cityFacade.x,cityPosition.z),tangent,style);
+          vec4 finish = buildingFinish(vec3(cityPosition.x,cityFacade.x,cityPosition.z)${street ? ' / facadeScale.xyx' : ''},tangent,style);
           if (style < 3.0 && cityPaint.a < 0.5) {
             // Linear RGB relative to luminance, sampled separately from the glass and
             // panel masks of the facade finishes. The low four bits select the window layout.
@@ -445,14 +500,84 @@ export function urbanFacade(
             int family = int(variant * 1024.0) / 16;
             vec3 chroma = mix(panels[family % 6],glassCoats[(family / 6) % 4],finish.a);
             float luma = dot(finish.rgb, vec3(.2126,.7152,.0722));
-            finish.rgb = mix(finish.rgb,luma*chroma,.72);
+            #ifdef CITY_FINISHES
+              finish.rgb = mix(finish.rgb,luma*chroma,.35);
+            #else
+              finish.rgb = mix(finish.rgb,luma*chroma,.72);
+            #endif
           }
           vec3 tint = mix(vec3(.92+variant*.14), .70+.55*paint,cityPaint.a*.55);
           diffuseColor.rgb = mix(diffuseColor.rgb,finish.rgb*tint,wall);
           panes = finish.a;
+          #ifdef CITY_FINISHES
+          float eyeRange=length(vViewPosition);
+          float resolve=1.0-smoothstep(330.,1450.,eyeRange);
+          float altitude=max(0.,cityFacade.x);
+          float openSky=smoothstep(1.,min(78.,max(15.,facadeLayout.z*.83)),altitude);
+          float inlet=mix(.50,surfaceField(vec2(grid.x*.18+variant*25.,grid.y*.32)),resolve);
+          float floorShadow=exp(-altitude*.085);
+          vec3 panel=diffuseColor.rgb;
+          // 分别计算玻璃、混凝土和天际线反射，让玻璃略微内凹。
+          float stoneLight=dot(panel,vec3(.2126,.7152,.0722));
+          panel=mix(panel,stoneLight*vec3(1.05,1.,.93),.27*(1.-panes));
+          vec3 glassPane=panel*mix(vec3(.33,.46,.54),vec3(.64,.85,.95),inlet);
+          float edge=abs(panes-.5)*2.;
+          vec3 reveal=mix(panel,glassPane,panes)*(1.-.24*resolve*(1.-edge));
+          float cornice=facadeLayout.z-altitude;
+          float lineAA=clamp(fwidth(altitude)*.6,.04,1.3);
+          float trimWeight=resolve*(1.-smoothstep(.45,1.3,lineAA));
+          float parapet=1.-smoothstep(.94-lineAA,.94+lineAA,cornice);
+          float cap=1.-smoothstep(.29-lineAA,.29+lineAA,cornice);
+          float recess=1.-smoothstep(.0,.56+lineAA,abs(cornice-1.05));
+          float corner=min(facadeLayout.x,facadeLayout.y-facadeLayout.x);
+          float ribWidth=max(.04,.5*fwidth(facadeLayout.x));
+          float rib=(1.-smoothstep(.15,.48+ribWidth,corner))*smoothstep(3.,7.,facadeLayout.y)
+                     *(1.-smoothstep(.25,1.4,ribWidth));
+          float deck=clamp(max(rib*.65,parapet)*trimWeight,0.,1.);
+          vec3 trim=mix(vec3(.12,.13,.13),vec3(.36,.34,.30),variant);
+          reveal=mix(reveal,trim,deck)*(1.+.32*cap*trimWeight-.48*recess*trimWeight);
+          panes*=1.-deck;
+          reveal*=mix(.62,1.03,openSky)*(1.-.37*floorShadow);
+          if(style<3.){
+            float lobby=(1.-smoothstep(4.2-lineAA,4.3+lineAA,altitude))*resolve;
+            float rim=(1.-smoothstep(.04,.38+lineAA,abs(altitude-4.3)))*resolve;
+            reveal=mix(reveal,reveal*vec3(.55,.64,.68),lobby)+rim*vec3(.115,.104,.083);
+          }
+          ${street ? streetPanels + '\n          ' : ''}diffuseColor.rgb=reveal;
+          #endif
           glass = diffuseColor.rgb;
         } else if (buildingFinishesReady) {
           diffuseColor.rgb = buildingRoof(cityPosition.xz, variant, cityFacade.x);
+          #ifdef CITY_FINISHES
+          vec2 rp=facadeLayout.xy, halfExtent=facadeLayout.zw;
+          float distanceToEdge=min(halfExtent.x-abs(rp.x),halfExtent.y-abs(rp.y));
+          float filterWidth=clamp(max(fwidth(rp.x),fwidth(rp.y)),.06,2.);
+          float visibility=1.-smoothstep(360.,1450.,length(vViewPosition));
+          float fine=1.-smoothstep(.32,1.7,filterWidth);
+          vec3 cover = diffuseColor.rgb*.68;
+          float gutter=1.-smoothstep(.18,1.44+filterWidth,distanceToEdge);
+          float cap=1.-smoothstep(.22,.38+filterWidth,distanceToEdge);
+          vec2 panels=abs(fract(rp/5.5)-.5)*5.5;
+          float joint=1.-smoothstep(.0,.055+filterWidth,min(panels.x,panels.y));
+          float strip=1.-smoothstep(.0,1.+filterWidth,abs(abs(rp.y)-halfExtent.y*.55));
+          cover=cover*(1.-.19*joint*fine-.58*gutter+.24*strip)+vec3(.21,.198,.18)*cap;
+          // 设备平台和百叶由屋顶材质模拟。
+          if(cityFacade.x>9.&&min(halfExtent.x,halfExtent.y)>6.&&variant<.49){
+             vec2 q=rp+vec2((variant-.44)*.46*halfExtent.x,.12*halfExtent.y);
+             vec2 unitSize=min(vec2(5.+8.*variant,2.1+variant*3.2),halfExtent*vec2(.52,.4));
+             vec2 shadow=abs(q-vec2(1.4,-1.1))-unitSize;
+             float blocked=1.-smoothstep(-.1,1.+filterWidth,max(shadow.x,shadow.y));
+             vec2 box=abs(q)-unitSize;
+             float roofPlant=1.-smoothstep(-.32,filterWidth,max(box.x,box.y));
+             vec2 cell=vec2(q.x/unitSize.x*(variant>.24?3.:2.),q.y/unitSize.y*(variant>.25?2.:1.));
+             vec2 grille=abs(fract(cell)-.5);
+             float fan=1.-smoothstep(.25,.42+filterWidth*.09,length(grille));
+             float gap=smoothstep(.35,.49,max(grille.x,grille.y));
+             vec3 intake=vec3(.28,.286,.26)*(1.-.17+(.17-.59*fan-.25*gap)*fine);
+             cover=mix(cover*(1.-.66*blocked),intake,roofPlant);
+          }
+          diffuseColor.rgb=mix(diffuseColor.rgb*.76,cover,visibility);
+          #endif
         }
         `,
         )
@@ -508,12 +633,30 @@ export function urbanFacade(
         // The ribbon and curtain-wall families represent insulated office glazing.
         float interfaces = 2.0 + 2.0 * ribbon * (1.0 - step(3.0,style));
         float reflection = paneReflectance(clamp(abs(dot(worldEye,worldN)),0.0,1.0),interfaces);
-        outgoingLight=mix(outgoingLight,skyLight,wall*panes*reflection);
+        #ifdef CITY_FINISHES
+          float openView = .35*citySkyVisibility + .65*smoothstep(0.,70.,cityFacade.x);
+          // 局部探针已包含邻近遮挡和建筑倒影。
+          #ifdef LOCAL_FACADE_REFLECTIONS
+            if (cityHasSky && facadeReflectionReady && probeRowLevel.x > .5) openView = 1.;
+          #endif
+          float vista=surfaceField(vec2(grid.x*.12+variant*17.,grid.y*.13));
+          vec3 districtBounce=mix(vec3(.046,.054,.058),vec3(.12,.155,.185),vista);
+          vec3 environmentLight=mix(districtBounce,skyLight,openView);
+          outgoingLight=mix(outgoingLight,environmentLight,wall*panes*clamp(reflection*1.1,0.,.82));
+          outgoingLight*=mix(1.,mix(.78,1.,citySkyVisibility),wall);
+        #else
+          outgoingLight=mix(outgoingLight,skyLight,wall*panes*reflection);
+        #endif
         #include <opaque_fragment>`,
         )
         .replace(
           '#include <tonemapping_fragment>',
-          '#include <tonemapping_fragment>\ngl_FragColor.rgb = cityAir(gl_FragColor.rgb, -vViewPosition, mix(vec3(0.46,0.55,0.62),skyLight,0.15));',
+          /* glsl */ `#include <tonemapping_fragment>
+          vec3 airRay = -vViewPosition;
+          #ifdef CITY_FINISHES
+            airRay *= ${street ? 'mix(1.18,1.90,smoothstep(180.,1700.,length(airRay)))' : '1.65'};
+          #endif
+          gl_FragColor.rgb = cityAir(gl_FragColor.rgb, airRay, mix(vec3(0.46,0.55,0.62),skyLight,0.15));`,
         );
     facadeShadow(shader);
   };

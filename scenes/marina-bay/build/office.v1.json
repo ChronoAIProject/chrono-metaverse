@@ -1,0 +1,15 @@
+{
+  "version": 1,
+  "items": [
+    {
+      "kind": "repeat", "id": "basket-{n}-mat", "template": "basket-slot-mat",
+      "digits": 2, "start": 1, "label": "花篮位 {n}",
+      "points": [[1.65, 0.001, 4.7], [1.65, 0.001, 10.3]], "spacing": 0.7
+    },
+    {
+      "kind": "repeat", "id": "basket-{n}-mat", "template": "basket-slot-mat",
+      "digits": 2, "start": 10, "label": "花篮位 {n}",
+      "points": [[2.45, 0.001, 4.7], [2.45, 0.001, 10.3]], "spacing": 0.7
+    }
+  ]
+}

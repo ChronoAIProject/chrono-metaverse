@@ -1,0 +1,10 @@
+{
+  "version": 1,
+  "items": [
+    {
+      "kind": "environment",
+      "id": "bay.environment",
+      "sky": { "yaw": -123.4944, "airHalfDistance": 78000, "cloudDriftRate": 0.00105 }
+    }
+  ]
+}

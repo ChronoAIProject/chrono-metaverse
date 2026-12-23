@@ -456,6 +456,30 @@ async function personalWorkspace(page: Page) {
   });
 }
 
+test('已选空间且禁用助手时不加载 SDK，空间菜单仍可操作', async ({ page }) => {
+  await personalWorkspace(page);
+  const requests: string[] = [];
+  page.on('request', (request) => requests.push(request.url()));
+  await page.route('**/api/app', (route) =>
+    route.fulfill({
+      json: {
+        name: '沉浸空间',
+        permissionNamespace: 'metaverse',
+        theme: 'holo',
+        layout: 'observatory',
+        assistant: false,
+      },
+    }),
+  );
+  await page.goto('/workspace?space=lobby');
+  await page.getByRole('link', { name: '沉浸空间 首页' }).waitFor();
+  await page.getByRole('button', { name: '选择空间', exact: true }).click();
+  await page.getByRole('button', { name: /测试空间/ }).waitFor();
+  await page.keyboard.press('Escape');
+  expect(await page.locator('nyx-assistant').count()).toBe(0);
+  expect(requests.filter((url) => /nyx-assistant|NyxAgentPanel|nyxid\.ai/i.test(url))).toEqual([]);
+});
+
 test('空间助手在深浅主题下可读，桌面和手机可展开、收起并访问空间菜单', async ({ page }) => {
   await personalWorkspace(page);
   await page.goto('/workspace?space=lobby');

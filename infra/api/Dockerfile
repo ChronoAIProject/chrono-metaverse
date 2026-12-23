@@ -7,6 +7,7 @@
 # ---- 构建：与 api/rust-toolchain.toml 相同的工具链 ----
 FROM rust:1.97.0-slim-trixie@sha256:686a437ead83701e8f871e66e838c3ec55f46b5fc235b025756396ac823bdc51 AS build
 WORKDIR /build
+COPY app.config.json /app.config.json
 COPY api/ ./
 # RUSTUP_TOOLCHAIN 只在这条命令里生效：直接用镜像自带的 1.97.0，
 # 不按 rust-toolchain.toml 再去下载 rustfmt、clippy（构建用不到）。

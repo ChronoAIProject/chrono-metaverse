@@ -4,3 +4,5 @@
 declare const __CHRONO_BUILD__: string;
 declare const __CHRONO_BUILD_SHA__: string;
 declare const __CHRONO_BUILD_LOCAL__: boolean;
+declare const __APP_DEFAULTS__: unknown;
+declare const __DEV_DEMO_PATH__: string | null;
