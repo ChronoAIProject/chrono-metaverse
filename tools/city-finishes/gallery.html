@@ -141,10 +141,10 @@ const groups={
 };
 const $=id=>document.getElementById(id), all=Object.assign({},...Object.values(groups)),p=new URLSearchParams(location.search);
 const modes=[...document.querySelectorAll('[data-mode]')];
-let shot=Object.hasOwn(all,p.get('shot'))?p.get('shot'):'avenue',mode='base',serial=0;
+let shot=Object.keys(all).find(key=>key===p.get('shot'))??'avenue',serial=0;
 const previous=/*PREVIOUS*/false;
 modes[1].hidden=!previous;
-if(modes.some(m=>!m.hidden&&m.dataset.mode===p.get('mode')))mode=p.get('mode');
+let mode=modes.find(m=>!m.hidden&&m.dataset.mode===p.get('mode'))?.dataset.mode??'base';
 function slide(x){
  $('split').value=x;
  $('stage').style.setProperty('--split',x+'%');
@@ -176,7 +176,8 @@ function selectors(){
   if(!list[shot])continue;
   for(const [k,[label]] of Object.entries(list)){
    const btn=document.createElement('button');btn.dataset.shot=k;
-   btn.innerHTML='<img alt="" src="thumb-'+k+'.jpg"><span>'+label+'</span>';
+   const thumb=new Image(),text=document.createElement('span');
+   thumb.alt='';thumb.src='thumb-'+k+'.jpg';text.textContent=label;btn.append(thumb,text);
    btn.setAttribute('aria-pressed',String(k===shot));btn.onclick=()=>pick(k);$('shots').append(btn);
   }
  }

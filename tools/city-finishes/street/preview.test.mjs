@@ -38,9 +38,13 @@ try {
         fullPage: true,
         quality: 93,
       });
-    await page.goto(base);
     const loaded = () => page.locator('#loading').waitFor({ state: 'hidden' });
+    await page.goto(base + '#quay');
     await loaded();
+    assert.equal(await page.locator('#walk').getAttribute('href'), 'walk/#quay');
+    await page.goto(base + '?fallback=1#unknown');
+    await loaded();
+    assert.equal(await page.locator('#walk').getAttribute('href'), 'walk/#shop');
     await layout();
     await image('gallery');
     const slider = page.locator('#slider');

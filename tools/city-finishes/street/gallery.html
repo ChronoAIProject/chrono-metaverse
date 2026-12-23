@@ -431,6 +431,7 @@
       document.querySelector('nav').append(button);
     }
     slide(39);
-    select(keys.includes(location.hash.slice(1)) ? location.hash.slice(1) : keys[0]);
+    const requested = location.hash.slice(1);
+    select(keys.find((key) => key === requested) ?? keys[0]);
   </script>
 </html>
