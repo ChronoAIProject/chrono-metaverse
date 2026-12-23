@@ -18,9 +18,14 @@ try {
     page.on('response', (r) => {
       if (r.status() >= 400) errors.push(r.url());
     });
-    await page.goto(base);
     const done = () => page.locator('#message').waitFor({ state: 'hidden' });
+    await page.goto(base + '?shot=quay&mode=base');
     await done();
+    assert.equal(await page.locator('#before').getAttribute('href'), 'base-quay.png');
+    await page.goto(base + '?shot=unknown&mode=unknown');
+    await done();
+    assert.equal(await page.locator('#before').getAttribute('href'), 'base-avenue.png');
+    assert.equal(await page.locator('#after').getAttribute('href'), 'upgraded-avenue.png');
     await page.screenshot({ path: join(dir, 'preview-' + width + '.png'), fullPage: true });
     const seen = new Set();
     for (const tab of await page.locator('#tabs button').all()) {
