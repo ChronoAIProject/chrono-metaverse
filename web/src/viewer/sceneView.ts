@@ -1,3 +1,4 @@
+import { acceptsCityFinish, finishSlot, leafTransmission, photoFinish } from './cityFinishes';
 import { addPolishedFloorReflection } from './polishedFloor';
 import { type PavingAtlas, pavingAtlas } from './groundScan';
 import { outdoorSurfaceVariation, varyShapeTextureOrigin } from './surfaceVariation';
@@ -770,8 +771,9 @@ export class SceneView {
     styleLook?: StyleLook,
     kind: 'structure' | 'object' = 'object',
     varyOrigin = false,
+    cityFinishes = false,
   ): THREE.Material {
-    const key = `${materialKey(material)}|${glass ? 'g' : 'o'}|${background}|${styleLookKey(styleLook)}|${kind}|${varyOrigin}`;
+    const key = `${materialKey(material)}|${glass ? 'g' : 'o'}|${background}|${styleLookKey(styleLook)}|${kind}|${varyOrigin}|${cityFinishes}`;
     let cached = this.materialCache.get(key);
     if (cached === undefined) {
       const context = background ? { ...this.materialContext, clipping: [] } : this.materialContext;
@@ -779,7 +781,7 @@ export class SceneView {
       if (
         varyOrigin &&
         !glass &&
-        !styleLook &&
+        (!styleLook || cityFinishes) &&
         isTextureMaterial(material) &&
         material.tile &&
         material.shading === 'albedo' &&
@@ -791,7 +793,7 @@ export class SceneView {
       if (
         background &&
         !glass &&
-        !styleLook &&
+        (!styleLook || cityFinishes) &&
         (material.metalness ?? 0) > 0 &&
         cached instanceof THREE.MeshStandardMaterial &&
         !cached.transparent
@@ -909,6 +911,7 @@ export class SceneView {
     kind: 'structure' | 'object' = 'object',
     placement?: Placement,
     cloud?: CloudLight,
+    cityFinishes = false,
   ): THREE.Object3D {
     const field =
       placement &&
@@ -928,7 +931,7 @@ export class SceneView {
     const detailed = (m: THREE.Material) =>
       background &&
       this.daylightCity &&
-      !styleLook &&
+      (!styleLook || cityFinishes) &&
       Array.isArray(detail) &&
       detail.includes(m.name) &&
       m instanceof THREE.MeshStandardMaterial;
@@ -957,6 +960,9 @@ export class SceneView {
         wind,
         detailed(m),
         cloud,
+        cityFinishes,
+        cityFinishes && finishSlot(entity?.props?.foliageMaterials, m.name),
+        cityFinishes && finishSlot(entity?.props?.photoMaterials, m.name),
       );
     const clone = model.clone(true);
     clone.traverse((object) => {
@@ -1007,7 +1013,7 @@ export class SceneView {
           hasWind = true;
         }
       }
-      if (background && !styleLook && !wind && !mesh.userData.vegetationWind)
+      if (background && (!styleLook || cityFinishes) && !wind && !mesh.userData.vegetationWind)
         registerRigidReflection(mesh);
       if (background && this.daylightCity && this.multisampleCutouts) matchCutoutShadow(mesh);
     });
@@ -1037,12 +1043,15 @@ export class SceneView {
     wind?: THREE.Vector3,
     localSun = false,
     cloud?: CloudLight,
+    cityFinishes = false,
+    leaf = false,
+    photo = false,
   ): THREE.Material {
     const lookKey = modelMaterialKey(source, look, styleLook);
     if (lookKey === null && !background) return source;
-    const air = background && this.daylightCity && !styleLook;
+    const air = background && this.daylightCity && (!styleLook || cityFinishes);
     const coverage = air && this.multisampleCutouts && source.alphaTest > 0;
-    const foliage = coverage && landscape;
+    const foliage = coverage && landscape && (!cityFinishes || leaf);
     const ao =
       air &&
       look?.shading === 'albedo' &&
@@ -1061,7 +1070,7 @@ export class SceneView {
       !source.transparent
         ? roof?.scale
         : undefined;
-    const key = `${lookKey ?? source.uuid}|${background}|${styleLookKey(styleLook)}|${kind}|${air}|${coverage}|${foliage}|${ao ?? ''}|${roofScale ?? ''}|${scatter}|${paving ? JSON.stringify(paving) : ''}|${thinGlass}|${crownSpecular ?? ''}|${crownSkylight}|${reflectSky}|${wind?.toArray().join(',') ?? ''}|${localSun}|${!!cloud}`;
+    const key = `${lookKey ?? source.uuid}|${background}|${styleLookKey(styleLook)}|${kind}|${air}|${coverage}|${foliage}|${ao ?? ''}|${roofScale ?? ''}|${scatter}|${paving ? JSON.stringify(paving) : ''}|${thinGlass}|${crownSpecular ?? ''}|${crownSkylight}|${reflectSky}|${wind?.toArray().join(',') ?? ''}|${localSun}|${!!cloud}|${cityFinishes}|${leaf}|${photo}`;
     let material = this.materialCache.get(key);
     if (material === undefined) {
       material = createModelMaterial(
@@ -1081,6 +1090,12 @@ export class SceneView {
           softenCrownSpecular(material, crownSpecular);
         if (landscape && crownSkylight && look?.shading === 'albedo')
           applyCrownSkylight(material, crownSkylight);
+        if (photo && look?.shading === 'albedo') photoFinish(material);
+        if (leaf && look?.shading === 'albedo') {
+          if (!crownSkylight) applyCrownSkylight(material);
+          if (crownSpecular === undefined) softenCrownSpecular(material, 0.32);
+          if (!Array.isArray(crownSkylight)) leafTransmission(material);
+        }
       }
       if (ao && material instanceof THREE.MeshStandardMaterial) {
         const target = material;
@@ -1088,6 +1103,7 @@ export class SceneView {
           ?.then((map) => {
             if (this.disposed) return;
             target.aoMap = map;
+            if (cityFinishes) target.aoMapIntensity = 0.74;
             target.needsUpdate = true;
           })
           .catch(() => undefined);
@@ -1405,6 +1421,10 @@ export class SceneView {
       const overlay = placementGroup(member.placement);
       this.overlay.add(overlay);
 
+      const cityFinishes =
+        this.environment.surfaces?.spaceId === member.spaceId &&
+        this.environment.surfaces.cityFinishes === 1 &&
+        acceptsCityFinish(member.view.styleLook ?? member.styleLook);
       const broadcast = broadcastConfig(member);
       // 物件：按（几何体，玻璃）分批，两个以上画成 InstancedMesh。
       const batches = new Map<
@@ -1480,6 +1500,7 @@ export class SceneView {
                 batch.styleLook,
                 batch.kind,
                 batch.varyOrigin,
+                cityFinishes && batch.background,
               ),
         );
         textured += built.materials.filter(isTextureMaterial).length;
@@ -1557,6 +1578,7 @@ export class SceneView {
                 batch.styleLook,
                 batch.kind,
                 batch.varyOrigin,
+                cityFinishes && batch.background,
               ),
             );
             this.broadcast.setMirror(mirror);
@@ -1629,6 +1651,7 @@ export class SceneView {
                 background && this.environment.surfaces?.spaceId === member.spaceId
                   ? this.environment.surfaces.cloud
                   : undefined,
+                cityFinishes && background,
               );
               placeRotatedModel(clone, entity.transform, box ?? undefined);
               const modelRoot = fitModelInto(clone, fit);

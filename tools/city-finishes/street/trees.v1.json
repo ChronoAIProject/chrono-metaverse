@@ -1,0 +1,13 @@
+{
+  "version": 1,
+  "candidate": "e02485e382d1273f90c28710b8b48b661d7d255ca59333a481bee2a5ead8df8f",
+  "files": "37e88c8d793e45e55f9ca8dcddb145b57c5c787cf198694edc99307df8290df6",
+  "source": "448660079f7ede05f66148494cb1841833941c77f922a57da89855c494f9868f",
+  "root": {"ridgeMeters": 0.046, "buryMeters": 0.019, "grooveShade": 0.32},
+  "sprays": {"perFork": 2, "scale": 0.74, "seed": 738},
+  "blender": {"archDegrees": 4.5, "tipDegrees": 12, "twistDegrees": 8},
+  "sky": {"cellMeters": 0.29, "directions": 24, "rangeMeters": 6.0, "absorption": 0.82},
+  "leaf": {"inner": 0.66, "outer": 1.17, "warmTips": 0.085},
+  "wood": {"inner": 0.76, "outer": 1.17},
+  "budget": {"extraTriangles": 2050, "extraBytes": 330000, "maxLeafAreaRatio": 1.06}
+}

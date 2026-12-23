@@ -1,0 +1,97 @@
+{
+  "version": 1,
+  "groups": {
+    "bark": [
+      "Esplanade Drive scanned laterals",
+      "Eucalyptus bark",
+      "Island tree bark",
+      "Marina Boulevard Sindora bark",
+      "Park rain tree scanned laterals",
+      "Promontory waterfront canopy bark",
+      "Sands event plaza broadleaf bark",
+      "island_tree_01 Esplanade Drive bark",
+      "island_tree_01 park bark",
+      "island_tree_01 promenade bark",
+      "jacaranda_tree Esplanade Drive bark",
+      "jacaranda_tree park bark",
+      "jacaranda_tree promenade bark",
+      "tree_small_02 park bark"
+    ],
+    "palm": [
+      "Census palm fronds and trunk",
+      "Conservatory promenade palm fronds",
+      "Dragonfly Lake palm fronds and bark",
+      "Sands promenade palm fronds and bark"
+    ],
+    "shrub": [
+      "Distant promenade shrubs",
+      "Fullerton entrance shrub foliage",
+      "Lakeshore shrub foliage",
+      "Promenade shrub leaves and branches",
+      "Shrub 01 sprigs"
+    ],
+    "regional": [
+      "Regional broadleaf crowns",
+      "SkyPark distant crowns"
+    ],
+    "survey": [
+      "East reservoir measured crown cover"
+    ],
+    "leaf": [
+      "Elliptic foliage",
+      "Esplanade Drive layered crowns",
+      "Esplanade Park layered broadleaf canopy",
+      "Esplanade lower leafy sprays",
+      "Esplanade middle leafy sprays",
+      "Island tree branch clusters",
+      "Marina Boulevard Sindora crowns",
+      "Promontory waterfront canopy crowns",
+      "Sands event plaza broadleaf crowns",
+      "island_tree_01 garden crown",
+      "island_tree_01 promenade foliage",
+      "island_tree_01 street foliage",
+      "jacaranda_tree promenade foliage",
+      "jacaranda_tree street foliage",
+      "tree_small_02 garden crown",
+      "tree_small_02 street foliage"
+    ]
+  },
+  "species": {
+    "bay.queen-elizabeth-walk-trees": "Peltophorum pterocarpum",
+    "bay.marina-boulevard-sindora": "Sindora wallichii",
+    "bay.esplanade-drive-grove": "双翼豆、洋红风铃木",
+    "bay.esplanade-park-stand": "雨树、印度紫檀（名录中明确提到的树种）"
+  },
+  "focus": [
+    "bay.beach-road-street-canopy",
+    "bay.beach-road-street-canopy-east",
+    "bay.fullerton-street-trees"
+  ],
+  "sizes": {
+    "near": 256,
+    "normal": 128,
+    "regional": 96,
+    "nearPrefixes": [
+      "bay.esplanade-",
+      "bay.fullerton-"
+    ],
+    "regionalPrefixes": [
+      "landscape.canopy"
+    ]
+  },
+  "barkContrast": {
+    "default": 0.21,
+    "Eucalyptus bark": 0.47
+  },
+  "leafStrength": {
+    "regional": 0.83,
+    "shrub": 0.85,
+    "palm": 0.73,
+    "leaf": 1.0
+  },
+  "cool": {
+    "default": 0.65,
+    "jacaranda_tree promenade foliage": 1.0,
+    "jacaranda_tree street foliage": 1.0
+  }
+}

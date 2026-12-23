@@ -1,0 +1,185 @@
+<!doctype html>
+<html lang="zh-CN">
+  <meta charset="utf-8" />
+  <meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover" />
+  <meta
+    http-equiv="Content-Security-Policy"
+    content="default-src 'self' blob: data:; script-src 'self' 'wasm-unsafe-eval'; worker-src 'self' blob:; style-src 'self' 'unsafe-inline'; frame-src 'none'; connect-src 'self' blob: data:"
+  />
+  <link rel="icon" href="data:," />
+  <title>浮尔顿路 · 漫游</title>
+  <style>
+    * {
+      box-sizing: border-box;
+    }
+    body {
+      margin: 0;
+      background: #14363c;
+      color: #fff;
+      font:
+        15px/1.5 system-ui,
+        'PingFang SC',
+        sans-serif;
+    }
+    main,
+    main canvas {
+      position: fixed;
+      inset: 0;
+      width: 100%;
+      height: 100%;
+      outline: none;
+      touch-action: none;
+    }
+    main :is(.viewer__hud, .viewer__labels, .viewer__tooltip) {
+      display: none;
+    }
+    a,
+    button,
+    select,
+    summary {
+      color: inherit;
+      cursor: pointer;
+      font: inherit;
+      border: 0;
+      text-decoration: none;
+    }
+    a,
+    button,
+    select,
+    aside,
+    details {
+      background: #102d34ee;
+      border-radius: 9px;
+      padding: 10px 15px;
+    }
+    button:active,
+    a:hover,
+    summary:hover {
+      color: #f9df8b;
+    }
+    a:focus-visible,
+    button:focus-visible,
+    select:focus-visible {
+      outline: 3px solid #f9df8b;
+    }
+    header,
+    nav,
+    aside,
+    details,
+    output {
+      position: fixed;
+      z-index: 1;
+    }
+    header,
+    nav {
+      display: flex;
+      gap: 6px;
+    }
+    header {
+      top: 18px;
+      left: 18px;
+    }
+    aside {
+      bottom: 18px;
+      left: 18px;
+      font-size: 13px;
+    }
+    nav {
+      bottom: 18px;
+      right: 18px;
+    }
+    nav button {
+      font-size: 19px;
+      padding: 9px 17px;
+    }
+    details {
+      right: 18px;
+      top: 18px;
+      max-width: min(460px, 90vw);
+      max-height: 70vh;
+      overflow: auto;
+      font-size: 13px;
+    }
+    details a {
+      color: #b7d9d8;
+      padding: 0;
+    }
+    details div {
+      padding: 5px 0;
+    }
+    details img {
+      display: none;
+    }
+    output {
+      left: 50%;
+      top: 48%;
+      transform: translate(-50%, -50%);
+      width: min(440px, 85vw);
+      text-align: center;
+      padding: 26px;
+      background: #112e35eb;
+      border-radius: 12px;
+    }
+    progress {
+      width: 100%;
+      margin-top: 14px;
+      accent-color: #f9df8b;
+    }
+    @media (max-width: 740px) {
+      header {
+        left: 8px;
+        top: 10px;
+      }
+      header > * {
+        font-size: 13px;
+        padding: 11px 10px;
+      }
+      details {
+        top: 10px;
+        right: 8px;
+        padding: 10px 8px;
+      }
+      nav {
+        bottom: 14px;
+        left: 0;
+        right: 0;
+        justify-content: center;
+      }
+      aside {
+        bottom: 77px;
+        left: 50%;
+        transform: translateX(-50%);
+        white-space: nowrap;
+        font-size: 11px;
+        padding: 6px 10px;
+      }
+      aside span {
+        display: none;
+      }
+    }
+  </style>
+  <main></main>
+  <header>
+    <a href="../">‹ 对照</a
+    ><select aria-label="机位"></select
+    ><button id="reset">复位</button>
+  </header>
+  <aside>拖动画面转向<span>，WASD 移动，Q / E 升降</span>　·　仅本地预览</aside>
+  <nav aria-label="移动">
+    <button data-step="left" aria-label="左移">←</button>
+    <button data-step="forward" aria-label="前进">↑</button>
+    <button data-step="back" aria-label="后退">↓</button>
+    <button data-step="right" aria-label="右移">→</button>
+  </nav>
+  <details>
+    <summary>来源</summary>
+    <p>
+      第 349
+      版局部试验。街边门窗、花槽、树形和铺装细节含估算。远景仅读取本机已缓存的瓦片，部分视角可能缺图。
+    </p>
+    <div id="sources"></div>
+    <a href="../#credits">素材与许可</a>
+  </details>
+  <output role="status">正在打开浮尔顿路…</output>
+  <script type="module" src="./walk-browser.mjs"></script>
+</html>
