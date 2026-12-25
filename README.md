@@ -28,6 +28,30 @@ spikes/       第 0 阶段验证代码与结果
 .github/      持续集成（ci.yml）与镜像构建（publish.yml）
 ```
 
+## 先在本地检查滨海湾
+
+**写建造脚本**用[源码工具包](sdk/typescript/README.md) `@chrono-metaverse/sdk`。这是私有工作区包，从源码构建，无需全局安装。**接入网页助手**看[工作台](web/src/workspace/NyxAgentPanel.tsx)和[网页依赖](web/package.json)。网页从发行附件安装 [Nyx Assistant SDK v0.1.0](https://github.com/ChronoAIProject/nyx-assistant-sdk/blob/v0.1.0/README.md)，由用户授权服务，工作台决定开放哪些页面操作。
+
+用支持直接运行 TypeScript 的 Node.js 22.18 及以上版本。在全新检出的仓库根目录运行以下命令，无需启动服务或登录。
+
+```sh
+npm ci --prefix sdk/typescript
+npm run build --prefix sdk/typescript
+cd scenes/marina-bay
+npm run build -- --plot ''
+npm run check -- --plot '' --json
+```
+
+第二步生成 `sdk/typescript/dist/cli.js`。[场景脚本](scenes/marina-bay/package.json)用这个入口构建外景，在当前目录写出 `out/ops.ndjson` 和变化清单 `out/result.json`。检查会重新运行建造脚本。对照清单和检查输出，两处的 `opCount` 都应为 671，检查返回 `ok: true`、`outside: []`。
+
+保留两处空参数。省略时会选默认地块，全新检出会报「地块 marina-bay-exterior 不存在」。空参数选择实体区（`physical`），这里没有拉取过数据，`baseSeq` 为 0，没有地块边界可供验证。[受保护的楼体](scenes/marina-bay/README.md)也不在这 671 条操作里。这一步只验证本地生成和空基线下的范围，不能据此上传或判断远端是否已应用。
+
+若看到「建造脚本出错：未知的编辑版本」，检查 [build/exterior.edit.json](scenes/marina-bay/build/exterior.edit.json) 的 `version`。可在独立副本里把它改成 2 复现（检查退出 1），还原为原始的 `{ "version": 1 }` 后重新构建并检查。失败后不要把旧的 `out/` 当成本次结果。
+
+预览和截图另需在仓根的 `web/` 中运行 `npm ci && npm run build` 生成 `web/dist`。截图还需可用的 Chromium，场景的 `shot` 脚本指定了 macOS 路径，其他平台可在场景目录用 `node ../../sdk/typescript/dist/cli.js shot --browser <浏览器路径>`。
+
+需要访问服务时，先核对[调用方式](sdk/typescript/README.md#两种调用方式)。`direct` 向本地开发令牌服务请求模拟身份，只用于开发测试。默认的 `nyxid` 通过 NyxID 代理按获批身份和权限访问，自动建造用独立获批的 Agent Key。远程写入另需目标空间授权和实际服务回执。
+
 ## 本地 Blender 渲染
 
 用 Chrono Studio 打开自带的「松影会客厅」、导入 GLB，或从 staging 下载公开空间。取景后点「渲染当前镜头」，本机 Blender Cycles 会输出 PNG 和可继续编辑的 `scene.blend`。普通预览和桌面渲染都能在没有独立显卡的 Apple 芯片 Mac 上完成。
