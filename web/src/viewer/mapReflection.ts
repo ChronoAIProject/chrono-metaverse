@@ -1,3 +1,4 @@
+import { isMainView } from './mainViewTarget';
 import * as THREE from 'three';
 import { CityTurnPrograms } from './cityTurnPrograms';
 import { waterReflectionSky } from './skyRadiance';
@@ -83,7 +84,7 @@ export class MapReflection {
       !(camera instanceof THREE.PerspectiveCamera) ||
       camera.position.y <= level ||
       camera.position.y - level > 1800 ||
-      renderer.getRenderTarget()
+      !isMainView(renderer)
     )
       return false;
     const now = performance.now();
