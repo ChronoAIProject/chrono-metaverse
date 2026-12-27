@@ -12,6 +12,20 @@ const fov = 43,
 export const width = 1280,
   height = 720;
 
+export const shots: Shot[] = [
+  { eye: [-4.6, 1.64, 11.8], target: [2.3, 1.34, 19] },
+  { eye: [-4.9, 1.29, 11.7], target: [-3.38, 0.9, 13.46] },
+  { eye: [-2.45, 1.68, 17], target: [4.1, 1.39, 20.65] },
+];
+
+// 从雨棚走到庭院，一边前进一边转向玻璃门。
+export function walk(t: number): Shot {
+  return {
+    eye: [-4.45 + 2.5 * t, 1.68, 11.8 + 6.5 * t],
+    target: [2.5 + 2 * t, 1.39, 19.45 + 1.5 * t],
+  };
+}
+
 async function fetchFile(file: string) {
   const response = await fetch(file);
   if (!response.ok) throw new Error(file + ' 加载失败');
@@ -78,6 +92,9 @@ export async function threeView(canvas: HTMLCanvasElement, assets: Assets) {
     scene.add(model);
   }
   return {
+    renderer,
+    scene,
+    camera,
     draw({ eye, target }: Shot) {
       camera.position.set(...eye);
       camera.lookAt(...target);

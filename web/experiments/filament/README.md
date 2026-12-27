@@ -1,5 +1,7 @@
 # 滨海湾露台渲染对照
 
+查看器内实现的后续验证见 [Three.js 时间抗锯齿与环境遮蔽验收](effects.md)。
+
 建议保留 Three.js，先在查看器内验证时间抗锯齿（TAA）。在这段露台漫游中，Filament 单开 TAA 时细杆和藤椅边缘较平滑，GPU 耗时与 Three.js 接近。再加屏幕空间环境遮蔽（SSAO），柱脚和铺装交界的阴影更深，GPU 时间也增加。玻璃门在 Filament 里偏蓝，透过门看室内家具更吃力。
 
 ![左侧为 Three.js，右侧为开启 SSAO 和 TAA 的 Filament。由上至下是庭院、藤椅和玻璃门。](comparison.jpg)

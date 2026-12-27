@@ -13,8 +13,7 @@ const files = join(cache, 'public');
 const url = 'https://github.com/google/filament/releases/download/v1.82.0/filament-v1.82.0-web.tgz';
 const digest = '2464726b62cdd5093d91e41a663ca84a24d5b218be4a13d3cee1376a25fa8aae';
 
-async function prepare() {
-  await mkdir(files, { recursive: true });
+async function installFilament() {
   const archive = join(cache, 'web.tgz');
   const data = await readFile(archive).catch(() =>
     execFileSync('curl', ['-fsSL', '--max-time', '60', url], { maxBuffer: 8 << 20 }),
@@ -31,7 +30,11 @@ async function prepare() {
     'filament.wasm',
     'filament.d.ts',
   ]);
+}
 
+async function prepare(withFilament) {
+  await mkdir(files, { recursive: true });
+  if (withFilament) await installFilament();
   const streets = JSON.parse(await readFile(join(bay, 'build/streetscape.json'), 'utf8'));
   const buildings = JSON.parse(await readFile(join(bay, 'build/onemap-entities.json'), 'utf8'));
   const models = [];
@@ -57,8 +60,8 @@ async function prepare() {
   await writeFile(join(files, 'scene.json'), JSON.stringify({ models, sky }));
 }
 
-export async function start(port) {
-  await prepare();
+export async function start(port, { withFilament = true } = {}) {
+  await prepare(withFilament);
   const server = await createServer({
     configFile: false,
     root,

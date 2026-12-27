@@ -1,4 +1,4 @@
-import { width, height, loadScene, threeView, filamentView, type Shot } from './render';
+import { width, height, loadScene, threeView, filamentView, shots, walk } from './render';
 
 const canvas = (id: string) => document.querySelector<HTMLCanvasElement>('#' + id)!;
 const three = canvas('three');
@@ -10,20 +10,6 @@ const ao = document.querySelector<HTMLInputElement>('#ao')!;
 const taa = document.querySelector<HTMLInputElement>('#taa')!;
 const play = document.querySelector<HTMLButtonElement>('#play')!;
 const buttons = document.querySelectorAll<HTMLButtonElement>('[data-shot]');
-const shots: Shot[] = [
-  { eye: [-4.6, 1.64, 11.8], target: [2.3, 1.34, 19] },
-  { eye: [-4.9, 1.29, 11.7], target: [-3.38, 0.9, 13.46] },
-  { eye: [-2.45, 1.68, 17], target: [4.1, 1.39, 20.65] },
-];
-
-// 从雨棚走到庭院，一边前进一边转向玻璃门。
-export function walk(t: number): Shot {
-  return {
-    eye: [-4.45 + 2.5 * t, 1.68, 11.8 + 6.5 * t],
-    target: [2.5 + 2 * t, 1.39, 19.45 + 1.5 * t],
-  };
-}
-
 function reveal(value: string) {
   split.value = value;
   figure.style.setProperty('--split', value + '%');

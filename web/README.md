@@ -87,6 +87,12 @@ React 19 + Vite + TypeScript + three.js。通过空间地址或带令牌的分�
 - 默认按画面面积同时显示 2 至 5 个标签。普通锚点的投影小于 28 像素时隐藏，有事件的锚点仍可显示。
 - 打开“更多标签”会纳入座位和远处物件，上限提高为 4 至 10 个。拥挤处可以放大或点选物件查看。
 
+### 查看器画质
+
+空间、组合和草稿预览页的「显示设置 → 画质」提供两个独立开关。时间抗锯齿（TAA）利用最近几帧平滑细小边缘。环境遮蔽（SSAO）加深墙角和物体接触处的阴影。两项可同时开启，默认关闭，只在当前页面生效。关掉两项即可恢复原画面，分享地址、时间轴和取景保持不变。
+
+缓冲区不受支持、超出资源预算或合成失败时，查看器会给出提示并恢复原画面。可缩小窗口或关闭后重开。浏览器恢复图形上下文后会重新建立缓冲区。快速运动或透明玻璃可能出现短暂拖影。详见[架构与回退](../docs/design/viewer-effects.md)和[同机位画质、性能与资源记录](experiments/filament/effects.md)。
+
 **渲染**：
 
 - 形状词表全部类型（`box` 圆角/倒角、`cylinder`、`cone`、`extrude`、`lathe`、`sweep`、`loft`、`plate`、`hull`、`group`、`instance`）；`plate`、`hull` 不合法时（不平、自相交、共面……，规则与接口服务相同）给出警告、不画；
@@ -146,6 +152,7 @@ npm run lint           # eslint，零警告
 npm run typecheck      # tsc（源码 + e2e）
 npm run format:check   # prettier
 npm test               # vitest
+npm run test:effects   # Chrome 硬件 WebGL 2，七模型四档画质与 GPU 计时
 npm run build          # 生产构建，输出 dist/（含 build-info.json）
 npm run e2e            # Playwright（夹具模式）：三种视图和 ?view= 参数、取景（含原始视图）、灯光（白墙迎光面和背光面的亮度）、锚点标签、形状 / 方块、剖切、时间轴、现在模式、材质样板（按米平铺的地砖不拉伸、兜底摆放）、组合、预览、错误页、浅色主题、手机
 ```
