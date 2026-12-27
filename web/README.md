@@ -136,6 +136,8 @@ React 19 + Vite + TypeScript + three.js。通过空间地址或带令牌的分�
 
 ## 命令
 
+本地运行 `npm run dev:filament` 可在独立页面对照 Three.js 和 Filament 的滨海湾露台画面。[实验方法、截图和性能数据](experiments/filament/README.md)
+
 ```bash
 npm ci                 # 安装依赖（锁文件从 CMA 的 package-lock.json 收缩而来，版本与 CMA 一致）
 npm run dev            # 开发服务器，/api 转给本地接口服务（METAVERSE_API_URL，默认 http://127.0.0.1:8080）

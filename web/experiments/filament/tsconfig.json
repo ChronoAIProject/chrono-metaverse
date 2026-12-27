@@ -1,0 +1,5 @@
+{
+  "extends": "../../tsconfig.json",
+  "compilerOptions": { "allowUmdGlobalAccess": true },
+  "include": ["*.ts", "../../node_modules/.filament-1.82.0/public/filament.d.ts"]
+}

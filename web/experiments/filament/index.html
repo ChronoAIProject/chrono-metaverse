@@ -1,0 +1,60 @@
+<!doctype html>
+<html lang="zh-CN">
+  <head>
+    <meta charset="utf-8" />
+    <meta name="viewport" content="width=device-width, initial-scale=1" />
+    <link rel="icon" href="data:," />
+    <link rel="stylesheet" href="./style.css" />
+    <title>滨海湾露台 · 渲染对照</title>
+  </head>
+  <body>
+    <main>
+      <header>
+        <h1>滨海湾露台 <span>One Fullerton</span></h1>
+        <nav aria-label="切换机位">
+          <button data-shot="0" aria-pressed="true">树影庭院</button>
+          <button data-shot="1" aria-pressed="false">藤椅近景</button>
+          <button data-shot="2" aria-pressed="false">玻璃门廊</button>
+        </nav>
+      </header>
+      <figure>
+        <canvas id="three" aria-label="Three.js 渲染"></canvas>
+        <canvas id="filament" aria-label="Filament 渲染"></canvas>
+        <div class="tags">
+          <button id="left">Three.js <small>r184</small></button>
+          <button id="right">Filament <small>1.82.0</small></button>
+        </div>
+        <div class="divider"><b>‹ ›</b></div>
+        <input
+          type="range"
+          id="split"
+          aria-label="调整左右画面分界线"
+          value="50"
+          min="0"
+          max="100"
+        />
+        <output id="status">加载滨海湾模型…</output>
+      </figure>
+      <footer>
+        <button id="play">播放漫游</button>
+        <button id="reset">居中对比</button>
+        <div class="options">
+          <span>Filament</span>
+          <label><input id="ao" type="checkbox" checked />环境遮蔽</label>
+          <label><input id="taa" type="checkbox" checked />时间抗锯齿</label>
+        </div>
+      </footer>
+      <p>
+        拖动分界线比较同一位置，点画面上方的引擎名称单独查看。两侧均为 1280 ×
+        720，关闭时间抗锯齿后使用 4× MSAA。
+      </p>
+      <p>
+        Map Data © 2026 SLA · Poly Haven (CC0) ·
+        <a href="https://commons.wikimedia.org/wiki/File:Singapore_-_panoramio_(109).jpg"
+          >Андрей Бобровский</a
+        >（入口纹理改编，<a href="https://creativecommons.org/licenses/by/3.0/">CC BY 3.0</a>）
+      </p>
+    </main>
+    <script type="module" src="./main.ts"></script>
+  </body>
+</html>
