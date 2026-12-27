@@ -26,6 +26,7 @@ import {
   type SceneViewOptions,
   type Selection,
 } from './sceneView';
+import type { RenderEffects } from './renderEffects';
 import type { BroadcastView } from './broadcast/venue';
 import './Viewer.css';
 
@@ -35,6 +36,7 @@ export interface SceneViewLike {
   setVisuals(visuals: readonly Visual[]): void;
   setCutaway(height: number | null): void;
   setShowRoomCeilings?(enabled: boolean): void;
+  setRenderEffects?(effects: RenderEffects): void;
   select(selection: Selection | null): void;
   frameContent(): void;
   toggleTour?(): void;
@@ -63,6 +65,8 @@ export interface ViewerProps {
   /** 剖切高度（米）；null 表示不剖切。 */
   readonly cutaway: number | null;
   readonly showRoomCeilings?: boolean;
+  readonly renderEffects?: RenderEffects;
+  readonly onEffectsFallback?: SceneViewOptions['onEffectsFallback'];
   readonly loadTexture?: (hash: string) => Promise<Texture>;
   readonly loadModel?: (hash: string) => Promise<ArrayBuffer>;
   readonly createView?: SceneViewFactory;
@@ -98,6 +102,8 @@ export function Viewer({
   visuals = [],
   cutaway,
   showRoomCeilings = false,
+  renderEffects,
+  onEffectsFallback,
   loadTexture,
   loadModel,
   createView = createSceneView,
@@ -119,6 +125,10 @@ export function Viewer({
   const focusedSpaceRef = useRef(focusedSpaceId);
   const focusedAnchorRef = useRef(focusedAnchor);
   const pendingAnchorFlight = useRef(false);
+  const effectsFallbackRef = useRef(onEffectsFallback);
+  useLayoutEffect(() => {
+    effectsFallbackRef.current = onEffectsFallback;
+  }, [onEffectsFallback]);
   const navigateRef = useRef(onNavigateLink);
   useLayoutEffect(() => {
     navigateRef.current = onNavigateLink;
@@ -198,6 +208,11 @@ export function Viewer({
     if (hostRef.current) hostRef.current.dataset.cameraCommand = command.id;
     cameraResultRef.current?.(success);
   }, []);
+  const taa = renderEffects?.taa ?? false;
+  const ao = renderEffects?.ao ?? false;
+  useEffect(() => {
+    viewRef.current?.setRenderEffects?.({ taa, ao });
+  }, [taa, ao, createView]);
   useEffect(() => {
     viewRef.current?.setShowRoomCeilings?.(showRoomCeilings);
   }, [showRoomCeilings, createView]);
@@ -254,6 +269,7 @@ export function Viewer({
           onBroadcastShot: setBroadcast,
           onPerspectiveChange: setPerspective,
           onProgress: setStep,
+          onEffectsFallback: (reason) => effectsFallbackRef.current?.(reason),
           onSelect: setSelection,
           onNavigateLink: (target) => {
             if (navigateRef.current) navigateRef.current(target);
