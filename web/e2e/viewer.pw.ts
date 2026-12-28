@@ -722,6 +722,8 @@ for (const background of [false, true]) {
       if (!background) {
         await cut.uncheck();
         await expect.poll(purplePixels).toBeGreaterThan(5000);
+        await setEffects(page, false, false);
+        expect(await purplePixels()).toBeGreaterThan(5000);
         await setEffects(page, true, true);
         expect(await purplePixels()).toBeGreaterThan(5000);
         await openDisplaySettings(page);
@@ -828,7 +830,7 @@ test('现在模式：带 ETag 轮询 /head，增量拉到新事件，seq 变了�
   await page.screenshot({ path: join(SHOTS, 'live-new-commit.png') });
 });
 
-test('画质四档保持灯箱原色、画布和取景，改尺寸后能关闭复原', async ({ page }) => {
+test('画质默认双开，四档保持灯箱原色、画布和取景，改尺寸后能关闭复原', async ({ page }) => {
   const errors = watchErrors(page);
   await page.goto(FLORIST);
   await waitForScene(page, 'optimized');
@@ -836,6 +838,11 @@ test('画质四档保持灯箱原色、画布和取景，改尺寸后能关闭�
   const canvas = await page.locator('.viewer__canvas').elementHandle();
   const range = await frameRange(page);
   const sign = (await projector(page))([2, 1.97, 0.04]);
+  await openDisplaySettings(page);
+  await expect(page.getByRole('checkbox', { name: '时间抗锯齿' })).toBeChecked();
+  await expect(page.getByRole('checkbox', { name: '环境遮蔽' })).toBeChecked();
+  await expect(page.locator('.viewer-panel__fallback')).toHaveCount(0);
+  await setEffects(page, false, false);
   const original = patchColor(await sceneOnly(page), sign.x, sign.y, 2);
   for (const [taa, ao] of [
     [true, false],
@@ -864,6 +871,7 @@ test('画质开启后锚点不漂移，拾取、缩放和 WebGL 上下文恢复�
   const errors = watchErrors(page);
   await page.goto(LINK);
   await waitForScene(page, 'optimized');
+  await setEffects(page, false, false);
   const label = visibleLabels(page).filter({ hasText: '1 号桌' });
   const anchor = await label.boundingBox();
   expect(anchor).not.toBeNull();
@@ -901,28 +909,35 @@ test('画质开启后锚点不漂移，拾取、缩放和 WebGL 上下文恢复�
 
 test('画质缓冲区不可用时显示原画面，恢复能力后可手动重试', async ({ page }) => {
   const errors = watchErrors(page);
+  // 首次打开时即启用两项，因此要在创建 WebGL 上下文前模拟扩展缺失。
+  await page.addInitScript(() => {
+    const proto = WebGL2RenderingContext.prototype;
+    const get = proto.getExtension as (this: WebGL2RenderingContext, name: string) => unknown;
+    Object.defineProperty(proto, 'getExtension', {
+      configurable: true,
+      value(this: WebGL2RenderingContext, name: string) {
+        return /^EXT_color_buffer_(half_)?float$/.test(name) ? null : get.call(this, name);
+      },
+    });
+    window.addEventListener(
+      'restore-extensions',
+      () => {
+        Object.defineProperty(proto, 'getExtension', { value: get, writable: true });
+      },
+      { once: true },
+    );
+  });
   await page.goto(FLORIST);
   await waitForScene(page, 'optimized');
-  const canvas = page.locator('.viewer__canvas');
-  await canvas.evaluate((element: HTMLCanvasElement) => {
-    const gl = element.getContext('webgl2')!;
-    const get = gl.getExtension.bind(gl);
-    Object.defineProperty(gl, 'getExtension', {
-      configurable: true,
-      value: (name: string) => (/^EXT_color_buffer_(half_)?float$/.test(name) ? null : get(name)),
-    });
-  });
+  await expect(page.locator('.viewer-panel__status')).toContainText('已恢复原画面');
   await openDisplaySettings(page);
-  await page.getByRole('checkbox', { name: '时间抗锯齿' }).check();
   await expect(page.locator('.viewer-panel__fallback')).toContainText('已恢复原画面');
   await page.keyboard.press('Escape');
   await expect(page.locator('.viewer-panel__status')).toBeVisible();
   await expectRendered(page);
-  await canvas.evaluate((element: HTMLCanvasElement) => {
-    Reflect.deleteProperty(element.getContext('webgl2')!, 'getExtension');
-  });
+  await page.evaluate(() => window.dispatchEvent(new Event('restore-extensions')));
   await setEffects(page, false, false);
-  await setEffects(page, true, false);
+  await setEffects(page, true, true);
   await expectRendered(page);
   expect(errors).toEqual([]);
 });

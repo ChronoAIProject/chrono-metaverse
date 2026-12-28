@@ -98,7 +98,7 @@ export function SettingSection({
 
 /** 画质偏好只随当前页面存在，既不写入空间，也不改分享链接。 */
 export function useRenderEffects() {
-  const [renderEffects, setRenderEffects] = useState<RenderEffects>({ taa: false, ao: false });
+  const [renderEffects, setRenderEffects] = useState<RenderEffects>({ taa: true, ao: true });
   const [fallback, onEffectsFallback] = useState<string | null>(null);
   return { renderEffects, setRenderEffects, fallback, onEffectsFallback };
 }
