@@ -53,6 +53,20 @@ async function openDisplaySettings(page: Page) {
   if ((await trigger.getAttribute('aria-expanded')) !== 'true') await trigger.click();
 }
 
+async function setEffects(page: Page, taa: boolean, ao: boolean) {
+  await openDisplaySettings(page);
+  await page.getByRole('checkbox', { name: '时间抗锯齿' }).setChecked(taa);
+  await page.getByRole('checkbox', { name: '环境遮蔽' }).setChecked(ao);
+  await page.keyboard.press('Escape');
+  await page.evaluate(
+    () =>
+      new Promise<void>((resolve) =>
+        requestAnimationFrame(() => requestAnimationFrame(() => resolve())),
+      ),
+  );
+  await expect(page.locator('.viewer-panel__status, .viewer-panel__fallback')).toHaveCount(0);
+}
+
 async function numberAttr(page: Page, name: string): Promise<number> {
   return Number(await page.locator('.viewer').getAttribute(name));
 }
@@ -531,10 +545,9 @@ test('锚点标签：默认只显示有意义的，避让、有上限，悬停�
 
   // 拉远：屏幕上变小的锚点不放标签，标签变少；有事件的锚点优先，仍然有标签。
   await page.mouse.move(canvas.x + canvas.width / 2, canvas.y + canvas.height / 2);
-  await expect(async () => {
-    await page.mouse.wheel(0, 400);
-    expect(await numberAttr(page, 'data-labels')).toBeLessThan(shown);
-  }).toPass({ intervals: [120], timeout: 10_000 });
+  // 固定一次滚动距离，随后等待相机更新标签，避免测试结果依赖 CI 的帧率。
+  await page.mouse.wheel(0, 4000);
+  await expect.poll(() => numberAttr(page, 'data-labels'), { timeout: 10_000 }).toBeLessThan(shown);
   const withEvents = /1 号桌|座位 2|前台|入口|休息区/;
   expect(await visibleLabels(page).filter({ hasText: withEvents }).count()).toBeGreaterThan(0);
   await expectNoOverlap(page);
@@ -708,6 +721,11 @@ for (const background of [false, true]) {
       if (!background) {
         await cut.uncheck();
         await expect.poll(purplePixels).toBeGreaterThan(5000);
+        await setEffects(page, false, false);
+        expect(await purplePixels()).toBeGreaterThan(5000);
+        await setEffects(page, true, true);
+        expect(await purplePixels()).toBeGreaterThan(5000);
+        await openDisplaySettings(page);
         await cut.check();
       }
       await page.getByRole('slider', { name: '剖切高度' }).fill('0.6');
@@ -809,6 +827,118 @@ test('现在模式：带 ETag 轮询 /head，增量拉到新事件，seq 变了�
   // 一律按 seq 取快照，不走 ?at= 跳转。
   expect(snapshotQueries.every((q) => q.includes('seq='))).toBe(true);
   await page.screenshot({ path: join(SHOTS, 'live-new-commit.png') });
+});
+
+test('画质默认双开，四档保持灯箱原色、画布和取景，改尺寸后能关闭复原', async ({ page }) => {
+  const errors = watchErrors(page);
+  await page.goto(FLORIST);
+  await waitForScene(page, 'optimized');
+  const url = page.url();
+  const canvas = await page.locator('.viewer__canvas').elementHandle();
+  const range = await frameRange(page);
+  const sign = (await projector(page))([2, 1.97, 0.04]);
+  await openDisplaySettings(page);
+  await expect(page.getByRole('checkbox', { name: '时间抗锯齿' })).toBeChecked();
+  await expect(page.getByRole('checkbox', { name: '环境遮蔽' })).toBeChecked();
+  await expect(page.locator('.viewer-panel__fallback')).toHaveCount(0);
+  await setEffects(page, false, false);
+  const original = patchColor(await sceneOnly(page), sign.x, sign.y, 2);
+  for (const [taa, ao] of [
+    [true, false],
+    [true, true],
+    [false, true],
+    [false, false],
+  ] as const) {
+    await setEffects(page, taa, ao);
+    expect(await canvas!.evaluate((node) => node.isConnected)).toBe(true);
+    expect(await frameRange(page)).toEqual(range);
+    expect(page.url()).toBe(url);
+    const color = patchColor(await sceneOnly(page), sign.x, sign.y, 2);
+    for (const [index, component] of color.entries())
+      expect(Math.abs(component - original[index]!)).toBeLessThan(4);
+    if (taa && ao) {
+      await page.screenshot({ path: join(SHOTS, 'effects-florist.png') });
+      await page.setViewportSize({ width: 850, height: 640 });
+      await expectRendered(page);
+      await page.setViewportSize({ width: 1440, height: 900 });
+    }
+  }
+  expect(errors).toEqual([]);
+});
+
+test('画质开启后锚点不漂移，拾取、缩放和 WebGL 上下文恢复仍可用', async ({ page }) => {
+  const errors = watchErrors(page);
+  await page.goto(LINK);
+  await waitForScene(page, 'optimized');
+  await setEffects(page, false, false);
+  const label = visibleLabels(page).filter({ hasText: '1 号桌' });
+  const anchor = await label.boundingBox();
+  expect(anchor).not.toBeNull();
+  await setEffects(page, true, true);
+  expect(await label.boundingBox()).toEqual(anchor);
+  const canvas = page.locator('.viewer__canvas');
+  const box = (await canvas.boundingBox())!;
+  const x = box.x + box.width * 0.45;
+  const y = box.y + box.height * 0.62;
+  await page.mouse.click(x, y);
+  const info = page.getByRole('complementary', { name: '物件信息' });
+  await expect(info.locator('dt').first()).toHaveText('编号');
+  await info.getByRole('button', { name: '关闭' }).click();
+  const initial = await roomCoverage(page);
+  await page.mouse.move(x, y);
+  await page.mouse.wheel(0, 1200);
+  await page.waitForTimeout(600);
+  expect(await roomCoverage(page)).toBeLessThan(initial * 0.85);
+  const loss = await canvas.evaluateHandle((element: HTMLCanvasElement) => {
+    const extension = element.getContext('webgl2')!.getExtension('WEBGL_lose_context')!;
+    extension.loseContext();
+    return extension;
+  });
+  await expect(page.locator('.viewer-panel__status')).toContainText('上下文已丢失');
+  await loss.evaluate((extension) => extension.restoreContext());
+  await expect(page.locator('.viewer-panel__status')).toHaveCount(0);
+  await page.getByRole('button', { name: '回到全景' }).click();
+  await expectRendered(page);
+  await openDisplaySettings(page);
+  await expect(page.getByRole('checkbox', { name: '时间抗锯齿' })).toBeChecked();
+  await expect(page.getByRole('checkbox', { name: '环境遮蔽' })).toBeChecked();
+  await expect(page.locator('.viewer-panel__fallback')).toHaveCount(0);
+  expect(errors).toEqual([]);
+});
+
+test('画质缓冲区不可用时显示原画面，恢复能力后可手动重试', async ({ page }) => {
+  const errors = watchErrors(page);
+  // 首次打开时即启用两项，因此要在创建 WebGL 上下文前模拟扩展缺失。
+  await page.addInitScript(() => {
+    const proto = WebGL2RenderingContext.prototype;
+    const get = proto.getExtension as (this: WebGL2RenderingContext, name: string) => unknown;
+    Object.defineProperty(proto, 'getExtension', {
+      configurable: true,
+      value(this: WebGL2RenderingContext, name: string) {
+        return /^EXT_color_buffer_(half_)?float$/.test(name) ? null : get.call(this, name);
+      },
+    });
+    window.addEventListener(
+      'restore-extensions',
+      () => {
+        Object.defineProperty(proto, 'getExtension', { value: get, writable: true });
+      },
+      { once: true },
+    );
+  });
+  await page.goto(FLORIST);
+  await waitForScene(page, 'optimized');
+  await expect(page.locator('.viewer-panel__status')).toContainText('已恢复原画面');
+  await openDisplaySettings(page);
+  await expect(page.locator('.viewer-panel__fallback')).toContainText('已恢复原画面');
+  await page.keyboard.press('Escape');
+  await expect(page.locator('.viewer-panel__status')).toBeVisible();
+  await expectRendered(page);
+  await page.evaluate(() => window.dispatchEvent(new Event('restore-extensions')));
+  await setEffects(page, false, false);
+  await setEffects(page, true, true);
+  await expectRendered(page);
+  expect(errors).toEqual([]);
 });
 
 test('板、凸包、玻璃、灯箱和外部模型可绘制，引用版权入口可查看完整署名', async ({ page }) => {

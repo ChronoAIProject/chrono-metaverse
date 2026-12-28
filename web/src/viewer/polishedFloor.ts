@@ -1,3 +1,4 @@
+import { isMainView, MainViewTarget } from './mainViewTarget';
 import * as THREE from 'three';
 import { Reflector } from 'three/examples/jsm/objects/Reflector.js';
 
@@ -81,7 +82,7 @@ export function addPolishedFloorReflection(
   material.customProgramCacheKey = () => 'polished-floor-planar';
   mesh.onBeforeRender = (renderer, scene, camera, geometry, surface, group) => {
     // Only refresh during the main draw. Reflection and picking passes may draw other slabs.
-    if (renderer.getRenderTarget() || renderer.xr.isPresenting) {
+    if (!isMainView(renderer) || renderer.xr.isPresenting) {
       ready.value = 0;
       return;
     }
@@ -95,13 +96,17 @@ export function addPolishedFloorReflection(
     const width = Math.max(1, Math.round(buffer.x * scale));
     const height = Math.max(1, Math.round(buffer.y * scale));
     const now = performance.now();
+    const frame = renderer.getRenderTarget();
+    // 子像素抖动不改变镜子的位置，也不应该触发静止镜头的额外反射采集。
+    const stable =
+      frame instanceof MainViewTarget ? frame.stableProjection : camera.projectionMatrix;
     // A stationary view can still contain video or animated models.
     if (
       target.width === width &&
       target.height === height &&
       lastHeight === mirror.position.y &&
       lastView.equals(camera.matrixWorld) &&
-      lastProjection.equals(camera.projectionMatrix) &&
+      lastProjection.equals(stable) &&
       now - lastDraw < 100
     )
       return;
@@ -121,7 +126,7 @@ export function addPolishedFloorReflection(
       lastDraw = now;
       lastHeight = mirror.position.y;
       lastView.copy(camera.matrixWorld);
-      lastProjection.copy(camera.projectionMatrix);
+      lastProjection.copy(stable);
     } finally {
       mesh.visible = true;
       overlays.forEach((o, i) => {

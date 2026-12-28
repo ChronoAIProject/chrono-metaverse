@@ -45,12 +45,11 @@ import {
   LoadingCard,
   StyleSwitch,
   StyleGallerySwitch,
-  ThemeToggle,
   ViewModeSwitch,
 } from './controls';
 import { timelineRange } from '../timeline/range';
 import { usePlayback } from './usePlayback';
-import { ViewerPanel, SettingSection } from './DisplaySettings';
+import { DisplaySettings, useRenderEffects, ViewerPanel, SettingSection } from './DisplaySettings';
 import './SpacePage.css';
 
 /** 回放时查组合修订的最小间隔（组合接口不缓存）。 */
@@ -174,6 +173,7 @@ export function UniversePage({
   } | null>(null);
   const [overviewRequest, setOverviewRequest] = useState(0);
   const [showRoomCeilings, setShowRoomCeilings] = useState(false);
+  const effects = useRenderEffects();
   const [cutEnabled, setCutEnabled] = useState(true);
   // 剖切高度：null 表示用户还没拖过滑块，按各成员的天花板算默认值（取最高的，只切掉天花板）。
   const [cutChoice, setCutHeight] = useState<number | null>(null);
@@ -647,7 +647,7 @@ export function UniversePage({
         </div>
         <div className="space__primary-actions">
           <ViewModeSwitch mode={mode} onChange={setMode} />
-          <ViewerPanel label="显示设置">
+          <DisplaySettings settings={effects}>
             <SettingSection label="空间样式">
               <StyleGallerySwitch
                 styles={gallery}
@@ -708,10 +708,7 @@ export function UniversePage({
                 onHeight={setCutHeight}
               />
             </SettingSection>
-            <SettingSection label="界面外观">
-              <ThemeToggle />
-            </SettingSection>
-          </ViewerPanel>
+          </DisplaySettings>
         </div>
       </header>
 
@@ -721,6 +718,8 @@ export function UniversePage({
           camera={camera}
           visuals={visuals}
           showRoomCeilings={showRoomCeilings}
+          renderEffects={effects.renderEffects}
+          onEffectsFallback={effects.onEffectsFallback}
           cutaway={cutEnabled ? cutHeight : null}
           onScanCeiling={setScanCeiling}
           onCameraResult={onCameraResult}

@@ -554,7 +554,8 @@ it('`VE-P12-04`：连接聚焦后先应用成员样式再定位实体，重建�
   });
   const flyTo = vi.fn();
   const select = vi.fn();
-  const receiver = { flyTo, select, options: { onSelect: vi.fn() } };
+  const effects = { invalidate: vi.fn() };
+  const receiver = { flyTo, select, options: { onSelect: vi.fn() }, effects };
   const applyCamera = vi.fn(SceneView.prototype.applyCamera.bind(receiver as unknown as SceneView));
   const factory: typeof s.factory = (host, options) => {
     const view = s.factory(host, options);
@@ -600,6 +601,7 @@ it('`VE-P12-04`：连接聚焦后先应用成员样式再定位实体，重建�
     (candidate) => candidate.entityId === entity.entityId,
   )!;
   expect(select).toHaveBeenLastCalledWith({ spaceId: FLORIST_ID, entity: appliedEntity });
+  expect(effects.invalidate).toHaveBeenCalledOnce();
   const center = appliedEntity.bounds!.min.map(
     (value, axis) => (value + appliedEntity.bounds!.max[axis]!) / 2,
   );
@@ -628,6 +630,7 @@ it('`VE-P12-04`：连接聚焦后先应用成员样式再定位实体，重建�
   Object.assign(receiver, { frameContent: view.frameContent });
   page.rerender(<UniversePage {...s.props} createView={factory} viewerCommand={overview} />);
   await waitFor(() => expect(applyCamera).toHaveBeenCalledTimes(2));
+  expect(effects.invalidate).toHaveBeenCalledTimes(2);
   expect(view.focusAnchor).toHaveBeenLastCalledWith(null);
   expect(view.frameContent).toHaveBeenCalledOnce();
   const overviewCount = view.contents.length;
@@ -1225,7 +1228,8 @@ it('物件编号重复时仅聚焦指定成员', async () => {
   };
   const select = vi.fn();
   const flyTo = vi.fn();
-  const receiver = { flyTo, select, options: { onSelect: vi.fn() } };
+  const effects = { invalidate: vi.fn() };
+  const receiver = { flyTo, select, options: { onSelect: vi.fn() }, effects };
   expect(
     SceneView.prototype.applyCamera.call(
       receiver as unknown as SceneView,
@@ -1234,6 +1238,7 @@ it('物件编号重复时仅聚焦指定成员', async () => {
     ),
   ).toBe(true);
   expect(select).toHaveBeenCalledWith({ spaceId: second.spaceId, entity: duplicate });
+  expect(effects.invalidate).toHaveBeenCalledOnce();
   expect(flyTo.mock.calls[0]![0].toArray()).toEqual([5, 1, 11]);
   expect(
     SceneView.prototype.applyCamera.call(

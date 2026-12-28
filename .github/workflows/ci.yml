@@ -129,7 +129,13 @@ jobs:
   # 三种视图、剖切、时间轴、现在模式、组合页、预览页、错误页、浅色主题、手机。
   # 无头 Chromium 用 SwiftShader 软件渲染 WebGL，不需要显卡。
   web-e2e:
-    name: 网站端到端（web e2e）
+    name: 网站端到端（web e2e ${{ matrix.shard }}/${{ strategy.job-total }}）
+    # 默认双开画质时，SwiftShader 串行绘制整套用例超过 25 分钟。
+    # 各分片独占夹具服务，片内仍用单个工作进程，防止相互重置时间轴。
+    strategy:
+      fail-fast: false
+      matrix:
+        shard: [1, 2, 3, 4, 5, 6]
     runs-on: ubuntu-latest
     # 官方镜像预装锁文件对应的 Chromium 与系统依赖，避免每轮测试依赖 Ubuntu 软件源。
     container:
@@ -149,14 +155,15 @@ jobs:
       - name: 安装依赖
         run: npm ci --no-audit --no-fund
       - name: 端到端测试
-        run: npm run e2e
+        run: npm run e2e -- --fully-parallel --workers=1 --shard=${{ matrix.shard }}/${{ strategy.job-total }} --timeout=210000 --reporter=line
       - name: 工作室视口与交互
+        if: matrix.shard == 1
         run: node --experimental-strip-types build/studioSmoke.ts
       - name: 失败时上传截图
         if: failure()
         uses: actions/upload-artifact@cf430e030ddbb5b0abf93d22962f4752f3646cd9 # v7.0.2
         with:
-          name: web-e2e-screenshots-${{ github.run_id }}-${{ github.run_attempt }}
+          name: web-e2e-screenshots-${{ github.run_id }}-${{ github.run_attempt }}-${{ matrix.shard }}
           path: web/e2e/screenshots/
           if-no-files-found: ignore
           retention-days: 7

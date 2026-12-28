@@ -1,0 +1,70 @@
+{
+  "rows": [
+    {
+      "mode": "native",
+      "fps": 60,
+      "frameP95": 16.7,
+      "gpuP50": 0.715,
+      "gpuP95": 1.142,
+      "samples": 180,
+      "calls": 66,
+      "textures": 50,
+      "geometries": 39
+    },
+    {
+      "mode": "taa",
+      "fps": 60,
+      "frameP95": 16.7,
+      "gpuP50": 0.8,
+      "gpuP95": 1.307,
+      "samples": 180,
+      "calls": 68,
+      "textures": 54,
+      "geometries": 40
+    },
+    {
+      "mode": "ao",
+      "fps": 60,
+      "frameP95": 16.7,
+      "gpuP50": 1.055,
+      "gpuP95": 1.641,
+      "samples": 180,
+      "calls": 68,
+      "textures": 53,
+      "geometries": 40
+    },
+    {
+      "mode": "both",
+      "fps": 60,
+      "frameP95": 16.7,
+      "gpuP50": 0.965,
+      "gpuP95": 1.269,
+      "samples": 180,
+      "calls": 68,
+      "textures": 54,
+      "geometries": 40
+    }
+  ],
+  "metrics": {
+    "fullNativeRMSE": 5.377613631491862,
+    "fullTaaRMSE": 5.638622274653324,
+    "darkPercent": 3.701171875,
+    "averageDarkening": 0.4509994042969103,
+    "contactDarkening": 3.536996411828448,
+    "pavingDarkening": 0.002016343327454446,
+    "caneRMSE": {
+      "native": 4.849508261064134,
+      "taa": 3.661074589713664
+    },
+    "skylineFrame24RMSE": {
+      "native": 9.310133701159318,
+      "taa": 14.909713135334796
+    },
+    "outsideSkylineFrame24RMSE": {
+      "native": 5.138816017147088,
+      "taa": 4.8488363551144715
+    }
+  },
+  "browser": "159.0.8154.113",
+  "device": "ANGLE (Apple, ANGLE Metal Renderer: Apple M3 Ultra, Unspecified Version)"
+}

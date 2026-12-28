@@ -506,6 +506,43 @@
   font-size: var(--text-note);
   font-weight: 600;
 }
+.viewer-panel__effect {
+  display: grid;
+  grid-template-columns: auto minmax(0, 1fr);
+  align-items: center;
+  column-gap: 10px;
+  min-height: 44px;
+  cursor: pointer;
+}
+.viewer-panel__effect input {
+  grid-row: span 2;
+  width: 16px;
+  height: 16px;
+  accent-color: var(--dsw-alias-state-business-primary);
+}
+.viewer-panel__effect small {
+  font: var(--dsw-font-xs-13);
+  color: var(--dsw-alias-label-secondary);
+}
+.viewer-panel__fallback,
+.viewer-panel__status {
+  font: var(--dsw-font-xs-13);
+  overflow-wrap: anywhere;
+}
+.viewer-panel__status {
+  position: absolute;
+  top: calc(100% + 8px);
+  right: 0;
+  width: max-content;
+  /* 窄屏左侧留出空间导览按钮和场内提示的位置。 */
+  max-width: min(360px, calc(100vw - 144px));
+  text-wrap: balance;
+  padding: 6px 10px;
+  border: 1px solid var(--dsw-alias-border-l1);
+  border-radius: 8px;
+  background: var(--dsw-alias-bg-layer-1);
+  pointer-events: none;
+}
 .viewer-panel .style-gallery {
   display: grid;
   grid-template-columns: 1fr 1fr;

@@ -31,14 +31,13 @@ import {
   StyleSwitch,
   StyleGallerySwitch,
   AnchorQuickBar,
-  ThemeToggle,
   ViewModeSwitch,
 } from './controls';
 import { usePlayback } from './usePlayback';
 import { UniversePage } from './UniversePage';
 import { timelineRange } from '../timeline/range';
 export { timelineRange } from '../timeline/range';
-import { ViewerPanel, SettingSection } from './DisplaySettings';
+import { DisplaySettings, useRenderEffects, ViewerPanel, SettingSection } from './DisplaySettings';
 import './SpacePage.css';
 
 export interface SpacePageProps {
@@ -85,6 +84,7 @@ export function SpacePage({
   );
   const [overviewRequest, setOverviewRequest] = useState(0);
   const [showRoomCeilings, setShowRoomCeilings] = useState(false);
+  const effects = useRenderEffects();
   const [cutEnabled, setCutEnabled] = useState(true);
   // 剖切高度：null 表示用户还没拖过滑块，按天花板算默认值（只切掉天花板）。
   const [cutChoice, setCutHeight] = useState<number | null>(null);
@@ -371,7 +371,7 @@ export function SpacePage({
         </div>
         <div className="space__primary-actions">
           <ViewModeSwitch mode={mode} onChange={setMode} />
-          <ViewerPanel label="显示设置">
+          <DisplaySettings settings={effects}>
             <SettingSection label="空间样式">
               <StyleGallerySwitch
                 styles={styles}
@@ -405,10 +405,7 @@ export function SpacePage({
                 onHeight={setCutHeight}
               />
             </SettingSection>
-            <SettingSection label="界面外观">
-              <ThemeToggle />
-            </SettingSection>
-          </ViewerPanel>
+          </DisplaySettings>
           {!embedded && !previewToken && window.self === window.top && (
             <a
               className="space__workspace-link"
@@ -429,6 +426,8 @@ export function SpacePage({
           content={content}
           visuals={visuals}
           showRoomCeilings={showRoomCeilings}
+          renderEffects={effects.renderEffects}
+          onEffectsFallback={effects.onEffectsFallback}
           cutaway={cutEnabled ? cutHeight : null}
           onScanCeiling={setScanCeiling}
           loadTexture={loaders.loadTexture}

@@ -1,0 +1,245 @@
+{
+  "results": [
+    {
+      "page": 0,
+      "width": 1440,
+      "gpu": {
+        "name": "ANGLE (Apple, ANGLE Metal Renderer: Apple M3 Ultra, Unspecified Version)",
+        "error": 0
+      },
+      "rect": {
+        "x": 942,
+        "y": 58.109375,
+        "width": 390,
+        "height": 680
+      },
+      "box": {
+        "x": 1011,
+        "y": 58.109375,
+        "width": 321,
+        "height": 34
+      }
+    },
+    {
+      "page": 0,
+      "width": 320,
+      "gpu": {
+        "name": "ANGLE (Apple, ANGLE Metal Renderer: Apple M3 Ultra, Unspecified Version)",
+        "error": 0
+      },
+      "rect": {
+        "x": 12,
+        "y": 104.234375,
+        "width": 296,
+        "height": 530
+      },
+      "box": {
+        "x": 132,
+        "y": 104.234375,
+        "width": 176,
+        "height": 74
+      }
+    },
+    {
+      "page": 0,
+      "width": 360,
+      "gpu": {
+        "name": "ANGLE (Apple, ANGLE Metal Renderer: Apple M3 Ultra, Unspecified Version)",
+        "error": 0
+      },
+      "rect": {
+        "x": 12,
+        "y": 104.234375,
+        "width": 336,
+        "height": 530
+      },
+      "box": {
+        "x": 132,
+        "y": 104.234375,
+        "width": 216,
+        "height": 54
+      }
+    },
+    {
+      "page": 0,
+      "width": 390,
+      "gpu": {
+        "name": "ANGLE (Apple, ANGLE Metal Renderer: Apple M3 Ultra, Unspecified Version)",
+        "error": 0
+      },
+      "rect": {
+        "x": 12,
+        "y": 104.234375,
+        "width": 366,
+        "height": 530
+      },
+      "box": {
+        "x": 132,
+        "y": 104.234375,
+        "width": 246,
+        "height": 54
+      }
+    },
+    {
+      "page": 1,
+      "width": 1440,
+      "gpu": {
+        "name": "ANGLE (Apple, ANGLE Metal Renderer: Apple M3 Ultra, Unspecified Version)",
+        "error": 0
+      },
+      "rect": {
+        "x": 1034,
+        "y": 58.109375,
+        "width": 390,
+        "height": 680
+      },
+      "box": {
+        "x": 1103,
+        "y": 58.109375,
+        "width": 321,
+        "height": 34
+      }
+    },
+    {
+      "page": 1,
+      "width": 320,
+      "gpu": {
+        "name": "ANGLE (Apple, ANGLE Metal Renderer: Apple M3 Ultra, Unspecified Version)",
+        "error": 0
+      },
+      "rect": {
+        "x": 12,
+        "y": 104.234375,
+        "width": 296,
+        "height": 530
+      },
+      "box": {
+        "x": 132,
+        "y": 104.234375,
+        "width": 176,
+        "height": 74
+      }
+    },
+    {
+      "page": 1,
+      "width": 360,
+      "gpu": {
+        "name": "ANGLE (Apple, ANGLE Metal Renderer: Apple M3 Ultra, Unspecified Version)",
+        "error": 0
+      },
+      "rect": {
+        "x": 12,
+        "y": 104.234375,
+        "width": 336,
+        "height": 530
+      },
+      "box": {
+        "x": 132,
+        "y": 104.234375,
+        "width": 216,
+        "height": 54
+      }
+    },
+    {
+      "page": 1,
+      "width": 390,
+      "gpu": {
+        "name": "ANGLE (Apple, ANGLE Metal Renderer: Apple M3 Ultra, Unspecified Version)",
+        "error": 0
+      },
+      "rect": {
+        "x": 12,
+        "y": 104.234375,
+        "width": 366,
+        "height": 530
+      },
+      "box": {
+        "x": 132,
+        "y": 104.234375,
+        "width": 246,
+        "height": 54
+      }
+    },
+    {
+      "page": 2,
+      "width": 1440,
+      "gpu": {
+        "name": "ANGLE (Apple, ANGLE Metal Renderer: Apple M3 Ultra, Unspecified Version)",
+        "error": 0
+      },
+      "rect": {
+        "x": 1034,
+        "y": 58.109375,
+        "width": 390,
+        "height": 680
+      },
+      "box": {
+        "x": 1103,
+        "y": 58.109375,
+        "width": 321,
+        "height": 34
+      }
+    },
+    {
+      "page": 2,
+      "width": 320,
+      "gpu": {
+        "name": "ANGLE (Apple, ANGLE Metal Renderer: Apple M3 Ultra, Unspecified Version)",
+        "error": 0
+      },
+      "rect": {
+        "x": 12,
+        "y": 104.234375,
+        "width": 296,
+        "height": 530
+      },
+      "box": {
+        "x": 132,
+        "y": 104.234375,
+        "width": 176,
+        "height": 74
+      }
+    },
+    {
+      "page": 2,
+      "width": 360,
+      "gpu": {
+        "name": "ANGLE (Apple, ANGLE Metal Renderer: Apple M3 Ultra, Unspecified Version)",
+        "error": 0
+      },
+      "rect": {
+        "x": 12,
+        "y": 104.234375,
+        "width": 336,
+        "height": 530
+      },
+      "box": {
+        "x": 132,
+        "y": 104.234375,
+        "width": 216,
+        "height": 54
+      }
+    },
+    {
+      "page": 2,
+      "width": 390,
+      "gpu": {
+        "name": "ANGLE (Apple, ANGLE Metal Renderer: Apple M3 Ultra, Unspecified Version)",
+        "error": 0
+      },
+      "rect": {
+        "x": 12,
+        "y": 104.234375,
+        "width": 366,
+        "height": 530
+      },
+      "box": {
+        "x": 132,
+        "y": 104.234375,
+        "width": 246,
+        "height": 54
+      }
+    }
+  ],
+  "errors": []
+}

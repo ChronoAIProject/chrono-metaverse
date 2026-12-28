@@ -14,7 +14,10 @@
     "format": "prettier --write .",
     "typecheck": "tsc --noEmit && tsc --project e2e/tsconfig.json",
     "test": "vitest run",
-    "e2e": "playwright test --config e2e/playwright.config.ts --trace off"
+    "e2e": "playwright test --config e2e/playwright.config.ts --trace off",
+    "dev:filament": "node experiments/filament/serve.mjs",
+    "test:filament": "node experiments/filament/check.mjs",
+    "test:effects": "node experiments/filament/check-effects.mjs"
   },
   "dependencies": {
     "@chronoai/nyx-assistant-sdk": "https://github.com/ChronoAIProject/nyx-assistant-sdk/releases/download/v0.1.0/chronoai-nyx-assistant-sdk-0.1.0.tgz",

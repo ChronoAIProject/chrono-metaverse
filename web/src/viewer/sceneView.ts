@@ -21,6 +21,7 @@ import {
 } from './cityCutout';
 import { AdaptivePixelRatio } from './adaptivePixelRatio';
 import type { CloudLight } from './cloudLight';
+import { RenderEffectsPipeline, type RenderEffects } from './renderEffects';
 import { CitySun } from './citySun';
 import { LocalSunShadow } from './localSunShadow';
 import { cityModelAir } from './mapFacade';
@@ -144,6 +145,7 @@ export interface Selection {
 }
 
 export interface SceneViewOptions {
+  readonly onEffectsFallback?: (reason: string | null) => void;
   /** 地图及外部内容的署名挂载位置。 */
   readonly providerCreditsHost?: HTMLElement;
   readonly onBroadcastTour?: (playing: boolean) => void;
@@ -354,6 +356,7 @@ export class SceneView {
   private windTime = 0;
   private lastWindFrame = 0;
   readonly renderer: THREE.WebGLRenderer;
+  private readonly effects: RenderEffectsPipeline;
   private readonly labels: CSS2DRenderer;
   private readonly hud: HTMLElement;
   private readonly tooltip: HTMLElement;
@@ -476,6 +479,7 @@ export class SceneView {
       alpha: true,
       logarithmicDepthBuffer: true,
     });
+    this.effects = new RenderEffectsPipeline(this.renderer, options.onEffectsFallback);
     const gl = this.renderer.getContext();
     this.canvasMultisampled = gl.getParameter(gl.SAMPLES) > 1;
     const pixelRatio = Math.min(window.devicePixelRatio, 2);
@@ -577,6 +581,7 @@ export class SceneView {
 
   /** 颜色跟着主题走：从 CSS 令牌读取强调色。 */
   private applyTheme(): void {
+    this.effects.invalidate();
     const style = getComputedStyle(this.host);
     this.backgroundColor.setStyle(style.backgroundColor);
     this.updateBackground();
@@ -693,6 +698,7 @@ export class SceneView {
     this.constrainCamera();
     const globe =
       this.broadcast?.update(this.camera, this.flight ? null : this.selectedShot) ?? false;
+    if (this.inOrbitalView !== globe) this.effects.invalidate();
     this.inOrbitalView = globe;
     this.overlay.visible = this.visualLayer.visible = !globe;
     this.updateTour();
@@ -744,7 +750,7 @@ export class SceneView {
     if (autoUpdate) this.scene.updateMatrixWorld();
     this.scene.matrixWorldAutoUpdate = false;
     try {
-      this.renderer.render(this.scene, this.camera);
+      this.effects.render(this.scene, this.camera);
       if (now !== undefined && this.daylightCity && this.modelsReady && !globe)
         this.externalContent.prepareTurn(this.renderer, this.camera);
       this.liveScreens.render(this.scene, this.camera);
@@ -1272,6 +1278,7 @@ export class SceneView {
         ),
       ]);
       if (this.disposed || generation !== this.generation) return;
+      this.effects.invalidate();
       this.build(content, plans, voxelResults, scans, warnings);
     } finally {
       if (generation === this.generation) report?.(null);
@@ -2516,6 +2523,7 @@ export class SceneView {
 
   setPerspective(mode: CameraPerspective): void {
     if ((this.firstPerson !== null) === (mode === 'first')) return;
+    this.effects.invalidate();
     this.onControlsStart();
     if (mode === 'first') {
       this.firstPerson = new FirstPersonView(this.camera, this.controls, this.frameTarget());
@@ -2675,6 +2683,7 @@ export class SceneView {
 
   /** 应用镜头命令或来自预览链接的固定机位。 */
   applyCamera(action: ViewCameraAction, content: SceneContent): boolean {
+    this.effects.invalidate();
     if (action.kind === 'pose') {
       this.moveToPose(action, false);
       return true;
@@ -2808,12 +2817,18 @@ export class SceneView {
       .join(',');
   }
 
+  setRenderEffects(effects: RenderEffects): void {
+    this.effects.set(effects);
+  }
+
   setShowRoomCeilings(enabled: boolean): void {
+    if (this.showRoomCeilings !== enabled) this.effects.invalidate();
     this.showRoomCeilings = enabled;
   }
 
   /** 剖切：切掉 height 以上的内容；null 表示不剖切。 */
   setCutaway(height: number | null): void {
+    if (this.cutHeight !== height) this.effects.invalidate();
     this.cutHeight = height;
     this.applyCut();
   }
@@ -3155,6 +3170,7 @@ export class SceneView {
     this.windMeshes.length = 0;
     if (this.hoverTimer !== null) clearTimeout(this.hoverTimer);
     this.renderer.setAnimationLoop(null);
+    this.effects.dispose();
     this.resize.disconnect();
     this.themeObserver.disconnect();
     const canvas = this.renderer.domElement;

@@ -1,3 +1,4 @@
+import { isMainView } from './mainViewTarget';
 import * as THREE from 'three';
 import { cloudSampling } from './cloudDrift';
 import { MapReflection } from './mapReflection';
@@ -23,7 +24,7 @@ export function poolWater(
     update(renderer, scene, camera, geometry, object, group);
     time.value = performance.now() / 1000;
     poolReflection.value = 0;
-    if (renderer.getRenderTarget() || !(camera instanceof THREE.PerspectiveCamera)) return;
+    if (!isMainView(renderer) || !(camera instanceof THREE.PerspectiveCamera)) return;
     if (!geometry.boundingBox) geometry.computeBoundingBox();
     bounds.copy(geometry.boundingBox!).applyMatrix4(object.matrixWorld);
     const level = (bounds.min.y + bounds.max.y) / 2;
